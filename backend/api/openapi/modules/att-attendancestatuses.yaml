@@ -18,7 +18,7 @@ paths:
         - $ref: '../components/common.yaml#/components/parameters/Search'
         - name: category
           in: query
-          schema: { type: string, enum: [present, absent, late, excused] }
+          schema: { type: string, enum: [present, absent, late, excused, half_day, holiday] }
         - name: status
           in: query
           schema: { type: string, enum: [active, inactive] }
@@ -145,7 +145,7 @@ components:
         code: { type: string, maxLength: 20 }
         name: { type: string, maxLength: 100 }
         shortName: { type: string, nullable: true, maxLength: 20 }
-        category: { type: string, enum: [present, absent, late, excused], description: "What reports count it as." }
+        category: { type: string, enum: [present, absent, late, excused, half_day, holiday], description: "What reports count it as." }
         color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$', description: "Hex colour such as #2E7D32." }
         isDefault: { type: boolean, description: "The mark a student starts with. Only one status can be the default, and it must be active." }
         displayOrder: { type: integer, minimum: 0, maximum: 100000 }
@@ -161,7 +161,7 @@ components:
         code: { type: string, maxLength: 20 }
         name: { type: string, maxLength: 100 }
         shortName: { type: string, nullable: true, maxLength: 20 }
-        category: { type: string, enum: [present, absent, late, excused], description: "What reports count it as." }
+        category: { type: string, enum: [present, absent, late, excused, half_day, holiday], description: "What reports count it as." }
         color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$', description: "Hex colour such as #2E7D32." }
         isDefault: { type: boolean, default: false, description: "The mark a student starts with. Only one status can be the default, and it must be active." }
         displayOrder: { type: integer, minimum: 0, maximum: 100000, default: 0 }

@@ -17,7 +17,7 @@ import (
 var ErrNotFound = resource.ErrNotFound
 
 // Categories are what reports count a status as.
-var Categories = []string{"present", "absent", "late", "excused"}
+var Categories = []string{"present", "absent", "late", "excused", "half_day", "holiday"}
 
 // Status is an attendance status as the API shows it.
 type Status struct {

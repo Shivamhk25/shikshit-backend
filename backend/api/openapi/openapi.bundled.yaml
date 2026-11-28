@@ -1345,6 +1345,8 @@ paths:
               - absent
               - late
               - excused
+              - half_day
+              - holiday
         - name: status
           in: query
           schema:
@@ -10731,6 +10733,8 @@ components:
             - absent
             - late
             - excused
+            - half_day
+            - holiday
           description: What reports count it as.
         color:
           type: string
@@ -10796,6 +10800,8 @@ components:
             - absent
             - late
             - excused
+            - half_day
+            - holiday
           description: What reports count it as.
         color:
           type: string

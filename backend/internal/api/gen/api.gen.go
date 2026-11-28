@@ -114,6 +114,8 @@ const (
 const (
 	AttendanceStatusCategoryAbsent  AttendanceStatusCategory = "absent"
 	AttendanceStatusCategoryExcused AttendanceStatusCategory = "excused"
+	AttendanceStatusCategoryHalfDay AttendanceStatusCategory = "half_day"
+	AttendanceStatusCategoryHoliday AttendanceStatusCategory = "holiday"
 	AttendanceStatusCategoryLate    AttendanceStatusCategory = "late"
 	AttendanceStatusCategoryPresent AttendanceStatusCategory = "present"
 )
@@ -128,6 +130,8 @@ const (
 const (
 	AttendanceStatusInputCategoryAbsent  AttendanceStatusInputCategory = "absent"
 	AttendanceStatusInputCategoryExcused AttendanceStatusInputCategory = "excused"
+	AttendanceStatusInputCategoryHalfDay AttendanceStatusInputCategory = "half_day"
+	AttendanceStatusInputCategoryHoliday AttendanceStatusInputCategory = "holiday"
 	AttendanceStatusInputCategoryLate    AttendanceStatusInputCategory = "late"
 	AttendanceStatusInputCategoryPresent AttendanceStatusInputCategory = "present"
 )
@@ -1135,10 +1139,12 @@ const (
 
 // Defines values for ListAttendanceStatusesParamsCategory.
 const (
-	Absent  ListAttendanceStatusesParamsCategory = "absent"
-	Excused ListAttendanceStatusesParamsCategory = "excused"
-	Late    ListAttendanceStatusesParamsCategory = "late"
-	Present ListAttendanceStatusesParamsCategory = "present"
+	ListAttendanceStatusesParamsCategoryAbsent  ListAttendanceStatusesParamsCategory = "absent"
+	ListAttendanceStatusesParamsCategoryExcused ListAttendanceStatusesParamsCategory = "excused"
+	ListAttendanceStatusesParamsCategoryHalfDay ListAttendanceStatusesParamsCategory = "half_day"
+	ListAttendanceStatusesParamsCategoryHoliday ListAttendanceStatusesParamsCategory = "holiday"
+	ListAttendanceStatusesParamsCategoryLate    ListAttendanceStatusesParamsCategory = "late"
+	ListAttendanceStatusesParamsCategoryPresent ListAttendanceStatusesParamsCategory = "present"
 )
 
 // Defines values for ListAttendanceStatusesParamsStatus.

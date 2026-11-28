@@ -4530,7 +4530,7 @@ export interface components {
              * @description What reports count it as.
              * @enum {string}
              */
-            category: "present" | "absent" | "late" | "excused";
+            category: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
             /** @description Hex colour such as #2E7D32. */
             color: string;
             /** @description The mark a student starts with. Only one status can be the default, and it must be active. */
@@ -4557,7 +4557,7 @@ export interface components {
              * @description What reports count it as.
              * @enum {string}
              */
-            category: "present" | "absent" | "late" | "excused";
+            category: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
             /** @description Hex colour such as #2E7D32. */
             color: string;
             /**
@@ -8727,7 +8727,7 @@ export interface operations {
                 /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, category, displayOrder, createdAt`. */
                 sort?: string;
                 q?: components["parameters"]["Search"];
-                category?: "present" | "absent" | "late" | "excused";
+                category?: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
                 status?: "active" | "inactive";
             };
             header?: never;

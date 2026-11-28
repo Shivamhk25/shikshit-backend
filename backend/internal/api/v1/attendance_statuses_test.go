@@ -82,11 +82,16 @@ func TestAttendanceStatusesFollowThePermissionMatrix(t *testing.T) {
 			t.Errorf("adder %s = %d, want 403", o[0], r.Code)
 		}
 	}
+	for _, c := range []string{"half_day", "holiday"} {
+		if r := s.call("POST", "/attendance-statuses", boss, `{"code":"`+c+`","name":"`+c+`","category":"`+c+`","color":"#546E7A"}`); r.Code != http.StatusCreated {
+			t.Errorf("category %s = %d %s", c, r.Code, r.Body)
+		}
+	}
 	// the same code twice is refused, and so is a second default, an unknown category and a bad colour
 	for name, b := range map[string]string{
 		"duplicate code":   `{"code":"p","name":"Again","category":"present","color":"#2E7D32"}`,
 		"second default":   `{"code":"P2","name":"Other","category":"present","color":"#2E7D32","isDefault":true}`,
-		"unknown category": `{"code":"X","name":"X","category":"holiday","color":"#2E7D32"}`,
+		"unknown category": `{"code":"X","name":"X","category":"weekend","color":"#2E7D32"}`,
 		"bad colour":       `{"code":"X","name":"X","category":"late","color":"green"}`,
 		"inactive default": `{"code":"X","name":"X","category":"late","color":"#2E7D32","isDefault":true,"status":"inactive"}`,
 	} {

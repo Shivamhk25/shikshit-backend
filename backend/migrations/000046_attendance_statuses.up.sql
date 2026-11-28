@@ -9,7 +9,7 @@ CREATE TABLE attendance_statuses (
     code          text NOT NULL CHECK (length(btrim(code)) BETWEEN 1 AND 20),
     name          text NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 100),
     short_name    text CHECK (short_name IS NULL OR length(short_name) <= 20),
-    category      text NOT NULL CHECK (category IN ('present', 'absent', 'late', 'excused')),
+    category      text NOT NULL CHECK (category IN ('present', 'absent', 'late', 'excused', 'half_day', 'holiday')),
     color         text NOT NULL CHECK (color ~ '^#[0-9A-Fa-f]{6}$'),
     is_default    boolean NOT NULL DEFAULT false,
     display_order integer NOT NULL DEFAULT 0 CHECK (display_order BETWEEN 0 AND 100000),

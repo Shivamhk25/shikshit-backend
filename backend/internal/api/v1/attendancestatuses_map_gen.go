@@ -44,7 +44,7 @@ func attendanceStatusFilter(p gen.ListAttendanceStatusesParams) (attendancestatu
 	var errs crud.FieldErrors
 	f := attendancestatuses.Filter{}
 	f.Category = str(p.Category)
-	oneOf(&errs, "category", f.Category, "present", "absent", "late", "excused")
+	oneOf(&errs, "category", f.Category, "present", "absent", "late", "excused", "half_day", "holiday")
 	f.Status = str(p.Status)
 	oneOf(&errs, "status", f.Status, "active", "inactive")
 	return f, errs
