@@ -73,6 +73,10 @@ paths:
     $ref: './modules/att-attendanceregisters.yaml#/paths/~1attendance-registers'
   /attendance-registers/{registerId}:
     $ref: './modules/att-attendanceregisters.yaml#/paths/~1attendance-registers~1{registerId}'
+  /attendance-statuses:
+    $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses'
+  /attendance-statuses/{statusId}:
+    $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses~1{statusId}'
   /school-divisions:
     $ref: './modules/aca-divisions.yaml#/paths/~1school-divisions'
   /school-divisions/{divisionId}:

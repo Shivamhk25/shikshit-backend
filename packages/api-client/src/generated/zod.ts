@@ -1898,6 +1898,244 @@ export const DeleteAttendanceRegisterResponse = zod.void()
 
 
 /**
+ * @summary List attendance statuses
+ */
+export const listAttendanceStatusesQueryPageDefault = 1;
+export const listAttendanceStatusesQueryPageMin = 1;
+
+export const listAttendanceStatusesQueryPageSizeDefault = 50;
+export const listAttendanceStatusesQueryPageSizeMin = 1;
+export const listAttendanceStatusesQueryPageSizeMax = 200;
+
+
+
+export const ListAttendanceStatusesQueryParams = zod.object({
+  "page": zod.number().int().min(listAttendanceStatusesQueryPageMin).default(listAttendanceStatusesQueryPageDefault),
+  "pageSize": zod.number().int().min(listAttendanceStatusesQueryPageSizeMin).max(listAttendanceStatusesQueryPageSizeMax).default(listAttendanceStatusesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, category, displayOrder, createdAt`.'),
+  "q": zod.string().optional(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listAttendanceStatusesResponseItemsItemCodeMax = 20;
+
+export const listAttendanceStatusesResponseItemsItemNameMax = 100;
+
+export const listAttendanceStatusesResponseItemsItemShortNameMax = 20;
+
+export const listAttendanceStatusesResponseItemsItemColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const listAttendanceStatusesResponseItemsItemDisplayOrderMin = 0;
+export const listAttendanceStatusesResponseItemsItemDisplayOrderMax = 100000;
+
+export const listAttendanceStatusesResponseItemsItemDescriptionMax = 500;
+
+export const listAttendanceStatusesResponsePageNumberMin = 1;
+
+export const listAttendanceStatusesResponsePageSizeMin = 1;
+export const listAttendanceStatusesResponsePageSizeMax = 200;
+
+export const listAttendanceStatusesResponsePageTotalMin = 0;
+
+
+
+export const ListAttendanceStatusesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listAttendanceStatusesResponseItemsItemCodeMax),
+  "name": zod.string().max(listAttendanceStatusesResponseItemsItemNameMax),
+  "shortName": zod.string().max(listAttendanceStatusesResponseItemsItemShortNameMax).nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(listAttendanceStatusesResponseItemsItemColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().int().min(listAttendanceStatusesResponseItemsItemDisplayOrderMin).max(listAttendanceStatusesResponseItemsItemDisplayOrderMax),
+  "description": zod.string().max(listAttendanceStatusesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listAttendanceStatusesResponsePageNumberMin),
+  "size": zod.number().int().min(listAttendanceStatusesResponsePageSizeMin).max(listAttendanceStatusesResponsePageSizeMax),
+  "total": zod.number().int().min(listAttendanceStatusesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a attendance status
+ */
+export const createAttendanceStatusBodyCodeMax = 20;
+
+export const createAttendanceStatusBodyNameMax = 100;
+
+export const createAttendanceStatusBodyShortNameMax = 20;
+
+export const createAttendanceStatusBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createAttendanceStatusBodyIsDefaultDefault = false;
+export const createAttendanceStatusBodyDisplayOrderDefault = 0;
+export const createAttendanceStatusBodyDisplayOrderMin = 0;
+export const createAttendanceStatusBodyDisplayOrderMax = 100000;
+
+export const createAttendanceStatusBodyDescriptionMax = 500;
+
+export const createAttendanceStatusBodyStatusDefault = `active`;
+
+export const CreateAttendanceStatusBody = zod.object({
+  "code": zod.string().max(createAttendanceStatusBodyCodeMax),
+  "name": zod.string().max(createAttendanceStatusBodyNameMax),
+  "shortName": zod.string().max(createAttendanceStatusBodyShortNameMax).nullish(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(createAttendanceStatusBodyColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().default(createAttendanceStatusBodyIsDefaultDefault).describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().int().min(createAttendanceStatusBodyDisplayOrderMin).max(createAttendanceStatusBodyDisplayOrderMax).default(createAttendanceStatusBodyDisplayOrderDefault),
+  "description": zod.string().max(createAttendanceStatusBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createAttendanceStatusBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createAttendanceStatusResponseCodeMax = 20;
+
+export const createAttendanceStatusResponseNameMax = 100;
+
+export const createAttendanceStatusResponseShortNameMax = 20;
+
+export const createAttendanceStatusResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createAttendanceStatusResponseDisplayOrderMin = 0;
+export const createAttendanceStatusResponseDisplayOrderMax = 100000;
+
+export const createAttendanceStatusResponseDescriptionMax = 500;
+
+
+
+export const CreateAttendanceStatusResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createAttendanceStatusResponseCodeMax),
+  "name": zod.string().max(createAttendanceStatusResponseNameMax),
+  "shortName": zod.string().max(createAttendanceStatusResponseShortNameMax).nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(createAttendanceStatusResponseColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().int().min(createAttendanceStatusResponseDisplayOrderMin).max(createAttendanceStatusResponseDisplayOrderMax),
+  "description": zod.string().max(createAttendanceStatusResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a attendance status
+ */
+export const GetAttendanceStatusParams = zod.object({
+  "statusId": zod.string().uuid()
+})
+
+export const getAttendanceStatusResponseCodeMax = 20;
+
+export const getAttendanceStatusResponseNameMax = 100;
+
+export const getAttendanceStatusResponseShortNameMax = 20;
+
+export const getAttendanceStatusResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getAttendanceStatusResponseDisplayOrderMin = 0;
+export const getAttendanceStatusResponseDisplayOrderMax = 100000;
+
+export const getAttendanceStatusResponseDescriptionMax = 500;
+
+
+
+export const GetAttendanceStatusResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getAttendanceStatusResponseCodeMax),
+  "name": zod.string().max(getAttendanceStatusResponseNameMax),
+  "shortName": zod.string().max(getAttendanceStatusResponseShortNameMax).nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(getAttendanceStatusResponseColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().int().min(getAttendanceStatusResponseDisplayOrderMin).max(getAttendanceStatusResponseDisplayOrderMax),
+  "description": zod.string().max(getAttendanceStatusResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a attendance status's fields
+ */
+export const UpdateAttendanceStatusParams = zod.object({
+  "statusId": zod.string().uuid()
+})
+
+export const updateAttendanceStatusBodyCodeMax = 20;
+
+export const updateAttendanceStatusBodyNameMax = 100;
+
+export const updateAttendanceStatusBodyShortNameMax = 20;
+
+export const updateAttendanceStatusBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateAttendanceStatusBodyIsDefaultDefault = false;
+export const updateAttendanceStatusBodyDisplayOrderDefault = 0;
+export const updateAttendanceStatusBodyDisplayOrderMin = 0;
+export const updateAttendanceStatusBodyDisplayOrderMax = 100000;
+
+export const updateAttendanceStatusBodyDescriptionMax = 500;
+
+export const updateAttendanceStatusBodyStatusDefault = `active`;
+
+export const UpdateAttendanceStatusBody = zod.object({
+  "code": zod.string().max(updateAttendanceStatusBodyCodeMax),
+  "name": zod.string().max(updateAttendanceStatusBodyNameMax),
+  "shortName": zod.string().max(updateAttendanceStatusBodyShortNameMax).nullish(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(updateAttendanceStatusBodyColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().default(updateAttendanceStatusBodyIsDefaultDefault).describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().int().min(updateAttendanceStatusBodyDisplayOrderMin).max(updateAttendanceStatusBodyDisplayOrderMax).default(updateAttendanceStatusBodyDisplayOrderDefault),
+  "description": zod.string().max(updateAttendanceStatusBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateAttendanceStatusBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateAttendanceStatusResponseCodeMax = 20;
+
+export const updateAttendanceStatusResponseNameMax = 100;
+
+export const updateAttendanceStatusResponseShortNameMax = 20;
+
+export const updateAttendanceStatusResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateAttendanceStatusResponseDisplayOrderMin = 0;
+export const updateAttendanceStatusResponseDisplayOrderMax = 100000;
+
+export const updateAttendanceStatusResponseDescriptionMax = 500;
+
+
+
+export const UpdateAttendanceStatusResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateAttendanceStatusResponseCodeMax),
+  "name": zod.string().max(updateAttendanceStatusResponseNameMax),
+  "shortName": zod.string().max(updateAttendanceStatusResponseShortNameMax).nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(updateAttendanceStatusResponseColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().int().min(updateAttendanceStatusResponseDisplayOrderMin).max(updateAttendanceStatusResponseDisplayOrderMax),
+  "description": zod.string().max(updateAttendanceStatusResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a attendance status (soft delete; its code can be reused)
+ */
+export const DeleteAttendanceStatusParams = zod.object({
+  "statusId": zod.string().uuid()
+})
+
+export const DeleteAttendanceStatusResponse = zod.void()
+
+
+/**
  * @summary List school divisions
  */
 export const listSchoolDivisionsQueryPageDefault = 1;

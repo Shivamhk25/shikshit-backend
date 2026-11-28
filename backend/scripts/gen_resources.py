@@ -548,6 +548,26 @@ RESOURCES += [
 
 RESOURCES += [
     dict(
+        stem="attendancestatuses", nouns="attendance statuses", module="att", name="AttendanceStatus", plural="AttendanceStatuses", path="/attendance-statuses", idParam="statusId",
+        perm="att.attendance_statuses", pkg="attendancestatuses", domain="Status", field="attendanceStatuses", noun="attendance status", in_use=False,
+        sort="code, name, category, displayOrder, createdAt",
+        filters=[dict(n="category", k="enum", enum=["present", "absent", "late", "excused", "half_day", "holiday"]), dict(n="status", k="enum", enum=["active", "inactive"])],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="shortName", k="string?", max=20),
+            dict(n="category", k="enum", enum=["present", "absent", "late", "excused", "half_day", "holiday"], req=True, desc="What reports count it as."),
+            dict(n="color", k="string", req=True, pattern="^#[0-9A-Fa-f]{6}$", desc="Hex colour such as #2E7D32."),
+            dict(n="isDefault", k="bool", default=False, desc="The mark a student starts with. Only one status can be the default, and it must be active."),
+            dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+RESOURCES += [
+    dict(
         stem="attendanceregisters", nouns="attendance registers", module="att", name="AttendanceRegister", plural="AttendanceRegisters", path="/attendance-registers", idParam="registerId",
         perm="att.attendance_registers", pkg="attendanceregisters", domain="Register", field="attendanceRegisters", noun="attendance register", in_use=False,
         sort="code, attendanceDate, className, sectionName, createdAt",
@@ -565,7 +585,6 @@ RESOURCES += [
         ],
     ),
 ]
-
 
 
 def lower_first(s):

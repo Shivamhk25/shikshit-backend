@@ -502,6 +502,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendance-statuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List attendance statuses */
+        get: operations["listAttendanceStatuses"];
+        put?: never;
+        /** Add a attendance status */
+        post: operations["createAttendanceStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-statuses/{statusId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statusId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a attendance status */
+        get: operations["getAttendanceStatus"];
+        /** Replace a attendance status's fields */
+        put: operations["updateAttendanceStatus"];
+        post?: never;
+        /** Delete a attendance status (soft delete; its code can be reused) */
+        delete: operations["deleteAttendanceStatus"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/school-divisions": {
         parameters: {
             query?: never;
@@ -4563,6 +4602,60 @@ export interface components {
              * @description A day inside the academic year. One register per class section per day.
              */
             attendanceDate: string;
+        };
+        AttendanceStatus: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            shortName: string | null;
+            /**
+             * @description What reports count it as.
+             * @enum {string}
+             */
+            category: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
+            /** @description Hex colour such as #2E7D32. */
+            color: string;
+            /** @description The mark a student starts with. Only one status can be the default, and it must be active. */
+            isDefault: boolean;
+            displayOrder: number;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AttendanceStatusPage: {
+            items: components["schemas"]["AttendanceStatus"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        AttendanceStatusInput: {
+            code: string;
+            name: string;
+            shortName?: string | null;
+            /**
+             * @description What reports count it as.
+             * @enum {string}
+             */
+            category: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
+            /** @description Hex colour such as #2E7D32. */
+            color: string;
+            /**
+             * @description The mark a student starts with. Only one status can be the default, and it must be active.
+             * @default false
+             */
+            isDefault: boolean;
+            /** @default 0 */
+            displayOrder: number;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
         };
         SchoolDivision: {
             /** Format: uuid */
@@ -8832,6 +8925,144 @@ export interface operations {
             header?: never;
             path: {
                 registerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAttendanceStatuses: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, category, displayOrder, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                category?: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceStatusPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAttendanceStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceStatusInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceStatus"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAttendanceStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statusId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The attendance status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAttendanceStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statusId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceStatusInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceStatus"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAttendanceStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statusId: string;
             };
             cookie?: never;
         };
