@@ -43,11 +43,12 @@ type Handler struct {
 	sections      SectionService
 	subjects      SubjectService
 
-	schoolDivisions SchoolDivisionService
-	campuses        CampusService
-	holidays        HolidayService
-	calendarEvents  CalendarEventService
-	electiveGroups  ElectiveGroupService
+	schoolDivisions    SchoolDivisionService
+	attendanceStatuses AttendanceStatusService
+	campuses           CampusService
+	holidays           HolidayService
+	calendarEvents     CalendarEventService
+	electiveGroups     ElectiveGroupService
 
 	classSectionMappings ClassSectionMappingService
 	subjectClassMappings SubjectClassMappingService
