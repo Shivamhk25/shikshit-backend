@@ -35,6 +35,7 @@ var Screens = []Screen{
 	// Year rollover sits with the academic years it works on. It is for the person who sets up the next year, so it is
 	// tenant-wide only: the API refuses any narrower grant.
 	{ID: "year_rollover", Label: "Year rollover", Icon: "calendar-sync", Order: 22, Permission: "ten.year_rollover.view", Module: "ten", TenantWide: true},
+	{ID: "entity_configs", Label: "Entity configs", Icon: "list-checks", Order: 22, Permission: "ten.entity_configs.view", Module: "ten"},
 	{ID: "classes", Label: "Classes", Icon: "layers", Order: 23, Permission: "aca.classes.view", Module: "aca"},
 	{ID: "sections", Label: "Sections", Icon: "columns", Order: 24, Permission: "aca.sections.view", Module: "aca"},
 	{ID: "subjects", Label: "Subjects", Icon: "book-open", Order: 25, Permission: "aca.subjects.view", Module: "aca"},

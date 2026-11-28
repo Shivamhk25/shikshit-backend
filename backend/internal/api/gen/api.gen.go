@@ -306,6 +306,36 @@ const (
 	EnquiryInputStatusVisitScheduled EnquiryInputStatus = "visit_scheduled"
 )
 
+// Defines values for EntityConfigConfigType.
+const (
+	EntityConfigConfigTypeComplaintType EntityConfigConfigType = "complaint_type"
+	EntityConfigConfigTypeDocumentKind  EntityConfigConfigType = "document_kind"
+	EntityConfigConfigTypeHouse         EntityConfigConfigType = "house"
+	EntityConfigConfigTypeLeaveReason   EntityConfigConfigType = "leave_reason"
+	EntityConfigConfigTypeVisitPurpose  EntityConfigConfigType = "visit_purpose"
+)
+
+// Defines values for EntityConfigStatus.
+const (
+	EntityConfigStatusActive   EntityConfigStatus = "active"
+	EntityConfigStatusInactive EntityConfigStatus = "inactive"
+)
+
+// Defines values for EntityConfigInputConfigType.
+const (
+	EntityConfigInputConfigTypeComplaintType EntityConfigInputConfigType = "complaint_type"
+	EntityConfigInputConfigTypeDocumentKind  EntityConfigInputConfigType = "document_kind"
+	EntityConfigInputConfigTypeHouse         EntityConfigInputConfigType = "house"
+	EntityConfigInputConfigTypeLeaveReason   EntityConfigInputConfigType = "leave_reason"
+	EntityConfigInputConfigTypeVisitPurpose  EntityConfigInputConfigType = "visit_purpose"
+)
+
+// Defines values for EntityConfigInputStatus.
+const (
+	EntityConfigInputStatusActive   EntityConfigInputStatus = "active"
+	EntityConfigInputStatusInactive EntityConfigInputStatus = "inactive"
+)
+
 // Defines values for GoLiveDomainStatus.
 const (
 	GoLiveDomainStatusInProgress  GoLiveDomainStatus = "in_progress"
@@ -1223,6 +1253,21 @@ const (
 	ListEnquiryDiscussionsParamsLanguageUr    ListEnquiryDiscussionsParamsLanguage = "ur"
 )
 
+// Defines values for ListEntityConfigsParamsConfigType.
+const (
+	ComplaintType ListEntityConfigsParamsConfigType = "complaint_type"
+	DocumentKind  ListEntityConfigsParamsConfigType = "document_kind"
+	House         ListEntityConfigsParamsConfigType = "house"
+	LeaveReason   ListEntityConfigsParamsConfigType = "leave_reason"
+	VisitPurpose  ListEntityConfigsParamsConfigType = "visit_purpose"
+)
+
+// Defines values for ListEntityConfigsParamsStatus.
+const (
+	ListEntityConfigsParamsStatusActive   ListEntityConfigsParamsStatus = "active"
+	ListEntityConfigsParamsStatusInactive ListEntityConfigsParamsStatus = "inactive"
+)
+
 // Defines values for ListHolidaysParamsHolidayType.
 const (
 	ListHolidaysParamsHolidayTypeOther      ListHolidaysParamsHolidayType = "other"
@@ -1376,10 +1421,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
-	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
-	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
-	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
+	Active   ListUsersParamsStatus = "active"
+	Disabled ListUsersParamsStatus = "disabled"
+	Invited  ListUsersParamsStatus = "invited"
+	Locked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -2459,6 +2504,53 @@ type EnquiryInputStatus string
 // EnquiryPage defines model for EnquiryPage.
 type EnquiryPage struct {
 	Items []Enquiry `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// EntityConfig defines model for EntityConfig.
+type EntityConfig struct {
+	Code string `json:"code"`
+
+	// ConfigType Which list the entry belongs to.
+	ConfigType  EntityConfigConfigType `json:"configType"`
+	CreatedAt   time.Time              `json:"createdAt"`
+	Description *string                `json:"description"`
+	Id          openapi_types.UUID     `json:"id"`
+	Name        string                 `json:"name"`
+	SortOrder   int                    `json:"sortOrder"`
+	Status      EntityConfigStatus     `json:"status"`
+	UpdatedAt   time.Time              `json:"updatedAt"`
+}
+
+// EntityConfigConfigType Which list the entry belongs to.
+type EntityConfigConfigType string
+
+// EntityConfigStatus defines model for EntityConfig.Status.
+type EntityConfigStatus string
+
+// EntityConfigInput Every field is replaced on update. Blank optional text is stored as null.
+type EntityConfigInput struct {
+	Code string `json:"code"`
+
+	// ConfigType Which list the entry belongs to.
+	ConfigType  EntityConfigInputConfigType `json:"configType"`
+	Description *string                     `json:"description"`
+	Name        string                      `json:"name"`
+	SortOrder   *int                        `json:"sortOrder,omitempty"`
+	Status      *EntityConfigInputStatus    `json:"status,omitempty"`
+}
+
+// EntityConfigInputConfigType Which list the entry belongs to.
+type EntityConfigInputConfigType string
+
+// EntityConfigInputStatus defines model for EntityConfigInput.Status.
+type EntityConfigInputStatus string
+
+// EntityConfigPage defines model for EntityConfigPage.
+type EntityConfigPage struct {
+	Items []EntityConfig `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -5517,6 +5609,24 @@ type ListEnquiryDiscussionsParamsOutcome string
 // ListEnquiryDiscussionsParamsLanguage defines parameters for ListEnquiryDiscussions.
 type ListEnquiryDiscussionsParamsLanguage string
 
+// ListEntityConfigsParams defines parameters for ListEntityConfigs.
+type ListEntityConfigsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `configType, code, name, sortOrder, createdAt`.
+	Sort       *string                            `form:"sort,omitempty" json:"sort,omitempty"`
+	Q          *Search                            `form:"q,omitempty" json:"q,omitempty"`
+	ConfigType *ListEntityConfigsParamsConfigType `form:"configType,omitempty" json:"configType,omitempty"`
+	Status     *ListEntityConfigsParamsStatus     `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListEntityConfigsParamsConfigType defines parameters for ListEntityConfigs.
+type ListEntityConfigsParamsConfigType string
+
+// ListEntityConfigsParamsStatus defines parameters for ListEntityConfigs.
+type ListEntityConfigsParamsStatus string
+
 // ListGuardiansParams defines parameters for ListGuardians.
 type ListGuardiansParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -6163,6 +6273,12 @@ type CreateEnquiryDiscussionJSONRequestBody = EnquiryDiscussionInput
 // UpdateEnquiryDiscussionJSONRequestBody defines body for UpdateEnquiryDiscussion for application/json ContentType.
 type UpdateEnquiryDiscussionJSONRequestBody = EnquiryDiscussionInput
 
+// CreateEntityConfigJSONRequestBody defines body for CreateEntityConfig for application/json ContentType.
+type CreateEntityConfigJSONRequestBody = EntityConfigInput
+
+// UpdateEntityConfigJSONRequestBody defines body for UpdateEntityConfig for application/json ContentType.
+type UpdateEntityConfigJSONRequestBody = EntityConfigInput
+
 // CreateGuardianJSONRequestBody defines body for CreateGuardian for application/json ContentType.
 type CreateGuardianJSONRequestBody = GuardianInput
 
@@ -6627,6 +6743,21 @@ type ServerInterface interface {
 	// Replace a enquiry discussion's fields
 	// (PUT /enquiry-discussions/{discussionId})
 	UpdateEnquiryDiscussion(ctx echo.Context, discussionId openapi_types.UUID) error
+	// List entity configs
+	// (GET /entity-configs)
+	ListEntityConfigs(ctx echo.Context, params ListEntityConfigsParams) error
+	// Add a entity config
+	// (POST /entity-configs)
+	CreateEntityConfig(ctx echo.Context) error
+	// Delete a entity config (soft delete; its code can be reused)
+	// (DELETE /entity-configs/{configId})
+	DeleteEntityConfig(ctx echo.Context, configId openapi_types.UUID) error
+	// Get a entity config
+	// (GET /entity-configs/{configId})
+	GetEntityConfig(ctx echo.Context, configId openapi_types.UUID) error
+	// Replace a entity config's fields
+	// (PUT /entity-configs/{configId})
+	UpdateEntityConfig(ctx echo.Context, configId openapi_types.UUID) error
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx echo.Context, params ListGuardiansParams) error
@@ -8982,6 +9113,126 @@ func (w *ServerInterfaceWrapper) UpdateEnquiryDiscussion(ctx echo.Context) error
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateEnquiryDiscussion(ctx, discussionId)
+	return err
+}
+
+// ListEntityConfigs converts echo context to params.
+func (w *ServerInterfaceWrapper) ListEntityConfigs(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListEntityConfigsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "configType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "configType", ctx.QueryParams(), &params.ConfigType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter configType: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListEntityConfigs(ctx, params)
+	return err
+}
+
+// CreateEntityConfig converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateEntityConfig(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateEntityConfig(ctx)
+	return err
+}
+
+// DeleteEntityConfig converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteEntityConfig(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "configId" -------------
+	var configId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "configId", ctx.Param("configId"), &configId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter configId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteEntityConfig(ctx, configId)
+	return err
+}
+
+// GetEntityConfig converts echo context to params.
+func (w *ServerInterfaceWrapper) GetEntityConfig(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "configId" -------------
+	var configId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "configId", ctx.Param("configId"), &configId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter configId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetEntityConfig(ctx, configId)
+	return err
+}
+
+// UpdateEntityConfig converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateEntityConfig(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "configId" -------------
+	var configId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "configId", ctx.Param("configId"), &configId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter configId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateEntityConfig(ctx, configId)
 	return err
 }
 
@@ -13460,6 +13711,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/enquiry-discussions/:discussionId", wrapper.DeleteEnquiryDiscussion)
 	router.GET(baseURL+"/enquiry-discussions/:discussionId", wrapper.GetEnquiryDiscussion)
 	router.PUT(baseURL+"/enquiry-discussions/:discussionId", wrapper.UpdateEnquiryDiscussion)
+	router.GET(baseURL+"/entity-configs", wrapper.ListEntityConfigs)
+	router.POST(baseURL+"/entity-configs", wrapper.CreateEntityConfig)
+	router.DELETE(baseURL+"/entity-configs/:configId", wrapper.DeleteEntityConfig)
+	router.GET(baseURL+"/entity-configs/:configId", wrapper.GetEntityConfig)
+	router.PUT(baseURL+"/entity-configs/:configId", wrapper.UpdateEntityConfig)
 	router.GET(baseURL+"/guardians", wrapper.ListGuardians)
 	router.POST(baseURL+"/guardians", wrapper.CreateGuardian)
 	router.DELETE(baseURL+"/guardians/:guardianId", wrapper.DeleteGuardian)
@@ -17634,6 +17890,289 @@ type UpdateEnquiryDiscussion404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateEnquiryDiscussion404ApplicationProblemPlusJSONResponse) VisitUpdateEnquiryDiscussionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntityConfigsRequestObject struct {
+	Params ListEntityConfigsParams
+}
+
+type ListEntityConfigsResponseObject interface {
+	VisitListEntityConfigsResponse(w http.ResponseWriter) error
+}
+
+type ListEntityConfigs200JSONResponse EntityConfigPage
+
+func (response ListEntityConfigs200JSONResponse) VisitListEntityConfigsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntityConfigs400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntityConfigs400ApplicationProblemPlusJSONResponse) VisitListEntityConfigsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntityConfigs401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntityConfigs401ApplicationProblemPlusJSONResponse) VisitListEntityConfigsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntityConfigs403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntityConfigs403ApplicationProblemPlusJSONResponse) VisitListEntityConfigsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntityConfigs404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntityConfigs404ApplicationProblemPlusJSONResponse) VisitListEntityConfigsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntityConfigRequestObject struct {
+	Body *CreateEntityConfigJSONRequestBody
+}
+
+type CreateEntityConfigResponseObject interface {
+	VisitCreateEntityConfigResponse(w http.ResponseWriter) error
+}
+
+type CreateEntityConfig201JSONResponse EntityConfig
+
+func (response CreateEntityConfig201JSONResponse) VisitCreateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntityConfig400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntityConfig400ApplicationProblemPlusJSONResponse) VisitCreateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntityConfig401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntityConfig401ApplicationProblemPlusJSONResponse) VisitCreateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntityConfig403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntityConfig403ApplicationProblemPlusJSONResponse) VisitCreateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntityConfig404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntityConfig404ApplicationProblemPlusJSONResponse) VisitCreateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntityConfigRequestObject struct {
+	ConfigId openapi_types.UUID `json:"configId"`
+}
+
+type DeleteEntityConfigResponseObject interface {
+	VisitDeleteEntityConfigResponse(w http.ResponseWriter) error
+}
+
+type DeleteEntityConfig204Response struct {
+}
+
+func (response DeleteEntityConfig204Response) VisitDeleteEntityConfigResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteEntityConfig401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntityConfig401ApplicationProblemPlusJSONResponse) VisitDeleteEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntityConfig403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntityConfig403ApplicationProblemPlusJSONResponse) VisitDeleteEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntityConfig404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntityConfig404ApplicationProblemPlusJSONResponse) VisitDeleteEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntityConfigRequestObject struct {
+	ConfigId openapi_types.UUID `json:"configId"`
+}
+
+type GetEntityConfigResponseObject interface {
+	VisitGetEntityConfigResponse(w http.ResponseWriter) error
+}
+
+type GetEntityConfig200JSONResponse EntityConfig
+
+func (response GetEntityConfig200JSONResponse) VisitGetEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntityConfig401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntityConfig401ApplicationProblemPlusJSONResponse) VisitGetEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntityConfig403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntityConfig403ApplicationProblemPlusJSONResponse) VisitGetEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntityConfig404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntityConfig404ApplicationProblemPlusJSONResponse) VisitGetEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntityConfigRequestObject struct {
+	ConfigId openapi_types.UUID `json:"configId"`
+	Body     *UpdateEntityConfigJSONRequestBody
+}
+
+type UpdateEntityConfigResponseObject interface {
+	VisitUpdateEntityConfigResponse(w http.ResponseWriter) error
+}
+
+type UpdateEntityConfig200JSONResponse EntityConfig
+
+func (response UpdateEntityConfig200JSONResponse) VisitUpdateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntityConfig400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntityConfig400ApplicationProblemPlusJSONResponse) VisitUpdateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntityConfig401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntityConfig401ApplicationProblemPlusJSONResponse) VisitUpdateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntityConfig403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntityConfig403ApplicationProblemPlusJSONResponse) VisitUpdateEntityConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntityConfig404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntityConfig404ApplicationProblemPlusJSONResponse) VisitUpdateEntityConfigResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -29078,6 +29617,21 @@ type StrictServerInterface interface {
 	// Replace a enquiry discussion's fields
 	// (PUT /enquiry-discussions/{discussionId})
 	UpdateEnquiryDiscussion(ctx context.Context, request UpdateEnquiryDiscussionRequestObject) (UpdateEnquiryDiscussionResponseObject, error)
+	// List entity configs
+	// (GET /entity-configs)
+	ListEntityConfigs(ctx context.Context, request ListEntityConfigsRequestObject) (ListEntityConfigsResponseObject, error)
+	// Add a entity config
+	// (POST /entity-configs)
+	CreateEntityConfig(ctx context.Context, request CreateEntityConfigRequestObject) (CreateEntityConfigResponseObject, error)
+	// Delete a entity config (soft delete; its code can be reused)
+	// (DELETE /entity-configs/{configId})
+	DeleteEntityConfig(ctx context.Context, request DeleteEntityConfigRequestObject) (DeleteEntityConfigResponseObject, error)
+	// Get a entity config
+	// (GET /entity-configs/{configId})
+	GetEntityConfig(ctx context.Context, request GetEntityConfigRequestObject) (GetEntityConfigResponseObject, error)
+	// Replace a entity config's fields
+	// (PUT /entity-configs/{configId})
+	UpdateEntityConfig(ctx context.Context, request UpdateEntityConfigRequestObject) (UpdateEntityConfigResponseObject, error)
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx context.Context, request ListGuardiansRequestObject) (ListGuardiansResponseObject, error)
@@ -31665,6 +32219,141 @@ func (sh *strictHandler) UpdateEnquiryDiscussion(ctx echo.Context, discussionId 
 		return err
 	} else if validResponse, ok := response.(UpdateEnquiryDiscussionResponseObject); ok {
 		return validResponse.VisitUpdateEnquiryDiscussionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListEntityConfigs operation middleware
+func (sh *strictHandler) ListEntityConfigs(ctx echo.Context, params ListEntityConfigsParams) error {
+	var request ListEntityConfigsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListEntityConfigs(ctx.Request().Context(), request.(ListEntityConfigsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListEntityConfigs")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListEntityConfigsResponseObject); ok {
+		return validResponse.VisitListEntityConfigsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateEntityConfig operation middleware
+func (sh *strictHandler) CreateEntityConfig(ctx echo.Context) error {
+	var request CreateEntityConfigRequestObject
+
+	var body CreateEntityConfigJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateEntityConfig(ctx.Request().Context(), request.(CreateEntityConfigRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateEntityConfig")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateEntityConfigResponseObject); ok {
+		return validResponse.VisitCreateEntityConfigResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteEntityConfig operation middleware
+func (sh *strictHandler) DeleteEntityConfig(ctx echo.Context, configId openapi_types.UUID) error {
+	var request DeleteEntityConfigRequestObject
+
+	request.ConfigId = configId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteEntityConfig(ctx.Request().Context(), request.(DeleteEntityConfigRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteEntityConfig")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteEntityConfigResponseObject); ok {
+		return validResponse.VisitDeleteEntityConfigResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetEntityConfig operation middleware
+func (sh *strictHandler) GetEntityConfig(ctx echo.Context, configId openapi_types.UUID) error {
+	var request GetEntityConfigRequestObject
+
+	request.ConfigId = configId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetEntityConfig(ctx.Request().Context(), request.(GetEntityConfigRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetEntityConfig")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetEntityConfigResponseObject); ok {
+		return validResponse.VisitGetEntityConfigResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateEntityConfig operation middleware
+func (sh *strictHandler) UpdateEntityConfig(ctx echo.Context, configId openapi_types.UUID) error {
+	var request UpdateEntityConfigRequestObject
+
+	request.ConfigId = configId
+
+	var body UpdateEntityConfigJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateEntityConfig(ctx.Request().Context(), request.(UpdateEntityConfigRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateEntityConfig")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateEntityConfigResponseObject); ok {
+		return validResponse.VisitUpdateEntityConfigResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
