@@ -46,6 +46,7 @@ type Handler struct {
 	schoolDivisions     SchoolDivisionService
 	attendanceRegisters AttendanceRegisterService
 	attendanceStatuses  AttendanceStatusService
+	captureAttendance   CaptureAttendanceService
 	campuses            CampusService
 	holidays            HolidayService
 	calendarEvents      CalendarEventService

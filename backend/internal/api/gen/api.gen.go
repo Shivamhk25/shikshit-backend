@@ -186,6 +186,16 @@ const (
 	CampusInputStatusInactive CampusInputStatus = "inactive"
 )
 
+// Defines values for CaptureStatusCategory.
+const (
+	CaptureStatusCategoryAbsent  CaptureStatusCategory = "absent"
+	CaptureStatusCategoryExcused CaptureStatusCategory = "excused"
+	CaptureStatusCategoryHalfDay CaptureStatusCategory = "half_day"
+	CaptureStatusCategoryHoliday CaptureStatusCategory = "holiday"
+	CaptureStatusCategoryLate    CaptureStatusCategory = "late"
+	CaptureStatusCategoryPresent CaptureStatusCategory = "present"
+)
+
 // Defines values for ControlTowerDomainState.
 const (
 	ControlTowerDomainStateOpen   ControlTowerDomainState = "open"
@@ -2188,6 +2198,86 @@ type CampusPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// CaptureAttendance defines model for CaptureAttendance.
+type CaptureAttendance struct {
+	Class    CaptureNamed       `json:"class"`
+	Date     openapi_types.Date `json:"date"`
+	Register *CaptureRegister   `json:"register"`
+	Section  CaptureNamed       `json:"section"`
+
+	// Statuses The active statuses, in display order.
+	Statuses []CaptureStatus  `json:"statuses"`
+	Students []CaptureStudent `json:"students"`
+	Year     CaptureNamed     `json:"year"`
+}
+
+// CaptureAttendanceResult defines model for CaptureAttendanceResult.
+type CaptureAttendanceResult struct {
+	Created      int                `json:"created"`
+	RegisterCode string             `json:"registerCode"`
+	RegisterId   openapi_types.UUID `json:"registerId"`
+	Unchanged    int                `json:"unchanged"`
+	Updated      int                `json:"updated"`
+}
+
+// CaptureAttendanceRow defines model for CaptureAttendanceRow.
+type CaptureAttendanceRow struct {
+	EarlyCheckout *bool              `json:"earlyCheckout,omitempty"`
+	Note          *string            `json:"note"`
+	StatusId      openapi_types.UUID `json:"statusId"`
+	StudentId     openapi_types.UUID `json:"studentId"`
+}
+
+// CaptureAttendanceSave defines model for CaptureAttendanceSave.
+type CaptureAttendanceSave struct {
+	ClassId   openapi_types.UUID     `json:"classId"`
+	Date      openapi_types.Date     `json:"date"`
+	Rows      []CaptureAttendanceRow `json:"rows"`
+	SectionId openapi_types.UUID     `json:"sectionId"`
+	YearId    openapi_types.UUID     `json:"yearId"`
+}
+
+// CaptureNamed defines model for CaptureNamed.
+type CaptureNamed struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+}
+
+// CaptureRegister defines model for CaptureRegister.
+type CaptureRegister struct {
+	Code string             `json:"code"`
+	Id   openapi_types.UUID `json:"id"`
+}
+
+// CaptureStatus defines model for CaptureStatus.
+type CaptureStatus struct {
+	Category  CaptureStatusCategory `json:"category"`
+	Code      string                `json:"code"`
+	Color     string                `json:"color"`
+	Id        openapi_types.UUID    `json:"id"`
+	IsDefault bool                  `json:"isDefault"`
+	Name      string                `json:"name"`
+}
+
+// CaptureStatusCategory defines model for CaptureStatus.Category.
+type CaptureStatusCategory string
+
+// CaptureStudent defines model for CaptureStudent.
+type CaptureStudent struct {
+	EarlyCheckout bool `json:"earlyCheckout"`
+
+	// Marked False when this is only the default, not yet saved.
+	Marked           bool    `json:"marked"`
+	Name             string  `json:"name"`
+	Note             *string `json:"note"`
+	RegistrationCode string  `json:"registrationCode"`
+	RollNumber       *string `json:"rollNumber"`
+
+	// StatusId The saved mark, or the default status when not marked; null when there is neither.
+	StatusId  *openapi_types.UUID `json:"statusId"`
+	StudentId openapi_types.UUID  `json:"studentId"`
 }
 
 // CatalogPermission defines model for CatalogPermission.
@@ -5601,6 +5691,14 @@ type ListCampusesParams struct {
 // ListCampusesParamsStatus defines parameters for ListCampuses.
 type ListCampusesParamsStatus string
 
+// GetCaptureAttendanceParams defines parameters for GetCaptureAttendance.
+type GetCaptureAttendanceParams struct {
+	YearId    openapi_types.UUID `form:"yearId" json:"yearId"`
+	ClassId   openapi_types.UUID `form:"classId" json:"classId"`
+	SectionId openapi_types.UUID `form:"sectionId" json:"sectionId"`
+	Date      openapi_types.Date `form:"date" json:"date"`
+}
+
 // ListClassSectionMappingsParams defines parameters for ListClassSectionMappings.
 type ListClassSectionMappingsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -6318,6 +6416,9 @@ type CreateCampusJSONRequestBody = CampusInput
 // UpdateCampusJSONRequestBody defines body for UpdateCampus for application/json ContentType.
 type UpdateCampusJSONRequestBody = CampusInput
 
+// SaveCaptureAttendanceJSONRequestBody defines body for SaveCaptureAttendance for application/json ContentType.
+type SaveCaptureAttendanceJSONRequestBody = CaptureAttendanceSave
+
 // CreateClassSectionMappingJSONRequestBody defines body for CreateClassSectionMapping for application/json ContentType.
 type CreateClassSectionMappingJSONRequestBody = ClassSectionMappingInput
 
@@ -6764,6 +6865,12 @@ type ServerInterface interface {
 	// Replace a campus's fields
 	// (PUT /campuses/{campusId})
 	UpdateCampus(ctx echo.Context, campusId openapi_types.UUID) error
+	// The students of a class section on one day with their marks
+	// (GET /capture-attendance)
+	GetCaptureAttendance(ctx echo.Context, params GetCaptureAttendanceParams) error
+	// Save the marks of a class section for one day in one go
+	// (PUT /capture-attendance)
+	SaveCaptureAttendance(ctx echo.Context) error
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx echo.Context, params ListClassSectionMappingsParams) error
@@ -8781,6 +8888,58 @@ func (w *ServerInterfaceWrapper) UpdateCampus(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateCampus(ctx, campusId)
+	return err
+}
+
+// GetCaptureAttendance converts echo context to params.
+func (w *ServerInterfaceWrapper) GetCaptureAttendance(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetCaptureAttendanceParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Required query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Required query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Required query parameter "date" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "date", ctx.QueryParams(), &params.Date)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter date: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetCaptureAttendance(ctx, params)
+	return err
+}
+
+// SaveCaptureAttendance converts echo context to params.
+func (w *ServerInterfaceWrapper) SaveCaptureAttendance(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SaveCaptureAttendance(ctx)
 	return err
 }
 
@@ -13915,6 +14074,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/campuses/:campusId", wrapper.DeleteCampus)
 	router.GET(baseURL+"/campuses/:campusId", wrapper.GetCampus)
 	router.PUT(baseURL+"/campuses/:campusId", wrapper.UpdateCampus)
+	router.GET(baseURL+"/capture-attendance", wrapper.GetCaptureAttendance)
+	router.PUT(baseURL+"/capture-attendance", wrapper.SaveCaptureAttendance)
 	router.GET(baseURL+"/class-section-mappings", wrapper.ListClassSectionMappings)
 	router.POST(baseURL+"/class-section-mappings", wrapper.CreateClassSectionMapping)
 	router.DELETE(baseURL+"/class-section-mappings/:mappingId", wrapper.DeleteClassSectionMapping)
@@ -17111,6 +17272,128 @@ type UpdateCampus404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateCampus404ApplicationProblemPlusJSONResponse) VisitUpdateCampusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendanceRequestObject struct {
+	Params GetCaptureAttendanceParams
+}
+
+type GetCaptureAttendanceResponseObject interface {
+	VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error
+}
+
+type GetCaptureAttendance200JSONResponse CaptureAttendance
+
+func (response GetCaptureAttendance200JSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance400ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance401ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance403ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance404ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendanceRequestObject struct {
+	Body *SaveCaptureAttendanceJSONRequestBody
+}
+
+type SaveCaptureAttendanceResponseObject interface {
+	VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error
+}
+
+type SaveCaptureAttendance200JSONResponse CaptureAttendanceResult
+
+func (response SaveCaptureAttendance200JSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance400ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance401ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance403ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance404ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -30075,6 +30358,12 @@ type StrictServerInterface interface {
 	// Replace a campus's fields
 	// (PUT /campuses/{campusId})
 	UpdateCampus(ctx context.Context, request UpdateCampusRequestObject) (UpdateCampusResponseObject, error)
+	// The students of a class section on one day with their marks
+	// (GET /capture-attendance)
+	GetCaptureAttendance(ctx context.Context, request GetCaptureAttendanceRequestObject) (GetCaptureAttendanceResponseObject, error)
+	// Save the marks of a class section for one day in one go
+	// (PUT /capture-attendance)
+	SaveCaptureAttendance(ctx context.Context, request SaveCaptureAttendanceRequestObject) (SaveCaptureAttendanceResponseObject, error)
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx context.Context, request ListClassSectionMappingsRequestObject) (ListClassSectionMappingsResponseObject, error)
@@ -32282,6 +32571,60 @@ func (sh *strictHandler) UpdateCampus(ctx echo.Context, campusId openapi_types.U
 		return err
 	} else if validResponse, ok := response.(UpdateCampusResponseObject); ok {
 		return validResponse.VisitUpdateCampusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetCaptureAttendance operation middleware
+func (sh *strictHandler) GetCaptureAttendance(ctx echo.Context, params GetCaptureAttendanceParams) error {
+	var request GetCaptureAttendanceRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCaptureAttendance(ctx.Request().Context(), request.(GetCaptureAttendanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCaptureAttendance")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetCaptureAttendanceResponseObject); ok {
+		return validResponse.VisitGetCaptureAttendanceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SaveCaptureAttendance operation middleware
+func (sh *strictHandler) SaveCaptureAttendance(ctx echo.Context) error {
+	var request SaveCaptureAttendanceRequestObject
+
+	var body SaveCaptureAttendanceJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SaveCaptureAttendance(ctx.Request().Context(), request.(SaveCaptureAttendanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveCaptureAttendance")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SaveCaptureAttendanceResponseObject); ok {
+		return validResponse.VisitSaveCaptureAttendanceResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

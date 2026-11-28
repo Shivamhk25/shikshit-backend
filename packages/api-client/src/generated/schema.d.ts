@@ -463,6 +463,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/capture-attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The students of a class section on one day with their marks
+         * @description Needs `att.capture_attendance.view`. Every student enrolled in the class section for the year is listed, ordered by
+         *     roll number. `statusId` is the saved mark, or the default status when `marked` is false. `register` is null until
+         *     the first save of that day. Not paged: a class section is at most a few hundred students. 404 when the class
+         *     section does not exist that year or is not one of the caller's; 400 `date` when it is outside the academic year.
+         *     The read is audited (the marks of children).
+         */
+        get: operations["getCaptureAttendance"];
+        /**
+         * Save the marks of a class section for one day in one go
+         * @description Needs `att.capture_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+         *     wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+         *     `duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
+         *     A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+         *     At most 200 rows.
+         */
+        put: operations["saveCaptureAttendance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-registers": {
         parameters: {
             query?: never;
@@ -4558,6 +4590,81 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        CaptureNamed: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        CaptureRegister: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+        } | null;
+        CaptureStatus: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** @enum {string} */
+            category: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
+            color: string;
+            isDefault: boolean;
+        };
+        CaptureStudent: {
+            /** Format: uuid */
+            studentId: string;
+            name: string;
+            registrationCode: string;
+            rollNumber: string | null;
+            /**
+             * Format: uuid
+             * @description The saved mark, or the default status when not marked; null when there is neither.
+             */
+            statusId: string | null;
+            /** @description False when this is only the default, not yet saved. */
+            marked: boolean;
+            earlyCheckout: boolean;
+            note: string | null;
+        };
+        CaptureAttendance: {
+            year: components["schemas"]["CaptureNamed"];
+            class: components["schemas"]["CaptureNamed"];
+            section: components["schemas"]["CaptureNamed"];
+            /** Format: date */
+            date: string;
+            register: components["schemas"]["CaptureRegister"];
+            /** @description The active statuses, in display order. */
+            statuses: components["schemas"]["CaptureStatus"][];
+            students: components["schemas"]["CaptureStudent"][];
+        };
+        CaptureAttendanceRow: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: uuid */
+            statusId: string;
+            /** @default false */
+            earlyCheckout: boolean;
+            note?: string | null;
+        };
+        CaptureAttendanceSave: {
+            /** Format: uuid */
+            yearId: string;
+            /** Format: uuid */
+            classId: string;
+            /** Format: uuid */
+            sectionId: string;
+            /** Format: date */
+            date: string;
+            rows: components["schemas"]["CaptureAttendanceRow"][];
+        };
+        CaptureAttendanceResult: {
+            /** Format: uuid */
+            registerId: string;
+            registerCode: string;
+            created: number;
+            updated: number;
+            unchanged: number;
         };
         AttendanceRegister: {
             /** Format: uuid */
@@ -8800,6 +8907,63 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getCaptureAttendance: {
+        parameters: {
+            query: {
+                yearId: string;
+                classId: string;
+                sectionId: string;
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The roster. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureAttendance"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    saveCaptureAttendance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaptureAttendanceSave"];
+            };
+        };
+        responses: {
+            /** @description What was done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptureAttendanceResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listAttendanceRegisters: {

@@ -317,6 +317,8 @@ var scopedResources = map[string]*scopePolicy{
 	// students of their class sections. Unlike students, writes are allowed under a class-section scope too; every write
 	// in these services checks the student is in the caller's sections (electives.InScope, stuscope) and answers as if
 	// the student did not exist otherwise.
+	// capture attendance: a teacher marks the class sections they are assigned to; the service answers 404 for any other
+	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only

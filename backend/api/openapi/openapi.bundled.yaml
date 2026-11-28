@@ -1318,6 +1318,96 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /capture-attendance:
+    get:
+      operationId: getCaptureAttendance
+      summary: The students of a class section on one day with their marks
+      description: |
+        Needs `att.capture_attendance.view`. Every student enrolled in the class section for the year is listed, ordered by
+        roll number. `statusId` is the saved mark, or the default status when `marked` is false. `register` is null until
+        the first save of that day. Not paged: a class section is at most a few hundred students. 404 when the class
+        section does not exist that year or is not one of the caller's; 400 `date` when it is outside the academic year.
+        The read is audited (the marks of children).
+      tags:
+        - att
+      x-permission: att.capture_attendance.view
+      x-module: att
+      x-parity: Both
+      parameters:
+        - name: yearId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The roster.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureAttendance'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: saveCaptureAttendance
+      summary: Save the marks of a class section for one day in one go
+      description: |
+        Needs `att.capture_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+        wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+        `duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
+        A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+        At most 200 rows.
+      tags:
+        - att
+      x-permission: att.capture_attendance.create
+      x-module: att
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptureAttendanceSave'
+      responses:
+        '200':
+          description: What was done.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureAttendanceResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /attendance-registers:
     get:
       operationId: listAttendanceRegisters
@@ -10853,6 +10943,191 @@ components:
             - active
             - inactive
           default: active
+    CaptureNamed:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    CaptureRegister:
+      type: object
+      nullable: true
+      required:
+        - id
+        - code
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+    CaptureStatus:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - category
+        - color
+        - isDefault
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+          enum:
+            - present
+            - absent
+            - late
+            - excused
+            - half_day
+            - holiday
+        color:
+          type: string
+        isDefault:
+          type: boolean
+    CaptureStudent:
+      type: object
+      required:
+        - studentId
+        - name
+        - registrationCode
+        - rollNumber
+        - statusId
+        - marked
+        - earlyCheckout
+        - note
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        registrationCode:
+          type: string
+        rollNumber:
+          type: string
+          nullable: true
+        statusId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The saved mark, or the default status when not marked; null when there is neither.
+        marked:
+          type: boolean
+          description: False when this is only the default, not yet saved.
+        earlyCheckout:
+          type: boolean
+        note:
+          type: string
+          nullable: true
+    CaptureAttendance:
+      type: object
+      required:
+        - year
+        - class
+        - section
+        - date
+        - register
+        - statuses
+        - students
+      properties:
+        year:
+          $ref: '#/components/schemas/CaptureNamed'
+        class:
+          $ref: '#/components/schemas/CaptureNamed'
+        section:
+          $ref: '#/components/schemas/CaptureNamed'
+        date:
+          type: string
+          format: date
+        register:
+          $ref: '#/components/schemas/CaptureRegister'
+        statuses:
+          type: array
+          description: The active statuses, in display order.
+          items:
+            $ref: '#/components/schemas/CaptureStatus'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaptureStudent'
+    CaptureAttendanceRow:
+      type: object
+      required:
+        - studentId
+        - statusId
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        statusId:
+          type: string
+          format: uuid
+        earlyCheckout:
+          type: boolean
+          default: false
+        note:
+          type: string
+          maxLength: 500
+          nullable: true
+    CaptureAttendanceSave:
+      type: object
+      required:
+        - yearId
+        - classId
+        - sectionId
+        - date
+        - rows
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        classId:
+          type: string
+          format: uuid
+        sectionId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/CaptureAttendanceRow'
+    CaptureAttendanceResult:
+      type: object
+      required:
+        - registerId
+        - registerCode
+        - created
+        - updated
+        - unchanged
+      properties:
+        registerId:
+          type: string
+          format: uuid
+        registerCode:
+          type: string
+        created:
+          type: integer
+        updated:
+          type: integer
+        unchanged:
+          type: integer
     AttendanceRegister:
       type: object
       required:

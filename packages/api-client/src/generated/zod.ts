@@ -1750,6 +1750,98 @@ export const DeleteSubjectResponse = zod.void()
 
 
 /**
+ * Needs `att.capture_attendance.view`. Every student enrolled in the class section for the year is listed, ordered by
+ * roll number. `statusId` is the saved mark, or the default status when `marked` is false. `register` is null until
+ * the first save of that day. Not paged: a class section is at most a few hundred students. 404 when the class
+ * section does not exist that year or is not one of the caller's; 400 `date` when it is outside the academic year.
+ * The read is audited (the marks of children).
+ * @summary The students of a class section on one day with their marks
+ */
+export const GetCaptureAttendanceQueryParams = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid(),
+  "date": zod.string().date()
+})
+
+export const GetCaptureAttendanceResponse = zod.object({
+  "year": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string()
+}),
+  "class": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string()
+}),
+  "section": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string()
+}),
+  "date": zod.string().date(),
+  "register": zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string()
+}).nullable(),
+  "statuses": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']),
+  "color": zod.string(),
+  "isDefault": zod.boolean()
+})).describe('The active statuses, in display order.'),
+  "students": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string(),
+  "registrationCode": zod.string(),
+  "rollNumber": zod.string().nullable(),
+  "statusId": zod.string().uuid().nullable().describe('The saved mark, or the default status when not marked; null when there is neither.'),
+  "marked": zod.boolean().describe('False when this is only the default, not yet saved.'),
+  "earlyCheckout": zod.boolean(),
+  "note": zod.string().nullable()
+}))
+})
+
+
+/**
+ * Needs `att.capture_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+ * wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+ * `duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
+ * A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+ * At most 200 rows.
+ * @summary Save the marks of a class section for one day in one go
+ */
+export const saveCaptureAttendanceBodyRowsItemEarlyCheckoutDefault = false;
+export const saveCaptureAttendanceBodyRowsItemNoteMax = 500;
+
+export const saveCaptureAttendanceBodyRowsMin = 1;
+export const saveCaptureAttendanceBodyRowsMax = 200;
+
+
+
+export const SaveCaptureAttendanceBody = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid(),
+  "date": zod.string().date(),
+  "rows": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "statusId": zod.string().uuid(),
+  "earlyCheckout": zod.boolean().default(saveCaptureAttendanceBodyRowsItemEarlyCheckoutDefault),
+  "note": zod.string().max(saveCaptureAttendanceBodyRowsItemNoteMax).nullish()
+})).min(saveCaptureAttendanceBodyRowsMin).max(saveCaptureAttendanceBodyRowsMax)
+})
+
+export const SaveCaptureAttendanceResponse = zod.object({
+  "registerId": zod.string().uuid(),
+  "registerCode": zod.string(),
+  "created": zod.number().int(),
+  "updated": zod.number().int(),
+  "unchanged": zod.number().int()
+})
+
+
+/**
  * @summary List attendance registers
  */
 export const listAttendanceRegistersQueryPageDefault = 1;
