@@ -485,9 +485,36 @@ export interface paths {
          *     wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
          *     `duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
          *     A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+         *     409 `locked` when the day is past its cut-off and the caller is not a school-wide holder of
+         *     `att.capture_attendance.edit`.
          *     At most 200 rows.
          */
         put: operations["saveCaptureAttendance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * When a day of attendance locks
+         * @description Needs `att.capture_attendance.view`. Returns the default (23:59, 0 days) when never set.
+         */
+        get: operations["getAttendanceSettings"];
+        /**
+         * Change when a day of attendance locks
+         * @description Needs `att.capture_attendance.edit` with a school-wide grant; a grant limited to class sections gets 403
+         *     `school_wide_only`. A day locks at `cutoffTime` (India time) `lockAfterDays` days after it. Audited.
+         */
+        put: operations["saveAttendanceSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4628,6 +4655,15 @@ export interface components {
             note: string | null;
         };
         CaptureAttendance: {
+            /** @description The day is past its cut-off. */
+            locked: boolean;
+            /**
+             * Format: date-time
+             * @description When the day locks, or locked.
+             */
+            locksAt: string;
+            /** @description Whether this caller may save this day now. */
+            editable: boolean;
             year: components["schemas"]["CaptureNamed"];
             class: components["schemas"]["CaptureNamed"];
             section: components["schemas"]["CaptureNamed"];
@@ -4665,6 +4701,20 @@ export interface components {
             created: number;
             updated: number;
             unchanged: number;
+        };
+        AttendanceSettings: {
+            /**
+             * @description HH:MM, India time.
+             * @example 23:59
+             */
+            cutoffTime: string;
+            lockAfterDays: number;
+            /** Format: date-time */
+            updatedAt: string | null;
+        };
+        AttendanceSettingsInput: {
+            cutoffTime: string;
+            lockAfterDays: number;
         };
         AttendanceRegister: {
             /** Format: uuid */
@@ -8964,6 +9014,56 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getAttendanceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSettings"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    saveAttendanceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description The saved settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listAttendanceRegisters: {

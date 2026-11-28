@@ -53,6 +53,10 @@ type Sheet struct {
 	Register             *Register
 	Statuses             []Status
 	Students             []Student
+	// Locked says the day can no longer be changed by most people; LocksAt is when it locks (or locked).
+	Locked   bool
+	LocksAt  time.Time
+	Editable bool // whether this caller may save this day now
 }
 
 // Row is one student's mark in a save.
@@ -66,6 +70,7 @@ type Row struct {
 type SaveInput struct {
 	YearID, ClassID, SectionID, Date string
 	Rows                             []Row
+	Rights                           Rights
 }
 
 // Result says what a save did.
@@ -141,7 +146,7 @@ func statuses(ctx context.Context, tx pgx.Tx) ([]Status, error) {
 }
 
 // Get returns the roster. The read is audited (the marks of children), with the class section and the day.
-func (s Service) Get(ctx context.Context, a audit.Actor, yearID, classID, sectionID, date string) (Sheet, error) {
+func (s Service) Get(ctx context.Context, a audit.Actor, yearID, classID, sectionID, date string, r Rights) (Sheet, error) {
 	date, err := parseDate(date)
 	if err != nil {
 		return Sheet{}, err
@@ -156,6 +161,10 @@ func (s Service) Get(ctx context.Context, a audit.Actor, yearID, classID, sectio
 		if out.Statuses, err = statuses(ctx, tx); err != nil {
 			return err
 		}
+		if out.Locked, out.LocksAt, err = lockOf(ctx, tx, date); err != nil {
+			return err
+		}
+		out.Editable = r.Create && (!out.Locked || mayChangeLocked(ctx, r))
 		var def *string
 		for _, st := range out.Statuses {
 			if st.IsDefault {
@@ -235,6 +244,13 @@ func (s Service) Save(ctx context.Context, a audit.Actor, in SaveInput) (Result,
 	err = tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
 		if _, _, _, err := section(ctx, tx, in); err != nil {
 			return err
+		}
+		locked, _, err := lockOf(ctx, tx, in.Date)
+		if err != nil {
+			return err
+		}
+		if locked && !mayChangeLocked(ctx, in.Rights) {
+			return ErrLocked
 		}
 		ids, stat, early, notes := make([]string, len(in.Rows)), make([]string, len(in.Rows)), make([]bool, len(in.Rows)), make([]*string, len(in.Rows))
 		for i, r := range in.Rows {

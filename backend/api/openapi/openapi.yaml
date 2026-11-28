@@ -71,6 +71,8 @@ paths:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects~1{subjectId}'
   /capture-attendance:
     $ref: './modules/att-capture.yaml#/paths/~1capture-attendance'
+  /attendance-settings:
+    $ref: './modules/att-capture.yaml#/paths/~1attendance-settings'
   /attendance-registers:
     $ref: './modules/att-attendanceregisters.yaml#/paths/~1attendance-registers'
   /attendance-registers/{registerId}:

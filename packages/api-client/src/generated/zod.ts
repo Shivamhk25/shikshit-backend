@@ -1765,6 +1765,9 @@ export const GetCaptureAttendanceQueryParams = zod.object({
 })
 
 export const GetCaptureAttendanceResponse = zod.object({
+  "locked": zod.boolean().describe('The day is past its cut-off.'),
+  "locksAt": zod.string().datetime({"offset":true}).describe('When the day locks, or locked.'),
+  "editable": zod.boolean().describe('Whether this caller may save this day now.'),
   "year": zod.object({
   "id": zod.string().uuid(),
   "name": zod.string()
@@ -1808,6 +1811,8 @@ export const GetCaptureAttendanceResponse = zod.object({
  * wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
  * `duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
  * A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+ * 409 `locked` when the day is past its cut-off and the caller is not a school-wide holder of
+ * `att.capture_attendance.edit`.
  * At most 200 rows.
  * @summary Save the marks of a class section for one day in one go
  */
@@ -1838,6 +1843,50 @@ export const SaveCaptureAttendanceResponse = zod.object({
   "created": zod.number().int(),
   "updated": zod.number().int(),
   "unchanged": zod.number().int()
+})
+
+
+/**
+ * Needs `att.capture_attendance.view`. Returns the default (23:59, 0 days) when never set.
+ * @summary When a day of attendance locks
+ */
+export const getAttendanceSettingsResponseLockAfterDaysMin = 0;
+export const getAttendanceSettingsResponseLockAfterDaysMax = 60;
+
+
+
+export const GetAttendanceSettingsResponse = zod.object({
+  "cutoffTime": zod.string().describe('HH:MM, India time.'),
+  "lockAfterDays": zod.number().int().min(getAttendanceSettingsResponseLockAfterDaysMin).max(getAttendanceSettingsResponseLockAfterDaysMax),
+  "updatedAt": zod.string().datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * Needs `att.capture_attendance.edit` with a school-wide grant; a grant limited to class sections gets 403
+ * `school_wide_only`. A day locks at `cutoffTime` (India time) `lockAfterDays` days after it. Audited.
+ * @summary Change when a day of attendance locks
+ */
+export const saveAttendanceSettingsBodyCutoffTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const saveAttendanceSettingsBodyLockAfterDaysMin = 0;
+export const saveAttendanceSettingsBodyLockAfterDaysMax = 60;
+
+
+
+export const SaveAttendanceSettingsBody = zod.object({
+  "cutoffTime": zod.string().regex(saveAttendanceSettingsBodyCutoffTimeRegExp),
+  "lockAfterDays": zod.number().int().min(saveAttendanceSettingsBodyLockAfterDaysMin).max(saveAttendanceSettingsBodyLockAfterDaysMax)
+})
+
+export const saveAttendanceSettingsResponseLockAfterDaysMin = 0;
+export const saveAttendanceSettingsResponseLockAfterDaysMax = 60;
+
+
+
+export const SaveAttendanceSettingsResponse = zod.object({
+  "cutoffTime": zod.string().describe('HH:MM, India time.'),
+  "lockAfterDays": zod.number().int().min(saveAttendanceSettingsResponseLockAfterDaysMin).max(saveAttendanceSettingsResponseLockAfterDaysMax),
+  "updatedAt": zod.string().datetime({"offset":true}).nullable()
 })
 
 

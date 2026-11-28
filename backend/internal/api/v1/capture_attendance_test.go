@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
 )
@@ -47,7 +48,11 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 		}
 		return decode[idBody](t, rec).ID
 	}
-	year := mk("/academic-years", `{"code":"Y1","name":"2026-27","startDate":"2026-04-01","endDate":"2027-03-31"}`)
+	// dates are relative to today in India: a day before today is locked under the default cut-off (23:59 the same day)
+	ist, _ := time.LoadLocation("Asia/Kolkata")
+	today := time.Now().In(ist)
+	d := func(n int) string { return today.AddDate(0, 0, n).Format("2006-01-02") }
+	year := mk("/academic-years", fmt.Sprintf(`{"code":"Y1","name":"This year","startDate":%q,"endDate":%q}`, d(-300), d(60)))
 	class := mk("/classes", `{"code":"V","name":"Class 5","displayOrder":5}`)
 	secA := mk("/sections", `{"code":"A","name":"Section A"}`)
 	secB := mk("/sections", `{"code":"B","name":"Section B"}`)
@@ -75,17 +80,17 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 	row := func(student, status string, extra string) string {
 		return fmt.Sprintf(`{"studentId":%q,"statusId":%q%s}`, student, status, extra)
 	}
-	good := save(secA, "2026-07-01", row(asha, present, ""), row(ravi, absent, `,"note":"Fever"`))
+	good := save(secA, d(-10), row(asha, present, ""), row(ravi, absent, `,"note":"Fever"`))
 
 	for name, tok := range map[string]string{"accountant": accountant, "nobody": nobody} {
-		if r := s.call("GET", q(secA, "2026-07-01"), tok, ""); r.Code != http.StatusForbidden {
+		if r := s.call("GET", q(secA, d(-10)), tok, ""); r.Code != http.StatusForbidden {
 			t.Errorf("%s GET = %d, want 403", name, r.Code)
 		}
 		if r := s.call("PUT", "/capture-attendance", tok, good); r.Code != http.StatusForbidden {
 			t.Errorf("%s PUT = %d, want 403", name, r.Code)
 		}
 	}
-	if r := s.call("GET", q(secA, "2026-07-01"), "", ""); r.Code != http.StatusUnauthorized {
+	if r := s.call("GET", q(secA, d(-10)), "", ""); r.Code != http.StatusUnauthorized {
 		t.Errorf("anonymous = %d", r.Code)
 	}
 	if r := s.call("PUT", "/capture-attendance", viewer, good); r.Code != http.StatusForbidden {
@@ -101,7 +106,7 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 			Note                      *string
 		}
 	}
-	r := s.call("GET", q(secA, "2026-07-01"), viewer, "")
+	r := s.call("GET", q(secA, d(-10)), viewer, "")
 	if r.Code != http.StatusOK {
 		t.Fatalf("viewer GET = %d %s", r.Code, r.Body)
 	}
@@ -133,7 +138,7 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 	if res.RegisterCode != "ATR-000001" || res.Created != 0 || res.Updated != 0 || res.Unchanged != 2 {
 		t.Errorf("same save again = %+v", res)
 	}
-	after := decode[sheet](t, s.call("GET", q(secA, "2026-07-01"), boss, ""))
+	after := decode[sheet](t, s.call("GET", q(secA, d(-10)), boss, ""))
 	if after.Register == nil || after.Register.Code != "ATR-000001" {
 		t.Fatalf("after = %+v", after)
 	}
@@ -146,17 +151,17 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 	res = decode[struct {
 		RegisterCode                string
 		Created, Updated, Unchanged int
-	}](t, s.call("PUT", "/capture-attendance", boss, save(secA, "2026-07-01", row(asha, absent, `,"earlyCheckout":true`), row(ravi, absent, `,"note":"Fever"`))))
+	}](t, s.call("PUT", "/capture-attendance", boss, save(secA, d(-10), row(asha, absent, `,"earlyCheckout":true`), row(ravi, absent, `,"note":"Fever"`))))
 	if res.Updated != 1 || res.Unchanged != 1 || res.Created != 0 {
 		t.Errorf("one change = %+v", res)
 	}
 
 	for name, b := range map[string]string{
-		"student of another section": save(secA, "2026-07-02", row(asha, present, ""), row(other, present, "")),
-		"unknown status":             save(secA, "2026-07-02", row(asha, "00000000-0000-4000-8000-000000000000", "")),
-		"inactive status":            save(secA, "2026-07-02", row(asha, off, "")),
-		"same student twice":         save(secA, "2026-07-02", row(asha, present, ""), row(asha, absent, "")),
-		"date outside the year":      save(secA, "2025-07-02", row(asha, present, "")),
+		"student of another section": save(secA, d(-9), row(asha, present, ""), row(other, present, "")),
+		"unknown status":             save(secA, d(-9), row(asha, "00000000-0000-4000-8000-000000000000", "")),
+		"inactive status":            save(secA, d(-9), row(asha, off, "")),
+		"same student twice":         save(secA, d(-9), row(asha, present, ""), row(asha, absent, "")),
+		"date outside the year":      save(secA, d(-400), row(asha, present, "")),
 		"bad date":                   save(secA, "02/07/2026", row(asha, present, "")),
 	} {
 		if r := s.call("PUT", "/capture-attendance", boss, b); r.Code != http.StatusBadRequest {
@@ -169,7 +174,7 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 	if n != 0 {
 		t.Errorf("registers for the refused day = %d, want 0", n)
 	}
-	if r := s.call("GET", q(secA, "2025-07-02"), boss, ""); r.Code != http.StatusBadRequest {
+	if r := s.call("GET", q(secA, d(-400)), boss, ""); r.Code != http.StatusBadRequest {
 		t.Errorf("roster outside the year = %d", r.Code)
 	}
 
@@ -178,7 +183,7 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 	if err := s.adm.QueryRow(bg, `INSERT INTO roles (tenant_id, code, name) VALUES ($1, 'cteach', 'cteach') RETURNING id::text`, s.tenantID).Scan(&rid); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []string{"att.capture_attendance.view", "att.capture_attendance.create"} {
+	for _, p := range []string{"att.capture_attendance.view", "att.capture_attendance.create", "att.capture_attendance.edit"} {
 		if _, err := s.adm.Exec(bg, `INSERT INTO role_permissions (tenant_id, role_id, permission_code, scope) VALUES ($1, $2, $3, 'class_section')`, s.tenantID, rid, p); err != nil {
 			t.Fatal(err)
 		}
@@ -193,19 +198,61 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 	if r := s.call("POST", "/scope-assignments", boss, fmt.Sprintf(`{"userId":%q,"scopeType":"class_section","scopeRef":%q}`, uid, mapA)); r.Code != http.StatusCreated {
 		t.Fatalf("assign = %d %s", r.Code, r.Body)
 	}
-	if r := s.call("GET", q(secA, "2026-07-01"), teacher, ""); r.Code != http.StatusOK {
+	if r := s.call("GET", q(secA, d(-10)), teacher, ""); r.Code != http.StatusOK {
 		t.Errorf("teacher own section = %d %s", r.Code, r.Body)
 	}
-	if r := s.call("GET", q(secB, "2026-07-01"), teacher, ""); r.Code != http.StatusNotFound {
+	if r := s.call("GET", q(secB, d(-10)), teacher, ""); r.Code != http.StatusNotFound {
 		t.Errorf("teacher other section GET = %d, want 404", r.Code)
 	}
-	if r := s.call("PUT", "/capture-attendance", teacher, save(secB, "2026-07-01", row(other, present, ""))); r.Code != http.StatusNotFound {
+	if r := s.call("PUT", "/capture-attendance", teacher, save(secB, d(-10), row(other, present, ""))); r.Code != http.StatusNotFound {
 		t.Errorf("teacher other section PUT = %d, want 404", r.Code)
 	}
-	if r := s.call("PUT", "/capture-attendance", teacher, save(secA, "2026-07-03", row(asha, present, ""))); r.Code != http.StatusOK {
+	if r := s.call("PUT", "/capture-attendance", teacher, save(secA, d(0), row(asha, present, ""))); r.Code != http.StatusOK {
 		t.Errorf("teacher own section PUT = %d %s", r.Code, r.Body)
 	}
+	// the lock: past days are locked; a teacher (class-section grant, even with edit) cannot change them, the Admin can
+	type lockView struct{ Locked, Editable bool }
+	if lv := decode[lockView](t, s.call("GET", q(secA, d(-10)), teacher, "")); !lv.Locked || lv.Editable {
+		t.Errorf("teacher past day = %+v, want locked and not editable", lv)
+	}
+	if lv := decode[lockView](t, s.call("GET", q(secA, d(0)), teacher, "")); lv.Locked || !lv.Editable {
+		t.Errorf("teacher today = %+v, want open and editable", lv)
+	}
+	if lv := decode[lockView](t, s.call("GET", q(secA, d(-10)), boss, "")); !lv.Locked || !lv.Editable {
+		t.Errorf("admin past day = %+v, want locked but editable", lv)
+	}
+	if lv := decode[lockView](t, s.call("GET", q(secA, d(0)), viewer, "")); lv.Editable {
+		t.Errorf("viewer = %+v, want not editable", lv)
+	}
+	past := save(secA, d(-5), row(asha, present, ""))
+	if r := s.call("PUT", "/capture-attendance", teacher, past); r.Code != http.StatusConflict || !strings.Contains(r.Body.String(), `"locked"`) {
+		t.Errorf("teacher locked day = %d %s, want 409 locked", r.Code, r.Body)
+	}
+
+	// the settings: anyone who captures can read them; only a school-wide editor changes them
+	if r := s.call("GET", "/attendance-settings", viewer, ""); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), `"cutoffTime":"23:59"`) || !strings.Contains(r.Body.String(), `"lockAfterDays":0`) {
+		t.Errorf("default settings = %d %s", r.Code, r.Body)
+	}
+	wide := `{"cutoffTime":"11:00","lockAfterDays":30}`
+	if r := s.call("PUT", "/attendance-settings", viewer, wide); r.Code != http.StatusForbidden {
+		t.Errorf("viewer settings = %d, want 403", r.Code)
+	}
+	if r := s.call("PUT", "/attendance-settings", teacher, wide); r.Code != http.StatusForbidden || !strings.Contains(r.Body.String(), "school_wide_only") {
+		t.Errorf("teacher settings = %d %s, want 403 school_wide_only", r.Code, r.Body)
+	}
+	for _, b := range []string{`{"cutoffTime":"25:00","lockAfterDays":0}`, `{"cutoffTime":"11:00","lockAfterDays":61}`} {
+		if r := s.call("PUT", "/attendance-settings", boss, b); r.Code != http.StatusBadRequest {
+			t.Errorf("bad settings %s = %d", b, r.Code)
+		}
+	}
+	if r := s.call("PUT", "/attendance-settings", boss, wide); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), `"cutoffTime":"11:00"`) {
+		t.Errorf("admin settings = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("PUT", "/capture-attendance", teacher, past); r.Code != http.StatusOK {
+		t.Errorf("teacher after 30 days' grace = %d %s", r.Code, r.Body)
+	}
 	var reads, saves int
+
 	_ = s.adm.QueryRow(bg, `SELECT count(*) FILTER (WHERE action = 'capture_attendance.view'), count(*) FILTER (WHERE action = 'capture_attendance.save') FROM audit_log`).Scan(&reads, &saves)
 	if reads < 3 || saves < 4 {
 		t.Errorf("audit: reads = %d (want at least 3), saves = %d (want at least 4)", reads, saves)
