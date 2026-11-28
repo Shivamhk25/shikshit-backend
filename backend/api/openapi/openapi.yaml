@@ -69,6 +69,10 @@ paths:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects'
   /subjects/{subjectId}:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects~1{subjectId}'
+  /attendance-registers:
+    $ref: './modules/att-attendanceregisters.yaml#/paths/~1attendance-registers'
+  /attendance-registers/{registerId}:
+    $ref: './modules/att-attendanceregisters.yaml#/paths/~1attendance-registers~1{registerId}'
   /school-divisions:
     $ref: './modules/aca-divisions.yaml#/paths/~1school-divisions'
   /school-divisions/{divisionId}:

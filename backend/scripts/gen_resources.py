@@ -546,6 +546,27 @@ RESOURCES += [
     ),
 ]
 
+RESOURCES += [
+    dict(
+        stem="attendanceregisters", nouns="attendance registers", module="att", name="AttendanceRegister", plural="AttendanceRegisters", path="/attendance-registers", idParam="registerId",
+        perm="att.attendance_registers", pkg="attendanceregisters", domain="Register", field="attendanceRegisters", noun="attendance register", in_use=False,
+        sort="code, attendanceDate, className, sectionName, createdAt",
+        filters=[dict(n="yearId", k="uuid"), dict(n="classId", k="uuid"), dict(n="sectionId", k="uuid"), dict(n="attendanceDate", k="string")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ATR-000045); never changes and is not reused."),
+            *YEAR,
+            dict(n="classId", k="uuid", req=True),
+            dict(n="classCode", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="sectionId", k="uuid", req=True),
+            dict(n="sectionCode", k="string", ro=True),
+            dict(n="sectionName", k="string", ro=True),
+            dict(n="attendanceDate", k="date", req=True, desc="A day inside the academic year. One register per class section per day."),
+        ],
+    ),
+]
+
+
 
 def lower_first(s):
     return s[0].lower() + s[1:]

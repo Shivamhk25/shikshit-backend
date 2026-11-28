@@ -1929,6 +1929,43 @@ type ApprovalStep struct {
 // ApprovalStepStatus defines model for ApprovalStep.Status.
 type ApprovalStepStatus string
 
+// AttendanceRegister defines model for AttendanceRegister.
+type AttendanceRegister struct {
+	// AttendanceDate A day inside the academic year. One register per class section per day.
+	AttendanceDate openapi_types.Date `json:"attendanceDate"`
+	ClassCode      string             `json:"classCode"`
+	ClassId        openapi_types.UUID `json:"classId"`
+	ClassName      string             `json:"className"`
+
+	// Code Given automatically, per institute (ATR-000045); never changes and is not reused.
+	Code        string             `json:"code"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	Id          openapi_types.UUID `json:"id"`
+	SectionCode string             `json:"sectionCode"`
+	SectionId   openapi_types.UUID `json:"sectionId"`
+	SectionName string             `json:"sectionName"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+	YearId      openapi_types.UUID `json:"yearId"`
+	YearName    string             `json:"yearName"`
+}
+
+// AttendanceRegisterInput Every field is replaced on update. Blank optional text is stored as null.
+type AttendanceRegisterInput struct {
+	// AttendanceDate A day inside the academic year. One register per class section per day.
+	AttendanceDate openapi_types.Date `json:"attendanceDate"`
+	ClassId        openapi_types.UUID `json:"classId"`
+	SectionId      openapi_types.UUID `json:"sectionId"`
+	YearId         openapi_types.UUID `json:"yearId"`
+}
+
+// AttendanceRegisterPage defines model for AttendanceRegisterPage.
+type AttendanceRegisterPage struct {
+	Items []AttendanceRegister `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // CalendarEvent defines model for CalendarEvent.
 type CalendarEvent struct {
 	CreatedAt        time.Time              `json:"createdAt"`
@@ -5344,6 +5381,20 @@ type CancelApprovalJSONBody struct {
 	Comment *string `json:"comment,omitempty"`
 }
 
+// ListAttendanceRegistersParams defines parameters for ListAttendanceRegisters.
+type ListAttendanceRegistersParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, attendanceDate, className, sectionName, createdAt`.
+	Sort           *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search             `form:"q,omitempty" json:"q,omitempty"`
+	YearId         *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+	ClassId        *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+	SectionId      *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
+	AttendanceDate *string             `form:"attendanceDate,omitempty" json:"attendanceDate,omitempty"`
+}
+
 // LoginParams defines parameters for Login.
 type LoginParams struct {
 	// XClient Calling client; stored on the session so users can see their devices. Defaults to web.
@@ -6094,6 +6145,12 @@ type CancelApprovalJSONRequestBody CancelApprovalJSONBody
 // RejectApprovalJSONRequestBody defines body for RejectApproval for application/json ContentType.
 type RejectApprovalJSONRequestBody = ApprovalDecision
 
+// CreateAttendanceRegisterJSONRequestBody defines body for CreateAttendanceRegister for application/json ContentType.
+type CreateAttendanceRegisterJSONRequestBody = AttendanceRegisterInput
+
+// UpdateAttendanceRegisterJSONRequestBody defines body for UpdateAttendanceRegister for application/json ContentType.
+type UpdateAttendanceRegisterJSONRequestBody = AttendanceRegisterInput
+
 // AcceptInviteJSONRequestBody defines body for AcceptInvite for application/json ContentType.
 type AcceptInviteJSONRequestBody = AcceptInviteInput
 
@@ -6492,6 +6549,21 @@ type ServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx echo.Context, id ApprovalId) error
+	// List attendance registers
+	// (GET /attendance-registers)
+	ListAttendanceRegisters(ctx echo.Context, params ListAttendanceRegistersParams) error
+	// Add a attendance register
+	// (POST /attendance-registers)
+	CreateAttendanceRegister(ctx echo.Context) error
+	// Delete a attendance register (soft delete; its code can be reused)
+	// (DELETE /attendance-registers/{registerId})
+	DeleteAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error
+	// Get a attendance register
+	// (GET /attendance-registers/{registerId})
+	GetAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error
+	// Replace a attendance register's fields
+	// (PUT /attendance-registers/{registerId})
+	UpdateAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error
 	// Accept an invite or password reset (public, no auth)
 	// (POST /auth/invite/accept)
 	AcceptInvite(ctx echo.Context) error
@@ -7887,6 +7959,140 @@ func (w *ServerInterfaceWrapper) RejectApproval(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.RejectApproval(ctx, id)
+	return err
+}
+
+// ListAttendanceRegisters converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAttendanceRegisters(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAttendanceRegistersParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "attendanceDate" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "attendanceDate", ctx.QueryParams(), &params.AttendanceDate)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter attendanceDate: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAttendanceRegisters(ctx, params)
+	return err
+}
+
+// CreateAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateAttendanceRegister(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateAttendanceRegister(ctx)
+	return err
+}
+
+// DeleteAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteAttendanceRegister(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registerId" -------------
+	var registerId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registerId", ctx.Param("registerId"), &registerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registerId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteAttendanceRegister(ctx, registerId)
+	return err
+}
+
+// GetAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAttendanceRegister(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registerId" -------------
+	var registerId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registerId", ctx.Param("registerId"), &registerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registerId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAttendanceRegister(ctx, registerId)
+	return err
+}
+
+// UpdateAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateAttendanceRegister(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registerId" -------------
+	var registerId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registerId", ctx.Param("registerId"), &registerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registerId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateAttendanceRegister(ctx, registerId)
 	return err
 }
 
@@ -13415,6 +13621,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/approvals/:id/approve", wrapper.ApproveApproval)
 	router.POST(baseURL+"/approvals/:id/cancel", wrapper.CancelApproval)
 	router.POST(baseURL+"/approvals/:id/reject", wrapper.RejectApproval)
+	router.GET(baseURL+"/attendance-registers", wrapper.ListAttendanceRegisters)
+	router.POST(baseURL+"/attendance-registers", wrapper.CreateAttendanceRegister)
+	router.DELETE(baseURL+"/attendance-registers/:registerId", wrapper.DeleteAttendanceRegister)
+	router.GET(baseURL+"/attendance-registers/:registerId", wrapper.GetAttendanceRegister)
+	router.PUT(baseURL+"/attendance-registers/:registerId", wrapper.UpdateAttendanceRegister)
 	router.POST(baseURL+"/auth/invite/accept", wrapper.AcceptInvite)
 	router.POST(baseURL+"/auth/login", wrapper.Login)
 	router.POST(baseURL+"/auth/logout", wrapper.Logout)
@@ -15159,6 +15370,289 @@ type RejectApproval409ApplicationProblemPlusJSONResponse struct {
 func (response RejectApproval409ApplicationProblemPlusJSONResponse) VisitRejectApprovalResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegistersRequestObject struct {
+	Params ListAttendanceRegistersParams
+}
+
+type ListAttendanceRegistersResponseObject interface {
+	VisitListAttendanceRegistersResponse(w http.ResponseWriter) error
+}
+
+type ListAttendanceRegisters200JSONResponse AttendanceRegisterPage
+
+func (response ListAttendanceRegisters200JSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters400ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters401ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters403ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters404ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegisterRequestObject struct {
+	Body *CreateAttendanceRegisterJSONRequestBody
+}
+
+type CreateAttendanceRegisterResponseObject interface {
+	VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type CreateAttendanceRegister201JSONResponse AttendanceRegister
+
+func (response CreateAttendanceRegister201JSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister400ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceRegisterRequestObject struct {
+	RegisterId openapi_types.UUID `json:"registerId"`
+}
+
+type DeleteAttendanceRegisterResponseObject interface {
+	VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type DeleteAttendanceRegister204Response struct {
+}
+
+func (response DeleteAttendanceRegister204Response) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegisterRequestObject struct {
+	RegisterId openapi_types.UUID `json:"registerId"`
+}
+
+type GetAttendanceRegisterResponseObject interface {
+	VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type GetAttendanceRegister200JSONResponse AttendanceRegister
+
+func (response GetAttendanceRegister200JSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegisterRequestObject struct {
+	RegisterId openapi_types.UUID `json:"registerId"`
+	Body       *UpdateAttendanceRegisterJSONRequestBody
+}
+
+type UpdateAttendanceRegisterResponseObject interface {
+	VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type UpdateAttendanceRegister200JSONResponse AttendanceRegister
+
+func (response UpdateAttendanceRegister200JSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister400ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -28943,6 +29437,21 @@ type StrictServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx context.Context, request RejectApprovalRequestObject) (RejectApprovalResponseObject, error)
+	// List attendance registers
+	// (GET /attendance-registers)
+	ListAttendanceRegisters(ctx context.Context, request ListAttendanceRegistersRequestObject) (ListAttendanceRegistersResponseObject, error)
+	// Add a attendance register
+	// (POST /attendance-registers)
+	CreateAttendanceRegister(ctx context.Context, request CreateAttendanceRegisterRequestObject) (CreateAttendanceRegisterResponseObject, error)
+	// Delete a attendance register (soft delete; its code can be reused)
+	// (DELETE /attendance-registers/{registerId})
+	DeleteAttendanceRegister(ctx context.Context, request DeleteAttendanceRegisterRequestObject) (DeleteAttendanceRegisterResponseObject, error)
+	// Get a attendance register
+	// (GET /attendance-registers/{registerId})
+	GetAttendanceRegister(ctx context.Context, request GetAttendanceRegisterRequestObject) (GetAttendanceRegisterResponseObject, error)
+	// Replace a attendance register's fields
+	// (PUT /attendance-registers/{registerId})
+	UpdateAttendanceRegister(ctx context.Context, request UpdateAttendanceRegisterRequestObject) (UpdateAttendanceRegisterResponseObject, error)
 	// Accept an invite or password reset (public, no auth)
 	// (POST /auth/invite/accept)
 	AcceptInvite(ctx context.Context, request AcceptInviteRequestObject) (AcceptInviteResponseObject, error)
@@ -30424,6 +30933,141 @@ func (sh *strictHandler) RejectApproval(ctx echo.Context, id ApprovalId) error {
 		return err
 	} else if validResponse, ok := response.(RejectApprovalResponseObject); ok {
 		return validResponse.VisitRejectApprovalResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListAttendanceRegisters operation middleware
+func (sh *strictHandler) ListAttendanceRegisters(ctx echo.Context, params ListAttendanceRegistersParams) error {
+	var request ListAttendanceRegistersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAttendanceRegisters(ctx.Request().Context(), request.(ListAttendanceRegistersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAttendanceRegisters")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAttendanceRegistersResponseObject); ok {
+		return validResponse.VisitListAttendanceRegistersResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateAttendanceRegister operation middleware
+func (sh *strictHandler) CreateAttendanceRegister(ctx echo.Context) error {
+	var request CreateAttendanceRegisterRequestObject
+
+	var body CreateAttendanceRegisterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateAttendanceRegister(ctx.Request().Context(), request.(CreateAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitCreateAttendanceRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteAttendanceRegister operation middleware
+func (sh *strictHandler) DeleteAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error {
+	var request DeleteAttendanceRegisterRequestObject
+
+	request.RegisterId = registerId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteAttendanceRegister(ctx.Request().Context(), request.(DeleteAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitDeleteAttendanceRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAttendanceRegister operation middleware
+func (sh *strictHandler) GetAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error {
+	var request GetAttendanceRegisterRequestObject
+
+	request.RegisterId = registerId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAttendanceRegister(ctx.Request().Context(), request.(GetAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitGetAttendanceRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateAttendanceRegister operation middleware
+func (sh *strictHandler) UpdateAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error {
+	var request UpdateAttendanceRegisterRequestObject
+
+	request.RegisterId = registerId
+
+	var body UpdateAttendanceRegisterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateAttendanceRegister(ctx.Request().Context(), request.(UpdateAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitUpdateAttendanceRegisterResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
