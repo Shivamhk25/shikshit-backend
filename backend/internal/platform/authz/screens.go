@@ -64,6 +64,7 @@ var Screens = []Screen{
 	{ID: "transfers", Label: "Transfers", Icon: "arrow-right-left", Order: 46, Permission: "stu.student_transfers.view", Module: "stu", TenantWide: true},
 	{ID: "student_pauses", Label: "Pauses", Icon: "pause-circle", Order: 47, Permission: "stu.student_pauses.view", Module: "stu", TenantWide: true},
 	{ID: "alumni", Label: "Alumni", Icon: "graduation-cap", Order: 48, Permission: "stu.alumni.view", Module: "stu", TenantWide: true},
+	{ID: "student_absences", Label: "Student absences", Icon: "user-x", Order: 52, Permission: "att.student_absences.view", Module: "att", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "scope_assignments", Label: "Class assignments", Icon: "user-check", Order: 60, Permission: "iam.scope_assignments.view", Module: "iam"},
 	{ID: "users", Label: "Users", Icon: "user-cog", Order: 61, Permission: "iam.users.view", Module: "iam"},
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},

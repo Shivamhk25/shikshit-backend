@@ -728,6 +728,20 @@ const (
 	StudentStatusTransferred StudentStatus = "transferred"
 )
 
+// Defines values for StudentAbsenceStage.
+const (
+	StudentAbsenceStageExcused    StudentAbsenceStage = "excused"
+	StudentAbsenceStageNotExcused StudentAbsenceStage = "not_excused"
+	StudentAbsenceStageReported   StudentAbsenceStage = "reported"
+)
+
+// Defines values for StudentAbsenceInputStage.
+const (
+	StudentAbsenceInputStageExcused    StudentAbsenceInputStage = "excused"
+	StudentAbsenceInputStageNotExcused StudentAbsenceInputStage = "not_excused"
+	StudentAbsenceInputStageReported   StudentAbsenceInputStage = "reported"
+)
+
 // Defines values for StudentAddressKind.
 const (
 	StudentAddressKindHome    StudentAddressKind = "home"
@@ -1309,6 +1323,13 @@ const (
 const (
 	ListSectionsParamsStatusActive   ListSectionsParamsStatus = "active"
 	ListSectionsParamsStatusInactive ListSectionsParamsStatus = "inactive"
+)
+
+// Defines values for ListStudentAbsencesParamsStage.
+const (
+	Excused    ListStudentAbsencesParamsStage = "excused"
+	NotExcused ListStudentAbsencesParamsStage = "not_excused"
+	Reported   ListStudentAbsencesParamsStage = "reported"
 )
 
 // Defines values for ListStudentAddressesParamsKind.
@@ -3925,6 +3946,69 @@ type StudentGender string
 // StudentStatus defines model for Student.Status.
 type StudentStatus string
 
+// StudentAbsence defines model for StudentAbsence.
+type StudentAbsence struct {
+	// ClassName The class the student is enrolled in now; empty when not enrolled.
+	ClassName *string `json:"className"`
+
+	// Code Given automatically, per institute (ABS-000045); never changes and is not reused.
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// ExcuseRequested The family asks for the absence to be excused.
+	ExcuseRequested bool               `json:"excuseRequested"`
+	FirstDayAway    openapi_types.Date `json:"firstDayAway"`
+	Id              openapi_types.UUID `json:"id"`
+
+	// LastDayAway Not before the first day.
+	LastDayAway      openapi_types.Date `json:"lastDayAway"`
+	Note             *string            `json:"note"`
+	Reason           string             `json:"reason"`
+	RegistrationCode string             `json:"registrationCode"`
+
+	// ReportedBy Who told the school, for example the mother.
+	ReportedBy *string `json:"reportedBy"`
+
+	// Stage Where the report stands; the school sets excused or not excused.
+	Stage       StudentAbsenceStage `json:"stage"`
+	StudentId   openapi_types.UUID  `json:"studentId"`
+	StudentName string              `json:"studentName"`
+	UpdatedAt   time.Time           `json:"updatedAt"`
+}
+
+// StudentAbsenceStage Where the report stands; the school sets excused or not excused.
+type StudentAbsenceStage string
+
+// StudentAbsenceInput Every field is replaced on update. Blank optional text is stored as null.
+type StudentAbsenceInput struct {
+	// ExcuseRequested The family asks for the absence to be excused.
+	ExcuseRequested *bool              `json:"excuseRequested,omitempty"`
+	FirstDayAway    openapi_types.Date `json:"firstDayAway"`
+
+	// LastDayAway Not before the first day.
+	LastDayAway openapi_types.Date `json:"lastDayAway"`
+	Note        *string            `json:"note"`
+	Reason      string             `json:"reason"`
+
+	// ReportedBy Who told the school, for example the mother.
+	ReportedBy *string `json:"reportedBy"`
+
+	// Stage Where the report stands; the school sets excused or not excused.
+	Stage     *StudentAbsenceInputStage `json:"stage,omitempty"`
+	StudentId openapi_types.UUID        `json:"studentId"`
+}
+
+// StudentAbsenceInputStage Where the report stands; the school sets excused or not excused.
+type StudentAbsenceInputStage string
+
+// StudentAbsencePage defines model for StudentAbsencePage.
+type StudentAbsencePage struct {
+	Items []StudentAbsence `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // StudentAddress defines model for StudentAddress.
 type StudentAddress struct {
 	City string `json:"city"`
@@ -5782,6 +5866,22 @@ type ListSectionsParams struct {
 // ListSectionsParamsStatus defines parameters for ListSections.
 type ListSectionsParamsStatus string
 
+// ListStudentAbsencesParams defines parameters for ListStudentAbsences.
+type ListStudentAbsencesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, studentName, firstDayAway, lastDayAway, stage, createdAt`.
+	Sort            *string                         `form:"sort,omitempty" json:"sort,omitempty"`
+	Q               *Search                         `form:"q,omitempty" json:"q,omitempty"`
+	StudentId       *openapi_types.UUID             `form:"studentId,omitempty" json:"studentId,omitempty"`
+	Stage           *ListStudentAbsencesParamsStage `form:"stage,omitempty" json:"stage,omitempty"`
+	ExcuseRequested *bool                           `form:"excuseRequested,omitempty" json:"excuseRequested,omitempty"`
+}
+
+// ListStudentAbsencesParamsStage defines parameters for ListStudentAbsences.
+type ListStudentAbsencesParamsStage string
+
 // ListStudentAddressesParams defines parameters for ListStudentAddresses.
 type ListStudentAddressesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -6285,6 +6385,12 @@ type CreateSectionJSONRequestBody = SectionInput
 
 // UpdateSectionJSONRequestBody defines body for UpdateSection for application/json ContentType.
 type UpdateSectionJSONRequestBody = SectionInput
+
+// CreateStudentAbsenceJSONRequestBody defines body for CreateStudentAbsence for application/json ContentType.
+type CreateStudentAbsenceJSONRequestBody = StudentAbsenceInput
+
+// UpdateStudentAbsenceJSONRequestBody defines body for UpdateStudentAbsence for application/json ContentType.
+type UpdateStudentAbsenceJSONRequestBody = StudentAbsenceInput
 
 // CreateStudentAddressJSONRequestBody defines body for CreateStudentAddress for application/json ContentType.
 type CreateStudentAddressJSONRequestBody = StudentAddressInput
@@ -6930,6 +7036,21 @@ type ServerInterface interface {
 	// Replace a section's fields
 	// (PUT /sections/{sectionId})
 	UpdateSection(ctx echo.Context, sectionId openapi_types.UUID) error
+	// List student absences
+	// (GET /student-absences)
+	ListStudentAbsences(ctx echo.Context, params ListStudentAbsencesParams) error
+	// Add a student absence
+	// (POST /student-absences)
+	CreateStudentAbsence(ctx echo.Context) error
+	// Delete a student absence (soft delete; its code can be reused)
+	// (DELETE /student-absences/{absenceId})
+	DeleteStudentAbsence(ctx echo.Context, absenceId openapi_types.UUID) error
+	// Get a student absence
+	// (GET /student-absences/{absenceId})
+	GetStudentAbsence(ctx echo.Context, absenceId openapi_types.UUID) error
+	// Replace a student absence's fields
+	// (PUT /student-absences/{absenceId})
+	UpdateStudentAbsence(ctx echo.Context, absenceId openapi_types.UUID) error
 	// List student addresses
 	// (GET /student-addresses)
 	ListStudentAddresses(ctx echo.Context, params ListStudentAddressesParams) error
@@ -10932,6 +11053,133 @@ func (w *ServerInterfaceWrapper) UpdateSection(ctx echo.Context) error {
 	return err
 }
 
+// ListStudentAbsences converts echo context to params.
+func (w *ServerInterfaceWrapper) ListStudentAbsences(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListStudentAbsencesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// ------------- Optional query parameter "stage" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "stage", ctx.QueryParams(), &params.Stage)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter stage: %s", err))
+	}
+
+	// ------------- Optional query parameter "excuseRequested" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "excuseRequested", ctx.QueryParams(), &params.ExcuseRequested)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter excuseRequested: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListStudentAbsences(ctx, params)
+	return err
+}
+
+// CreateStudentAbsence converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateStudentAbsence(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateStudentAbsence(ctx)
+	return err
+}
+
+// DeleteStudentAbsence converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteStudentAbsence(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "absenceId" -------------
+	var absenceId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "absenceId", ctx.Param("absenceId"), &absenceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter absenceId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteStudentAbsence(ctx, absenceId)
+	return err
+}
+
+// GetStudentAbsence converts echo context to params.
+func (w *ServerInterfaceWrapper) GetStudentAbsence(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "absenceId" -------------
+	var absenceId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "absenceId", ctx.Param("absenceId"), &absenceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter absenceId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetStudentAbsence(ctx, absenceId)
+	return err
+}
+
+// UpdateStudentAbsence converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateStudentAbsence(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "absenceId" -------------
+	var absenceId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "absenceId", ctx.Param("absenceId"), &absenceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter absenceId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateStudentAbsence(ctx, absenceId)
+	return err
+}
+
 // ListStudentAddresses converts echo context to params.
 func (w *ServerInterfaceWrapper) ListStudentAddresses(ctx echo.Context) error {
 	var err error
@@ -13561,6 +13809,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/sections/:sectionId", wrapper.DeleteSection)
 	router.GET(baseURL+"/sections/:sectionId", wrapper.GetSection)
 	router.PUT(baseURL+"/sections/:sectionId", wrapper.UpdateSection)
+	router.GET(baseURL+"/student-absences", wrapper.ListStudentAbsences)
+	router.POST(baseURL+"/student-absences", wrapper.CreateStudentAbsence)
+	router.DELETE(baseURL+"/student-absences/:absenceId", wrapper.DeleteStudentAbsence)
+	router.GET(baseURL+"/student-absences/:absenceId", wrapper.GetStudentAbsence)
+	router.PUT(baseURL+"/student-absences/:absenceId", wrapper.UpdateStudentAbsence)
 	router.GET(baseURL+"/student-addresses", wrapper.ListStudentAddresses)
 	router.POST(baseURL+"/student-addresses", wrapper.CreateStudentAddress)
 	router.DELETE(baseURL+"/student-addresses/:addressId", wrapper.DeleteStudentAddress)
@@ -22912,6 +23165,289 @@ func (response UpdateSection404ApplicationProblemPlusJSONResponse) VisitUpdateSe
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListStudentAbsencesRequestObject struct {
+	Params ListStudentAbsencesParams
+}
+
+type ListStudentAbsencesResponseObject interface {
+	VisitListStudentAbsencesResponse(w http.ResponseWriter) error
+}
+
+type ListStudentAbsences200JSONResponse StudentAbsencePage
+
+func (response ListStudentAbsences200JSONResponse) VisitListStudentAbsencesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentAbsences400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentAbsences400ApplicationProblemPlusJSONResponse) VisitListStudentAbsencesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentAbsences401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentAbsences401ApplicationProblemPlusJSONResponse) VisitListStudentAbsencesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentAbsences403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentAbsences403ApplicationProblemPlusJSONResponse) VisitListStudentAbsencesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentAbsences404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentAbsences404ApplicationProblemPlusJSONResponse) VisitListStudentAbsencesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentAbsenceRequestObject struct {
+	Body *CreateStudentAbsenceJSONRequestBody
+}
+
+type CreateStudentAbsenceResponseObject interface {
+	VisitCreateStudentAbsenceResponse(w http.ResponseWriter) error
+}
+
+type CreateStudentAbsence201JSONResponse StudentAbsence
+
+func (response CreateStudentAbsence201JSONResponse) VisitCreateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentAbsence400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentAbsence400ApplicationProblemPlusJSONResponse) VisitCreateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentAbsence401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentAbsence401ApplicationProblemPlusJSONResponse) VisitCreateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentAbsence403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentAbsence403ApplicationProblemPlusJSONResponse) VisitCreateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentAbsence404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentAbsence404ApplicationProblemPlusJSONResponse) VisitCreateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteStudentAbsenceRequestObject struct {
+	AbsenceId openapi_types.UUID `json:"absenceId"`
+}
+
+type DeleteStudentAbsenceResponseObject interface {
+	VisitDeleteStudentAbsenceResponse(w http.ResponseWriter) error
+}
+
+type DeleteStudentAbsence204Response struct {
+}
+
+func (response DeleteStudentAbsence204Response) VisitDeleteStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteStudentAbsence401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentAbsence401ApplicationProblemPlusJSONResponse) VisitDeleteStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteStudentAbsence403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentAbsence403ApplicationProblemPlusJSONResponse) VisitDeleteStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteStudentAbsence404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentAbsence404ApplicationProblemPlusJSONResponse) VisitDeleteStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentAbsenceRequestObject struct {
+	AbsenceId openapi_types.UUID `json:"absenceId"`
+}
+
+type GetStudentAbsenceResponseObject interface {
+	VisitGetStudentAbsenceResponse(w http.ResponseWriter) error
+}
+
+type GetStudentAbsence200JSONResponse StudentAbsence
+
+func (response GetStudentAbsence200JSONResponse) VisitGetStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentAbsence401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentAbsence401ApplicationProblemPlusJSONResponse) VisitGetStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentAbsence403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentAbsence403ApplicationProblemPlusJSONResponse) VisitGetStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentAbsence404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentAbsence404ApplicationProblemPlusJSONResponse) VisitGetStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentAbsenceRequestObject struct {
+	AbsenceId openapi_types.UUID `json:"absenceId"`
+	Body      *UpdateStudentAbsenceJSONRequestBody
+}
+
+type UpdateStudentAbsenceResponseObject interface {
+	VisitUpdateStudentAbsenceResponse(w http.ResponseWriter) error
+}
+
+type UpdateStudentAbsence200JSONResponse StudentAbsence
+
+func (response UpdateStudentAbsence200JSONResponse) VisitUpdateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentAbsence400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentAbsence400ApplicationProblemPlusJSONResponse) VisitUpdateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentAbsence401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentAbsence401ApplicationProblemPlusJSONResponse) VisitUpdateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentAbsence403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentAbsence403ApplicationProblemPlusJSONResponse) VisitUpdateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentAbsence404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentAbsence404ApplicationProblemPlusJSONResponse) VisitUpdateStudentAbsenceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListStudentAddressesRequestObject struct {
 	Params ListStudentAddressesParams
 }
@@ -29381,6 +29917,21 @@ type StrictServerInterface interface {
 	// Replace a section's fields
 	// (PUT /sections/{sectionId})
 	UpdateSection(ctx context.Context, request UpdateSectionRequestObject) (UpdateSectionResponseObject, error)
+	// List student absences
+	// (GET /student-absences)
+	ListStudentAbsences(ctx context.Context, request ListStudentAbsencesRequestObject) (ListStudentAbsencesResponseObject, error)
+	// Add a student absence
+	// (POST /student-absences)
+	CreateStudentAbsence(ctx context.Context, request CreateStudentAbsenceRequestObject) (CreateStudentAbsenceResponseObject, error)
+	// Delete a student absence (soft delete; its code can be reused)
+	// (DELETE /student-absences/{absenceId})
+	DeleteStudentAbsence(ctx context.Context, request DeleteStudentAbsenceRequestObject) (DeleteStudentAbsenceResponseObject, error)
+	// Get a student absence
+	// (GET /student-absences/{absenceId})
+	GetStudentAbsence(ctx context.Context, request GetStudentAbsenceRequestObject) (GetStudentAbsenceResponseObject, error)
+	// Replace a student absence's fields
+	// (PUT /student-absences/{absenceId})
+	UpdateStudentAbsence(ctx context.Context, request UpdateStudentAbsenceRequestObject) (UpdateStudentAbsenceResponseObject, error)
 	// List student addresses
 	// (GET /student-addresses)
 	ListStudentAddresses(ctx context.Context, request ListStudentAddressesRequestObject) (ListStudentAddressesResponseObject, error)
@@ -34356,6 +34907,141 @@ func (sh *strictHandler) UpdateSection(ctx echo.Context, sectionId openapi_types
 		return err
 	} else if validResponse, ok := response.(UpdateSectionResponseObject); ok {
 		return validResponse.VisitUpdateSectionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListStudentAbsences operation middleware
+func (sh *strictHandler) ListStudentAbsences(ctx echo.Context, params ListStudentAbsencesParams) error {
+	var request ListStudentAbsencesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListStudentAbsences(ctx.Request().Context(), request.(ListStudentAbsencesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListStudentAbsences")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListStudentAbsencesResponseObject); ok {
+		return validResponse.VisitListStudentAbsencesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateStudentAbsence operation middleware
+func (sh *strictHandler) CreateStudentAbsence(ctx echo.Context) error {
+	var request CreateStudentAbsenceRequestObject
+
+	var body CreateStudentAbsenceJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateStudentAbsence(ctx.Request().Context(), request.(CreateStudentAbsenceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateStudentAbsence")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateStudentAbsenceResponseObject); ok {
+		return validResponse.VisitCreateStudentAbsenceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteStudentAbsence operation middleware
+func (sh *strictHandler) DeleteStudentAbsence(ctx echo.Context, absenceId openapi_types.UUID) error {
+	var request DeleteStudentAbsenceRequestObject
+
+	request.AbsenceId = absenceId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteStudentAbsence(ctx.Request().Context(), request.(DeleteStudentAbsenceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteStudentAbsence")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteStudentAbsenceResponseObject); ok {
+		return validResponse.VisitDeleteStudentAbsenceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetStudentAbsence operation middleware
+func (sh *strictHandler) GetStudentAbsence(ctx echo.Context, absenceId openapi_types.UUID) error {
+	var request GetStudentAbsenceRequestObject
+
+	request.AbsenceId = absenceId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetStudentAbsence(ctx.Request().Context(), request.(GetStudentAbsenceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetStudentAbsence")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetStudentAbsenceResponseObject); ok {
+		return validResponse.VisitGetStudentAbsenceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateStudentAbsence operation middleware
+func (sh *strictHandler) UpdateStudentAbsence(ctx echo.Context, absenceId openapi_types.UUID) error {
+	var request UpdateStudentAbsenceRequestObject
+
+	request.AbsenceId = absenceId
+
+	var body UpdateStudentAbsenceJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateStudentAbsence(ctx.Request().Context(), request.(UpdateStudentAbsenceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateStudentAbsence")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateStudentAbsenceResponseObject); ok {
+		return validResponse.VisitUpdateStudentAbsenceResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
