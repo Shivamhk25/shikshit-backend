@@ -4701,6 +4701,8 @@ export interface components {
             created: number;
             updated: number;
             unchanged: number;
+            /** @description Parent accounts told their child was marked absent by this save. */
+            notified: number;
         };
         AttendanceSettings: {
             /**

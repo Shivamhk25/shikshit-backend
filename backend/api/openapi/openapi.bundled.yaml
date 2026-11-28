@@ -11184,6 +11184,7 @@ components:
         - created
         - updated
         - unchanged
+        - notified
       properties:
         registerId:
           type: string
@@ -11196,6 +11197,9 @@ components:
           type: integer
         unchanged:
           type: integer
+        notified:
+          type: integer
+          description: Parent accounts told their child was marked absent by this save.
     AttendanceSettings:
       type: object
       required:

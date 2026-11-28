@@ -64,6 +64,30 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 		return kid
 	}
 	asha, ravi, other := enrol("R-1", "Asha", secA), enrol("R-2", "Ravi", secA), enrol("R-3", "Meera", secB)
+	// Ravi's mother has a parent account; Asha's father has one too but must not see her (no access)
+	parent := func(name, kid string, noAccess bool) string {
+		g := mk("/guardians", fmt.Sprintf(`{"name":%q,"phone":"9876543210"}`, name))
+		link := mk("/student-guardians", fmt.Sprintf(`{"studentId":%q,"guardianId":%q,"relation":"mother"}`, kid, g))
+		if noAccess {
+			if _, err := s.adm.Exec(bg, `UPDATE student_guardians SET no_access = true WHERE id = $1`, link); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var uid string
+		if err := s.adm.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status, password_hash, person_type, person_id) VALUES ($1, $2::text, $2::text, 'active', $3, 'guardian', $4) RETURNING id::text`,
+			s.tenantID, name, hash, g).Scan(&uid); err != nil {
+			t.Fatal(err)
+		}
+		return uid
+	}
+	raviMum := parent("ravimum", ravi, false)
+	ashaDad := parent("ashadad", asha, true)
+	ashaMum := parent("ashamum", asha, false)
+	told := func(uid string) int {
+		var n int
+		_ = s.adm.QueryRow(bg, `SELECT count(*) FROM notifications WHERE user_id = $1 AND kind = 'attendance.absent'`, uid).Scan(&n)
+		return n
+	}
 	present := mk("/attendance-statuses", `{"code":"P","name":"Present","category":"present","color":"#2E7D32","isDefault":true}`)
 	absent := mk("/attendance-statuses", `{"code":"A","name":"Absent","category":"absent","color":"#C62828"}`)
 	off := mk("/attendance-statuses", `{"code":"X","name":"Retired","category":"late","color":"#999999"}`)
@@ -125,18 +149,21 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 		t.Fatalf("save = %d %s", r.Code, r.Body)
 	}
 	res := decode[struct {
-		RegisterCode                string
-		Created, Updated, Unchanged int
+		RegisterCode                          string
+		Created, Updated, Unchanged, Notified int
 	}](t, r)
-	if res.RegisterCode != "ATR-000001" || res.Created != 2 || res.Updated != 0 || res.Unchanged != 0 {
+	if res.RegisterCode != "ATR-000001" || res.Created != 2 || res.Updated != 0 || res.Unchanged != 0 || res.Notified != 1 {
 		t.Errorf("first save = %+v", res)
 	}
+	if told(raviMum) != 1 || told(ashaMum) != 0 {
+		t.Errorf("told: Ravi's mother %d (want 1), Asha's mother %d (want 0, Asha is present)", told(raviMum), told(ashaMum))
+	}
 	res = decode[struct {
-		RegisterCode                string
-		Created, Updated, Unchanged int
+		RegisterCode                          string
+		Created, Updated, Unchanged, Notified int
 	}](t, s.call("PUT", "/capture-attendance", boss, good))
-	if res.RegisterCode != "ATR-000001" || res.Created != 0 || res.Updated != 0 || res.Unchanged != 2 {
-		t.Errorf("same save again = %+v", res)
+	if res.RegisterCode != "ATR-000001" || res.Created != 0 || res.Updated != 0 || res.Unchanged != 2 || res.Notified != 0 || told(raviMum) != 1 {
+		t.Errorf("same save again = %+v, told %d", res, told(raviMum))
 	}
 	after := decode[sheet](t, s.call("GET", q(secA, d(-10)), boss, ""))
 	if after.Register == nil || after.Register.Code != "ATR-000001" {
@@ -149,11 +176,11 @@ func TestCaptureAttendanceFollowsPermissionsScopeAndRules(t *testing.T) {
 	}
 	// changing one mark updates one row
 	res = decode[struct {
-		RegisterCode                string
-		Created, Updated, Unchanged int
+		RegisterCode                          string
+		Created, Updated, Unchanged, Notified int
 	}](t, s.call("PUT", "/capture-attendance", boss, save(secA, d(-10), row(asha, absent, `,"earlyCheckout":true`), row(ravi, absent, `,"note":"Fever"`))))
-	if res.Updated != 1 || res.Unchanged != 1 || res.Created != 0 {
-		t.Errorf("one change = %+v", res)
+	if res.Updated != 1 || res.Unchanged != 1 || res.Created != 0 || res.Notified != 1 || told(ashaMum) != 1 || told(ashaDad) != 0 {
+		t.Errorf("one change = %+v; a guardian without access must not be told (told %d)", res, told(ashaDad))
 	}
 
 	for name, b := range map[string]string{

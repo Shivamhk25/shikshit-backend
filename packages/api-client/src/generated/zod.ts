@@ -1842,7 +1842,8 @@ export const SaveCaptureAttendanceResponse = zod.object({
   "registerCode": zod.string(),
   "created": zod.number().int(),
   "updated": zod.number().int(),
-  "unchanged": zod.number().int()
+  "unchanged": zod.number().int(),
+  "notified": zod.number().int().describe('Parent accounts told their child was marked absent by this save.')
 })
 
 

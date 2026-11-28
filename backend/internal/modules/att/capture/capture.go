@@ -14,6 +14,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/yearcheck"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/notify"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
@@ -77,7 +78,12 @@ type SaveInput struct {
 type Result struct {
 	RegisterID, RegisterCode    string
 	Created, Updated, Unchanged int
+	// Notified is how many parent accounts were told their child was marked absent.
+	Notified int
 }
+
+// KindAbsent is the notification a parent gets when their child is marked absent.
+const KindAbsent = "attendance.absent"
 
 // Service reads and saves the marks.
 type Service struct{ DB tenancy.Beginner }
@@ -271,17 +277,19 @@ func (s Service) Save(ctx context.Context, a audit.Actor, in SaveInput) (Result,
 			enrolled[id] = true
 		}
 		rows.Close()
-		active := map[string]string{} // status id -> status ("active"/"inactive"), live ones only
-		srows, err := tx.Query(ctx, `SELECT id::text, status FROM attendance_statuses WHERE id::text = ANY($1) AND deleted_at IS NULL`, stat)
+		active := map[string]string{}   // status id -> status ("active"/"inactive"), live ones only
+		category := map[string]string{} // status id -> category
+		names := map[string]string{}    // status id -> name
+		srows, err := tx.Query(ctx, `SELECT id::text, status, category, name FROM attendance_statuses WHERE id::text = ANY($1) AND deleted_at IS NULL`, stat)
 		if err != nil {
 			return err
 		}
 		for srows.Next() {
-			var id, st string
-			if err := srows.Scan(&id, &st); err != nil {
+			var id, st, cat, name string
+			if err := srows.Scan(&id, &st, &cat, &name); err != nil {
 				return err
 			}
-			active[id] = st
+			active[id], category[id], names[id] = st, cat, name
 		}
 		srows.Close()
 		var fe crud.FieldErrors
@@ -318,6 +326,21 @@ func (s Service) Save(ctx context.Context, a audit.Actor, in SaveInput) (Result,
 		if err != nil {
 			return err
 		}
+		// who was already absent on this register: they are not told again when the sheet is saved once more
+		wasAbsent := map[string]bool{}
+		prows, err := tx.Query(ctx, `SELECT en.student_id::text FROM attendance_entries en JOIN attendance_statuses st ON st.tenant_id = en.tenant_id AND st.id = en.status_id
+			WHERE en.register_id::text = $1 AND st.category = 'absent'`, out.RegisterID)
+		if err != nil {
+			return err
+		}
+		for prows.Next() {
+			var id string
+			if err := prows.Scan(&id); err != nil {
+				return err
+			}
+			wasAbsent[id] = true
+		}
+		prows.Close()
 		// one statement for the whole class: changed rows are counted by xmax (0 = inserted)
 		trows, err := tx.Query(ctx, `INSERT INTO attendance_entries AS en (tenant_id, register_id, student_id, status_id, early_checkout, note, marked_by)
 			SELECT $1::uuid, $2::uuid, s.student_id, s.status_id, s.early, s.note, $3::uuid
@@ -345,8 +368,53 @@ func (s Service) Save(ctx context.Context, a audit.Actor, in SaveInput) (Result,
 			return err
 		}
 		out.Unchanged = len(in.Rows) - out.Created - out.Updated
+		for _, r := range in.Rows {
+			if category[r.StatusID] != "absent" || wasAbsent[r.StudentID] {
+				continue
+			}
+			n, err := tellParents(ctx, tx, r.StudentID, names[r.StatusID], in.Date)
+			if err != nil {
+				return err
+			}
+			out.Notified += n
+		}
 		return audit.Record(ctx, tx, a, audit.Entry{Action: "capture_attendance.save", ResourceType: "attendance_register", ResourceID: out.RegisterID,
-			After: map[string]any{"date": in.Date, "rows": len(in.Rows), "created": out.Created, "updated": out.Updated, "unchanged": out.Unchanged}})
+			After: map[string]any{"date": in.Date, "rows": len(in.Rows), "created": out.Created, "updated": out.Updated, "unchanged": out.Unchanged, "notified": out.Notified}})
 	})
 	return out, err
+}
+
+// tellParents sends an in-app notification to every active parent account linked to the student (not those marked
+// no_access, for example under a custody order), inside the save's transaction. It returns how many were told.
+func tellParents(ctx context.Context, tx pgx.Tx, studentID, statusName, date string) (int, error) {
+	var first string
+	if err := tx.QueryRow(ctx, `SELECT first_name FROM students WHERE id::text = $1`, studentID).Scan(&first); err != nil {
+		return 0, err
+	}
+	rows, err := tx.Query(ctx, `SELECT DISTINCT u.id::text FROM student_guardians sg
+		JOIN guardians g ON g.tenant_id = sg.tenant_id AND g.id = sg.guardian_id AND g.deleted_at IS NULL
+		JOIN users u ON u.tenant_id = sg.tenant_id AND u.person_type = 'guardian' AND u.person_id = sg.guardian_id AND u.deleted_at IS NULL AND u.status = 'active'
+		WHERE sg.student_id::text = $1 AND sg.deleted_at IS NULL AND NOT sg.no_access`, studentID)
+	if err != nil {
+		return 0, err
+	}
+	var who []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return 0, err
+		}
+		who = append(who, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil || len(who) == 0 {
+		return 0, err
+	}
+	title := first + " was marked " + strings.ToLower(statusName) + " on " + date
+	if len([]rune(title)) > notify.MaxTitle {
+		title = string([]rune(title)[:notify.MaxTitle])
+	}
+	err = notify.Notify(ctx, tx, who, notify.Notification{Kind: KindAbsent, Title: title,
+		Body: "If this is wrong, please contact the class teacher or the school office."})
+	return len(who), err
 }

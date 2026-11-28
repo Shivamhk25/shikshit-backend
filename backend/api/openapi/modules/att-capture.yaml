@@ -9,7 +9,9 @@
 # Lock: a day locks at the institute's cut-off (`/attendance-settings`; default 23:59 India time the same day). After
 # that only a school-wide holder of `att.capture_attendance.edit` may change it (a teacher's class-section grant may not).
 #
-# Not here yet: the parent notification on absence (founder decision).
+# Absence: when a save marks a student with a status in the `absent` category and they were not already absent on
+# that register, every active parent account linked to the student (not `noAccess`) gets an in-app notification, in the
+# same transaction. Saving again does not notify again.
 paths:
   /capture-attendance:
     get:
@@ -224,10 +226,11 @@ components:
         lockAfterDays: { type: integer, minimum: 0, maximum: 60 }
     CaptureAttendanceResult:
       type: object
-      required: [registerId, registerCode, created, updated, unchanged]
+      required: [registerId, registerCode, created, updated, unchanged, notified]
       properties:
         registerId: { type: string, format: uuid }
         registerCode: { type: string }
         created: { type: integer }
         updated: { type: integer }
         unchanged: { type: integer }
+        notified: { type: integer, description: "Parent accounts told their child was marked absent by this save." }

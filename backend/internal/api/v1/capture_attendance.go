@@ -164,5 +164,5 @@ func (h *Handler) SaveCaptureAttendance(ctx context.Context, req gen.SaveCapture
 		return nil, err
 	}
 	return gen.SaveCaptureAttendance200JSONResponse(gen.CaptureAttendanceResult{RegisterId: mustUUID(res.RegisterID), RegisterCode: res.RegisterCode,
-		Created: res.Created, Updated: res.Updated, Unchanged: res.Unchanged}), nil
+		Created: res.Created, Updated: res.Updated, Unchanged: res.Unchanged, Notified: res.Notified}), nil
 }

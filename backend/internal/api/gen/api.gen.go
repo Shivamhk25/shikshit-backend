@@ -2238,7 +2238,10 @@ type CaptureAttendance struct {
 
 // CaptureAttendanceResult defines model for CaptureAttendanceResult.
 type CaptureAttendanceResult struct {
-	Created      int                `json:"created"`
+	Created int `json:"created"`
+
+	// Notified Parent accounts told their child was marked absent by this save.
+	Notified     int                `json:"notified"`
 	RegisterCode string             `json:"registerCode"`
 	RegisterId   openapi_types.UUID `json:"registerId"`
 	Unchanged    int                `json:"unchanged"`
