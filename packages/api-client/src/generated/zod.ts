@@ -1848,6 +1848,78 @@ export const SaveCaptureAttendanceResponse = zod.object({
 
 
 /**
+ * Needs `att.attendance_insights.view`. `from` and `to` must be inside the academic year and at most 92 days apart
+ * (400 otherwise). `absentees` are the students marked absent on `to`. `defaulters` are at most 50, lowest rate
+ * first.
+ * @summary Attendance figures for a year and a date range
+ */
+export const getAttendanceInsightsQueryThresholdDefault = 75;
+export const getAttendanceInsightsQueryThresholdMin = 1;
+export const getAttendanceInsightsQueryThresholdMax = 100;
+
+
+
+export const GetAttendanceInsightsQueryParams = zod.object({
+  "yearId": zod.string().uuid(),
+  "from": zod.string().date(),
+  "to": zod.string().date(),
+  "classId": zod.string().uuid().optional(),
+  "sectionId": zod.string().uuid().optional(),
+  "threshold": zod.number().int().min(getAttendanceInsightsQueryThresholdMin).max(getAttendanceInsightsQueryThresholdMax).default(getAttendanceInsightsQueryThresholdDefault)
+})
+
+export const GetAttendanceInsightsResponse = zod.object({
+  "from": zod.string().date(),
+  "to": zod.string().date(),
+  "threshold": zod.number().int(),
+  "registers": zod.number().int().describe('Class-section days with attendance saved.'),
+  "counts": zod.object({
+  "present": zod.number().int(),
+  "absent": zod.number().int(),
+  "late": zod.number().int(),
+  "excused": zod.number().int(),
+  "halfDay": zod.number().int(),
+  "holiday": zod.number().int(),
+  "total": zod.number().int()
+}),
+  "rate": zod.number().nullable(),
+  "trend": zod.array(zod.object({
+  "date": zod.string().date(),
+  "counts": zod.object({
+  "present": zod.number().int(),
+  "absent": zod.number().int(),
+  "late": zod.number().int(),
+  "excused": zod.number().int(),
+  "halfDay": zod.number().int(),
+  "holiday": zod.number().int(),
+  "total": zod.number().int()
+}),
+  "rate": zod.number().nullable().describe('Percent, one decimal; null when the day has only holidays.')
+})),
+  "absentees": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "statusName": zod.string().optional().describe('For an absentee: the mark they got.'),
+  "rate": zod.number().optional().describe('For a defaulter: their attendance rate in percent.'),
+  "days": zod.number().int().optional().describe('For a defaulter: how many marked days count (holidays excluded).')
+})),
+  "defaulters": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "statusName": zod.string().optional().describe('For an absentee: the mark they got.'),
+  "rate": zod.number().optional().describe('For a defaulter: their attendance rate in percent.'),
+  "days": zod.number().int().optional().describe('For a defaulter: how many marked days count (holidays excluded).')
+}))
+})
+
+
+/**
  * Needs `att.capture_attendance.view`. Returns the default (23:59, 0 days) when never set.
  * @summary When a day of attendance locks
  */

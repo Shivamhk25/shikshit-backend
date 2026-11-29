@@ -497,6 +497,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/attendance-insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance figures for a year and a date range
+         * @description Needs `att.attendance_insights.view`. `from` and `to` must be inside the academic year and at most 92 days apart
+         *     (400 otherwise). `absentees` are the students marked absent on `to`. `defaulters` are at most 50, lowest rate
+         *     first.
+         */
+        get: operations["getAttendanceInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-settings": {
         parameters: {
             query?: never;
@@ -4703,6 +4725,50 @@ export interface components {
             unchanged: number;
             /** @description Parent accounts told their child was marked absent by this save. */
             notified: number;
+        };
+        InsightCounts: {
+            present: number;
+            absent: number;
+            late: number;
+            excused: number;
+            halfDay: number;
+            holiday: number;
+            total: number;
+        };
+        InsightDay: {
+            /** Format: date */
+            date: string;
+            counts: components["schemas"]["InsightCounts"];
+            /** @description Percent, one decimal; null when the day has only holidays. */
+            rate: number | null;
+        };
+        InsightStudent: {
+            /** Format: uuid */
+            studentId: string;
+            name: string;
+            registrationCode: string;
+            className: string;
+            sectionName: string;
+            /** @description For an absentee: the mark they got. */
+            statusName?: string;
+            /** @description For a defaulter: their attendance rate in percent. */
+            rate?: number;
+            /** @description For a defaulter: how many marked days count (holidays excluded). */
+            days?: number;
+        };
+        AttendanceInsights: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            threshold: number;
+            /** @description Class-section days with attendance saved. */
+            registers: number;
+            counts: components["schemas"]["InsightCounts"];
+            rate: number | null;
+            trend: components["schemas"]["InsightDay"][];
+            absentees: components["schemas"]["InsightStudent"][];
+            defaulters: components["schemas"]["InsightStudent"][];
         };
         AttendanceSettings: {
             /**
@@ -9017,6 +9083,36 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getAttendanceInsights: {
+        parameters: {
+            query: {
+                yearId: string;
+                from: string;
+                to: string;
+                classId?: string;
+                sectionId?: string;
+                threshold?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The figures. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceInsights"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getAttendanceSettings: {

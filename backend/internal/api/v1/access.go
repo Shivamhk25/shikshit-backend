@@ -318,6 +318,8 @@ var scopedResources = map[string]*scopePolicy{
 	// in these services checks the student is in the caller's sections (electives.InScope, stuscope) and answers as if
 	// the student did not exist otherwise.
 	// capture attendance: a teacher marks the class sections they are assigned to; the service answers 404 for any other
+	// attendance insights: figures over the same marks, narrowed to a teacher's class sections (read only)
+	"att.attendance_insights":        {classSections: true},
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},

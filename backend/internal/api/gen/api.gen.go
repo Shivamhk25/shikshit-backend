@@ -1987,6 +1987,21 @@ type ApprovalStep struct {
 // ApprovalStepStatus defines model for ApprovalStep.Status.
 type ApprovalStepStatus string
 
+// AttendanceInsights defines model for AttendanceInsights.
+type AttendanceInsights struct {
+	Absentees  []InsightStudent   `json:"absentees"`
+	Counts     InsightCounts      `json:"counts"`
+	Defaulters []InsightStudent   `json:"defaulters"`
+	From       openapi_types.Date `json:"from"`
+	Rate       *float32           `json:"rate"`
+
+	// Registers Class-section days with attendance saved.
+	Registers int                `json:"registers"`
+	Threshold int                `json:"threshold"`
+	To        openapi_types.Date `json:"to"`
+	Trend     []InsightDay       `json:"trend"`
+}
+
 // AttendanceRegister defines model for AttendanceRegister.
 type AttendanceRegister struct {
 	// AttendanceDate A day inside the academic year. One register per class section per day.
@@ -3057,6 +3072,44 @@ type ImportSettings struct {
 type ImportSettingsInput struct {
 	// ImportApprovalRequired Required. A file must be approved by someone other than its uploader before it is imported.
 	ImportApprovalRequired *bool `json:"importApprovalRequired,omitempty"`
+}
+
+// InsightCounts defines model for InsightCounts.
+type InsightCounts struct {
+	Absent  int `json:"absent"`
+	Excused int `json:"excused"`
+	HalfDay int `json:"halfDay"`
+	Holiday int `json:"holiday"`
+	Late    int `json:"late"`
+	Present int `json:"present"`
+	Total   int `json:"total"`
+}
+
+// InsightDay defines model for InsightDay.
+type InsightDay struct {
+	Counts InsightCounts      `json:"counts"`
+	Date   openapi_types.Date `json:"date"`
+
+	// Rate Percent, one decimal; null when the day has only holidays.
+	Rate *float32 `json:"rate"`
+}
+
+// InsightStudent defines model for InsightStudent.
+type InsightStudent struct {
+	ClassName string `json:"className"`
+
+	// Days For a defaulter: how many marked days count (holidays excluded).
+	Days *int   `json:"days,omitempty"`
+	Name string `json:"name"`
+
+	// Rate For a defaulter: their attendance rate in percent.
+	Rate             *float32 `json:"rate,omitempty"`
+	RegistrationCode string   `json:"registrationCode"`
+	SectionName      string   `json:"sectionName"`
+
+	// StatusName For an absentee: the mark they got.
+	StatusName *string            `json:"statusName,omitempty"`
+	StudentId  openapi_types.UUID `json:"studentId"`
 }
 
 // InsightsConversion defines model for InsightsConversion.
@@ -5604,6 +5657,16 @@ type CancelApprovalJSONBody struct {
 	Comment *string `json:"comment,omitempty"`
 }
 
+// GetAttendanceInsightsParams defines parameters for GetAttendanceInsights.
+type GetAttendanceInsightsParams struct {
+	YearId    openapi_types.UUID  `form:"yearId" json:"yearId"`
+	From      openapi_types.Date  `form:"from" json:"from"`
+	To        openapi_types.Date  `form:"to" json:"to"`
+	ClassId   *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+	SectionId *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
+	Threshold *int                `form:"threshold,omitempty" json:"threshold,omitempty"`
+}
+
 // ListAttendanceRegistersParams defines parameters for ListAttendanceRegisters.
 type ListAttendanceRegistersParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -6810,6 +6873,9 @@ type ServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx echo.Context, id ApprovalId) error
+	// Attendance figures for a year and a date range
+	// (GET /attendance-insights)
+	GetAttendanceInsights(ctx echo.Context, params GetAttendanceInsightsParams) error
 	// List attendance registers
 	// (GET /attendance-registers)
 	ListAttendanceRegisters(ctx echo.Context, params ListAttendanceRegistersParams) error
@@ -8247,6 +8313,61 @@ func (w *ServerInterfaceWrapper) RejectApproval(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.RejectApproval(ctx, id)
+	return err
+}
+
+// GetAttendanceInsights converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAttendanceInsights(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAttendanceInsightsParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Required query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Required query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "threshold" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "threshold", ctx.QueryParams(), &params.Threshold)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter threshold: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAttendanceInsights(ctx, params)
 	return err
 }
 
@@ -14103,6 +14224,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/approvals/:id/approve", wrapper.ApproveApproval)
 	router.POST(baseURL+"/approvals/:id/cancel", wrapper.CancelApproval)
 	router.POST(baseURL+"/approvals/:id/reject", wrapper.RejectApproval)
+	router.GET(baseURL+"/attendance-insights", wrapper.GetAttendanceInsights)
 	router.GET(baseURL+"/attendance-registers", wrapper.ListAttendanceRegisters)
 	router.POST(baseURL+"/attendance-registers", wrapper.CreateAttendanceRegister)
 	router.DELETE(baseURL+"/attendance-registers/:registerId", wrapper.DeleteAttendanceRegister)
@@ -15861,6 +15983,56 @@ type RejectApproval409ApplicationProblemPlusJSONResponse struct {
 func (response RejectApproval409ApplicationProblemPlusJSONResponse) VisitRejectApprovalResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceInsightsRequestObject struct {
+	Params GetAttendanceInsightsParams
+}
+
+type GetAttendanceInsightsResponseObject interface {
+	VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error
+}
+
+type GetAttendanceInsights200JSONResponse AttendanceInsights
+
+func (response GetAttendanceInsights200JSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceInsights400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceInsights400ApplicationProblemPlusJSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceInsights401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceInsights401ApplicationProblemPlusJSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceInsights403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceInsights403ApplicationProblemPlusJSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -30432,6 +30604,9 @@ type StrictServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx context.Context, request RejectApprovalRequestObject) (RejectApprovalResponseObject, error)
+	// Attendance figures for a year and a date range
+	// (GET /attendance-insights)
+	GetAttendanceInsights(ctx context.Context, request GetAttendanceInsightsRequestObject) (GetAttendanceInsightsResponseObject, error)
 	// List attendance registers
 	// (GET /attendance-registers)
 	ListAttendanceRegisters(ctx context.Context, request ListAttendanceRegistersRequestObject) (ListAttendanceRegistersResponseObject, error)
@@ -31955,6 +32130,31 @@ func (sh *strictHandler) RejectApproval(ctx echo.Context, id ApprovalId) error {
 		return err
 	} else if validResponse, ok := response.(RejectApprovalResponseObject); ok {
 		return validResponse.VisitRejectApprovalResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAttendanceInsights operation middleware
+func (sh *strictHandler) GetAttendanceInsights(ctx echo.Context, params GetAttendanceInsightsParams) error {
+	var request GetAttendanceInsightsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAttendanceInsights(ctx.Request().Context(), request.(GetAttendanceInsightsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAttendanceInsights")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAttendanceInsightsResponseObject); ok {
+		return validResponse.VisitGetAttendanceInsightsResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
