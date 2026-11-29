@@ -3466,6 +3466,320 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /fee-categories:
+    get:
+      operationId: listFeeCategories
+      summary: List fee categories
+      tags:
+        - fee
+      x-permission: fee.fee_category.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeCategoryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createFeeCategory
+      summary: Add a fee category
+      tags:
+        - fee
+      x-permission: fee.fee_category.create
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeCategoryInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /fee-categories/{categoryId}:
+    parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getFeeCategory
+      summary: Get a fee category
+      tags:
+        - fee
+      x-permission: fee.fee_category.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The fee category.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeCategory'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateFeeCategory
+      summary: Replace a fee category's fields
+      tags:
+        - fee
+      x-permission: fee.fee_category.edit
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeCategoryInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteFeeCategory
+      summary: Delete a fee category (soft delete; its code can be reused)
+      tags:
+        - fee
+      x-permission: fee.fee_category.delete
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /fee-types:
+    get:
+      operationId: listFeeTypes
+      summary: List fee types
+      tags:
+        - fee
+      x-permission: fee.fee_types.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, categoryName, frequency, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: frequency
+          in: query
+          schema:
+            type: string
+            enum:
+              - once
+              - monthly
+              - quarterly
+              - half_yearly
+              - annually
+        - name: applicability
+          in: query
+          schema:
+            type: string
+            enum:
+              - all
+              - new_students
+              - existing_students
+              - optional
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeTypePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createFeeType
+      summary: Add a fee type
+      tags:
+        - fee
+      x-permission: fee.fee_types.create
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeTypeInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /fee-types/{feeTypeId}:
+    parameters:
+      - name: feeTypeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getFeeType
+      summary: Get a fee type
+      tags:
+        - fee
+      x-permission: fee.fee_types.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The fee type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeType'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateFeeType
+      summary: Replace a fee type's fields
+      tags:
+        - fee
+      x-permission: fee.fee_types.edit
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeTypeInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteFeeType
+      summary: Delete a fee type (soft delete; its code can be reused)
+      tags:
+        - fee
+      x-permission: fee.fee_types.delete
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /student-enrollments:
     get:
       operationId: listStudentEnrollments
@@ -12498,6 +12812,203 @@ components:
           type: string
           nullable: true
           maxLength: 500
+    FeeCategory:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    FeeCategoryPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeCategory'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    FeeCategoryInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    FeeType:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - categoryId
+        - categoryName
+        - frequency
+        - applicability
+        - isRefundable
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        categoryId:
+          type: string
+          format: uuid
+          description: An active fee category.
+        categoryName:
+          type: string
+        frequency:
+          type: string
+          enum:
+            - once
+            - monthly
+            - quarterly
+            - half_yearly
+            - annually
+          description: How often it is billed.
+        applicability:
+          type: string
+          enum:
+            - all
+            - new_students
+            - existing_students
+            - optional
+          description: 'Who it is billed to: all students, only new or only existing ones, or those who opt in.'
+        isRefundable:
+          type: boolean
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    FeeTypePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeType'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    FeeTypeInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+        - categoryId
+        - frequency
+        - applicability
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        categoryId:
+          type: string
+          format: uuid
+          description: An active fee category.
+        frequency:
+          type: string
+          enum:
+            - once
+            - monthly
+            - quarterly
+            - half_yearly
+            - annually
+          description: How often it is billed.
+        applicability:
+          type: string
+          enum:
+            - all
+            - new_students
+            - existing_students
+            - optional
+          description: 'Who it is billed to: all students, only new or only existing ones, or those who opt in.'
+        isRefundable:
+          type: boolean
+          default: false
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
     StudentEnrollment:
       type: object
       required:

@@ -80,6 +80,8 @@ type Handler struct {
 	studentTransfers       StudentTransferService
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
+	feeCategories          FeeCategoryService
+	feeTypes               FeeTypeService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

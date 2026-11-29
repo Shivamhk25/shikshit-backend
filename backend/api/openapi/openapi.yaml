@@ -145,6 +145,14 @@ paths:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:
     $ref: './modules/stu-students.yaml#/paths/~1students~1{studentId}'
+  /fee-categories:
+    $ref: './modules/fee-feecategories.yaml#/paths/~1fee-categories'
+  /fee-categories/{categoryId}:
+    $ref: './modules/fee-feecategories.yaml#/paths/~1fee-categories~1{categoryId}'
+  /fee-types:
+    $ref: './modules/fee-feetypes.yaml#/paths/~1fee-types'
+  /fee-types/{feeTypeId}:
+    $ref: './modules/fee-feetypes.yaml#/paths/~1fee-types~1{feeTypeId}'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:

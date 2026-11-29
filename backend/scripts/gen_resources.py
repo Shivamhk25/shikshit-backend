@@ -547,6 +547,43 @@ RESOURCES += [
 ]
 
 
+FREQUENCIES = ["once", "monthly", "quarterly", "half_yearly", "annually"]
+APPLICABILITY = ["all", "new_students", "existing_students", "optional"]
+STATUS_FILTER = dict(n="status", k="enum", enum=["active", "inactive"])
+
+RESOURCES += [
+    dict(
+        stem="feecategories", nouns="fee categories", module="fee", name="FeeCategory", plural="FeeCategories", path="/fee-categories", idParam="categoryId",
+        perm="fee.fee_category", pkg="feecategories", domain="Category", field="feeCategories", noun="fee category", in_use=True,
+        sort="code, name, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="feetypes", nouns="fee types", module="fee", name="FeeType", plural="FeeTypes", path="/fee-types", idParam="feeTypeId",
+        perm="fee.fee_types", pkg="feetypes", domain="FeeType", field="feeTypes", noun="fee type", in_use=False,
+        sort="code, name, categoryName, frequency, createdAt",
+        filters=[dict(n="categoryId", k="uuid"), dict(n="frequency", k="enum", enum=FREQUENCIES), dict(n="applicability", k="enum", enum=APPLICABILITY), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="categoryId", k="uuid", req=True, desc="An active fee category."),
+            dict(n="categoryName", k="string", ro=True),
+            dict(n="frequency", k="enum", enum=FREQUENCIES, req=True, desc="How often it is billed."),
+            dict(n="applicability", k="enum", enum=APPLICABILITY, req=True, desc="Who it is billed to: all students, only new or only existing ones, or those who opt in."),
+            dict(n="isRefundable", k="bool", default=False),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 
