@@ -128,7 +128,7 @@ var spec = resource.Spec[FeeType, Input]{
 		if err != nil || !used {
 			return err
 		}
-		return resource.InUseError{Message: "A fee schedule or a late fee rule still uses this fee type. Remove it there or make the fee type inactive."}
+		return resource.InUseError{Message: "A fee schedule, a late fee rule or a class fee structure still uses this fee type. Remove it there or make the fee type inactive."}
 	},
 	Constraints: map[string]crud.FieldError{
 		"fee_types_tenant_code_uq":             {Field: "code", Code: "duplicate", Message: "Another fee type already uses this code."},

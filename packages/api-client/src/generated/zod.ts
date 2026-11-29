@@ -5588,6 +5588,68 @@ export const DeleteConcessionTypeResponse = zod.void()
 
 
 /**
+ * Needs `fee.fee_structures.view`. Lists every active fee type (and any inactive one that still has an amount),
+ * with `amount` null when it is not set up for the class. `total` is the sum of the amounts set, each counted once.
+ * 404 when the class does not exist.
+ * @summary The amount of every fee type for one class in one academic year
+ */
+export const GetFeeStructureQueryParams = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid()
+})
+
+export const GetFeeStructureResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "className": zod.string(),
+  "currency": zod.string(),
+  "total": zod.number().int().describe('Paise.'),
+  "rows": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "feeTypeCode": zod.string(),
+  "feeTypeName": zod.string(),
+  "categoryName": zod.string(),
+  "frequency": zod.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'annually']),
+  "status": zod.enum(['active', 'inactive']).describe('Of the fee type.'),
+  "amount": zod.number().int().nullable().describe('Paise; null when not set up for the class.')
+}))
+})
+
+
+/**
+ * Needs `fee.fee_structures.edit`. **All or nothing, one transaction.** Each item sets a fee type's amount in paise;
+ * `amount: null` removes it. Fee types not listed keep their amount. An inactive fee type cannot be added to a
+ * class but an existing amount can be changed or removed. Saving the same amounts again changes nothing. 400 keys
+ * problems as `items[<feeTypeId>].<field>`. Audited with every change and its old value.
+ * @summary Set the amounts of one class for one academic year in one go
+ */
+export const saveFeeStructureBodyItemsItemAmountMin = 1;
+export const saveFeeStructureBodyItemsItemAmountMax = 1000000000;
+
+export const saveFeeStructureBodyItemsMin = 1;
+export const saveFeeStructureBodyItemsMax = 200;
+
+
+
+export const SaveFeeStructureBody = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "items": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "amount": zod.number().int().min(saveFeeStructureBodyItemsItemAmountMin).max(saveFeeStructureBodyItemsItemAmountMax).nullable().describe('Paise; null removes it.')
+})).min(saveFeeStructureBodyItemsMin).max(saveFeeStructureBodyItemsMax)
+})
+
+export const SaveFeeStructureResponse = zod.object({
+  "created": zod.number().int(),
+  "updated": zod.number().int(),
+  "removed": zod.number().int(),
+  "unchanged": zod.number().int()
+})
+
+
+/**
  * @summary List fee schedules
  */
 export const listFeeSchedulesQueryPageDefault = 1;

@@ -69,6 +69,7 @@ var Screens = []Screen{
 	{ID: "concession_types", Label: "Concession types", Icon: "badge-percent", Order: 57, Permission: "fee.concession_types.view", Module: "fee"},
 	{ID: "fee_schedules", Label: "Fee schedules", Icon: "calendar-clock", Order: 58, Permission: "fee.fee_schedules.view", Module: "fee"},
 	{ID: "late_fee_rules", Label: "Late fee rules", Icon: "alarm-clock", Order: 59, Permission: "fee.late_fee_rules.view", Module: "fee"},
+	{ID: "fee_structures", Label: "Fee structures", Icon: "table", Order: 59, Permission: "fee.fee_structures.view", Module: "fee"},
 	{ID: "scope_assignments", Label: "Class assignments", Icon: "user-check", Order: 60, Permission: "iam.scope_assignments.view", Module: "iam"},
 	{ID: "users", Label: "Users", Icon: "user-cog", Order: 61, Permission: "iam.users.view", Module: "iam"},
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},

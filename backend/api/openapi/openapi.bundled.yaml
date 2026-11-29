@@ -3933,6 +3933,81 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /fee-structures:
+    get:
+      operationId: getFeeStructure
+      summary: The amount of every fee type for one class in one academic year
+      description: |
+        Needs `fee.fee_structures.view`. Lists every active fee type (and any inactive one that still has an amount),
+        with `amount` null when it is not set up for the class. `total` is the sum of the amounts set, each counted once.
+        404 when the class does not exist.
+      tags:
+        - fee
+      x-permission: fee.fee_structures.view
+      x-module: fee
+      x-parity: Web-only
+      parameters:
+        - name: yearId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The matrix.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeStructure'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: saveFeeStructure
+      summary: Set the amounts of one class for one academic year in one go
+      description: |
+        Needs `fee.fee_structures.edit`. **All or nothing, one transaction.** Each item sets a fee type's amount in paise;
+        `amount: null` removes it. Fee types not listed keep their amount. An inactive fee type cannot be added to a
+        class but an existing amount can be changed or removed. Saving the same amounts again changes nothing. 400 keys
+        problems as `items[<feeTypeId>].<field>`. Audited with every change and its old value.
+      tags:
+        - fee
+      x-permission: fee.fee_structures.edit
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureSave'
+      responses:
+        '200':
+          description: What was done.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeStructureResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /fee-schedules:
     get:
       operationId: listFeeSchedules
@@ -13580,6 +13655,122 @@ components:
             - active
             - inactive
           default: active
+    FeeStructureRow:
+      type: object
+      required:
+        - feeTypeId
+        - feeTypeCode
+        - feeTypeName
+        - categoryName
+        - frequency
+        - status
+        - amount
+      properties:
+        feeTypeId:
+          type: string
+          format: uuid
+        feeTypeCode:
+          type: string
+        feeTypeName:
+          type: string
+        categoryName:
+          type: string
+        frequency:
+          type: string
+          enum:
+            - once
+            - monthly
+            - quarterly
+            - half_yearly
+            - annually
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          description: Of the fee type.
+        amount:
+          type: integer
+          nullable: true
+          description: Paise; null when not set up for the class.
+    FeeStructure:
+      type: object
+      required:
+        - yearId
+        - yearName
+        - classId
+        - className
+        - currency
+        - total
+        - rows
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        classId:
+          type: string
+          format: uuid
+        className:
+          type: string
+        currency:
+          type: string
+        total:
+          type: integer
+          description: Paise.
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeStructureRow'
+    FeeStructureSave:
+      type: object
+      required:
+        - yearId
+        - classId
+        - items
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        classId:
+          type: string
+          format: uuid
+        items:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            required:
+              - feeTypeId
+              - amount
+            properties:
+              feeTypeId:
+                type: string
+                format: uuid
+              amount:
+                type: integer
+                nullable: true
+                minimum: 1
+                maximum: 1000000000
+                description: Paise; null removes it.
+    FeeStructureResult:
+      type: object
+      required:
+        - created
+        - updated
+        - removed
+        - unchanged
+      properties:
+        created:
+          type: integer
+        updated:
+          type: integer
+        removed:
+          type: integer
+        unchanged:
+          type: integer
     LinkedFeeType:
       type: object
       required:

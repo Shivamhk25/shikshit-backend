@@ -1349,6 +1349,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fee-structures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The amount of every fee type for one class in one academic year
+         * @description Needs `fee.fee_structures.view`. Lists every active fee type (and any inactive one that still has an amount),
+         *     with `amount` null when it is not set up for the class. `total` is the sum of the amounts set, each counted once.
+         *     404 when the class does not exist.
+         */
+        get: operations["getFeeStructure"];
+        /**
+         * Set the amounts of one class for one academic year in one go
+         * @description Needs `fee.fee_structures.edit`. **All or nothing, one transaction.** Each item sets a fee type's amount in paise;
+         *     `amount: null` removes it. Fee types not listed keep their amount. An inactive fee type cannot be added to a
+         *     class but an existing amount can be changed or removed. Saving the same amounts again changes nothing. 400 keys
+         *     problems as `items[<feeTypeId>].<field>`. Audited with every change and its old value.
+         */
+        put: operations["saveFeeStructure"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fee-schedules": {
         parameters: {
             query?: never;
@@ -5624,6 +5653,52 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        FeeStructureRow: {
+            /** Format: uuid */
+            feeTypeId: string;
+            feeTypeCode: string;
+            feeTypeName: string;
+            categoryName: string;
+            /** @enum {string} */
+            frequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
+            /**
+             * @description Of the fee type.
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            /** @description Paise; null when not set up for the class. */
+            amount: number | null;
+        };
+        FeeStructure: {
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            currency: string;
+            /** @description Paise. */
+            total: number;
+            rows: components["schemas"]["FeeStructureRow"][];
+        };
+        FeeStructureSave: {
+            /** Format: uuid */
+            yearId: string;
+            /** Format: uuid */
+            classId: string;
+            items: {
+                /** Format: uuid */
+                feeTypeId: string;
+                /** @description Paise; null removes it. */
+                amount: number | null;
+            }[];
+        };
+        FeeStructureResult: {
+            created: number;
+            updated: number;
+            removed: number;
+            unchanged: number;
         };
         LinkedFeeType: {
             /** Format: uuid */
@@ -11415,6 +11490,61 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeStructure: {
+        parameters: {
+            query: {
+                yearId: string;
+                classId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The matrix. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructure"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    saveFeeStructure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeStructureSave"];
+            };
+        };
+        responses: {
+            /** @description What was done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStructureResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

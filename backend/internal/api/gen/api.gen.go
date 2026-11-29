@@ -354,6 +354,21 @@ const (
 	FeeScheduleInputStatusInactive FeeScheduleInputStatus = "inactive"
 )
 
+// Defines values for FeeStructureRowFrequency.
+const (
+	FeeStructureRowFrequencyAnnually   FeeStructureRowFrequency = "annually"
+	FeeStructureRowFrequencyHalfYearly FeeStructureRowFrequency = "half_yearly"
+	FeeStructureRowFrequencyMonthly    FeeStructureRowFrequency = "monthly"
+	FeeStructureRowFrequencyOnce       FeeStructureRowFrequency = "once"
+	FeeStructureRowFrequencyQuarterly  FeeStructureRowFrequency = "quarterly"
+)
+
+// Defines values for FeeStructureRowStatus.
+const (
+	FeeStructureRowStatusActive   FeeStructureRowStatus = "active"
+	FeeStructureRowStatusInactive FeeStructureRowStatus = "inactive"
+)
+
 // Defines values for FeeTypeApplicability.
 const (
 	FeeTypeApplicabilityAll              FeeTypeApplicability = "all"
@@ -1367,11 +1382,11 @@ const (
 
 // Defines values for ListFeeTypesParamsFrequency.
 const (
-	Annually   ListFeeTypesParamsFrequency = "annually"
-	HalfYearly ListFeeTypesParamsFrequency = "half_yearly"
-	Monthly    ListFeeTypesParamsFrequency = "monthly"
-	Once       ListFeeTypesParamsFrequency = "once"
-	Quarterly  ListFeeTypesParamsFrequency = "quarterly"
+	ListFeeTypesParamsFrequencyAnnually   ListFeeTypesParamsFrequency = "annually"
+	ListFeeTypesParamsFrequencyHalfYearly ListFeeTypesParamsFrequency = "half_yearly"
+	ListFeeTypesParamsFrequencyMonthly    ListFeeTypesParamsFrequency = "monthly"
+	ListFeeTypesParamsFrequencyOnce       ListFeeTypesParamsFrequency = "once"
+	ListFeeTypesParamsFrequencyQuarterly  ListFeeTypesParamsFrequency = "quarterly"
 )
 
 // Defines values for ListFeeTypesParamsApplicability.
@@ -1503,11 +1518,11 @@ const (
 
 // Defines values for ListStudentRegistrationsParamsStatus.
 const (
-	ListStudentRegistrationsParamsStatusAccepted    ListStudentRegistrationsParamsStatus = "accepted"
-	ListStudentRegistrationsParamsStatusRejected    ListStudentRegistrationsParamsStatus = "rejected"
-	ListStudentRegistrationsParamsStatusSubmitted   ListStudentRegistrationsParamsStatus = "submitted"
-	ListStudentRegistrationsParamsStatusUnderReview ListStudentRegistrationsParamsStatus = "under_review"
-	ListStudentRegistrationsParamsStatusWithdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
+	Accepted    ListStudentRegistrationsParamsStatus = "accepted"
+	Rejected    ListStudentRegistrationsParamsStatus = "rejected"
+	Submitted   ListStudentRegistrationsParamsStatus = "submitted"
+	UnderReview ListStudentRegistrationsParamsStatus = "under_review"
+	Withdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
 )
 
 // Defines values for ListStudentsParamsStatus.
@@ -2779,6 +2794,58 @@ type FeeSchedulePage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// FeeStructure defines model for FeeStructure.
+type FeeStructure struct {
+	ClassId   openapi_types.UUID `json:"classId"`
+	ClassName string             `json:"className"`
+	Currency  string             `json:"currency"`
+	Rows      []FeeStructureRow  `json:"rows"`
+
+	// Total Paise.
+	Total    int                `json:"total"`
+	YearId   openapi_types.UUID `json:"yearId"`
+	YearName string             `json:"yearName"`
+}
+
+// FeeStructureResult defines model for FeeStructureResult.
+type FeeStructureResult struct {
+	Created   int `json:"created"`
+	Removed   int `json:"removed"`
+	Unchanged int `json:"unchanged"`
+	Updated   int `json:"updated"`
+}
+
+// FeeStructureRow defines model for FeeStructureRow.
+type FeeStructureRow struct {
+	// Amount Paise; null when not set up for the class.
+	Amount       *int                     `json:"amount"`
+	CategoryName string                   `json:"categoryName"`
+	FeeTypeCode  string                   `json:"feeTypeCode"`
+	FeeTypeId    openapi_types.UUID       `json:"feeTypeId"`
+	FeeTypeName  string                   `json:"feeTypeName"`
+	Frequency    FeeStructureRowFrequency `json:"frequency"`
+
+	// Status Of the fee type.
+	Status FeeStructureRowStatus `json:"status"`
+}
+
+// FeeStructureRowFrequency defines model for FeeStructureRow.Frequency.
+type FeeStructureRowFrequency string
+
+// FeeStructureRowStatus Of the fee type.
+type FeeStructureRowStatus string
+
+// FeeStructureSave defines model for FeeStructureSave.
+type FeeStructureSave struct {
+	ClassId openapi_types.UUID `json:"classId"`
+	Items   []struct {
+		// Amount Paise; null removes it.
+		Amount    *int               `json:"amount"`
+		FeeTypeId openapi_types.UUID `json:"feeTypeId"`
+	} `json:"items"`
+	YearId openapi_types.UUID `json:"yearId"`
 }
 
 // FeeType defines model for FeeType.
@@ -6011,6 +6078,12 @@ type ListFeeSchedulesParams struct {
 // ListFeeSchedulesParamsStatus defines parameters for ListFeeSchedules.
 type ListFeeSchedulesParamsStatus string
 
+// GetFeeStructureParams defines parameters for GetFeeStructure.
+type GetFeeStructureParams struct {
+	YearId  openapi_types.UUID `form:"yearId" json:"yearId"`
+	ClassId openapi_types.UUID `form:"classId" json:"classId"`
+}
+
 // ListFeeTypesParams defines parameters for ListFeeTypes.
 type ListFeeTypesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -6717,6 +6790,9 @@ type CreateFeeScheduleJSONRequestBody = FeeScheduleInput
 // UpdateFeeScheduleJSONRequestBody defines body for UpdateFeeSchedule for application/json ContentType.
 type UpdateFeeScheduleJSONRequestBody = FeeScheduleInput
 
+// SaveFeeStructureJSONRequestBody defines body for SaveFeeStructure for application/json ContentType.
+type SaveFeeStructureJSONRequestBody = FeeStructureSave
+
 // CreateFeeTypeJSONRequestBody defines body for CreateFeeType for application/json ContentType.
 type CreateFeeTypeJSONRequestBody = FeeTypeInput
 
@@ -7238,6 +7314,12 @@ type ServerInterface interface {
 	// Replace a fee schedule and its fee types
 	// (PUT /fee-schedules/{scheduleId})
 	UpdateFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
+	// The amount of every fee type for one class in one academic year
+	// (GET /fee-structures)
+	GetFeeStructure(ctx echo.Context, params GetFeeStructureParams) error
+	// Set the amounts of one class for one academic year in one go
+	// (PUT /fee-structures)
+	SaveFeeStructure(ctx echo.Context) error
 	// List fee types
 	// (GET /fee-types)
 	ListFeeTypes(ctx echo.Context, params ListFeeTypesParams) error
@@ -9983,6 +10065,44 @@ func (w *ServerInterfaceWrapper) UpdateFeeSchedule(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateFeeSchedule(ctx, scheduleId)
+	return err
+}
+
+// GetFeeStructure converts echo context to params.
+func (w *ServerInterfaceWrapper) GetFeeStructure(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetFeeStructureParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Required query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetFeeStructure(ctx, params)
+	return err
+}
+
+// SaveFeeStructure converts echo context to params.
+func (w *ServerInterfaceWrapper) SaveFeeStructure(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SaveFeeStructure(ctx)
 	return err
 }
 
@@ -14737,6 +14857,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-schedules/:scheduleId", wrapper.DeleteFeeSchedule)
 	router.GET(baseURL+"/fee-schedules/:scheduleId", wrapper.GetFeeSchedule)
 	router.PUT(baseURL+"/fee-schedules/:scheduleId", wrapper.UpdateFeeSchedule)
+	router.GET(baseURL+"/fee-structures", wrapper.GetFeeStructure)
+	router.PUT(baseURL+"/fee-structures", wrapper.SaveFeeStructure)
 	router.GET(baseURL+"/fee-types", wrapper.ListFeeTypes)
 	router.POST(baseURL+"/fee-types", wrapper.CreateFeeType)
 	router.DELETE(baseURL+"/fee-types/:feeTypeId", wrapper.DeleteFeeType)
@@ -19781,6 +19903,128 @@ type UpdateFeeSchedule404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateFeeSchedule404ApplicationProblemPlusJSONResponse) VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeStructureRequestObject struct {
+	Params GetFeeStructureParams
+}
+
+type GetFeeStructureResponseObject interface {
+	VisitGetFeeStructureResponse(w http.ResponseWriter) error
+}
+
+type GetFeeStructure200JSONResponse FeeStructure
+
+func (response GetFeeStructure200JSONResponse) VisitGetFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeStructure400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeStructure400ApplicationProblemPlusJSONResponse) VisitGetFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeStructure401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeStructure401ApplicationProblemPlusJSONResponse) VisitGetFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeStructure403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeStructure403ApplicationProblemPlusJSONResponse) VisitGetFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeStructure404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeStructure404ApplicationProblemPlusJSONResponse) VisitGetFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveFeeStructureRequestObject struct {
+	Body *SaveFeeStructureJSONRequestBody
+}
+
+type SaveFeeStructureResponseObject interface {
+	VisitSaveFeeStructureResponse(w http.ResponseWriter) error
+}
+
+type SaveFeeStructure200JSONResponse FeeStructureResult
+
+func (response SaveFeeStructure200JSONResponse) VisitSaveFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveFeeStructure400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SaveFeeStructure400ApplicationProblemPlusJSONResponse) VisitSaveFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveFeeStructure401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SaveFeeStructure401ApplicationProblemPlusJSONResponse) VisitSaveFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveFeeStructure403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SaveFeeStructure403ApplicationProblemPlusJSONResponse) VisitSaveFeeStructureResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveFeeStructure404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SaveFeeStructure404ApplicationProblemPlusJSONResponse) VisitSaveFeeStructureResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -31847,6 +32091,12 @@ type StrictServerInterface interface {
 	// Replace a fee schedule and its fee types
 	// (PUT /fee-schedules/{scheduleId})
 	UpdateFeeSchedule(ctx context.Context, request UpdateFeeScheduleRequestObject) (UpdateFeeScheduleResponseObject, error)
+	// The amount of every fee type for one class in one academic year
+	// (GET /fee-structures)
+	GetFeeStructure(ctx context.Context, request GetFeeStructureRequestObject) (GetFeeStructureResponseObject, error)
+	// Set the amounts of one class for one academic year in one go
+	// (PUT /fee-structures)
+	SaveFeeStructure(ctx context.Context, request SaveFeeStructureRequestObject) (SaveFeeStructureResponseObject, error)
 	// List fee types
 	// (GET /fee-types)
 	ListFeeTypes(ctx context.Context, request ListFeeTypesRequestObject) (ListFeeTypesResponseObject, error)
@@ -34869,6 +35119,60 @@ func (sh *strictHandler) UpdateFeeSchedule(ctx echo.Context, scheduleId openapi_
 		return err
 	} else if validResponse, ok := response.(UpdateFeeScheduleResponseObject); ok {
 		return validResponse.VisitUpdateFeeScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetFeeStructure operation middleware
+func (sh *strictHandler) GetFeeStructure(ctx echo.Context, params GetFeeStructureParams) error {
+	var request GetFeeStructureRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetFeeStructure(ctx.Request().Context(), request.(GetFeeStructureRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFeeStructure")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetFeeStructureResponseObject); ok {
+		return validResponse.VisitGetFeeStructureResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SaveFeeStructure operation middleware
+func (sh *strictHandler) SaveFeeStructure(ctx echo.Context) error {
+	var request SaveFeeStructureRequestObject
+
+	var body SaveFeeStructureJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SaveFeeStructure(ctx.Request().Context(), request.(SaveFeeStructureRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveFeeStructure")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SaveFeeStructureResponseObject); ok {
+		return validResponse.VisitSaveFeeStructureResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

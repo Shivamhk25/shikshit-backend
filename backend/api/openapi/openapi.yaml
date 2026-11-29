@@ -157,6 +157,8 @@ paths:
     $ref: './modules/fee-concessiontypes.yaml#/paths/~1concession-types'
   /concession-types/{concessionTypeId}:
     $ref: './modules/fee-concessiontypes.yaml#/paths/~1concession-types~1{concessionTypeId}'
+  /fee-structures:
+    $ref: './modules/fee-feestructures.yaml#/paths/~1fee-structures'
   /fee-schedules:
     $ref: './modules/fee-feeschedules.yaml#/paths/~1fee-schedules'
   /fee-schedules/{scheduleId}:
