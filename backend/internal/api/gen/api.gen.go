@@ -154,6 +154,30 @@ const (
 	CampusInputStatusInactive CampusInputStatus = "inactive"
 )
 
+// Defines values for ConcessionTypeStatus.
+const (
+	ConcessionTypeStatusActive   ConcessionTypeStatus = "active"
+	ConcessionTypeStatusInactive ConcessionTypeStatus = "inactive"
+)
+
+// Defines values for ConcessionTypeValueType.
+const (
+	ConcessionTypeValueTypeFixed      ConcessionTypeValueType = "fixed"
+	ConcessionTypeValueTypePercentage ConcessionTypeValueType = "percentage"
+)
+
+// Defines values for ConcessionTypeInputStatus.
+const (
+	ConcessionTypeInputStatusActive   ConcessionTypeInputStatus = "active"
+	ConcessionTypeInputStatusInactive ConcessionTypeInputStatus = "inactive"
+)
+
+// Defines values for ConcessionTypeInputValueType.
+const (
+	ConcessionTypeInputValueTypeFixed      ConcessionTypeInputValueType = "fixed"
+	ConcessionTypeInputValueTypePercentage ConcessionTypeInputValueType = "percentage"
+)
+
 // Defines values for ControlTowerDomainState.
 const (
 	ControlTowerDomainStateOpen   ControlTowerDomainState = "open"
@@ -316,6 +340,18 @@ const (
 const (
 	FeeCategoryInputStatusActive   FeeCategoryInputStatus = "active"
 	FeeCategoryInputStatusInactive FeeCategoryInputStatus = "inactive"
+)
+
+// Defines values for FeeScheduleStatus.
+const (
+	FeeScheduleStatusActive   FeeScheduleStatus = "active"
+	FeeScheduleStatusInactive FeeScheduleStatus = "inactive"
+)
+
+// Defines values for FeeScheduleInputStatus.
+const (
+	FeeScheduleInputStatusActive   FeeScheduleInputStatus = "active"
+	FeeScheduleInputStatusInactive FeeScheduleInputStatus = "inactive"
 )
 
 // Defines values for FeeTypeApplicability.
@@ -497,6 +533,30 @@ const (
 	InstituteCreatedStatusLive       InstituteCreatedStatus = "live"
 	InstituteCreatedStatusOnboarding InstituteCreatedStatus = "onboarding"
 	InstituteCreatedStatusSuspended  InstituteCreatedStatus = "suspended"
+)
+
+// Defines values for LateFeeRuleStatus.
+const (
+	LateFeeRuleStatusActive   LateFeeRuleStatus = "active"
+	LateFeeRuleStatusInactive LateFeeRuleStatus = "inactive"
+)
+
+// Defines values for LateFeeRuleValueType.
+const (
+	LateFeeRuleValueTypeFixed      LateFeeRuleValueType = "fixed"
+	LateFeeRuleValueTypePercentage LateFeeRuleValueType = "percentage"
+)
+
+// Defines values for LateFeeRuleInputStatus.
+const (
+	LateFeeRuleInputStatusActive   LateFeeRuleInputStatus = "active"
+	LateFeeRuleInputStatusInactive LateFeeRuleInputStatus = "inactive"
+)
+
+// Defines values for LateFeeRuleInputValueType.
+const (
+	LateFeeRuleInputValueTypeFixed      LateFeeRuleInputValueType = "fixed"
+	LateFeeRuleInputValueTypePercentage LateFeeRuleInputValueType = "percentage"
 )
 
 // Defines values for MfaChallengeMfaRequired.
@@ -1219,6 +1279,18 @@ const (
 	ListSchoolClassesParamsStatusInactive ListSchoolClassesParamsStatus = "inactive"
 )
 
+// Defines values for ListConcessionTypesParamsValueType.
+const (
+	ListConcessionTypesParamsValueTypeFixed      ListConcessionTypesParamsValueType = "fixed"
+	ListConcessionTypesParamsValueTypePercentage ListConcessionTypesParamsValueType = "percentage"
+)
+
+// Defines values for ListConcessionTypesParamsStatus.
+const (
+	ListConcessionTypesParamsStatusActive   ListConcessionTypesParamsStatus = "active"
+	ListConcessionTypesParamsStatusInactive ListConcessionTypesParamsStatus = "inactive"
+)
+
 // Defines values for ListElectiveGroupsParamsStatus.
 const (
 	ListElectiveGroupsParamsStatusActive   ListElectiveGroupsParamsStatus = "active"
@@ -1287,6 +1359,12 @@ const (
 	ListFeeCategoriesParamsStatusInactive ListFeeCategoriesParamsStatus = "inactive"
 )
 
+// Defines values for ListFeeSchedulesParamsStatus.
+const (
+	ListFeeSchedulesParamsStatusActive   ListFeeSchedulesParamsStatus = "active"
+	ListFeeSchedulesParamsStatusInactive ListFeeSchedulesParamsStatus = "inactive"
+)
+
 // Defines values for ListFeeTypesParamsFrequency.
 const (
 	Annually   ListFeeTypesParamsFrequency = "annually"
@@ -1323,6 +1401,18 @@ const (
 const (
 	ListHolidaysParamsStatusActive   ListHolidaysParamsStatus = "active"
 	ListHolidaysParamsStatusInactive ListHolidaysParamsStatus = "inactive"
+)
+
+// Defines values for ListLateFeeRulesParamsValueType.
+const (
+	ListLateFeeRulesParamsValueTypeFixed      ListLateFeeRulesParamsValueType = "fixed"
+	ListLateFeeRulesParamsValueTypePercentage ListLateFeeRulesParamsValueType = "percentage"
+)
+
+// Defines values for ListLateFeeRulesParamsStatus.
+const (
+	ListLateFeeRulesParamsStatusActive   ListLateFeeRulesParamsStatus = "active"
+	ListLateFeeRulesParamsStatusInactive ListLateFeeRulesParamsStatus = "inactive"
 )
 
 // Defines values for GetMyAccessParamsXClient.
@@ -1463,10 +1553,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
-	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
-	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
-	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
+	Active   ListUsersParamsStatus = "active"
+	Disabled ListUsersParamsStatus = "disabled"
+	Invited  ListUsersParamsStatus = "invited"
+	Locked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -2204,6 +2294,66 @@ type ColleaguePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// ConcessionType defines model for ConcessionType.
+type ConcessionType struct {
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Currency Always INR.
+	Currency string `json:"currency"`
+
+	// DefaultValue Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).
+	DefaultValue int                `json:"defaultValue"`
+	Description  *string            `json:"description"`
+	Id           openapi_types.UUID `json:"id"`
+	Name         string             `json:"name"`
+
+	// RteOnly Only for students admitted under the Right to Education quota.
+	RteOnly   bool                 `json:"rteOnly"`
+	Status    ConcessionTypeStatus `json:"status"`
+	UpdatedAt time.Time            `json:"updatedAt"`
+
+	// ValueType A fixed amount or a percentage of the fee.
+	ValueType ConcessionTypeValueType `json:"valueType"`
+}
+
+// ConcessionTypeStatus defines model for ConcessionType.Status.
+type ConcessionTypeStatus string
+
+// ConcessionTypeValueType A fixed amount or a percentage of the fee.
+type ConcessionTypeValueType string
+
+// ConcessionTypeInput Every field is replaced on update. Blank optional text is stored as null.
+type ConcessionTypeInput struct {
+	Code string `json:"code"`
+
+	// DefaultValue Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).
+	DefaultValue int     `json:"defaultValue"`
+	Description  *string `json:"description"`
+	Name         string  `json:"name"`
+
+	// RteOnly Only for students admitted under the Right to Education quota.
+	RteOnly *bool                      `json:"rteOnly,omitempty"`
+	Status  *ConcessionTypeInputStatus `json:"status,omitempty"`
+
+	// ValueType A fixed amount or a percentage of the fee.
+	ValueType ConcessionTypeInputValueType `json:"valueType"`
+}
+
+// ConcessionTypeInputStatus defines model for ConcessionTypeInput.Status.
+type ConcessionTypeInputStatus string
+
+// ConcessionTypeInputValueType A fixed amount or a percentage of the fee.
+type ConcessionTypeInputValueType string
+
+// ConcessionTypePage defines model for ConcessionTypePage.
+type ConcessionTypePage struct {
+	Items []ConcessionType `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // ControlTower defines model for ControlTower.
 type ControlTower struct {
 	Domains []ControlTowerDomain `json:"domains"`
@@ -2579,6 +2729,53 @@ type FeeCategoryInputStatus string
 // FeeCategoryPage defines model for FeeCategoryPage.
 type FeeCategoryPage struct {
 	Items []FeeCategory `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// FeeSchedule defines model for FeeSchedule.
+type FeeSchedule struct {
+	CreatedAt time.Time          `json:"createdAt"`
+	DueDate   openapi_types.Date `json:"dueDate"`
+	EndDate   openapi_types.Date `json:"endDate"`
+	FeeTypes  []LinkedFeeType    `json:"feeTypes"`
+	Id        openapi_types.UUID `json:"id"`
+	Name      string             `json:"name"`
+	StartDate openapi_types.Date `json:"startDate"`
+	Status    FeeScheduleStatus  `json:"status"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+	YearId    openapi_types.UUID `json:"yearId"`
+	YearName  string             `json:"yearName"`
+}
+
+// FeeScheduleStatus defines model for FeeSchedule.Status.
+type FeeScheduleStatus string
+
+// FeeScheduleInput Every field is replaced on update, including the fee types. Blank optional text is stored as null.
+type FeeScheduleInput struct {
+	// DueDate Between the start and end dates.
+	DueDate openapi_types.Date `json:"dueDate"`
+
+	// EndDate Not before the start date.
+	EndDate openapi_types.Date `json:"endDate"`
+
+	// FeeTypeIds Active fee types; a type the record already has may stay even if inactive now.
+	FeeTypeIds []openapi_types.UUID `json:"feeTypeIds"`
+
+	// Name For example Term 1 or April.
+	Name      string                  `json:"name"`
+	StartDate openapi_types.Date      `json:"startDate"`
+	Status    *FeeScheduleInputStatus `json:"status,omitempty"`
+	YearId    openapi_types.UUID      `json:"yearId"`
+}
+
+// FeeScheduleInputStatus defines model for FeeScheduleInput.Status.
+type FeeScheduleInputStatus string
+
+// FeeSchedulePage defines model for FeeSchedulePage.
+type FeeSchedulePage struct {
+	Items []FeeSchedule `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -3111,6 +3308,71 @@ type InstitutePage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// LateFeeRule defines model for LateFeeRule.
+type LateFeeRule struct {
+	Code         string             `json:"code"`
+	CreatedAt    time.Time          `json:"createdAt"`
+	Currency     string             `json:"currency"`
+	DaysAfterDue int                `json:"daysAfterDue"`
+	Description  *string            `json:"description"`
+	FeeTypes     []LinkedFeeType    `json:"feeTypes"`
+	Id           openapi_types.UUID `json:"id"`
+
+	// MaxCap The most this rule adds, in paise.
+	MaxCap    *int              `json:"maxCap"`
+	Status    LateFeeRuleStatus `json:"status"`
+	UpdatedAt time.Time         `json:"updatedAt"`
+
+	// Value Paise when fixed, basis points when a percentage.
+	Value     int                  `json:"value"`
+	ValueType LateFeeRuleValueType `json:"valueType"`
+}
+
+// LateFeeRuleStatus defines model for LateFeeRule.Status.
+type LateFeeRuleStatus string
+
+// LateFeeRuleValueType defines model for LateFeeRule.ValueType.
+type LateFeeRuleValueType string
+
+// LateFeeRuleInput Every field is replaced on update, including the fee types. Blank optional text is stored as null.
+type LateFeeRuleInput struct {
+	Code         string  `json:"code"`
+	DaysAfterDue int     `json:"daysAfterDue"`
+	Description  *string `json:"description"`
+
+	// FeeTypeIds Active fee types; a type the record already has may stay even if inactive now.
+	FeeTypeIds []openapi_types.UUID `json:"feeTypeIds"`
+
+	// MaxCap Optional cap in paise; not below a fixed value.
+	MaxCap *int                    `json:"maxCap"`
+	Status *LateFeeRuleInputStatus `json:"status,omitempty"`
+
+	// Value Paise when fixed (₹1 = 100); basis points when a percentage (at most 10000).
+	Value     int                       `json:"value"`
+	ValueType LateFeeRuleInputValueType `json:"valueType"`
+}
+
+// LateFeeRuleInputStatus defines model for LateFeeRuleInput.Status.
+type LateFeeRuleInputStatus string
+
+// LateFeeRuleInputValueType defines model for LateFeeRuleInput.ValueType.
+type LateFeeRuleInputValueType string
+
+// LateFeeRulePage defines model for LateFeeRulePage.
+type LateFeeRulePage struct {
+	Items []LateFeeRule `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// LinkedFeeType defines model for LinkedFeeType.
+type LinkedFeeType struct {
+	Code string             `json:"code"`
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
 }
 
 // LoginRequest defines model for LoginRequest.
@@ -5644,6 +5906,24 @@ type ListColleaguesParams struct {
 	PageSize *int    `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 }
 
+// ListConcessionTypesParams defines parameters for ListConcessionTypes.
+type ListConcessionTypesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, valueType, createdAt`.
+	Sort      *string                             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                             `form:"q,omitempty" json:"q,omitempty"`
+	ValueType *ListConcessionTypesParamsValueType `form:"valueType,omitempty" json:"valueType,omitempty"`
+	Status    *ListConcessionTypesParamsStatus    `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListConcessionTypesParamsValueType defines parameters for ListConcessionTypes.
+type ListConcessionTypesParamsValueType string
+
+// ListConcessionTypesParamsStatus defines parameters for ListConcessionTypes.
+type ListConcessionTypesParamsStatus string
+
 // ListElectiveGroupsParams defines parameters for ListElectiveGroups.
 type ListElectiveGroupsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -5715,6 +5995,22 @@ type ListFeeCategoriesParams struct {
 // ListFeeCategoriesParamsStatus defines parameters for ListFeeCategories.
 type ListFeeCategoriesParamsStatus string
 
+// ListFeeSchedulesParams defines parameters for ListFeeSchedules.
+type ListFeeSchedulesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `name, startDate, dueDate, createdAt`.
+	Sort      *string                       `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                       `form:"q,omitempty" json:"q,omitempty"`
+	YearId    *openapi_types.UUID           `form:"yearId,omitempty" json:"yearId,omitempty"`
+	FeeTypeId *openapi_types.UUID           `form:"feeTypeId,omitempty" json:"feeTypeId,omitempty"`
+	Status    *ListFeeSchedulesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListFeeSchedulesParamsStatus defines parameters for ListFeeSchedules.
+type ListFeeSchedulesParamsStatus string
+
 // ListFeeTypesParams defines parameters for ListFeeTypes.
 type ListFeeTypesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -5767,6 +6063,25 @@ type ListHolidaysParamsHolidayType string
 
 // ListHolidaysParamsStatus defines parameters for ListHolidays.
 type ListHolidaysParamsStatus string
+
+// ListLateFeeRulesParams defines parameters for ListLateFeeRules.
+type ListLateFeeRulesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, daysAfterDue, createdAt`.
+	Sort      *string                          `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                          `form:"q,omitempty" json:"q,omitempty"`
+	ValueType *ListLateFeeRulesParamsValueType `form:"valueType,omitempty" json:"valueType,omitempty"`
+	FeeTypeId *openapi_types.UUID              `form:"feeTypeId,omitempty" json:"feeTypeId,omitempty"`
+	Status    *ListLateFeeRulesParamsStatus    `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListLateFeeRulesParamsValueType defines parameters for ListLateFeeRules.
+type ListLateFeeRulesParamsValueType string
+
+// ListLateFeeRulesParamsStatus defines parameters for ListLateFeeRules.
+type ListLateFeeRulesParamsStatus string
 
 // GetMyAccessParams defines parameters for GetMyAccess.
 type GetMyAccessParams struct {
@@ -6363,6 +6678,12 @@ type CreateSchoolClassJSONRequestBody = SchoolClassInput
 // UpdateSchoolClassJSONRequestBody defines body for UpdateSchoolClass for application/json ContentType.
 type UpdateSchoolClassJSONRequestBody = SchoolClassInput
 
+// CreateConcessionTypeJSONRequestBody defines body for CreateConcessionType for application/json ContentType.
+type CreateConcessionTypeJSONRequestBody = ConcessionTypeInput
+
+// UpdateConcessionTypeJSONRequestBody defines body for UpdateConcessionType for application/json ContentType.
+type UpdateConcessionTypeJSONRequestBody = ConcessionTypeInput
+
 // CreateElectiveGroupJSONRequestBody defines body for CreateElectiveGroup for application/json ContentType.
 type CreateElectiveGroupJSONRequestBody = ElectiveGroupInput
 
@@ -6390,6 +6711,12 @@ type CreateFeeCategoryJSONRequestBody = FeeCategoryInput
 // UpdateFeeCategoryJSONRequestBody defines body for UpdateFeeCategory for application/json ContentType.
 type UpdateFeeCategoryJSONRequestBody = FeeCategoryInput
 
+// CreateFeeScheduleJSONRequestBody defines body for CreateFeeSchedule for application/json ContentType.
+type CreateFeeScheduleJSONRequestBody = FeeScheduleInput
+
+// UpdateFeeScheduleJSONRequestBody defines body for UpdateFeeSchedule for application/json ContentType.
+type UpdateFeeScheduleJSONRequestBody = FeeScheduleInput
+
 // CreateFeeTypeJSONRequestBody defines body for CreateFeeType for application/json ContentType.
 type CreateFeeTypeJSONRequestBody = FeeTypeInput
 
@@ -6410,6 +6737,12 @@ type UpdateHolidayJSONRequestBody = HolidayInput
 
 // SetInstituteAppearanceJSONRequestBody defines body for SetInstituteAppearance for application/json ContentType.
 type SetInstituteAppearanceJSONRequestBody = Appearance
+
+// CreateLateFeeRuleJSONRequestBody defines body for CreateLateFeeRule for application/json ContentType.
+type CreateLateFeeRuleJSONRequestBody = LateFeeRuleInput
+
+// UpdateLateFeeRuleJSONRequestBody defines body for UpdateLateFeeRule for application/json ContentType.
+type UpdateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 
 // ConfirmMyMfaSetupJSONRequestBody defines body for ConfirmMyMfaSetup for application/json ContentType.
 type ConfirmMyMfaSetupJSONRequestBody = MfaCode
@@ -6812,6 +7145,21 @@ type ServerInterface interface {
 	// Find a colleague to pick (approval hand-over, enquiry assignee)
 	// (GET /colleagues)
 	ListColleagues(ctx echo.Context, params ListColleaguesParams) error
+	// List concession types
+	// (GET /concession-types)
+	ListConcessionTypes(ctx echo.Context, params ListConcessionTypesParams) error
+	// Add a concession type
+	// (POST /concession-types)
+	CreateConcessionType(ctx echo.Context) error
+	// Delete a concession type (soft delete; its code can be reused)
+	// (DELETE /concession-types/{concessionTypeId})
+	DeleteConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error
+	// Get a concession type
+	// (GET /concession-types/{concessionTypeId})
+	GetConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error
+	// Replace a concession type's fields
+	// (PUT /concession-types/{concessionTypeId})
+	UpdateConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error
 	// List elective groups
 	// (GET /elective-groups)
 	ListElectiveGroups(ctx echo.Context, params ListElectiveGroupsParams) error
@@ -6875,6 +7223,21 @@ type ServerInterface interface {
 	// Replace a fee category's fields
 	// (PUT /fee-categories/{categoryId})
 	UpdateFeeCategory(ctx echo.Context, categoryId openapi_types.UUID) error
+	// List fee schedules
+	// (GET /fee-schedules)
+	ListFeeSchedules(ctx echo.Context, params ListFeeSchedulesParams) error
+	// Add a fee schedule
+	// (POST /fee-schedules)
+	CreateFeeSchedule(ctx echo.Context) error
+	// Delete a fee schedule (soft delete)
+	// (DELETE /fee-schedules/{scheduleId})
+	DeleteFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
+	// Get a fee schedule
+	// (GET /fee-schedules/{scheduleId})
+	GetFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
+	// Replace a fee schedule and its fee types
+	// (PUT /fee-schedules/{scheduleId})
+	UpdateFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
 	// List fee types
 	// (GET /fee-types)
 	ListFeeTypes(ctx echo.Context, params ListFeeTypesParams) error
@@ -6929,6 +7292,21 @@ type ServerInterface interface {
 	// Change the institute's accent colour and design preset
 	// (PUT /institute/appearance)
 	SetInstituteAppearance(ctx echo.Context) error
+	// List late fee rules
+	// (GET /late-fee-rules)
+	ListLateFeeRules(ctx echo.Context, params ListLateFeeRulesParams) error
+	// Add a late fee rule
+	// (POST /late-fee-rules)
+	CreateLateFeeRule(ctx echo.Context) error
+	// Delete a late fee rule (soft delete)
+	// (DELETE /late-fee-rules/{ruleId})
+	DeleteLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error
+	// Get a late fee rule
+	// (GET /late-fee-rules/{ruleId})
+	GetLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error
+	// Replace a late fee rule and its fee types
+	// (PUT /late-fee-rules/{ruleId})
+	UpdateLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx echo.Context, params GetMyAccessParams) error
@@ -8849,6 +9227,126 @@ func (w *ServerInterfaceWrapper) ListColleagues(ctx echo.Context) error {
 	return err
 }
 
+// ListConcessionTypes converts echo context to params.
+func (w *ServerInterfaceWrapper) ListConcessionTypes(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListConcessionTypesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "valueType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "valueType", ctx.QueryParams(), &params.ValueType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter valueType: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListConcessionTypes(ctx, params)
+	return err
+}
+
+// CreateConcessionType converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateConcessionType(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateConcessionType(ctx)
+	return err
+}
+
+// DeleteConcessionType converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteConcessionType(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "concessionTypeId" -------------
+	var concessionTypeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "concessionTypeId", ctx.Param("concessionTypeId"), &concessionTypeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter concessionTypeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteConcessionType(ctx, concessionTypeId)
+	return err
+}
+
+// GetConcessionType converts echo context to params.
+func (w *ServerInterfaceWrapper) GetConcessionType(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "concessionTypeId" -------------
+	var concessionTypeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "concessionTypeId", ctx.Param("concessionTypeId"), &concessionTypeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter concessionTypeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetConcessionType(ctx, concessionTypeId)
+	return err
+}
+
+// UpdateConcessionType converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateConcessionType(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "concessionTypeId" -------------
+	var concessionTypeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "concessionTypeId", ctx.Param("concessionTypeId"), &concessionTypeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter concessionTypeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateConcessionType(ctx, concessionTypeId)
+	return err
+}
+
 // ListElectiveGroups converts echo context to params.
 func (w *ServerInterfaceWrapper) ListElectiveGroups(ctx echo.Context) error {
 	var err error
@@ -9361,6 +9859,133 @@ func (w *ServerInterfaceWrapper) UpdateFeeCategory(ctx echo.Context) error {
 	return err
 }
 
+// ListFeeSchedules converts echo context to params.
+func (w *ServerInterfaceWrapper) ListFeeSchedules(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListFeeSchedulesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "feeTypeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "feeTypeId", ctx.QueryParams(), &params.FeeTypeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter feeTypeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListFeeSchedules(ctx, params)
+	return err
+}
+
+// CreateFeeSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateFeeSchedule(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateFeeSchedule(ctx)
+	return err
+}
+
+// DeleteFeeSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteFeeSchedule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scheduleId" -------------
+	var scheduleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scheduleId", ctx.Param("scheduleId"), &scheduleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteFeeSchedule(ctx, scheduleId)
+	return err
+}
+
+// GetFeeSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) GetFeeSchedule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scheduleId" -------------
+	var scheduleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scheduleId", ctx.Param("scheduleId"), &scheduleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetFeeSchedule(ctx, scheduleId)
+	return err
+}
+
+// UpdateFeeSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateFeeSchedule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scheduleId" -------------
+	var scheduleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scheduleId", ctx.Param("scheduleId"), &scheduleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateFeeSchedule(ctx, scheduleId)
+	return err
+}
+
 // ListFeeTypes converts echo context to params.
 func (w *ServerInterfaceWrapper) ListFeeTypes(ctx echo.Context) error {
 	var err error
@@ -9763,6 +10388,133 @@ func (w *ServerInterfaceWrapper) SetInstituteAppearance(ctx echo.Context) error 
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.SetInstituteAppearance(ctx)
+	return err
+}
+
+// ListLateFeeRules converts echo context to params.
+func (w *ServerInterfaceWrapper) ListLateFeeRules(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListLateFeeRulesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "valueType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "valueType", ctx.QueryParams(), &params.ValueType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter valueType: %s", err))
+	}
+
+	// ------------- Optional query parameter "feeTypeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "feeTypeId", ctx.QueryParams(), &params.FeeTypeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter feeTypeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListLateFeeRules(ctx, params)
+	return err
+}
+
+// CreateLateFeeRule converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateLateFeeRule(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateLateFeeRule(ctx)
+	return err
+}
+
+// DeleteLateFeeRule converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteLateFeeRule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "ruleId" -------------
+	var ruleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "ruleId", ctx.Param("ruleId"), &ruleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter ruleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteLateFeeRule(ctx, ruleId)
+	return err
+}
+
+// GetLateFeeRule converts echo context to params.
+func (w *ServerInterfaceWrapper) GetLateFeeRule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "ruleId" -------------
+	var ruleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "ruleId", ctx.Param("ruleId"), &ruleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter ruleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetLateFeeRule(ctx, ruleId)
+	return err
+}
+
+// UpdateLateFeeRule converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateLateFeeRule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "ruleId" -------------
+	var ruleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "ruleId", ctx.Param("ruleId"), &ruleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter ruleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateLateFeeRule(ctx, ruleId)
 	return err
 }
 
@@ -13954,6 +14706,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/classes/:classId", wrapper.GetSchoolClass)
 	router.PUT(baseURL+"/classes/:classId", wrapper.UpdateSchoolClass)
 	router.GET(baseURL+"/colleagues", wrapper.ListColleagues)
+	router.GET(baseURL+"/concession-types", wrapper.ListConcessionTypes)
+	router.POST(baseURL+"/concession-types", wrapper.CreateConcessionType)
+	router.DELETE(baseURL+"/concession-types/:concessionTypeId", wrapper.DeleteConcessionType)
+	router.GET(baseURL+"/concession-types/:concessionTypeId", wrapper.GetConcessionType)
+	router.PUT(baseURL+"/concession-types/:concessionTypeId", wrapper.UpdateConcessionType)
 	router.GET(baseURL+"/elective-groups", wrapper.ListElectiveGroups)
 	router.POST(baseURL+"/elective-groups", wrapper.CreateElectiveGroup)
 	router.DELETE(baseURL+"/elective-groups/:groupId", wrapper.DeleteElectiveGroup)
@@ -13975,6 +14732,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-categories/:categoryId", wrapper.DeleteFeeCategory)
 	router.GET(baseURL+"/fee-categories/:categoryId", wrapper.GetFeeCategory)
 	router.PUT(baseURL+"/fee-categories/:categoryId", wrapper.UpdateFeeCategory)
+	router.GET(baseURL+"/fee-schedules", wrapper.ListFeeSchedules)
+	router.POST(baseURL+"/fee-schedules", wrapper.CreateFeeSchedule)
+	router.DELETE(baseURL+"/fee-schedules/:scheduleId", wrapper.DeleteFeeSchedule)
+	router.GET(baseURL+"/fee-schedules/:scheduleId", wrapper.GetFeeSchedule)
+	router.PUT(baseURL+"/fee-schedules/:scheduleId", wrapper.UpdateFeeSchedule)
 	router.GET(baseURL+"/fee-types", wrapper.ListFeeTypes)
 	router.POST(baseURL+"/fee-types", wrapper.CreateFeeType)
 	router.DELETE(baseURL+"/fee-types/:feeTypeId", wrapper.DeleteFeeType)
@@ -13993,6 +14755,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/holidays/:holidayId", wrapper.UpdateHoliday)
 	router.GET(baseURL+"/institute/appearance", wrapper.GetInstituteAppearance)
 	router.PUT(baseURL+"/institute/appearance", wrapper.SetInstituteAppearance)
+	router.GET(baseURL+"/late-fee-rules", wrapper.ListLateFeeRules)
+	router.POST(baseURL+"/late-fee-rules", wrapper.CreateLateFeeRule)
+	router.DELETE(baseURL+"/late-fee-rules/:ruleId", wrapper.DeleteLateFeeRule)
+	router.GET(baseURL+"/late-fee-rules/:ruleId", wrapper.GetLateFeeRule)
+	router.PUT(baseURL+"/late-fee-rules/:ruleId", wrapper.UpdateLateFeeRule)
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
 	router.GET(baseURL+"/me/mfa", wrapper.GetMyMfa)
@@ -17227,6 +17994,289 @@ func (response ListColleagues403ApplicationProblemPlusJSONResponse) VisitListCol
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListConcessionTypesRequestObject struct {
+	Params ListConcessionTypesParams
+}
+
+type ListConcessionTypesResponseObject interface {
+	VisitListConcessionTypesResponse(w http.ResponseWriter) error
+}
+
+type ListConcessionTypes200JSONResponse ConcessionTypePage
+
+func (response ListConcessionTypes200JSONResponse) VisitListConcessionTypesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListConcessionTypes400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListConcessionTypes400ApplicationProblemPlusJSONResponse) VisitListConcessionTypesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListConcessionTypes401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListConcessionTypes401ApplicationProblemPlusJSONResponse) VisitListConcessionTypesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListConcessionTypes403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListConcessionTypes403ApplicationProblemPlusJSONResponse) VisitListConcessionTypesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListConcessionTypes404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListConcessionTypes404ApplicationProblemPlusJSONResponse) VisitListConcessionTypesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateConcessionTypeRequestObject struct {
+	Body *CreateConcessionTypeJSONRequestBody
+}
+
+type CreateConcessionTypeResponseObject interface {
+	VisitCreateConcessionTypeResponse(w http.ResponseWriter) error
+}
+
+type CreateConcessionType201JSONResponse ConcessionType
+
+func (response CreateConcessionType201JSONResponse) VisitCreateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateConcessionType400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateConcessionType400ApplicationProblemPlusJSONResponse) VisitCreateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateConcessionType401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateConcessionType401ApplicationProblemPlusJSONResponse) VisitCreateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateConcessionType403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateConcessionType403ApplicationProblemPlusJSONResponse) VisitCreateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateConcessionType404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateConcessionType404ApplicationProblemPlusJSONResponse) VisitCreateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteConcessionTypeRequestObject struct {
+	ConcessionTypeId openapi_types.UUID `json:"concessionTypeId"`
+}
+
+type DeleteConcessionTypeResponseObject interface {
+	VisitDeleteConcessionTypeResponse(w http.ResponseWriter) error
+}
+
+type DeleteConcessionType204Response struct {
+}
+
+func (response DeleteConcessionType204Response) VisitDeleteConcessionTypeResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteConcessionType401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteConcessionType401ApplicationProblemPlusJSONResponse) VisitDeleteConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteConcessionType403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteConcessionType403ApplicationProblemPlusJSONResponse) VisitDeleteConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteConcessionType404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteConcessionType404ApplicationProblemPlusJSONResponse) VisitDeleteConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetConcessionTypeRequestObject struct {
+	ConcessionTypeId openapi_types.UUID `json:"concessionTypeId"`
+}
+
+type GetConcessionTypeResponseObject interface {
+	VisitGetConcessionTypeResponse(w http.ResponseWriter) error
+}
+
+type GetConcessionType200JSONResponse ConcessionType
+
+func (response GetConcessionType200JSONResponse) VisitGetConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetConcessionType401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetConcessionType401ApplicationProblemPlusJSONResponse) VisitGetConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetConcessionType403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetConcessionType403ApplicationProblemPlusJSONResponse) VisitGetConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetConcessionType404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetConcessionType404ApplicationProblemPlusJSONResponse) VisitGetConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateConcessionTypeRequestObject struct {
+	ConcessionTypeId openapi_types.UUID `json:"concessionTypeId"`
+	Body             *UpdateConcessionTypeJSONRequestBody
+}
+
+type UpdateConcessionTypeResponseObject interface {
+	VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error
+}
+
+type UpdateConcessionType200JSONResponse ConcessionType
+
+func (response UpdateConcessionType200JSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateConcessionType400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateConcessionType400ApplicationProblemPlusJSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateConcessionType401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateConcessionType401ApplicationProblemPlusJSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateConcessionType403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateConcessionType403ApplicationProblemPlusJSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateConcessionType404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateConcessionType404ApplicationProblemPlusJSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListElectiveGroupsRequestObject struct {
 	Params ListElectiveGroupsParams
 }
@@ -18454,6 +19504,289 @@ func (response UpdateFeeCategory404ApplicationProblemPlusJSONResponse) VisitUpda
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListFeeSchedulesRequestObject struct {
+	Params ListFeeSchedulesParams
+}
+
+type ListFeeSchedulesResponseObject interface {
+	VisitListFeeSchedulesResponse(w http.ResponseWriter) error
+}
+
+type ListFeeSchedules200JSONResponse FeeSchedulePage
+
+func (response ListFeeSchedules200JSONResponse) VisitListFeeSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListFeeSchedules400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeeSchedules400ApplicationProblemPlusJSONResponse) VisitListFeeSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListFeeSchedules401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeeSchedules401ApplicationProblemPlusJSONResponse) VisitListFeeSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListFeeSchedules403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeeSchedules403ApplicationProblemPlusJSONResponse) VisitListFeeSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListFeeSchedules404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListFeeSchedules404ApplicationProblemPlusJSONResponse) VisitListFeeSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateFeeScheduleRequestObject struct {
+	Body *CreateFeeScheduleJSONRequestBody
+}
+
+type CreateFeeScheduleResponseObject interface {
+	VisitCreateFeeScheduleResponse(w http.ResponseWriter) error
+}
+
+type CreateFeeSchedule201JSONResponse FeeSchedule
+
+func (response CreateFeeSchedule201JSONResponse) VisitCreateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateFeeSchedule400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeSchedule400ApplicationProblemPlusJSONResponse) VisitCreateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateFeeSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeSchedule401ApplicationProblemPlusJSONResponse) VisitCreateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateFeeSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeSchedule403ApplicationProblemPlusJSONResponse) VisitCreateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateFeeSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateFeeSchedule404ApplicationProblemPlusJSONResponse) VisitCreateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteFeeScheduleRequestObject struct {
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+}
+
+type DeleteFeeScheduleResponseObject interface {
+	VisitDeleteFeeScheduleResponse(w http.ResponseWriter) error
+}
+
+type DeleteFeeSchedule204Response struct {
+}
+
+func (response DeleteFeeSchedule204Response) VisitDeleteFeeScheduleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteFeeSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeSchedule401ApplicationProblemPlusJSONResponse) VisitDeleteFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteFeeSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeSchedule403ApplicationProblemPlusJSONResponse) VisitDeleteFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteFeeSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeSchedule404ApplicationProblemPlusJSONResponse) VisitDeleteFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeScheduleRequestObject struct {
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+}
+
+type GetFeeScheduleResponseObject interface {
+	VisitGetFeeScheduleResponse(w http.ResponseWriter) error
+}
+
+type GetFeeSchedule200JSONResponse FeeSchedule
+
+func (response GetFeeSchedule200JSONResponse) VisitGetFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeSchedule401ApplicationProblemPlusJSONResponse) VisitGetFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeSchedule403ApplicationProblemPlusJSONResponse) VisitGetFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeSchedule404ApplicationProblemPlusJSONResponse) VisitGetFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateFeeScheduleRequestObject struct {
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+	Body       *UpdateFeeScheduleJSONRequestBody
+}
+
+type UpdateFeeScheduleResponseObject interface {
+	VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error
+}
+
+type UpdateFeeSchedule200JSONResponse FeeSchedule
+
+func (response UpdateFeeSchedule200JSONResponse) VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateFeeSchedule400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeSchedule400ApplicationProblemPlusJSONResponse) VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateFeeSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeSchedule401ApplicationProblemPlusJSONResponse) VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateFeeSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeSchedule403ApplicationProblemPlusJSONResponse) VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateFeeSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateFeeSchedule404ApplicationProblemPlusJSONResponse) VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListFeeTypesRequestObject struct {
 	Params ListFeeTypesParams
 }
@@ -18621,6 +19954,17 @@ type DeleteFeeType404ApplicationProblemPlusJSONResponse struct {
 func (response DeleteFeeType404ApplicationProblemPlusJSONResponse) VisitDeleteFeeTypeResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteFeeType409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteFeeType409ApplicationProblemPlusJSONResponse) VisitDeleteFeeTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -19434,6 +20778,289 @@ type SetInstituteAppearance404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SetInstituteAppearance404ApplicationProblemPlusJSONResponse) VisitSetInstituteAppearanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLateFeeRulesRequestObject struct {
+	Params ListLateFeeRulesParams
+}
+
+type ListLateFeeRulesResponseObject interface {
+	VisitListLateFeeRulesResponse(w http.ResponseWriter) error
+}
+
+type ListLateFeeRules200JSONResponse LateFeeRulePage
+
+func (response ListLateFeeRules200JSONResponse) VisitListLateFeeRulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLateFeeRules400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListLateFeeRules400ApplicationProblemPlusJSONResponse) VisitListLateFeeRulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLateFeeRules401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListLateFeeRules401ApplicationProblemPlusJSONResponse) VisitListLateFeeRulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLateFeeRules403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListLateFeeRules403ApplicationProblemPlusJSONResponse) VisitListLateFeeRulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLateFeeRules404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListLateFeeRules404ApplicationProblemPlusJSONResponse) VisitListLateFeeRulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLateFeeRuleRequestObject struct {
+	Body *CreateLateFeeRuleJSONRequestBody
+}
+
+type CreateLateFeeRuleResponseObject interface {
+	VisitCreateLateFeeRuleResponse(w http.ResponseWriter) error
+}
+
+type CreateLateFeeRule201JSONResponse LateFeeRule
+
+func (response CreateLateFeeRule201JSONResponse) VisitCreateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLateFeeRule400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLateFeeRule400ApplicationProblemPlusJSONResponse) VisitCreateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLateFeeRule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLateFeeRule401ApplicationProblemPlusJSONResponse) VisitCreateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLateFeeRule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLateFeeRule403ApplicationProblemPlusJSONResponse) VisitCreateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLateFeeRule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLateFeeRule404ApplicationProblemPlusJSONResponse) VisitCreateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteLateFeeRuleRequestObject struct {
+	RuleId openapi_types.UUID `json:"ruleId"`
+}
+
+type DeleteLateFeeRuleResponseObject interface {
+	VisitDeleteLateFeeRuleResponse(w http.ResponseWriter) error
+}
+
+type DeleteLateFeeRule204Response struct {
+}
+
+func (response DeleteLateFeeRule204Response) VisitDeleteLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteLateFeeRule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteLateFeeRule401ApplicationProblemPlusJSONResponse) VisitDeleteLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteLateFeeRule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteLateFeeRule403ApplicationProblemPlusJSONResponse) VisitDeleteLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteLateFeeRule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteLateFeeRule404ApplicationProblemPlusJSONResponse) VisitDeleteLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLateFeeRuleRequestObject struct {
+	RuleId openapi_types.UUID `json:"ruleId"`
+}
+
+type GetLateFeeRuleResponseObject interface {
+	VisitGetLateFeeRuleResponse(w http.ResponseWriter) error
+}
+
+type GetLateFeeRule200JSONResponse LateFeeRule
+
+func (response GetLateFeeRule200JSONResponse) VisitGetLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLateFeeRule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetLateFeeRule401ApplicationProblemPlusJSONResponse) VisitGetLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLateFeeRule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetLateFeeRule403ApplicationProblemPlusJSONResponse) VisitGetLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLateFeeRule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetLateFeeRule404ApplicationProblemPlusJSONResponse) VisitGetLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLateFeeRuleRequestObject struct {
+	RuleId openapi_types.UUID `json:"ruleId"`
+	Body   *UpdateLateFeeRuleJSONRequestBody
+}
+
+type UpdateLateFeeRuleResponseObject interface {
+	VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error
+}
+
+type UpdateLateFeeRule200JSONResponse LateFeeRule
+
+func (response UpdateLateFeeRule200JSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLateFeeRule400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLateFeeRule400ApplicationProblemPlusJSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLateFeeRule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLateFeeRule401ApplicationProblemPlusJSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLateFeeRule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLateFeeRule403ApplicationProblemPlusJSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLateFeeRule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLateFeeRule404ApplicationProblemPlusJSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -30127,6 +31754,21 @@ type StrictServerInterface interface {
 	// Find a colleague to pick (approval hand-over, enquiry assignee)
 	// (GET /colleagues)
 	ListColleagues(ctx context.Context, request ListColleaguesRequestObject) (ListColleaguesResponseObject, error)
+	// List concession types
+	// (GET /concession-types)
+	ListConcessionTypes(ctx context.Context, request ListConcessionTypesRequestObject) (ListConcessionTypesResponseObject, error)
+	// Add a concession type
+	// (POST /concession-types)
+	CreateConcessionType(ctx context.Context, request CreateConcessionTypeRequestObject) (CreateConcessionTypeResponseObject, error)
+	// Delete a concession type (soft delete; its code can be reused)
+	// (DELETE /concession-types/{concessionTypeId})
+	DeleteConcessionType(ctx context.Context, request DeleteConcessionTypeRequestObject) (DeleteConcessionTypeResponseObject, error)
+	// Get a concession type
+	// (GET /concession-types/{concessionTypeId})
+	GetConcessionType(ctx context.Context, request GetConcessionTypeRequestObject) (GetConcessionTypeResponseObject, error)
+	// Replace a concession type's fields
+	// (PUT /concession-types/{concessionTypeId})
+	UpdateConcessionType(ctx context.Context, request UpdateConcessionTypeRequestObject) (UpdateConcessionTypeResponseObject, error)
 	// List elective groups
 	// (GET /elective-groups)
 	ListElectiveGroups(ctx context.Context, request ListElectiveGroupsRequestObject) (ListElectiveGroupsResponseObject, error)
@@ -30190,6 +31832,21 @@ type StrictServerInterface interface {
 	// Replace a fee category's fields
 	// (PUT /fee-categories/{categoryId})
 	UpdateFeeCategory(ctx context.Context, request UpdateFeeCategoryRequestObject) (UpdateFeeCategoryResponseObject, error)
+	// List fee schedules
+	// (GET /fee-schedules)
+	ListFeeSchedules(ctx context.Context, request ListFeeSchedulesRequestObject) (ListFeeSchedulesResponseObject, error)
+	// Add a fee schedule
+	// (POST /fee-schedules)
+	CreateFeeSchedule(ctx context.Context, request CreateFeeScheduleRequestObject) (CreateFeeScheduleResponseObject, error)
+	// Delete a fee schedule (soft delete)
+	// (DELETE /fee-schedules/{scheduleId})
+	DeleteFeeSchedule(ctx context.Context, request DeleteFeeScheduleRequestObject) (DeleteFeeScheduleResponseObject, error)
+	// Get a fee schedule
+	// (GET /fee-schedules/{scheduleId})
+	GetFeeSchedule(ctx context.Context, request GetFeeScheduleRequestObject) (GetFeeScheduleResponseObject, error)
+	// Replace a fee schedule and its fee types
+	// (PUT /fee-schedules/{scheduleId})
+	UpdateFeeSchedule(ctx context.Context, request UpdateFeeScheduleRequestObject) (UpdateFeeScheduleResponseObject, error)
 	// List fee types
 	// (GET /fee-types)
 	ListFeeTypes(ctx context.Context, request ListFeeTypesRequestObject) (ListFeeTypesResponseObject, error)
@@ -30244,6 +31901,21 @@ type StrictServerInterface interface {
 	// Change the institute's accent colour and design preset
 	// (PUT /institute/appearance)
 	SetInstituteAppearance(ctx context.Context, request SetInstituteAppearanceRequestObject) (SetInstituteAppearanceResponseObject, error)
+	// List late fee rules
+	// (GET /late-fee-rules)
+	ListLateFeeRules(ctx context.Context, request ListLateFeeRulesRequestObject) (ListLateFeeRulesResponseObject, error)
+	// Add a late fee rule
+	// (POST /late-fee-rules)
+	CreateLateFeeRule(ctx context.Context, request CreateLateFeeRuleRequestObject) (CreateLateFeeRuleResponseObject, error)
+	// Delete a late fee rule (soft delete)
+	// (DELETE /late-fee-rules/{ruleId})
+	DeleteLateFeeRule(ctx context.Context, request DeleteLateFeeRuleRequestObject) (DeleteLateFeeRuleResponseObject, error)
+	// Get a late fee rule
+	// (GET /late-fee-rules/{ruleId})
+	GetLateFeeRule(ctx context.Context, request GetLateFeeRuleRequestObject) (GetLateFeeRuleResponseObject, error)
+	// Replace a late fee rule and its fee types
+	// (PUT /late-fee-rules/{ruleId})
+	UpdateLateFeeRule(ctx context.Context, request UpdateLateFeeRuleRequestObject) (UpdateLateFeeRuleResponseObject, error)
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx context.Context, request GetMyAccessRequestObject) (GetMyAccessResponseObject, error)
@@ -32362,6 +34034,141 @@ func (sh *strictHandler) ListColleagues(ctx echo.Context, params ListColleaguesP
 	return nil
 }
 
+// ListConcessionTypes operation middleware
+func (sh *strictHandler) ListConcessionTypes(ctx echo.Context, params ListConcessionTypesParams) error {
+	var request ListConcessionTypesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListConcessionTypes(ctx.Request().Context(), request.(ListConcessionTypesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListConcessionTypes")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListConcessionTypesResponseObject); ok {
+		return validResponse.VisitListConcessionTypesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateConcessionType operation middleware
+func (sh *strictHandler) CreateConcessionType(ctx echo.Context) error {
+	var request CreateConcessionTypeRequestObject
+
+	var body CreateConcessionTypeJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateConcessionType(ctx.Request().Context(), request.(CreateConcessionTypeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateConcessionType")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateConcessionTypeResponseObject); ok {
+		return validResponse.VisitCreateConcessionTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteConcessionType operation middleware
+func (sh *strictHandler) DeleteConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error {
+	var request DeleteConcessionTypeRequestObject
+
+	request.ConcessionTypeId = concessionTypeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteConcessionType(ctx.Request().Context(), request.(DeleteConcessionTypeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteConcessionType")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteConcessionTypeResponseObject); ok {
+		return validResponse.VisitDeleteConcessionTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetConcessionType operation middleware
+func (sh *strictHandler) GetConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error {
+	var request GetConcessionTypeRequestObject
+
+	request.ConcessionTypeId = concessionTypeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetConcessionType(ctx.Request().Context(), request.(GetConcessionTypeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetConcessionType")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetConcessionTypeResponseObject); ok {
+		return validResponse.VisitGetConcessionTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateConcessionType operation middleware
+func (sh *strictHandler) UpdateConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error {
+	var request UpdateConcessionTypeRequestObject
+
+	request.ConcessionTypeId = concessionTypeId
+
+	var body UpdateConcessionTypeJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateConcessionType(ctx.Request().Context(), request.(UpdateConcessionTypeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateConcessionType")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateConcessionTypeResponseObject); ok {
+		return validResponse.VisitUpdateConcessionTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListElectiveGroups operation middleware
 func (sh *strictHandler) ListElectiveGroups(ctx echo.Context, params ListElectiveGroupsParams) error {
 	var request ListElectiveGroupsRequestObject
@@ -32933,6 +34740,141 @@ func (sh *strictHandler) UpdateFeeCategory(ctx echo.Context, categoryId openapi_
 	return nil
 }
 
+// ListFeeSchedules operation middleware
+func (sh *strictHandler) ListFeeSchedules(ctx echo.Context, params ListFeeSchedulesParams) error {
+	var request ListFeeSchedulesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListFeeSchedules(ctx.Request().Context(), request.(ListFeeSchedulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListFeeSchedules")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListFeeSchedulesResponseObject); ok {
+		return validResponse.VisitListFeeSchedulesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateFeeSchedule operation middleware
+func (sh *strictHandler) CreateFeeSchedule(ctx echo.Context) error {
+	var request CreateFeeScheduleRequestObject
+
+	var body CreateFeeScheduleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateFeeSchedule(ctx.Request().Context(), request.(CreateFeeScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateFeeSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateFeeScheduleResponseObject); ok {
+		return validResponse.VisitCreateFeeScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteFeeSchedule operation middleware
+func (sh *strictHandler) DeleteFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error {
+	var request DeleteFeeScheduleRequestObject
+
+	request.ScheduleId = scheduleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteFeeSchedule(ctx.Request().Context(), request.(DeleteFeeScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteFeeSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteFeeScheduleResponseObject); ok {
+		return validResponse.VisitDeleteFeeScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetFeeSchedule operation middleware
+func (sh *strictHandler) GetFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error {
+	var request GetFeeScheduleRequestObject
+
+	request.ScheduleId = scheduleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetFeeSchedule(ctx.Request().Context(), request.(GetFeeScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFeeSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetFeeScheduleResponseObject); ok {
+		return validResponse.VisitGetFeeScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateFeeSchedule operation middleware
+func (sh *strictHandler) UpdateFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error {
+	var request UpdateFeeScheduleRequestObject
+
+	request.ScheduleId = scheduleId
+
+	var body UpdateFeeScheduleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateFeeSchedule(ctx.Request().Context(), request.(UpdateFeeScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateFeeSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateFeeScheduleResponseObject); ok {
+		return validResponse.VisitUpdateFeeScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListFeeTypes operation middleware
 func (sh *strictHandler) ListFeeTypes(ctx echo.Context, params ListFeeTypesParams) error {
 	var request ListFeeTypesRequestObject
@@ -33407,6 +35349,141 @@ func (sh *strictHandler) SetInstituteAppearance(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(SetInstituteAppearanceResponseObject); ok {
 		return validResponse.VisitSetInstituteAppearanceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListLateFeeRules operation middleware
+func (sh *strictHandler) ListLateFeeRules(ctx echo.Context, params ListLateFeeRulesParams) error {
+	var request ListLateFeeRulesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListLateFeeRules(ctx.Request().Context(), request.(ListLateFeeRulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLateFeeRules")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListLateFeeRulesResponseObject); ok {
+		return validResponse.VisitListLateFeeRulesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateLateFeeRule operation middleware
+func (sh *strictHandler) CreateLateFeeRule(ctx echo.Context) error {
+	var request CreateLateFeeRuleRequestObject
+
+	var body CreateLateFeeRuleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateLateFeeRule(ctx.Request().Context(), request.(CreateLateFeeRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateLateFeeRule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateLateFeeRuleResponseObject); ok {
+		return validResponse.VisitCreateLateFeeRuleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteLateFeeRule operation middleware
+func (sh *strictHandler) DeleteLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error {
+	var request DeleteLateFeeRuleRequestObject
+
+	request.RuleId = ruleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteLateFeeRule(ctx.Request().Context(), request.(DeleteLateFeeRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteLateFeeRule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteLateFeeRuleResponseObject); ok {
+		return validResponse.VisitDeleteLateFeeRuleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetLateFeeRule operation middleware
+func (sh *strictHandler) GetLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error {
+	var request GetLateFeeRuleRequestObject
+
+	request.RuleId = ruleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetLateFeeRule(ctx.Request().Context(), request.(GetLateFeeRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLateFeeRule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetLateFeeRuleResponseObject); ok {
+		return validResponse.VisitGetLateFeeRuleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateLateFeeRule operation middleware
+func (sh *strictHandler) UpdateLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error {
+	var request UpdateLateFeeRuleRequestObject
+
+	request.RuleId = ruleId
+
+	var body UpdateLateFeeRuleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateLateFeeRule(ctx.Request().Context(), request.(UpdateLateFeeRuleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateLateFeeRule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateLateFeeRuleResponseObject); ok {
+		return validResponse.VisitUpdateLateFeeRuleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

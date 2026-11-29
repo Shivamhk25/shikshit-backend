@@ -82,6 +82,9 @@ type Handler struct {
 	alumni                 AlumniService
 	feeCategories          FeeCategoryService
 	feeTypes               FeeTypeService
+	concessionTypes        ConcessionTypeService
+	feeSchedules           FeeScheduleService
+	lateFeeRules           LateFeeRuleService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

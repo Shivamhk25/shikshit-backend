@@ -566,7 +566,7 @@ RESOURCES += [
     ),
     dict(
         stem="feetypes", nouns="fee types", module="fee", name="FeeType", plural="FeeTypes", path="/fee-types", idParam="feeTypeId",
-        perm="fee.fee_types", pkg="feetypes", domain="FeeType", field="feeTypes", noun="fee type", in_use=False,
+        perm="fee.fee_types", pkg="feetypes", domain="FeeType", field="feeTypes", noun="fee type", in_use=True,
         sort="code, name, categoryName, frequency, createdAt",
         filters=[dict(n="categoryId", k="uuid"), dict(n="frequency", k="enum", enum=FREQUENCIES), dict(n="applicability", k="enum", enum=APPLICABILITY), STATUS_FILTER],
         fields=[
@@ -577,6 +577,26 @@ RESOURCES += [
             dict(n="frequency", k="enum", enum=FREQUENCIES, req=True, desc="How often it is billed."),
             dict(n="applicability", k="enum", enum=APPLICABILITY, req=True, desc="Who it is billed to: all students, only new or only existing ones, or those who opt in."),
             dict(n="isRefundable", k="bool", default=False),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
+RESOURCES += [
+    dict(
+        stem="concessiontypes", nouns="concession types", module="fee", name="ConcessionType", plural="ConcessionTypes", path="/concession-types", idParam="concessionTypeId",
+        perm="fee.concession_types", pkg="concessiontypes", domain="ConcessionType", field="concessionTypes", noun="concession type", in_use=False,
+        sort="code, name, valueType, createdAt",
+        filters=[dict(n="valueType", k="enum", enum=["fixed", "percentage"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="valueType", k="enum", enum=["fixed", "percentage"], req=True, desc="A fixed amount or a percentage of the fee."),
+            dict(n="defaultValue", k="int", req=True, lo=0, hi=1000000000, desc="Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000)."),
+            dict(n="currency", k="string", ro=True, desc="Always INR."),
+            dict(n="rteOnly", k="bool", default=False, desc="Only for students admitted under the Right to Education quota."),
             dict(n="description", k="string?", max=500),
             STATUS,
         ],

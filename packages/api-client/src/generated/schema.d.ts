@@ -1310,6 +1310,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/concession-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List concession types */
+        get: operations["listConcessionTypes"];
+        put?: never;
+        /** Add a concession type */
+        post: operations["createConcessionType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/concession-types/{concessionTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionTypeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a concession type */
+        get: operations["getConcessionType"];
+        /** Replace a concession type's fields */
+        put: operations["updateConcessionType"];
+        post?: never;
+        /** Delete a concession type (soft delete; its code can be reused) */
+        delete: operations["deleteConcessionType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List fee schedules */
+        get: operations["listFeeSchedules"];
+        put?: never;
+        /** Add a fee schedule */
+        post: operations["createFeeSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a fee schedule */
+        get: operations["getFeeSchedule"];
+        /** Replace a fee schedule and its fee types */
+        put: operations["updateFeeSchedule"];
+        post?: never;
+        /** Delete a fee schedule (soft delete) */
+        delete: operations["deleteFeeSchedule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-fee-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List late fee rules */
+        get: operations["listLateFeeRules"];
+        put?: never;
+        /** Add a late fee rule */
+        post: operations["createLateFeeRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/late-fee-rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a late fee rule */
+        get: operations["getLateFeeRule"];
+        /** Replace a late fee rule and its fee types */
+        put: operations["updateLateFeeRule"];
+        post?: never;
+        /** Delete a late fee rule (soft delete) */
+        delete: operations["deleteLateFeeRule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-enrollments": {
         parameters: {
             query?: never;
@@ -5451,6 +5568,158 @@ export interface components {
             /** @default false */
             isRefundable: boolean;
             description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        ConcessionType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /**
+             * @description A fixed amount or a percentage of the fee.
+             * @enum {string}
+             */
+            valueType: "fixed" | "percentage";
+            /** @description Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000). */
+            defaultValue: number;
+            /** @description Always INR. */
+            currency: string;
+            /** @description Only for students admitted under the Right to Education quota. */
+            rteOnly: boolean;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ConcessionTypePage: {
+            items: components["schemas"]["ConcessionType"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        ConcessionTypeInput: {
+            code: string;
+            name: string;
+            /**
+             * @description A fixed amount or a percentage of the fee.
+             * @enum {string}
+             */
+            valueType: "fixed" | "percentage";
+            /** @description Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000). */
+            defaultValue: number;
+            /**
+             * @description Only for students admitted under the Right to Education quota.
+             * @default false
+             */
+            rteOnly: boolean;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        LinkedFeeType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
+        FeeSchedule: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            name: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            /** Format: date */
+            dueDate: string;
+            feeTypes: components["schemas"]["LinkedFeeType"][];
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        FeeSchedulePage: {
+            items: components["schemas"]["FeeSchedule"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update, including the fee types. Blank optional text is stored as null. */
+        FeeScheduleInput: {
+            /** Format: uuid */
+            yearId: string;
+            /** @description For example Term 1 or April. */
+            name: string;
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description Not before the start date.
+             */
+            endDate: string;
+            /**
+             * Format: date
+             * @description Between the start and end dates.
+             */
+            dueDate: string;
+            /** @description Active fee types; a type the record already has may stay even if inactive now. */
+            feeTypeIds: string[];
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        LateFeeRule: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            daysAfterDue: number;
+            /** @enum {string} */
+            valueType: "fixed" | "percentage";
+            /** @description Paise when fixed, basis points when a percentage. */
+            value: number;
+            /** @description The most this rule adds, in paise. */
+            maxCap: number | null;
+            currency: string;
+            description: string | null;
+            feeTypes: components["schemas"]["LinkedFeeType"][];
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        LateFeeRulePage: {
+            items: components["schemas"]["LateFeeRule"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update, including the fee types. Blank optional text is stored as null. */
+        LateFeeRuleInput: {
+            code: string;
+            daysAfterDue: number;
+            /** @enum {string} */
+            valueType: "fixed" | "percentage";
+            /** @description Paise when fixed (₹1 = 100); basis points when a percentage (at most 10000). */
+            value: number;
+            /** @description Optional cap in paise; not below a fixed value. */
+            maxCap?: number | null;
+            description?: string | null;
+            /** @description Active fee types; a type the record already has may stay even if inactive now. */
+            feeTypeIds: string[];
             /**
              * @default active
              * @enum {string}
@@ -10995,6 +11264,423 @@ export interface operations {
             header?: never;
             path: {
                 feeTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listConcessionTypes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, valueType, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                valueType?: "fixed" | "percentage";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcessionTypePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createConcessionType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcessionTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcessionType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getConcessionType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The concession type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcessionType"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateConcessionType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcessionTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcessionType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteConcessionType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listFeeSchedules: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `name, startDate, dueDate, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                yearId?: string;
+                feeTypeId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeSchedulePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeSchedule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The fee schedule. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeSchedule"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeSchedule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteFeeSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listLateFeeRules: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, daysAfterDue, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                valueType?: "fixed" | "percentage";
+                feeTypeId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateFeeRulePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createLateFeeRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LateFeeRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateFeeRule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getLateFeeRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The late fee rule. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateFeeRule"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateLateFeeRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LateFeeRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LateFeeRule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteLateFeeRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: string;
             };
             cookie?: never;
         };

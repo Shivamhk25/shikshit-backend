@@ -153,6 +153,18 @@ paths:
     $ref: './modules/fee-feetypes.yaml#/paths/~1fee-types'
   /fee-types/{feeTypeId}:
     $ref: './modules/fee-feetypes.yaml#/paths/~1fee-types~1{feeTypeId}'
+  /concession-types:
+    $ref: './modules/fee-concessiontypes.yaml#/paths/~1concession-types'
+  /concession-types/{concessionTypeId}:
+    $ref: './modules/fee-concessiontypes.yaml#/paths/~1concession-types~1{concessionTypeId}'
+  /fee-schedules:
+    $ref: './modules/fee-feeschedules.yaml#/paths/~1fee-schedules'
+  /fee-schedules/{scheduleId}:
+    $ref: './modules/fee-feeschedules.yaml#/paths/~1fee-schedules~1{scheduleId}'
+  /late-fee-rules:
+    $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules'
+  /late-fee-rules/{ruleId}:
+    $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules~1{ruleId}'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:

@@ -5378,6 +5378,630 @@ export const DeleteFeeTypeResponse = zod.void()
 
 
 /**
+ * @summary List concession types
+ */
+export const listConcessionTypesQueryPageDefault = 1;
+export const listConcessionTypesQueryPageMin = 1;
+
+export const listConcessionTypesQueryPageSizeDefault = 50;
+export const listConcessionTypesQueryPageSizeMin = 1;
+export const listConcessionTypesQueryPageSizeMax = 200;
+
+
+
+export const ListConcessionTypesQueryParams = zod.object({
+  "page": zod.number().int().min(listConcessionTypesQueryPageMin).default(listConcessionTypesQueryPageDefault),
+  "pageSize": zod.number().int().min(listConcessionTypesQueryPageSizeMin).max(listConcessionTypesQueryPageSizeMax).default(listConcessionTypesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, valueType, createdAt`.'),
+  "q": zod.string().optional(),
+  "valueType": zod.enum(['fixed', 'percentage']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listConcessionTypesResponseItemsItemCodeMax = 20;
+
+export const listConcessionTypesResponseItemsItemNameMax = 100;
+
+export const listConcessionTypesResponseItemsItemDefaultValueMin = 0;
+export const listConcessionTypesResponseItemsItemDefaultValueMax = 1000000000;
+
+export const listConcessionTypesResponseItemsItemDescriptionMax = 500;
+
+export const listConcessionTypesResponsePageNumberMin = 1;
+
+export const listConcessionTypesResponsePageSizeMin = 1;
+export const listConcessionTypesResponsePageSizeMax = 200;
+
+export const listConcessionTypesResponsePageTotalMin = 0;
+
+
+
+export const ListConcessionTypesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listConcessionTypesResponseItemsItemCodeMax),
+  "name": zod.string().max(listConcessionTypesResponseItemsItemNameMax),
+  "valueType": zod.enum(['fixed', 'percentage']).describe('A fixed amount or a percentage of the fee.'),
+  "defaultValue": zod.number().int().min(listConcessionTypesResponseItemsItemDefaultValueMin).max(listConcessionTypesResponseItemsItemDefaultValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).'),
+  "currency": zod.string().describe('Always INR.'),
+  "rteOnly": zod.boolean().describe('Only for students admitted under the Right to Education quota.'),
+  "description": zod.string().max(listConcessionTypesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listConcessionTypesResponsePageNumberMin),
+  "size": zod.number().int().min(listConcessionTypesResponsePageSizeMin).max(listConcessionTypesResponsePageSizeMax),
+  "total": zod.number().int().min(listConcessionTypesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a concession type
+ */
+export const createConcessionTypeBodyCodeMax = 20;
+
+export const createConcessionTypeBodyNameMax = 100;
+
+export const createConcessionTypeBodyDefaultValueMin = 0;
+export const createConcessionTypeBodyDefaultValueMax = 1000000000;
+
+export const createConcessionTypeBodyRteOnlyDefault = false;
+export const createConcessionTypeBodyDescriptionMax = 500;
+
+export const createConcessionTypeBodyStatusDefault = `active`;
+
+export const CreateConcessionTypeBody = zod.object({
+  "code": zod.string().max(createConcessionTypeBodyCodeMax),
+  "name": zod.string().max(createConcessionTypeBodyNameMax),
+  "valueType": zod.enum(['fixed', 'percentage']).describe('A fixed amount or a percentage of the fee.'),
+  "defaultValue": zod.number().int().min(createConcessionTypeBodyDefaultValueMin).max(createConcessionTypeBodyDefaultValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).'),
+  "rteOnly": zod.boolean().default(createConcessionTypeBodyRteOnlyDefault).describe('Only for students admitted under the Right to Education quota.'),
+  "description": zod.string().max(createConcessionTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createConcessionTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createConcessionTypeResponseCodeMax = 20;
+
+export const createConcessionTypeResponseNameMax = 100;
+
+export const createConcessionTypeResponseDefaultValueMin = 0;
+export const createConcessionTypeResponseDefaultValueMax = 1000000000;
+
+export const createConcessionTypeResponseDescriptionMax = 500;
+
+
+
+export const CreateConcessionTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createConcessionTypeResponseCodeMax),
+  "name": zod.string().max(createConcessionTypeResponseNameMax),
+  "valueType": zod.enum(['fixed', 'percentage']).describe('A fixed amount or a percentage of the fee.'),
+  "defaultValue": zod.number().int().min(createConcessionTypeResponseDefaultValueMin).max(createConcessionTypeResponseDefaultValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).'),
+  "currency": zod.string().describe('Always INR.'),
+  "rteOnly": zod.boolean().describe('Only for students admitted under the Right to Education quota.'),
+  "description": zod.string().max(createConcessionTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a concession type
+ */
+export const GetConcessionTypeParams = zod.object({
+  "concessionTypeId": zod.string().uuid()
+})
+
+export const getConcessionTypeResponseCodeMax = 20;
+
+export const getConcessionTypeResponseNameMax = 100;
+
+export const getConcessionTypeResponseDefaultValueMin = 0;
+export const getConcessionTypeResponseDefaultValueMax = 1000000000;
+
+export const getConcessionTypeResponseDescriptionMax = 500;
+
+
+
+export const GetConcessionTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getConcessionTypeResponseCodeMax),
+  "name": zod.string().max(getConcessionTypeResponseNameMax),
+  "valueType": zod.enum(['fixed', 'percentage']).describe('A fixed amount or a percentage of the fee.'),
+  "defaultValue": zod.number().int().min(getConcessionTypeResponseDefaultValueMin).max(getConcessionTypeResponseDefaultValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).'),
+  "currency": zod.string().describe('Always INR.'),
+  "rteOnly": zod.boolean().describe('Only for students admitted under the Right to Education quota.'),
+  "description": zod.string().max(getConcessionTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a concession type's fields
+ */
+export const UpdateConcessionTypeParams = zod.object({
+  "concessionTypeId": zod.string().uuid()
+})
+
+export const updateConcessionTypeBodyCodeMax = 20;
+
+export const updateConcessionTypeBodyNameMax = 100;
+
+export const updateConcessionTypeBodyDefaultValueMin = 0;
+export const updateConcessionTypeBodyDefaultValueMax = 1000000000;
+
+export const updateConcessionTypeBodyRteOnlyDefault = false;
+export const updateConcessionTypeBodyDescriptionMax = 500;
+
+export const updateConcessionTypeBodyStatusDefault = `active`;
+
+export const UpdateConcessionTypeBody = zod.object({
+  "code": zod.string().max(updateConcessionTypeBodyCodeMax),
+  "name": zod.string().max(updateConcessionTypeBodyNameMax),
+  "valueType": zod.enum(['fixed', 'percentage']).describe('A fixed amount or a percentage of the fee.'),
+  "defaultValue": zod.number().int().min(updateConcessionTypeBodyDefaultValueMin).max(updateConcessionTypeBodyDefaultValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).'),
+  "rteOnly": zod.boolean().default(updateConcessionTypeBodyRteOnlyDefault).describe('Only for students admitted under the Right to Education quota.'),
+  "description": zod.string().max(updateConcessionTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateConcessionTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateConcessionTypeResponseCodeMax = 20;
+
+export const updateConcessionTypeResponseNameMax = 100;
+
+export const updateConcessionTypeResponseDefaultValueMin = 0;
+export const updateConcessionTypeResponseDefaultValueMax = 1000000000;
+
+export const updateConcessionTypeResponseDescriptionMax = 500;
+
+
+
+export const UpdateConcessionTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateConcessionTypeResponseCodeMax),
+  "name": zod.string().max(updateConcessionTypeResponseNameMax),
+  "valueType": zod.enum(['fixed', 'percentage']).describe('A fixed amount or a percentage of the fee.'),
+  "defaultValue": zod.number().int().min(updateConcessionTypeResponseDefaultValueMin).max(updateConcessionTypeResponseDefaultValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000).'),
+  "currency": zod.string().describe('Always INR.'),
+  "rteOnly": zod.boolean().describe('Only for students admitted under the Right to Education quota.'),
+  "description": zod.string().max(updateConcessionTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a concession type (soft delete; its code can be reused)
+ */
+export const DeleteConcessionTypeParams = zod.object({
+  "concessionTypeId": zod.string().uuid()
+})
+
+export const DeleteConcessionTypeResponse = zod.void()
+
+
+/**
+ * @summary List fee schedules
+ */
+export const listFeeSchedulesQueryPageDefault = 1;
+export const listFeeSchedulesQueryPageMin = 1;
+
+export const listFeeSchedulesQueryPageSizeDefault = 50;
+export const listFeeSchedulesQueryPageSizeMin = 1;
+export const listFeeSchedulesQueryPageSizeMax = 200;
+
+
+
+export const ListFeeSchedulesQueryParams = zod.object({
+  "page": zod.number().int().min(listFeeSchedulesQueryPageMin).default(listFeeSchedulesQueryPageDefault),
+  "pageSize": zod.number().int().min(listFeeSchedulesQueryPageSizeMin).max(listFeeSchedulesQueryPageSizeMax).default(listFeeSchedulesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `name, startDate, dueDate, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "feeTypeId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listFeeSchedulesResponseItemsItemNameMax = 100;
+
+export const listFeeSchedulesResponsePageNumberMin = 1;
+
+export const listFeeSchedulesResponsePageSizeMin = 1;
+export const listFeeSchedulesResponsePageSizeMax = 200;
+
+export const listFeeSchedulesResponsePageTotalMin = 0;
+
+
+
+export const ListFeeSchedulesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "name": zod.string().max(listFeeSchedulesResponseItemsItemNameMax),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date(),
+  "dueDate": zod.string().date(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listFeeSchedulesResponsePageNumberMin),
+  "size": zod.number().int().min(listFeeSchedulesResponsePageSizeMin).max(listFeeSchedulesResponsePageSizeMax),
+  "total": zod.number().int().min(listFeeSchedulesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a fee schedule
+ */
+export const createFeeScheduleBodyNameMax = 100;
+
+export const createFeeScheduleBodyFeeTypeIdsMin = 1;
+export const createFeeScheduleBodyFeeTypeIdsMax = 50;
+
+export const createFeeScheduleBodyStatusDefault = `active`;
+
+export const CreateFeeScheduleBody = zod.object({
+  "yearId": zod.string().uuid(),
+  "name": zod.string().max(createFeeScheduleBodyNameMax).describe('For example Term 1 or April.'),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date().describe('Not before the start date.'),
+  "dueDate": zod.string().date().describe('Between the start and end dates.'),
+  "feeTypeIds": zod.array(zod.string().uuid()).min(createFeeScheduleBodyFeeTypeIdsMin).max(createFeeScheduleBodyFeeTypeIdsMax).describe('Active fee types; a type the record already has may stay even if inactive now.'),
+  "status": zod.enum(['active', 'inactive']).default(createFeeScheduleBodyStatusDefault)
+}).describe('Every field is replaced on update, including the fee types. Blank optional text is stored as null.')
+
+export const createFeeScheduleResponseNameMax = 100;
+
+
+
+export const CreateFeeScheduleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "name": zod.string().max(createFeeScheduleResponseNameMax),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date(),
+  "dueDate": zod.string().date(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a fee schedule
+ */
+export const GetFeeScheduleParams = zod.object({
+  "scheduleId": zod.string().uuid()
+})
+
+export const getFeeScheduleResponseNameMax = 100;
+
+
+
+export const GetFeeScheduleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "name": zod.string().max(getFeeScheduleResponseNameMax),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date(),
+  "dueDate": zod.string().date(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a fee schedule and its fee types
+ */
+export const UpdateFeeScheduleParams = zod.object({
+  "scheduleId": zod.string().uuid()
+})
+
+export const updateFeeScheduleBodyNameMax = 100;
+
+export const updateFeeScheduleBodyFeeTypeIdsMin = 1;
+export const updateFeeScheduleBodyFeeTypeIdsMax = 50;
+
+export const updateFeeScheduleBodyStatusDefault = `active`;
+
+export const UpdateFeeScheduleBody = zod.object({
+  "yearId": zod.string().uuid(),
+  "name": zod.string().max(updateFeeScheduleBodyNameMax).describe('For example Term 1 or April.'),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date().describe('Not before the start date.'),
+  "dueDate": zod.string().date().describe('Between the start and end dates.'),
+  "feeTypeIds": zod.array(zod.string().uuid()).min(updateFeeScheduleBodyFeeTypeIdsMin).max(updateFeeScheduleBodyFeeTypeIdsMax).describe('Active fee types; a type the record already has may stay even if inactive now.'),
+  "status": zod.enum(['active', 'inactive']).default(updateFeeScheduleBodyStatusDefault)
+}).describe('Every field is replaced on update, including the fee types. Blank optional text is stored as null.')
+
+export const updateFeeScheduleResponseNameMax = 100;
+
+
+
+export const UpdateFeeScheduleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "name": zod.string().max(updateFeeScheduleResponseNameMax),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date(),
+  "dueDate": zod.string().date(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a fee schedule (soft delete)
+ */
+export const DeleteFeeScheduleParams = zod.object({
+  "scheduleId": zod.string().uuid()
+})
+
+export const DeleteFeeScheduleResponse = zod.void()
+
+
+/**
+ * @summary List late fee rules
+ */
+export const listLateFeeRulesQueryPageDefault = 1;
+export const listLateFeeRulesQueryPageMin = 1;
+
+export const listLateFeeRulesQueryPageSizeDefault = 50;
+export const listLateFeeRulesQueryPageSizeMin = 1;
+export const listLateFeeRulesQueryPageSizeMax = 200;
+
+
+
+export const ListLateFeeRulesQueryParams = zod.object({
+  "page": zod.number().int().min(listLateFeeRulesQueryPageMin).default(listLateFeeRulesQueryPageDefault),
+  "pageSize": zod.number().int().min(listLateFeeRulesQueryPageSizeMin).max(listLateFeeRulesQueryPageSizeMax).default(listLateFeeRulesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, daysAfterDue, createdAt`.'),
+  "q": zod.string().optional(),
+  "valueType": zod.enum(['fixed', 'percentage']).optional(),
+  "feeTypeId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listLateFeeRulesResponseItemsItemCodeMax = 20;
+
+export const listLateFeeRulesResponseItemsItemDescriptionMax = 500;
+
+export const listLateFeeRulesResponsePageNumberMin = 1;
+
+export const listLateFeeRulesResponsePageSizeMin = 1;
+export const listLateFeeRulesResponsePageSizeMax = 200;
+
+export const listLateFeeRulesResponsePageTotalMin = 0;
+
+
+
+export const ListLateFeeRulesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listLateFeeRulesResponseItemsItemCodeMax),
+  "daysAfterDue": zod.number().int(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "maxCap": zod.number().int().nullable().describe('The most this rule adds, in paise.'),
+  "currency": zod.string(),
+  "description": zod.string().max(listLateFeeRulesResponseItemsItemDescriptionMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listLateFeeRulesResponsePageNumberMin),
+  "size": zod.number().int().min(listLateFeeRulesResponsePageSizeMin).max(listLateFeeRulesResponsePageSizeMax),
+  "total": zod.number().int().min(listLateFeeRulesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a late fee rule
+ */
+export const createLateFeeRuleBodyCodeMax = 20;
+
+export const createLateFeeRuleBodyDaysAfterDueMin = 1;
+export const createLateFeeRuleBodyDaysAfterDueMax = 365;
+
+export const createLateFeeRuleBodyValueMin = 1;
+export const createLateFeeRuleBodyValueMax = 1000000000;
+
+export const createLateFeeRuleBodyMaxCapMin = 1;
+export const createLateFeeRuleBodyMaxCapMax = 1000000000;
+
+export const createLateFeeRuleBodyDescriptionMax = 500;
+
+export const createLateFeeRuleBodyFeeTypeIdsMin = 1;
+export const createLateFeeRuleBodyFeeTypeIdsMax = 50;
+
+export const createLateFeeRuleBodyStatusDefault = `active`;
+
+export const CreateLateFeeRuleBody = zod.object({
+  "code": zod.string().max(createLateFeeRuleBodyCodeMax),
+  "daysAfterDue": zod.number().int().min(createLateFeeRuleBodyDaysAfterDueMin).max(createLateFeeRuleBodyDaysAfterDueMax),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().min(createLateFeeRuleBodyValueMin).max(createLateFeeRuleBodyValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (at most 10000).'),
+  "maxCap": zod.number().int().min(createLateFeeRuleBodyMaxCapMin).max(createLateFeeRuleBodyMaxCapMax).nullish().describe('Optional cap in paise; not below a fixed value.'),
+  "description": zod.string().max(createLateFeeRuleBodyDescriptionMax).nullish(),
+  "feeTypeIds": zod.array(zod.string().uuid()).min(createLateFeeRuleBodyFeeTypeIdsMin).max(createLateFeeRuleBodyFeeTypeIdsMax).describe('Active fee types; a type the record already has may stay even if inactive now.'),
+  "status": zod.enum(['active', 'inactive']).default(createLateFeeRuleBodyStatusDefault)
+}).describe('Every field is replaced on update, including the fee types. Blank optional text is stored as null.')
+
+export const createLateFeeRuleResponseCodeMax = 20;
+
+export const createLateFeeRuleResponseDescriptionMax = 500;
+
+
+
+export const CreateLateFeeRuleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createLateFeeRuleResponseCodeMax),
+  "daysAfterDue": zod.number().int(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "maxCap": zod.number().int().nullable().describe('The most this rule adds, in paise.'),
+  "currency": zod.string(),
+  "description": zod.string().max(createLateFeeRuleResponseDescriptionMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a late fee rule
+ */
+export const GetLateFeeRuleParams = zod.object({
+  "ruleId": zod.string().uuid()
+})
+
+export const getLateFeeRuleResponseCodeMax = 20;
+
+export const getLateFeeRuleResponseDescriptionMax = 500;
+
+
+
+export const GetLateFeeRuleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getLateFeeRuleResponseCodeMax),
+  "daysAfterDue": zod.number().int(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "maxCap": zod.number().int().nullable().describe('The most this rule adds, in paise.'),
+  "currency": zod.string(),
+  "description": zod.string().max(getLateFeeRuleResponseDescriptionMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a late fee rule and its fee types
+ */
+export const UpdateLateFeeRuleParams = zod.object({
+  "ruleId": zod.string().uuid()
+})
+
+export const updateLateFeeRuleBodyCodeMax = 20;
+
+export const updateLateFeeRuleBodyDaysAfterDueMin = 1;
+export const updateLateFeeRuleBodyDaysAfterDueMax = 365;
+
+export const updateLateFeeRuleBodyValueMin = 1;
+export const updateLateFeeRuleBodyValueMax = 1000000000;
+
+export const updateLateFeeRuleBodyMaxCapMin = 1;
+export const updateLateFeeRuleBodyMaxCapMax = 1000000000;
+
+export const updateLateFeeRuleBodyDescriptionMax = 500;
+
+export const updateLateFeeRuleBodyFeeTypeIdsMin = 1;
+export const updateLateFeeRuleBodyFeeTypeIdsMax = 50;
+
+export const updateLateFeeRuleBodyStatusDefault = `active`;
+
+export const UpdateLateFeeRuleBody = zod.object({
+  "code": zod.string().max(updateLateFeeRuleBodyCodeMax),
+  "daysAfterDue": zod.number().int().min(updateLateFeeRuleBodyDaysAfterDueMin).max(updateLateFeeRuleBodyDaysAfterDueMax),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().min(updateLateFeeRuleBodyValueMin).max(updateLateFeeRuleBodyValueMax).describe('Paise when fixed (₹1 = 100); basis points when a percentage (at most 10000).'),
+  "maxCap": zod.number().int().min(updateLateFeeRuleBodyMaxCapMin).max(updateLateFeeRuleBodyMaxCapMax).nullish().describe('Optional cap in paise; not below a fixed value.'),
+  "description": zod.string().max(updateLateFeeRuleBodyDescriptionMax).nullish(),
+  "feeTypeIds": zod.array(zod.string().uuid()).min(updateLateFeeRuleBodyFeeTypeIdsMin).max(updateLateFeeRuleBodyFeeTypeIdsMax).describe('Active fee types; a type the record already has may stay even if inactive now.'),
+  "status": zod.enum(['active', 'inactive']).default(updateLateFeeRuleBodyStatusDefault)
+}).describe('Every field is replaced on update, including the fee types. Blank optional text is stored as null.')
+
+export const updateLateFeeRuleResponseCodeMax = 20;
+
+export const updateLateFeeRuleResponseDescriptionMax = 500;
+
+
+
+export const UpdateLateFeeRuleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateLateFeeRuleResponseCodeMax),
+  "daysAfterDue": zod.number().int(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "maxCap": zod.number().int().nullable().describe('The most this rule adds, in paise.'),
+  "currency": zod.string(),
+  "description": zod.string().max(updateLateFeeRuleResponseDescriptionMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a late fee rule (soft delete)
+ */
+export const DeleteLateFeeRuleParams = zod.object({
+  "ruleId": zod.string().uuid()
+})
+
+export const DeleteLateFeeRuleResponse = zod.void()
+
+
+/**
  * @summary List student enrollments
  */
 export const listStudentEnrollmentsQueryPageDefault = 1;

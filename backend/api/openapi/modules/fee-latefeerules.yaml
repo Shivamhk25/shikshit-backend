@@ -1,0 +1,181 @@
+# Late fee rules (FEE-14). Written by hand: a rule lists several fee types (a link table). Money is in paise
+# (currency INR); a percentage is in basis points (12.5% = 1250). The schemas LinkedFeeType are in fee-feeschedules.yaml.
+paths:
+  /late-fee-rules:
+    get:
+      operationId: listLateFeeRules
+      summary: List late fee rules
+      tags: [fee]
+      x-permission: fee.late_fee_rules.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, daysAfterDue, createdAt`.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - name: valueType
+          in: query
+          schema: { type: string, enum: [fixed, percentage] }
+        - name: feeTypeId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, inactive] }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LateFeeRulePage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    post:
+      operationId: createLateFeeRule
+      summary: Add a late fee rule
+      tags: [fee]
+      x-permission: fee.late_fee_rules.create
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LateFeeRuleInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LateFeeRule'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /late-fee-rules/{ruleId}:
+    parameters:
+      - name: ruleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getLateFeeRule
+      summary: Get a late fee rule
+      tags: [fee]
+      x-permission: fee.late_fee_rules.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The late fee rule.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LateFeeRule'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    put:
+      operationId: updateLateFeeRule
+      summary: Replace a late fee rule and its fee types
+      tags: [fee]
+      x-permission: fee.late_fee_rules.edit
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LateFeeRuleInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LateFeeRule'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    delete:
+      operationId: deleteLateFeeRule
+      summary: Delete a late fee rule (soft delete)
+      tags: [fee]
+      x-permission: fee.late_fee_rules.delete
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    LateFeeRule:
+      type: object
+      required: [id, code, daysAfterDue, valueType, value, maxCap, currency, description, feeTypes, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, maxLength: 20 }
+        daysAfterDue: { type: integer }
+        valueType: { type: string, enum: [fixed, percentage] }
+        value: { type: integer, description: "Paise when fixed, basis points when a percentage." }
+        maxCap: { type: integer, nullable: true, description: "The most this rule adds, in paise." }
+        currency: { type: string }
+        description: { type: string, nullable: true, maxLength: 500 }
+        feeTypes: { type: array, items: { $ref: './fee-feeschedules.yaml#/components/schemas/LinkedFeeType' } }
+        status: { type: string, enum: [active, inactive] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    LateFeeRuleInput:
+      type: object
+      description: Every field is replaced on update, including the fee types. Blank optional text is stored as null.
+      required: [code, daysAfterDue, valueType, value, feeTypeIds]
+      properties:
+        code: { type: string, maxLength: 20 }
+        daysAfterDue: { type: integer, minimum: 1, maximum: 365 }
+        valueType: { type: string, enum: [fixed, percentage] }
+        value: { type: integer, minimum: 1, maximum: 1000000000, description: "Paise when fixed (₹1 = 100); basis points when a percentage (at most 10000)." }
+        maxCap: { type: integer, nullable: true, minimum: 1, maximum: 1000000000, description: "Optional cap in paise; not below a fixed value." }
+        description: { type: string, nullable: true, maxLength: 500 }
+        feeTypeIds: { type: array, minItems: 1, maxItems: 50, items: { type: string, format: uuid }, description: "Active fee types; a type the record already has may stay even if inactive now." }
+        status: { type: string, enum: [active, inactive], default: active }
+    LateFeeRulePage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LateFeeRule' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'

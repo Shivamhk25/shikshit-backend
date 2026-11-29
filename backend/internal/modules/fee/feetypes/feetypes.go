@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feelinks"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
@@ -120,6 +121,14 @@ var spec = resource.Spec[FeeType, Input]{
 			}
 		}
 		return nil
+	},
+	// a fee type still billed by a schedule or a late fee rule cannot be deleted; make it inactive instead
+	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
+		used, err := feelinks.InUse(ctx, tx, id)
+		if err != nil || !used {
+			return err
+		}
+		return resource.InUseError{Message: "A fee schedule or a late fee rule still uses this fee type. Remove it there or make the fee type inactive."}
 	},
 	Constraints: map[string]crud.FieldError{
 		"fee_types_tenant_code_uq":             {Field: "code", Code: "duplicate", Message: "Another fee type already uses this code."},
