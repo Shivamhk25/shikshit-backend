@@ -4309,6 +4309,266 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /student-fee-elections:
+    get:
+      operationId: listStudentFeeElections
+      summary: List student fee elections
+      tags:
+        - fee
+      x-permission: fee.student_fee_elections.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `studentName, feeTypeName, electedOn, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: feeTypeId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentFeeElectionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createStudentFeeElection
+      summary: Add a student fee election
+      tags:
+        - fee
+      x-permission: fee.student_fee_elections.create
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentFeeElectionInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentFeeElection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /student-fee-elections/{electionId}:
+    parameters:
+      - name: electionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getStudentFeeElection
+      summary: Get a student fee election
+      tags:
+        - fee
+      x-permission: fee.student_fee_elections.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The student fee election.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentFeeElection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateStudentFeeElection
+      summary: Replace a student fee election's fields
+      tags:
+        - fee
+      x-permission: fee.student_fee_elections.edit
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentFeeElectionInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentFeeElection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteStudentFeeElection
+      summary: Delete a student fee election (soft delete; its code can be reused)
+      tags:
+        - fee
+      x-permission: fee.student_fee_elections.delete
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments:
+    get:
+      operationId: listPayments
+      summary: List payments taken at the counter
+      description: |
+        Newest first by default. `totalAmount` is the sum of every payment that matches the filters (not only this page),
+        in paise.
+      tags:
+        - fee
+      x-permission: fee.payments.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, studentName, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: scheduleId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: method
+          in: query
+          schema:
+            type: string
+            enum:
+              - cash
+              - card
+              - upi
+              - cheque
+        - name: from
+          in: query
+          description: Paid on or after this day.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Paid on or before this day; not before `from`.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeePaymentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments/{paymentId}:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPayment
+      summary: A payment with the fee heads it paid
+      tags:
+        - fee
+      x-permission: fee.payments.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeReceipt'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /fee-structures:
     get:
       operationId: getFeeStructure
@@ -14435,6 +14695,198 @@ components:
         createdAt:
           type: string
           format: date-time
+    StudentFeeElection:
+      type: object
+      required:
+        - id
+        - studentId
+        - registrationCode
+        - studentName
+        - feeTypeId
+        - feeTypeCode
+        - feeTypeName
+        - yearId
+        - yearName
+        - electedOn
+        - note
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        studentId:
+          type: string
+          format: uuid
+        registrationCode:
+          type: string
+        studentName:
+          type: string
+        feeTypeId:
+          type: string
+          format: uuid
+          description: An active fee type whose applicability is optional.
+        feeTypeCode:
+          type: string
+        feeTypeName:
+          type: string
+        yearId:
+          type: string
+          format: uuid
+          description: The academic year the student opts in for. One election per student, fee type and year.
+        yearName:
+          type: string
+        electedOn:
+          type: string
+          format: date
+        note:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    StudentFeeElectionPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentFeeElection'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    StudentFeeElectionInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - studentId
+        - feeTypeId
+        - yearId
+        - electedOn
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        feeTypeId:
+          type: string
+          format: uuid
+          description: An active fee type whose applicability is optional.
+        yearId:
+          type: string
+          format: uuid
+          description: The academic year the student opts in for. One election per student, fee type and year.
+        electedOn:
+          type: string
+          format: date
+        note:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    FeePayment:
+      type: object
+      required:
+        - id
+        - number
+        - studentId
+        - studentName
+        - registrationCode
+        - scheduleId
+        - scheduleName
+        - yearId
+        - yearName
+        - method
+        - paidOn
+        - reference
+        - collectedBy
+        - amount
+        - currency
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          description: RCT-<year>-NNNNNN
+        studentId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+        registrationCode:
+          type: string
+        scheduleId:
+          type: string
+          format: uuid
+        scheduleName:
+          type: string
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        method:
+          type: string
+          enum:
+            - cash
+            - card
+            - upi
+            - cheque
+        paidOn:
+          type: string
+          format: date
+        reference:
+          type: string
+          nullable: true
+        collectedBy:
+          type: string
+          nullable: true
+          description: Name of the user who took it.
+        amount:
+          type: integer
+          description: Paise.
+        currency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    FeePaymentPage:
+      type: object
+      required:
+        - items
+        - page
+        - totalAmount
+        - currency
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeePayment'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+        totalAmount:
+          type: integer
+          description: Sum of every matching payment, in paise.
+        currency:
+          type: string
     FeeStructureRow:
       type: object
       required:

@@ -210,6 +210,13 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateConcessionType":      {"fee.concession_types.create", "fee"},
 	"UpdateConcessionType":      {"fee.concession_types.edit", "fee"},
 	"DeleteConcessionType":      {"fee.concession_types.delete", "fee"},
+	"ListStudentFeeElections":   {"fee.student_fee_elections.view", "fee"},
+	"GetStudentFeeElection":     {"fee.student_fee_elections.view", "fee"},
+	"CreateStudentFeeElection":  {"fee.student_fee_elections.create", "fee"},
+	"UpdateStudentFeeElection":  {"fee.student_fee_elections.edit", "fee"},
+	"DeleteStudentFeeElection":  {"fee.student_fee_elections.delete", "fee"},
+	"ListPayments":              {"fee.payments.view", "fee"},
+	"GetPayment":                {"fee.payments.view", "fee"},
 	"ListStudentEnrollments":    {"stu.students.view", "stu"},
 	"GetStudentEnrollment":      {"stu.students.view", "stu"},
 	"CreateStudentEnrollment":   {"stu.students.create", "stu"},
@@ -326,9 +333,11 @@ var scopedResources = map[string]*scopePolicy{
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
-	"fee.student_concessions": {},
-	"fee.fee_collection":      {},
-	"adm.admissions":          {},
+	"fee.student_concessions":   {},
+	"fee.fee_collection":        {},
+	"fee.student_fee_elections": {},
+	"fee.payments":              {},
+	"adm.admissions":            {},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those

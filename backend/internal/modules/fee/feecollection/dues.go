@@ -4,7 +4,8 @@
 // How a due is worked out, for a student and a schedule:
 //   - each fee type in the schedule is billed once, at the amount of the student's class that year (FEE-11); a fee type
 //     with no amount for the class is not billed. "new_students" types are billed only to students admitted on or
-//     after the year began, "existing_students" ones to the others, and "optional" ones not yet (FEE-05 elections);
+//     after the year began, "existing_students" ones to the others, and "optional" ones only to students with an active election for the
+//     schedule's year (FEE-05);
 //   - the student's active concessions (FEE-03) in force on the due date reduce it: fixed ones by their paise,
 //     percentages by that share of the amount (rounded down), never below zero;
 //   - what earlier receipts paid for that fee type is taken off;
@@ -84,7 +85,9 @@ func compute(ctx context.Context, tx pgx.Tx, s schedule, studentID, paidOn strin
 	isNew := admitted != nil && *admitted >= s.yearStart
 	rows, err := tx.Query(ctx, `SELECT ft.id::text, ft.code, ft.name, c.name, ft.applicability, fs.amount,
 			COALESCE((SELECT sum(l.amount) FROM fee_receipt_lines l JOIN fee_receipts r ON r.tenant_id = l.tenant_id AND r.id = l.receipt_id
-				WHERE r.student_id::text = $3 AND r.schedule_id = x.schedule_id AND l.kind = 'fee' AND l.fee_type_id = ft.id), 0)
+				WHERE r.student_id::text = $3 AND r.schedule_id = x.schedule_id AND l.kind = 'fee' AND l.fee_type_id = ft.id), 0),
+			EXISTS (SELECT 1 FROM student_fee_elections el WHERE el.tenant_id = ft.tenant_id AND el.student_id::text = $3 AND el.fee_type_id = ft.id
+				AND el.year_id::text = $2 AND el.status = 'active' AND el.deleted_at IS NULL)
 		FROM fee_schedule_fee_types x
 		JOIN fee_types ft ON ft.tenant_id = x.tenant_id AND ft.id = x.fee_type_id AND ft.deleted_at IS NULL
 		JOIN fee_categories c ON c.tenant_id = ft.tenant_id AND c.id = ft.category_id
@@ -97,11 +100,12 @@ func compute(ctx context.Context, tx pgx.Tx, s schedule, studentID, paidOn strin
 	for rows.Next() {
 		var l Line
 		var appl string
-		if err := rows.Scan(&l.FeeTypeID, &l.Code, &l.Name, &l.CategoryName, &appl, &l.Gross, &l.Paid); err != nil {
+		var elected bool
+		if err := rows.Scan(&l.FeeTypeID, &l.Code, &l.Name, &l.CategoryName, &appl, &l.Gross, &l.Paid, &elected); err != nil {
 			rows.Close()
 			return d, err
 		}
-		if appl == "optional" || appl == "new_students" && !isNew || appl == "existing_students" && isNew {
+		if appl == "optional" && !elected || appl == "new_students" && !isNew || appl == "existing_students" && isNew {
 			continue
 		}
 		d.Lines = append(d.Lines, l)

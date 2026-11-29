@@ -5977,6 +5977,283 @@ export const GetFeeReceiptPdfResponse = zod.unknown()
 
 
 /**
+ * @summary List student fee elections
+ */
+export const listStudentFeeElectionsQueryPageDefault = 1;
+export const listStudentFeeElectionsQueryPageMin = 1;
+
+export const listStudentFeeElectionsQueryPageSizeDefault = 50;
+export const listStudentFeeElectionsQueryPageSizeMin = 1;
+export const listStudentFeeElectionsQueryPageSizeMax = 200;
+
+
+
+export const ListStudentFeeElectionsQueryParams = zod.object({
+  "page": zod.number().int().min(listStudentFeeElectionsQueryPageMin).default(listStudentFeeElectionsQueryPageDefault),
+  "pageSize": zod.number().int().min(listStudentFeeElectionsQueryPageSizeMin).max(listStudentFeeElectionsQueryPageSizeMax).default(listStudentFeeElectionsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `studentName, feeTypeName, electedOn, createdAt`.'),
+  "q": zod.string().optional(),
+  "studentId": zod.string().uuid().optional(),
+  "feeTypeId": zod.string().uuid().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listStudentFeeElectionsResponseItemsItemNoteMax = 500;
+
+export const listStudentFeeElectionsResponsePageNumberMin = 1;
+
+export const listStudentFeeElectionsResponsePageSizeMin = 1;
+export const listStudentFeeElectionsResponsePageSizeMax = 200;
+
+export const listStudentFeeElectionsResponsePageTotalMin = 0;
+
+
+
+export const ListStudentFeeElectionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
+  "feeTypeCode": zod.string(),
+  "feeTypeName": zod.string(),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearName": zod.string(),
+  "electedOn": zod.string().date(),
+  "note": zod.string().max(listStudentFeeElectionsResponseItemsItemNoteMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listStudentFeeElectionsResponsePageNumberMin),
+  "size": zod.number().int().min(listStudentFeeElectionsResponsePageSizeMin).max(listStudentFeeElectionsResponsePageSizeMax),
+  "total": zod.number().int().min(listStudentFeeElectionsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a student fee election
+ */
+export const createStudentFeeElectionBodyNoteMax = 500;
+
+export const createStudentFeeElectionBodyStatusDefault = `active`;
+
+export const CreateStudentFeeElectionBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "electedOn": zod.string().date(),
+  "note": zod.string().max(createStudentFeeElectionBodyNoteMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createStudentFeeElectionBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createStudentFeeElectionResponseNoteMax = 500;
+
+
+
+export const CreateStudentFeeElectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
+  "feeTypeCode": zod.string(),
+  "feeTypeName": zod.string(),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearName": zod.string(),
+  "electedOn": zod.string().date(),
+  "note": zod.string().max(createStudentFeeElectionResponseNoteMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a student fee election
+ */
+export const GetStudentFeeElectionParams = zod.object({
+  "electionId": zod.string().uuid()
+})
+
+export const getStudentFeeElectionResponseNoteMax = 500;
+
+
+
+export const GetStudentFeeElectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
+  "feeTypeCode": zod.string(),
+  "feeTypeName": zod.string(),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearName": zod.string(),
+  "electedOn": zod.string().date(),
+  "note": zod.string().max(getStudentFeeElectionResponseNoteMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a student fee election's fields
+ */
+export const UpdateStudentFeeElectionParams = zod.object({
+  "electionId": zod.string().uuid()
+})
+
+export const updateStudentFeeElectionBodyNoteMax = 500;
+
+export const updateStudentFeeElectionBodyStatusDefault = `active`;
+
+export const UpdateStudentFeeElectionBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "electedOn": zod.string().date(),
+  "note": zod.string().max(updateStudentFeeElectionBodyNoteMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateStudentFeeElectionBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateStudentFeeElectionResponseNoteMax = 500;
+
+
+
+export const UpdateStudentFeeElectionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
+  "feeTypeCode": zod.string(),
+  "feeTypeName": zod.string(),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearName": zod.string(),
+  "electedOn": zod.string().date(),
+  "note": zod.string().max(updateStudentFeeElectionResponseNoteMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a student fee election (soft delete; its code can be reused)
+ */
+export const DeleteStudentFeeElectionParams = zod.object({
+  "electionId": zod.string().uuid()
+})
+
+export const DeleteStudentFeeElectionResponse = zod.void()
+
+
+/**
+ * Newest first by default. `totalAmount` is the sum of every payment that matches the filters (not only this page),
+ * in paise.
+ * @summary List payments taken at the counter
+ */
+export const listPaymentsQueryPageDefault = 1;
+export const listPaymentsQueryPageMin = 1;
+
+export const listPaymentsQueryPageSizeDefault = 50;
+export const listPaymentsQueryPageSizeMin = 1;
+export const listPaymentsQueryPageSizeMax = 200;
+
+
+
+export const ListPaymentsQueryParams = zod.object({
+  "page": zod.number().int().min(listPaymentsQueryPageMin).default(listPaymentsQueryPageDefault),
+  "pageSize": zod.number().int().min(listPaymentsQueryPageSizeMin).max(listPaymentsQueryPageSizeMax).default(listPaymentsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, studentName, createdAt`.'),
+  "q": zod.string().optional(),
+  "studentId": zod.string().uuid().optional(),
+  "scheduleId": zod.string().uuid().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "method": zod.enum(['cash', 'card', 'upi', 'cheque']).optional(),
+  "from": zod.string().date().optional().describe('Paid on or after this day.'),
+  "to": zod.string().date().optional().describe('Paid on or before this day; not before `from`.')
+})
+
+export const listPaymentsResponsePageNumberMin = 1;
+
+export const listPaymentsResponsePageSizeMin = 1;
+export const listPaymentsResponsePageSizeMax = 200;
+
+export const listPaymentsResponsePageTotalMin = 0;
+
+
+
+export const ListPaymentsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('RCT-<year>-NNNNNN'),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "scheduleId": zod.string().uuid(),
+  "scheduleName": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "method": zod.enum(['cash', 'card', 'upi', 'cheque']),
+  "paidOn": zod.string().date(),
+  "reference": zod.string().nullable(),
+  "collectedBy": zod.string().nullable().describe('Name of the user who took it.'),
+  "amount": zod.number().int().describe('Paise.'),
+  "currency": zod.string(),
+  "createdAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listPaymentsResponsePageNumberMin),
+  "size": zod.number().int().min(listPaymentsResponsePageSizeMin).max(listPaymentsResponsePageSizeMax),
+  "total": zod.number().int().min(listPaymentsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.'),
+  "totalAmount": zod.number().int().describe('Sum of every matching payment, in paise.'),
+  "currency": zod.string()
+})
+
+
+/**
+ * @summary A payment with the fee heads it paid
+ */
+export const GetPaymentParams = zod.object({
+  "paymentId": zod.string().uuid()
+})
+
+export const GetPaymentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "scheduleId": zod.string().uuid(),
+  "scheduleName": zod.string(),
+  "yearName": zod.string(),
+  "method": zod.enum(['cash', 'card', 'upi', 'cheque']),
+  "paidOn": zod.string().date(),
+  "reference": zod.string().nullable(),
+  "note": zod.string().nullable(),
+  "collectedBy": zod.string().nullable(),
+  "amount": zod.number().int(),
+  "currency": zod.string(),
+  "lines": zod.array(zod.object({
+  "kind": zod.enum(['fee', 'late_fee']),
+  "label": zod.string(),
+  "amount": zod.number().int()
+})),
+  "createdAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
  * Needs `fee.fee_structures.view`. Lists every active fee type (and any inactive one that still has an amount),
  * with `amount` null when it is not set up for the class. `total` is the sum of the amounts set, each counted once.
  * 404 when the class does not exist.

@@ -88,6 +88,8 @@ type Handler struct {
 	feeStructures          FeeStructureService
 	studentConcessions     StudentConcessionService
 	feeCollection          FeeCollectionService
+	studentFeeElections    StudentFeeElectionService
+	payments               PaymentService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

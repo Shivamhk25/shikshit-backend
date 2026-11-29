@@ -604,6 +604,29 @@ RESOURCES += [
 ]
 
 
+RESOURCES += [
+    dict(
+        stem="studentfeeelections", nouns="student fee elections", module="fee", name="StudentFeeElection", plural="StudentFeeElections", path="/student-fee-elections", idParam="electionId",
+        perm="fee.student_fee_elections", pkg="studentfeeelections", domain="Election", field="studentFeeElections", noun="student fee election", in_use=False,
+        sort="studentName, feeTypeName, electedOn, createdAt",
+        filters=[dict(n="studentId", k="uuid"), dict(n="feeTypeId", k="uuid"), dict(n="yearId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="studentId", k="uuid", req=True),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="feeTypeId", k="uuid", req=True, desc="An active fee type whose applicability is optional."),
+            dict(n="feeTypeCode", k="string", ro=True),
+            dict(n="feeTypeName", k="string", ro=True),
+            dict(n="yearId", k="uuid", req=True, desc="The academic year the student opts in for. One election per student, fee type and year."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="electedOn", k="date", req=True),
+            dict(n="note", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 

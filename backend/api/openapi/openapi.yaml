@@ -171,6 +171,14 @@ paths:
     $ref: './modules/fee-collection.yaml#/paths/~1fee-collection~1receipts~1{receiptId}'
   /fee-collection/receipts/{receiptId}/receipt.pdf:
     $ref: './modules/fee-collection.yaml#/paths/~1fee-collection~1receipts~1{receiptId}~1receipt.pdf'
+  /student-fee-elections:
+    $ref: './modules/fee-studentfeeelections.yaml#/paths/~1student-fee-elections'
+  /student-fee-elections/{electionId}:
+    $ref: './modules/fee-studentfeeelections.yaml#/paths/~1student-fee-elections~1{electionId}'
+  /payments:
+    $ref: './modules/fee-payments.yaml#/paths/~1payments'
+  /payments/{paymentId}:
+    $ref: './modules/fee-payments.yaml#/paths/~1payments~1{paymentId}'
   /fee-structures:
     $ref: './modules/fee-feestructures.yaml#/paths/~1fee-structures'
   /fee-schedules:

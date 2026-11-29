@@ -1488,6 +1488,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student-fee-elections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student fee elections */
+        get: operations["listStudentFeeElections"];
+        put?: never;
+        /** Add a student fee election */
+        post: operations["createStudentFeeElection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-fee-elections/{electionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                electionId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a student fee election */
+        get: operations["getStudentFeeElection"];
+        /** Replace a student fee election's fields */
+        put: operations["updateStudentFeeElection"];
+        post?: never;
+        /** Delete a student fee election (soft delete; its code can be reused) */
+        delete: operations["deleteStudentFeeElection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List payments taken at the counter
+         * @description Newest first by default. `totalAmount` is the sum of every payment that matches the filters (not only this page),
+         *     in paise.
+         */
+        get: operations["listPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        /** A payment with the fee heads it paid */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fee-structures": {
         parameters: {
             query?: never;
@@ -5958,6 +6037,98 @@ export interface components {
             lines: components["schemas"]["FeeReceiptLine"][];
             /** Format: date-time */
             createdAt: string;
+        };
+        StudentFeeElection: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /**
+             * Format: uuid
+             * @description An active fee type whose applicability is optional.
+             */
+            feeTypeId: string;
+            feeTypeCode: string;
+            feeTypeName: string;
+            /**
+             * Format: uuid
+             * @description The academic year the student opts in for. One election per student, fee type and year.
+             */
+            yearId: string;
+            yearName: string;
+            /** Format: date */
+            electedOn: string;
+            note: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StudentFeeElectionPage: {
+            items: components["schemas"]["StudentFeeElection"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        StudentFeeElectionInput: {
+            /** Format: uuid */
+            studentId: string;
+            /**
+             * Format: uuid
+             * @description An active fee type whose applicability is optional.
+             */
+            feeTypeId: string;
+            /**
+             * Format: uuid
+             * @description The academic year the student opts in for. One election per student, fee type and year.
+             */
+            yearId: string;
+            /** Format: date */
+            electedOn: string;
+            note?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        FeePayment: {
+            /** Format: uuid */
+            id: string;
+            /** @description RCT-<year>-NNNNNN */
+            number: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            /** Format: uuid */
+            scheduleId: string;
+            scheduleName: string;
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** @enum {string} */
+            method: "cash" | "card" | "upi" | "cheque";
+            /** Format: date */
+            paidOn: string;
+            reference: string | null;
+            /** @description Name of the user who took it. */
+            collectedBy: string | null;
+            /** @description Paise. */
+            amount: number;
+            currency: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        FeePaymentPage: {
+            items: components["schemas"]["FeePayment"][];
+            page: components["schemas"]["PageInfo"];
+            /** @description Sum of every matching payment, in paise. */
+            totalAmount: number;
+            currency: string;
         };
         FeeStructureRow: {
             /** Format: uuid */
@@ -12096,6 +12267,209 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+        };
+    };
+    listStudentFeeElections: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, feeTypeName, electedOn, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                feeTypeId?: string;
+                yearId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentFeeElectionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createStudentFeeElection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentFeeElectionInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentFeeElection"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentFeeElection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                electionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The student fee election. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentFeeElection"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateStudentFeeElection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                electionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentFeeElectionInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentFeeElection"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteStudentFeeElection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                electionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listPayments: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, studentName, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                scheduleId?: string;
+                yearId?: string;
+                method?: "cash" | "card" | "upi" | "cheque";
+                /** @description Paid on or after this day. */
+                from?: string;
+                /** @description Paid on or before this day; not before `from`. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePaymentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The receipt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeReceipt"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getFeeStructure: {
