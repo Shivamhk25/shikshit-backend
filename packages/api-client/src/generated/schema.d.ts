@@ -1536,8 +1536,8 @@ export interface paths {
         };
         /**
          * List payments taken at the counter
-         * @description Newest first by default. `totalAmount` is the sum of every payment that matches the filters (not only this page),
-         *     in paise.
+         * @description Newest first by default. `totalAmount` is what every payment matching the filters kept (not only this page), in paise:
+         *     cancelled payments count nothing and refunds are taken off.
          */
         get: operations["listPayments"];
         put?: never;
@@ -1559,6 +1559,75 @@ export interface paths {
         };
         /** A payment with the fee heads it paid */
         get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{paymentId}/refund-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        /** What can still be given back on a payment */
+        get: operations["getPaymentRefundOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List refunds and cancellations
+         * @description Newest first by default. `totalAmount` sums every match (not only this page), in paise.
+         */
+        get: operations["listPaymentRefunds"];
+        put?: never;
+        /**
+         * Give money back against a payment
+         * @description Needs `fee.payment_refunds.create` and an `Idempotency-Key`. Two kinds:
+         *     - `cancellation` voids the whole payment (entered by mistake, cheque bounced). What it paid is owed again. Not
+         *       allowed once part of the payment was refunded (`has_refunds`). Leave `lines` out.
+         *     - `refund` gives back money on refundable fee types only (`not_refundable`), at most what the payment paid on each
+         *       less earlier refunds (`more_than_paid`). The fee stays settled. Late fees are never refunded.
+         *     A cancelled payment takes nothing more (`cancelled`). The refund date is between the payment date and today.
+         *     Numbered `RFD-<year>-NNNNNN` per academic year and cannot be changed. Repeating the key with the same request
+         *     returns the first refund with 200; with a different one, 409 `idempotency_key_reused`.
+         */
+        post: operations["postPaymentRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-refunds/{refundId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        /** A refund with the fee heads it gave back */
+        get: operations["getPaymentRefund"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6119,6 +6188,13 @@ export interface components {
             collectedBy: string | null;
             /** @description Paise. */
             amount: number;
+            /**
+             * @description cancelled once a cancellation (FEE-16) voided it.
+             * @enum {string}
+             */
+            status: "paid" | "cancelled";
+            /** @description Paise given back by refunds (not cancellations). */
+            refunded: number;
             currency: string;
             /** Format: date-time */
             createdAt: string;
@@ -6126,9 +6202,99 @@ export interface components {
         FeePaymentPage: {
             items: components["schemas"]["FeePayment"][];
             page: components["schemas"]["PageInfo"];
-            /** @description Sum of every matching payment, in paise. */
+            /** @description What every matching payment kept, in paise: cancelled ones count nothing, refunds are taken off. */
             totalAmount: number;
             currency: string;
+        };
+        FeeRefundOptionLine: {
+            /** Format: uuid */
+            feeTypeId: string;
+            name: string;
+            isRefundable: boolean;
+            paid: number;
+            refunded: number;
+            /** @description What can still be given back; 0 when the fee type is not refundable or the payment is cancelled. */
+            refundable: number;
+        };
+        FeeRefundOptions: {
+            /** Format: uuid */
+            receiptId: string;
+            number: string;
+            amount: number;
+            /** @description Already given back by refunds. */
+            refunded: number;
+            cancelled: boolean;
+            /** @description Not cancelled and nothing refunded yet. */
+            cancellable: boolean;
+            lines: components["schemas"]["FeeRefundOptionLine"][];
+        };
+        FeeRefundLine: {
+            /** Format: uuid */
+            feeTypeId: string;
+            name: string;
+            /** @description Paise. */
+            amount: number;
+        };
+        FeeRefund: {
+            /** Format: uuid */
+            id: string;
+            /** @description RFD-<year>-NNNNNN */
+            number: string;
+            /** Format: uuid */
+            receiptId: string;
+            receiptNumber: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            yearName: string;
+            /** @enum {string} */
+            kind: "refund" | "cancellation";
+            /** @description Paise. */
+            amount: number;
+            currency: string;
+            /** Format: date */
+            refundedOn: string;
+            /** @enum {string} */
+            method: "cash" | "upi" | "card" | "cheque" | "bank_transfer";
+            reference: string | null;
+            reason: string;
+            /** @description Name of the user who gave it. */
+            refundedBy: string | null;
+            /** @description Empty for a list row and for a cancellation. */
+            lines: components["schemas"]["FeeRefundLine"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        FeeRefundPage: {
+            items: components["schemas"]["FeeRefund"][];
+            page: components["schemas"]["PageInfo"];
+            /** @description Sum of every matching refund, in paise. */
+            totalAmount: number;
+            currency: string;
+        };
+        FeeRefundLineInput: {
+            /** Format: uuid */
+            feeTypeId: string;
+            amount: number;
+        };
+        FeeRefundInput: {
+            /** Format: uuid */
+            receiptId: string;
+            /** @enum {string} */
+            kind: "refund" | "cancellation";
+            /**
+             * Format: date
+             * @description Defaults to today (India).
+             */
+            refundedOn?: string;
+            /** @enum {string} */
+            method: "cash" | "upi" | "card" | "cheque" | "bank_transfer";
+            /** @description Required for cheque and bank_transfer. */
+            reference?: string | null;
+            reason: string;
+            /** @description For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation. */
+            lines?: components["schemas"]["FeeRefundLineInput"][];
         };
         FeeStructureRow: {
             /** Format: uuid */
@@ -12465,6 +12631,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeReceipt"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getPaymentRefundOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Per fee type, what the payment paid, what was refunded and what is still refundable. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRefundOptions"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listPaymentRefunds: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `number, refundedOn, amount, studentName, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                receiptId?: string;
+                kind?: "refund" | "cancellation";
+                /** @description Refunded on or after this day. */
+                from?: string;
+                /** @description Refunded on or before this day; not before `from`. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRefundPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postPaymentRefund: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on money, posting and send operations; repeating a key returns the original result. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeRefundInput"];
+            };
+        };
+        responses: {
+            /** @description This key was used before for the same refund; the first refund. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRefund"];
+                };
+            };
+            /** @description Posted. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRefund"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getPaymentRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The refund. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRefund"];
                 };
             };
             401: components["responses"]["Unauthorized"];

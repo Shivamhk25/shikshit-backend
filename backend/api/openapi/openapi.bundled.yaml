@@ -4473,8 +4473,8 @@ paths:
       operationId: listPayments
       summary: List payments taken at the counter
       description: |
-        Newest first by default. `totalAmount` is the sum of every payment that matches the filters (not only this page),
-        in paise.
+        Newest first by default. `totalAmount` is what every payment matching the filters kept (not only this page), in paise:
+        cancelled payments count nothing and refunds are taken off.
       tags:
         - fee
       x-permission: fee.payments.view
@@ -4563,6 +4563,175 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FeeReceipt'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments/{paymentId}/refund-options:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPaymentRefundOptions
+      summary: What can still be given back on a payment
+      tags:
+        - fee
+      x-permission: fee.payment_refunds.view
+      x-module: fee
+      x-parity: Web-only
+      responses:
+        '200':
+          description: Per fee type, what the payment paid, what was refunded and what is still refundable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefundOptions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payment-refunds:
+    get:
+      operationId: listPaymentRefunds
+      summary: List refunds and cancellations
+      description: Newest first by default. `totalAmount` sums every match (not only this page), in paise.
+      tags:
+        - fee
+      x-permission: fee.payment_refunds.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `number, refundedOn, amount, studentName, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: receiptId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - refund
+              - cancellation
+        - name: from
+          in: query
+          description: Refunded on or after this day.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Refunded on or before this day; not before `from`.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefundPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: postPaymentRefund
+      summary: Give money back against a payment
+      description: |
+        Needs `fee.payment_refunds.create` and an `Idempotency-Key`. Two kinds:
+        - `cancellation` voids the whole payment (entered by mistake, cheque bounced). What it paid is owed again. Not
+          allowed once part of the payment was refunded (`has_refunds`). Leave `lines` out.
+        - `refund` gives back money on refundable fee types only (`not_refundable`), at most what the payment paid on each
+          less earlier refunds (`more_than_paid`). The fee stays settled. Late fees are never refunded.
+        A cancelled payment takes nothing more (`cancelled`). The refund date is between the payment date and today.
+        Numbered `RFD-<year>-NNNNNN` per academic year and cannot be changed. Repeating the key with the same request
+        returns the first refund with 200; with a different one, 409 `idempotency_key_reused`.
+      tags:
+        - fee
+      x-permission: fee.payment_refunds.create
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeRefundInput'
+      responses:
+        '200':
+          description: This key was used before for the same refund; the first refund.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefund'
+        '201':
+          description: Posted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefund'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /payment-refunds/{refundId}:
+    parameters:
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPaymentRefund
+      summary: A refund with the fee heads it gave back
+      tags:
+        - fee
+      x-permission: fee.payment_refunds.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The refund.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefund'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -14817,6 +14986,8 @@ components:
         - reference
         - collectedBy
         - amount
+        - status
+        - refunded
         - currency
         - createdAt
       properties:
@@ -14863,6 +15034,15 @@ components:
         amount:
           type: integer
           description: Paise.
+        status:
+          type: string
+          enum:
+            - paid
+            - cancelled
+          description: cancelled once a cancellation (FEE-16) voided it.
+        refunded:
+          type: integer
+          description: Paise given back by refunds (not cancellations).
         currency:
           type: string
         createdAt:
@@ -14884,9 +15064,232 @@ components:
           $ref: '#/components/schemas/PageInfo'
         totalAmount:
           type: integer
-          description: Sum of every matching payment, in paise.
+          description: 'What every matching payment kept, in paise: cancelled ones count nothing, refunds are taken off.'
         currency:
           type: string
+    FeeRefundOptionLine:
+      type: object
+      required:
+        - feeTypeId
+        - name
+        - isRefundable
+        - paid
+        - refunded
+        - refundable
+      properties:
+        feeTypeId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        isRefundable:
+          type: boolean
+        paid:
+          type: integer
+        refunded:
+          type: integer
+        refundable:
+          type: integer
+          description: What can still be given back; 0 when the fee type is not refundable or the payment is cancelled.
+    FeeRefundOptions:
+      type: object
+      required:
+        - receiptId
+        - number
+        - amount
+        - refunded
+        - cancelled
+        - cancellable
+        - lines
+      properties:
+        receiptId:
+          type: string
+          format: uuid
+        number:
+          type: string
+        amount:
+          type: integer
+        refunded:
+          type: integer
+          description: Already given back by refunds.
+        cancelled:
+          type: boolean
+        cancellable:
+          type: boolean
+          description: Not cancelled and nothing refunded yet.
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeRefundOptionLine'
+    FeeRefundLine:
+      type: object
+      required:
+        - feeTypeId
+        - name
+        - amount
+      properties:
+        feeTypeId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        amount:
+          type: integer
+          description: Paise.
+    FeeRefund:
+      type: object
+      required:
+        - id
+        - number
+        - receiptId
+        - receiptNumber
+        - studentId
+        - studentName
+        - registrationCode
+        - yearName
+        - kind
+        - amount
+        - currency
+        - refundedOn
+        - method
+        - reference
+        - reason
+        - refundedBy
+        - lines
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          description: RFD-<year>-NNNNNN
+        receiptId:
+          type: string
+          format: uuid
+        receiptNumber:
+          type: string
+        studentId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+        registrationCode:
+          type: string
+        yearName:
+          type: string
+        kind:
+          type: string
+          enum:
+            - refund
+            - cancellation
+        amount:
+          type: integer
+          description: Paise.
+        currency:
+          type: string
+        refundedOn:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+            - cash
+            - upi
+            - card
+            - cheque
+            - bank_transfer
+        reference:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        refundedBy:
+          type: string
+          nullable: true
+          description: Name of the user who gave it.
+        lines:
+          type: array
+          description: Empty for a list row and for a cancellation.
+          items:
+            $ref: '#/components/schemas/FeeRefundLine'
+        createdAt:
+          type: string
+          format: date-time
+    FeeRefundPage:
+      type: object
+      required:
+        - items
+        - page
+        - totalAmount
+        - currency
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeRefund'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+        totalAmount:
+          type: integer
+          description: Sum of every matching refund, in paise.
+        currency:
+          type: string
+    FeeRefundLineInput:
+      type: object
+      required:
+        - feeTypeId
+        - amount
+      properties:
+        feeTypeId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+    FeeRefundInput:
+      type: object
+      required:
+        - receiptId
+        - kind
+        - method
+        - reason
+      properties:
+        receiptId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - refund
+            - cancellation
+        refundedOn:
+          type: string
+          format: date
+          description: Defaults to today (India).
+        method:
+          type: string
+          enum:
+            - cash
+            - upi
+            - card
+            - cheque
+            - bank_transfer
+        reference:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Required for cheque and bank_transfer.
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        lines:
+          type: array
+          maxItems: 50
+          description: For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation.
+          items:
+            $ref: '#/components/schemas/FeeRefundLineInput'
     FeeStructureRow:
       type: object
       required:

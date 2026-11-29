@@ -6155,8 +6155,8 @@ export const DeleteStudentFeeElectionResponse = zod.void()
 
 
 /**
- * Newest first by default. `totalAmount` is the sum of every payment that matches the filters (not only this page),
- * in paise.
+ * Newest first by default. `totalAmount` is what every payment matching the filters kept (not only this page), in paise:
+ * cancelled payments count nothing and refunds are taken off.
  * @summary List payments taken at the counter
  */
 export const listPaymentsQueryPageDefault = 1;
@@ -6206,6 +6206,8 @@ export const ListPaymentsResponse = zod.object({
   "reference": zod.string().nullable(),
   "collectedBy": zod.string().nullable().describe('Name of the user who took it.'),
   "amount": zod.number().int().describe('Paise.'),
+  "status": zod.enum(['paid', 'cancelled']).describe('cancelled once a cancellation (FEE-16) voided it.'),
+  "refunded": zod.number().int().describe('Paise given back by refunds (not cancellations).'),
   "currency": zod.string(),
   "createdAt": zod.string().datetime({"offset":true})
 })),
@@ -6214,7 +6216,7 @@ export const ListPaymentsResponse = zod.object({
   "size": zod.number().int().min(listPaymentsResponsePageSizeMin).max(listPaymentsResponsePageSizeMax),
   "total": zod.number().int().min(listPaymentsResponsePageTotalMin)
 }).describe('Pagination metadata returned by every list endpoint.'),
-  "totalAmount": zod.number().int().describe('Sum of every matching payment, in paise.'),
+  "totalAmount": zod.number().int().describe('What every matching payment kept, in paise: cancelled ones count nothing, refunds are taken off.'),
   "currency": zod.string()
 })
 
@@ -6249,6 +6251,203 @@ export const GetPaymentResponse = zod.object({
   "label": zod.string(),
   "amount": zod.number().int()
 })),
+  "createdAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary What can still be given back on a payment
+ */
+export const GetPaymentRefundOptionsParams = zod.object({
+  "paymentId": zod.string().uuid()
+})
+
+export const GetPaymentRefundOptionsResponse = zod.object({
+  "receiptId": zod.string().uuid(),
+  "number": zod.string(),
+  "amount": zod.number().int(),
+  "refunded": zod.number().int().describe('Already given back by refunds.'),
+  "cancelled": zod.boolean(),
+  "cancellable": zod.boolean().describe('Not cancelled and nothing refunded yet.'),
+  "lines": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "name": zod.string(),
+  "isRefundable": zod.boolean(),
+  "paid": zod.number().int(),
+  "refunded": zod.number().int(),
+  "refundable": zod.number().int().describe('What can still be given back; 0 when the fee type is not refundable or the payment is cancelled.')
+}))
+})
+
+
+/**
+ * Newest first by default. `totalAmount` sums every match (not only this page), in paise.
+ * @summary List refunds and cancellations
+ */
+export const listPaymentRefundsQueryPageDefault = 1;
+export const listPaymentRefundsQueryPageMin = 1;
+
+export const listPaymentRefundsQueryPageSizeDefault = 50;
+export const listPaymentRefundsQueryPageSizeMin = 1;
+export const listPaymentRefundsQueryPageSizeMax = 200;
+
+
+
+export const ListPaymentRefundsQueryParams = zod.object({
+  "page": zod.number().int().min(listPaymentRefundsQueryPageMin).default(listPaymentRefundsQueryPageDefault),
+  "pageSize": zod.number().int().min(listPaymentRefundsQueryPageSizeMin).max(listPaymentRefundsQueryPageSizeMax).default(listPaymentRefundsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `number, refundedOn, amount, studentName, createdAt`.'),
+  "q": zod.string().optional(),
+  "studentId": zod.string().uuid().optional(),
+  "receiptId": zod.string().uuid().optional(),
+  "kind": zod.enum(['refund', 'cancellation']).optional(),
+  "from": zod.string().date().optional().describe('Refunded on or after this day.'),
+  "to": zod.string().date().optional().describe('Refunded on or before this day; not before `from`.')
+})
+
+export const listPaymentRefundsResponsePageNumberMin = 1;
+
+export const listPaymentRefundsResponsePageSizeMin = 1;
+export const listPaymentRefundsResponsePageSizeMax = 200;
+
+export const listPaymentRefundsResponsePageTotalMin = 0;
+
+
+
+export const ListPaymentRefundsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('RFD-<year>-NNNNNN'),
+  "receiptId": zod.string().uuid(),
+  "receiptNumber": zod.string(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "yearName": zod.string(),
+  "kind": zod.enum(['refund', 'cancellation']),
+  "amount": zod.number().int().describe('Paise.'),
+  "currency": zod.string(),
+  "refundedOn": zod.string().date(),
+  "method": zod.enum(['cash', 'upi', 'card', 'cheque', 'bank_transfer']),
+  "reference": zod.string().nullable(),
+  "reason": zod.string(),
+  "refundedBy": zod.string().nullable().describe('Name of the user who gave it.'),
+  "lines": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "name": zod.string(),
+  "amount": zod.number().int().describe('Paise.')
+})).describe('Empty for a list row and for a cancellation.'),
+  "createdAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listPaymentRefundsResponsePageNumberMin),
+  "size": zod.number().int().min(listPaymentRefundsResponsePageSizeMin).max(listPaymentRefundsResponsePageSizeMax),
+  "total": zod.number().int().min(listPaymentRefundsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.'),
+  "totalAmount": zod.number().int().describe('Sum of every matching refund, in paise.'),
+  "currency": zod.string()
+})
+
+
+/**
+ * Needs `fee.payment_refunds.create` and an `Idempotency-Key`. Two kinds:
+ * - `cancellation` voids the whole payment (entered by mistake, cheque bounced). What it paid is owed again. Not
+ *   allowed once part of the payment was refunded (`has_refunds`). Leave `lines` out.
+ * - `refund` gives back money on refundable fee types only (`not_refundable`), at most what the payment paid on each
+ *   less earlier refunds (`more_than_paid`). The fee stays settled. Late fees are never refunded.
+ * A cancelled payment takes nothing more (`cancelled`). The refund date is between the payment date and today.
+ * Numbered `RFD-<year>-NNNNNN` per academic year and cannot be changed. Repeating the key with the same request
+ * returns the first refund with 200; with a different one, 409 `idempotency_key_reused`.
+ * @summary Give money back against a payment
+ */
+export const postPaymentRefundHeaderIdempotencyKeyMin = 8;
+export const postPaymentRefundHeaderIdempotencyKeyMax = 128;
+
+
+
+export const PostPaymentRefundHeader = zod.object({
+  "Idempotency-Key": zod.string().min(postPaymentRefundHeaderIdempotencyKeyMin).max(postPaymentRefundHeaderIdempotencyKeyMax).describe('Required on money, posting and send operations; repeating a key returns the original result.')
+})
+
+export const postPaymentRefundBodyReferenceMax = 100;
+
+export const postPaymentRefundBodyReasonMin = 1;
+export const postPaymentRefundBodyReasonMax = 500;
+
+export const postPaymentRefundBodyLinesItemAmountMin = 1;
+
+export const postPaymentRefundBodyLinesMax = 50;
+
+
+
+export const PostPaymentRefundBody = zod.object({
+  "receiptId": zod.string().uuid(),
+  "kind": zod.enum(['refund', 'cancellation']),
+  "refundedOn": zod.string().date().optional().describe('Defaults to today (India).'),
+  "method": zod.enum(['cash', 'upi', 'card', 'cheque', 'bank_transfer']),
+  "reference": zod.string().max(postPaymentRefundBodyReferenceMax).nullish().describe('Required for cheque and bank_transfer.'),
+  "reason": zod.string().min(postPaymentRefundBodyReasonMin).max(postPaymentRefundBodyReasonMax),
+  "lines": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "amount": zod.number().int().min(postPaymentRefundBodyLinesItemAmountMin)
+})).max(postPaymentRefundBodyLinesMax).optional().describe('For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation.')
+})
+
+export const PostPaymentRefundResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('RFD-<year>-NNNNNN'),
+  "receiptId": zod.string().uuid(),
+  "receiptNumber": zod.string(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "yearName": zod.string(),
+  "kind": zod.enum(['refund', 'cancellation']),
+  "amount": zod.number().int().describe('Paise.'),
+  "currency": zod.string(),
+  "refundedOn": zod.string().date(),
+  "method": zod.enum(['cash', 'upi', 'card', 'cheque', 'bank_transfer']),
+  "reference": zod.string().nullable(),
+  "reason": zod.string(),
+  "refundedBy": zod.string().nullable().describe('Name of the user who gave it.'),
+  "lines": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "name": zod.string(),
+  "amount": zod.number().int().describe('Paise.')
+})).describe('Empty for a list row and for a cancellation.'),
+  "createdAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary A refund with the fee heads it gave back
+ */
+export const GetPaymentRefundParams = zod.object({
+  "refundId": zod.string().uuid()
+})
+
+export const GetPaymentRefundResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('RFD-<year>-NNNNNN'),
+  "receiptId": zod.string().uuid(),
+  "receiptNumber": zod.string(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "yearName": zod.string(),
+  "kind": zod.enum(['refund', 'cancellation']),
+  "amount": zod.number().int().describe('Paise.'),
+  "currency": zod.string(),
+  "refundedOn": zod.string().date(),
+  "method": zod.enum(['cash', 'upi', 'card', 'cheque', 'bank_transfer']),
+  "reference": zod.string().nullable(),
+  "reason": zod.string(),
+  "refundedBy": zod.string().nullable().describe('Name of the user who gave it.'),
+  "lines": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "name": zod.string(),
+  "amount": zod.number().int().describe('Paise.')
+})).describe('Empty for a list row and for a cancellation.'),
   "createdAt": zod.string().datetime({"offset":true})
 })
 

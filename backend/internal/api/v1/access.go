@@ -337,6 +337,7 @@ var scopedResources = map[string]*scopePolicy{
 	"fee.fee_collection":        {},
 	"fee.student_fee_elections": {},
 	"fee.payments":              {},
+	"fee.payment_refunds":       {},
 	"adm.admissions":            {},
 }
 

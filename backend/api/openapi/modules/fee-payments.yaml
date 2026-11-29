@@ -7,8 +7,8 @@ paths:
       operationId: listPayments
       summary: List payments taken at the counter
       description: |
-        Newest first by default. `totalAmount` is the sum of every payment that matches the filters (not only this page),
-        in paise.
+        Newest first by default. `totalAmount` is what every payment matching the filters kept (not only this page), in paise:
+        cancelled payments count nothing and refunds are taken off.
       tags: [fee]
       x-permission: fee.payments.view
       x-module: fee
@@ -83,7 +83,7 @@ components:
   schemas:
     FeePayment:
       type: object
-      required: [id, number, studentId, studentName, registrationCode, scheduleId, scheduleName, yearId, yearName, method, paidOn, reference, collectedBy, amount, currency, createdAt]
+      required: [id, number, studentId, studentName, registrationCode, scheduleId, scheduleName, yearId, yearName, method, paidOn, reference, collectedBy, amount, status, refunded, currency, createdAt]
       properties:
         id: { type: string, format: uuid }
         number: { type: string, description: "RCT-<year>-NNNNNN" }
@@ -99,6 +99,8 @@ components:
         reference: { type: string, nullable: true }
         collectedBy: { type: string, nullable: true, description: "Name of the user who took it." }
         amount: { type: integer, description: "Paise." }
+        status: { type: string, enum: [paid, cancelled], description: "cancelled once a cancellation (FEE-16) voided it." }
+        refunded: { type: integer, description: "Paise given back by refunds (not cancellations)." }
         currency: { type: string }
         createdAt: { type: string, format: date-time }
     FeePaymentPage:
@@ -110,5 +112,5 @@ components:
           items: { $ref: '#/components/schemas/FeePayment' }
         page:
           $ref: '../components/common.yaml#/components/schemas/PageInfo'
-        totalAmount: { type: integer, description: "Sum of every matching payment, in paise." }
+        totalAmount: { type: integer, description: "What every matching payment kept, in paise: cancelled ones count nothing, refunds are taken off." }
         currency: { type: string }

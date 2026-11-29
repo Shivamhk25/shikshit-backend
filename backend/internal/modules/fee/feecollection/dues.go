@@ -8,7 +8,7 @@
 //     schedule's year (FEE-05);
 //   - the student's active concessions (FEE-03) in force on the due date reduce it: fixed ones by their paise,
 //     percentages by that share of the amount (rounded down), never below zero;
-//   - what earlier receipts paid for that fee type is taken off;
+//   - what earlier receipts paid for that fee type is taken off, except receipts that were cancelled (FEE-16);
 //   - an active late fee rule (FEE-14) on any of those fee types applies when the payment day is more than its days
 //     after the due date and something it covers is still unpaid: a fixed amount, or its percentage of the billed (net)
 //     amount of the fee types it covers, capped; charged once per schedule (what was paid of it is taken off).
@@ -85,7 +85,8 @@ func compute(ctx context.Context, tx pgx.Tx, s schedule, studentID, paidOn strin
 	isNew := admitted != nil && *admitted >= s.yearStart
 	rows, err := tx.Query(ctx, `SELECT ft.id::text, ft.code, ft.name, c.name, ft.applicability, fs.amount,
 			COALESCE((SELECT sum(l.amount) FROM fee_receipt_lines l JOIN fee_receipts r ON r.tenant_id = l.tenant_id AND r.id = l.receipt_id
-				WHERE r.student_id::text = $3 AND r.schedule_id = x.schedule_id AND l.kind = 'fee' AND l.fee_type_id = ft.id), 0),
+				WHERE r.student_id::text = $3 AND r.schedule_id = x.schedule_id AND l.kind = 'fee' AND l.fee_type_id = ft.id
+				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation')), 0),
 			EXISTS (SELECT 1 FROM student_fee_elections el WHERE el.tenant_id = ft.tenant_id AND el.student_id::text = $3 AND el.fee_type_id = ft.id
 				AND el.year_id::text = $2 AND el.status = 'active' AND el.deleted_at IS NULL)
 		FROM fee_schedule_fee_types x
@@ -154,7 +155,8 @@ func compute(ctx context.Context, tx pgx.Tx, s schedule, studentID, paidOn strin
 	due, _ := time.Parse("2006-01-02", s.dueDate)
 	lrows, err := tx.Query(ctx, `SELECT r.id::text, r.code, r.days_after_due, r.value_type, r.value, r.max_cap, array_agg(x.fee_type_id::text),
 			COALESCE((SELECT sum(l.amount) FROM fee_receipt_lines l JOIN fee_receipts rc ON rc.tenant_id = l.tenant_id AND rc.id = l.receipt_id
-				WHERE rc.student_id::text = $2 AND rc.schedule_id::text = $1 AND l.kind = 'late_fee' AND l.late_fee_rule_id = r.id), 0)
+				WHERE rc.student_id::text = $2 AND rc.schedule_id::text = $1 AND l.kind = 'late_fee' AND l.late_fee_rule_id = r.id
+				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = rc.tenant_id AND f.receipt_id = rc.id AND f.kind = 'cancellation')), 0)
 		FROM late_fee_rules r JOIN late_fee_rule_fee_types x ON x.tenant_id = r.tenant_id AND x.rule_id = r.id
 		WHERE r.status = 'active' AND r.deleted_at IS NULL
 		AND x.fee_type_id IN (SELECT fee_type_id FROM fee_schedule_fee_types WHERE schedule_id::text = $1)

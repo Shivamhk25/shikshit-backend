@@ -350,6 +350,12 @@ const (
 	FeePaymentMethodUpi    FeePaymentMethod = "upi"
 )
 
+// Defines values for FeePaymentStatus.
+const (
+	FeePaymentStatusCancelled FeePaymentStatus = "cancelled"
+	FeePaymentStatusPaid      FeePaymentStatus = "paid"
+)
+
 // Defines values for FeePaymentInputMethod.
 const (
 	FeePaymentInputMethodCard   FeePaymentInputMethod = "card"
@@ -370,6 +376,36 @@ const (
 const (
 	Fee     FeeReceiptLineKind = "fee"
 	LateFee FeeReceiptLineKind = "late_fee"
+)
+
+// Defines values for FeeRefundKind.
+const (
+	FeeRefundKindCancellation FeeRefundKind = "cancellation"
+	FeeRefundKindRefund       FeeRefundKind = "refund"
+)
+
+// Defines values for FeeRefundMethod.
+const (
+	FeeRefundMethodBankTransfer FeeRefundMethod = "bank_transfer"
+	FeeRefundMethodCard         FeeRefundMethod = "card"
+	FeeRefundMethodCash         FeeRefundMethod = "cash"
+	FeeRefundMethodCheque       FeeRefundMethod = "cheque"
+	FeeRefundMethodUpi          FeeRefundMethod = "upi"
+)
+
+// Defines values for FeeRefundInputKind.
+const (
+	FeeRefundInputKindCancellation FeeRefundInputKind = "cancellation"
+	FeeRefundInputKindRefund       FeeRefundInputKind = "refund"
+)
+
+// Defines values for FeeRefundInputMethod.
+const (
+	FeeRefundInputMethodBankTransfer FeeRefundInputMethod = "bank_transfer"
+	FeeRefundInputMethodCard         FeeRefundInputMethod = "card"
+	FeeRefundInputMethodCash         FeeRefundInputMethod = "cash"
+	FeeRefundInputMethodCheque       FeeRefundInputMethod = "cheque"
+	FeeRefundInputMethodUpi          FeeRefundInputMethod = "upi"
 )
 
 // Defines values for FeeScheduleStatus.
@@ -1510,6 +1546,12 @@ const (
 	Upsert UploadImportMultipartBodyStrategy = "upsert"
 )
 
+// Defines values for ListPaymentRefundsParamsKind.
+const (
+	Cancellation ListPaymentRefundsParamsKind = "cancellation"
+	Refund       ListPaymentRefundsParamsKind = "refund"
+)
+
 // Defines values for ListPaymentsParamsMethod.
 const (
 	ListPaymentsParamsMethodCard   ListPaymentsParamsMethod = "card"
@@ -1598,11 +1640,11 @@ const (
 
 // Defines values for ListStudentRegistrationsParamsStatus.
 const (
-	Accepted    ListStudentRegistrationsParamsStatus = "accepted"
-	Rejected    ListStudentRegistrationsParamsStatus = "rejected"
-	Submitted   ListStudentRegistrationsParamsStatus = "submitted"
-	UnderReview ListStudentRegistrationsParamsStatus = "under_review"
-	Withdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
+	ListStudentRegistrationsParamsStatusAccepted    ListStudentRegistrationsParamsStatus = "accepted"
+	ListStudentRegistrationsParamsStatusRejected    ListStudentRegistrationsParamsStatus = "rejected"
+	ListStudentRegistrationsParamsStatusSubmitted   ListStudentRegistrationsParamsStatus = "submitted"
+	ListStudentRegistrationsParamsStatusUnderReview ListStudentRegistrationsParamsStatus = "under_review"
+	ListStudentRegistrationsParamsStatusWithdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
 )
 
 // Defines values for ListStudentsParamsStatus.
@@ -2881,20 +2923,29 @@ type FeePayment struct {
 	Method      FeePaymentMethod   `json:"method"`
 
 	// Number RCT-<year>-NNNNNN
-	Number           string             `json:"number"`
-	PaidOn           openapi_types.Date `json:"paidOn"`
-	Reference        *string            `json:"reference"`
+	Number    string             `json:"number"`
+	PaidOn    openapi_types.Date `json:"paidOn"`
+	Reference *string            `json:"reference"`
+
+	// Refunded Paise given back by refunds (not cancellations).
+	Refunded         int                `json:"refunded"`
 	RegistrationCode string             `json:"registrationCode"`
 	ScheduleId       openapi_types.UUID `json:"scheduleId"`
 	ScheduleName     string             `json:"scheduleName"`
-	StudentId        openapi_types.UUID `json:"studentId"`
-	StudentName      string             `json:"studentName"`
-	YearId           openapi_types.UUID `json:"yearId"`
-	YearName         string             `json:"yearName"`
+
+	// Status cancelled once a cancellation (FEE-16) voided it.
+	Status      FeePaymentStatus   `json:"status"`
+	StudentId   openapi_types.UUID `json:"studentId"`
+	StudentName string             `json:"studentName"`
+	YearId      openapi_types.UUID `json:"yearId"`
+	YearName    string             `json:"yearName"`
 }
 
 // FeePaymentMethod defines model for FeePayment.Method.
 type FeePaymentMethod string
+
+// FeePaymentStatus cancelled once a cancellation (FEE-16) voided it.
+type FeePaymentStatus string
 
 // FeePaymentInput defines model for FeePaymentInput.
 type FeePaymentInput struct {
@@ -2923,7 +2974,7 @@ type FeePaymentPage struct {
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
 
-	// TotalAmount Sum of every matching payment, in paise.
+	// TotalAmount What every matching payment kept, in paise: cancelled ones count nothing, refunds are taken off.
 	TotalAmount int `json:"totalAmount"`
 }
 
@@ -2962,6 +3013,117 @@ type FeeReceiptLine struct {
 
 // FeeReceiptLineKind defines model for FeeReceiptLine.Kind.
 type FeeReceiptLineKind string
+
+// FeeRefund defines model for FeeRefund.
+type FeeRefund struct {
+	// Amount Paise.
+	Amount    int                `json:"amount"`
+	CreatedAt time.Time          `json:"createdAt"`
+	Currency  string             `json:"currency"`
+	Id        openapi_types.UUID `json:"id"`
+	Kind      FeeRefundKind      `json:"kind"`
+
+	// Lines Empty for a list row and for a cancellation.
+	Lines  []FeeRefundLine `json:"lines"`
+	Method FeeRefundMethod `json:"method"`
+
+	// Number RFD-<year>-NNNNNN
+	Number        string             `json:"number"`
+	Reason        string             `json:"reason"`
+	ReceiptId     openapi_types.UUID `json:"receiptId"`
+	ReceiptNumber string             `json:"receiptNumber"`
+	Reference     *string            `json:"reference"`
+
+	// RefundedBy Name of the user who gave it.
+	RefundedBy       *string            `json:"refundedBy"`
+	RefundedOn       openapi_types.Date `json:"refundedOn"`
+	RegistrationCode string             `json:"registrationCode"`
+	StudentId        openapi_types.UUID `json:"studentId"`
+	StudentName      string             `json:"studentName"`
+	YearName         string             `json:"yearName"`
+}
+
+// FeeRefundKind defines model for FeeRefund.Kind.
+type FeeRefundKind string
+
+// FeeRefundMethod defines model for FeeRefund.Method.
+type FeeRefundMethod string
+
+// FeeRefundInput defines model for FeeRefundInput.
+type FeeRefundInput struct {
+	Kind FeeRefundInputKind `json:"kind"`
+
+	// Lines For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation.
+	Lines     *[]FeeRefundLineInput `json:"lines,omitempty"`
+	Method    FeeRefundInputMethod  `json:"method"`
+	Reason    string                `json:"reason"`
+	ReceiptId openapi_types.UUID    `json:"receiptId"`
+
+	// Reference Required for cheque and bank_transfer.
+	Reference *string `json:"reference"`
+
+	// RefundedOn Defaults to today (India).
+	RefundedOn *openapi_types.Date `json:"refundedOn,omitempty"`
+}
+
+// FeeRefundInputKind defines model for FeeRefundInput.Kind.
+type FeeRefundInputKind string
+
+// FeeRefundInputMethod defines model for FeeRefundInput.Method.
+type FeeRefundInputMethod string
+
+// FeeRefundLine defines model for FeeRefundLine.
+type FeeRefundLine struct {
+	// Amount Paise.
+	Amount    int                `json:"amount"`
+	FeeTypeId openapi_types.UUID `json:"feeTypeId"`
+	Name      string             `json:"name"`
+}
+
+// FeeRefundLineInput defines model for FeeRefundLineInput.
+type FeeRefundLineInput struct {
+	Amount    int                `json:"amount"`
+	FeeTypeId openapi_types.UUID `json:"feeTypeId"`
+}
+
+// FeeRefundOptionLine defines model for FeeRefundOptionLine.
+type FeeRefundOptionLine struct {
+	FeeTypeId    openapi_types.UUID `json:"feeTypeId"`
+	IsRefundable bool               `json:"isRefundable"`
+	Name         string             `json:"name"`
+	Paid         int                `json:"paid"`
+
+	// Refundable What can still be given back; 0 when the fee type is not refundable or the payment is cancelled.
+	Refundable int `json:"refundable"`
+	Refunded   int `json:"refunded"`
+}
+
+// FeeRefundOptions defines model for FeeRefundOptions.
+type FeeRefundOptions struct {
+	Amount int `json:"amount"`
+
+	// Cancellable Not cancelled and nothing refunded yet.
+	Cancellable bool                  `json:"cancellable"`
+	Cancelled   bool                  `json:"cancelled"`
+	Lines       []FeeRefundOptionLine `json:"lines"`
+	Number      string                `json:"number"`
+	ReceiptId   openapi_types.UUID    `json:"receiptId"`
+
+	// Refunded Already given back by refunds.
+	Refunded int `json:"refunded"`
+}
+
+// FeeRefundPage defines model for FeeRefundPage.
+type FeeRefundPage struct {
+	Currency string      `json:"currency"`
+	Items    []FeeRefund `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+
+	// TotalAmount Sum of every matching refund, in paise.
+	TotalAmount int `json:"totalAmount"`
+}
 
 // FeeRosterStudent defines model for FeeRosterStudent.
 type FeeRosterStudent struct {
@@ -6598,6 +6760,34 @@ type SetParentChildAccessJSONBody struct {
 	NoAccess bool `json:"noAccess"`
 }
 
+// ListPaymentRefundsParams defines parameters for ListPaymentRefunds.
+type ListPaymentRefundsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `number, refundedOn, amount, studentName, createdAt`.
+	Sort      *string                       `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                       `form:"q,omitempty" json:"q,omitempty"`
+	StudentId *openapi_types.UUID           `form:"studentId,omitempty" json:"studentId,omitempty"`
+	ReceiptId *openapi_types.UUID           `form:"receiptId,omitempty" json:"receiptId,omitempty"`
+	Kind      *ListPaymentRefundsParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// From Refunded on or after this day.
+	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Refunded on or before this day; not before `from`.
+	To *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// ListPaymentRefundsParamsKind defines parameters for ListPaymentRefunds.
+type ListPaymentRefundsParamsKind string
+
+// PostPaymentRefundParams defines parameters for PostPaymentRefund.
+type PostPaymentRefundParams struct {
+	// IdempotencyKey Required on money, posting and send operations; repeating a key returns the original result.
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
 // ListPaymentsParams defines parameters for ListPayments.
 type ListPaymentsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -7278,6 +7468,9 @@ type LinkParentAccountJSONRequestBody LinkParentAccountJSONBody
 // SetParentChildAccessJSONRequestBody defines body for SetParentChildAccess for application/json ContentType.
 type SetParentChildAccessJSONRequestBody SetParentChildAccessJSONBody
 
+// PostPaymentRefundJSONRequestBody defines body for PostPaymentRefund for application/json ContentType.
+type PostPaymentRefundJSONRequestBody = FeeRefundInput
+
 // PlatformAcceptInviteJSONRequestBody defines body for PlatformAcceptInvite for application/json ContentType.
 type PlatformAcceptInviteJSONRequestBody PlatformAcceptInviteJSONBody
 
@@ -7943,12 +8136,24 @@ type ServerInterface interface {
 	// Remove an account's guardian link
 	// (DELETE /parent-links/{userId})
 	UnlinkParentAccount(ctx echo.Context, userId openapi_types.UUID) error
+	// List refunds and cancellations
+	// (GET /payment-refunds)
+	ListPaymentRefunds(ctx echo.Context, params ListPaymentRefundsParams) error
+	// Give money back against a payment
+	// (POST /payment-refunds)
+	PostPaymentRefund(ctx echo.Context, params PostPaymentRefundParams) error
+	// A refund with the fee heads it gave back
+	// (GET /payment-refunds/{refundId})
+	GetPaymentRefund(ctx echo.Context, refundId openapi_types.UUID) error
 	// List payments taken at the counter
 	// (GET /payments)
 	ListPayments(ctx echo.Context, params ListPaymentsParams) error
 	// A payment with the fee heads it paid
 	// (GET /payments/{paymentId})
 	GetPayment(ctx echo.Context, paymentId openapi_types.UUID) error
+	// What can still be given back on a payment
+	// (GET /payments/{paymentId}/refund-options)
+	GetPaymentRefundOptions(ctx echo.Context, paymentId openapi_types.UUID) error
 	// Permissions of the institute's enabled modules
 	// (GET /permissions/catalog)
 	ListPermissionCatalog(ctx echo.Context) error
@@ -11905,6 +12110,133 @@ func (w *ServerInterfaceWrapper) UnlinkParentAccount(ctx echo.Context) error {
 	return err
 }
 
+// ListPaymentRefunds converts echo context to params.
+func (w *ServerInterfaceWrapper) ListPaymentRefunds(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPaymentRefundsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// ------------- Optional query parameter "receiptId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "receiptId", ctx.QueryParams(), &params.ReceiptId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter receiptId: %s", err))
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "kind", ctx.QueryParams(), &params.Kind)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter kind: %s", err))
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListPaymentRefunds(ctx, params)
+	return err
+}
+
+// PostPaymentRefund converts echo context to params.
+func (w *ServerInterfaceWrapper) PostPaymentRefund(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentRefundParams
+
+	headers := ctx.Request().Header
+	// ------------- Required header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Expected one value for Idempotency-Key, got %d", n))
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter Idempotency-Key: %s", err))
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+	} else {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Header parameter Idempotency-Key is required, but not found"))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.PostPaymentRefund(ctx, params)
+	return err
+}
+
+// GetPaymentRefund converts echo context to params.
+func (w *ServerInterfaceWrapper) GetPaymentRefund(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "refundId" -------------
+	var refundId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "refundId", ctx.Param("refundId"), &refundId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter refundId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetPaymentRefund(ctx, refundId)
+	return err
+}
+
 // ListPayments converts echo context to params.
 func (w *ServerInterfaceWrapper) ListPayments(ctx echo.Context) error {
 	var err error
@@ -12003,6 +12335,24 @@ func (w *ServerInterfaceWrapper) GetPayment(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetPayment(ctx, paymentId)
+	return err
+}
+
+// GetPaymentRefundOptions converts echo context to params.
+func (w *ServerInterfaceWrapper) GetPaymentRefundOptions(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "paymentId" -------------
+	var paymentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paymentId", ctx.Param("paymentId"), &paymentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter paymentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetPaymentRefundOptions(ctx, paymentId)
 	return err
 }
 
@@ -15920,8 +16270,12 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/parent-links", wrapper.LinkParentAccount)
 	router.PUT(baseURL+"/parent-links/children/:linkId/access", wrapper.SetParentChildAccess)
 	router.DELETE(baseURL+"/parent-links/:userId", wrapper.UnlinkParentAccount)
+	router.GET(baseURL+"/payment-refunds", wrapper.ListPaymentRefunds)
+	router.POST(baseURL+"/payment-refunds", wrapper.PostPaymentRefund)
+	router.GET(baseURL+"/payment-refunds/:refundId", wrapper.GetPaymentRefund)
 	router.GET(baseURL+"/payments", wrapper.ListPayments)
 	router.GET(baseURL+"/payments/:paymentId", wrapper.GetPayment)
+	router.GET(baseURL+"/payments/:paymentId/refund-options", wrapper.GetPaymentRefundOptions)
 	router.GET(baseURL+"/permissions/catalog", wrapper.ListPermissionCatalog)
 	router.POST(baseURL+"/platform/auth/invite/accept", wrapper.PlatformAcceptInvite)
 	router.POST(baseURL+"/platform/auth/login", wrapper.PlatformLogin)
@@ -24475,6 +24829,199 @@ func (response UnlinkParentAccount404ApplicationProblemPlusJSONResponse) VisitUn
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListPaymentRefundsRequestObject struct {
+	Params ListPaymentRefundsParams
+}
+
+type ListPaymentRefundsResponseObject interface {
+	VisitListPaymentRefundsResponse(w http.ResponseWriter) error
+}
+
+type ListPaymentRefunds200JSONResponse FeeRefundPage
+
+func (response ListPaymentRefunds200JSONResponse) VisitListPaymentRefundsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentRefunds400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentRefunds400ApplicationProblemPlusJSONResponse) VisitListPaymentRefundsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentRefunds401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentRefunds401ApplicationProblemPlusJSONResponse) VisitListPaymentRefundsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentRefunds403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentRefunds403ApplicationProblemPlusJSONResponse) VisitListPaymentRefundsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentRefunds404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentRefunds404ApplicationProblemPlusJSONResponse) VisitListPaymentRefundsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostPaymentRefundRequestObject struct {
+	Params PostPaymentRefundParams
+	Body   *PostPaymentRefundJSONRequestBody
+}
+
+type PostPaymentRefundResponseObject interface {
+	VisitPostPaymentRefundResponse(w http.ResponseWriter) error
+}
+
+type PostPaymentRefund200JSONResponse FeeRefund
+
+func (response PostPaymentRefund200JSONResponse) VisitPostPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostPaymentRefund201JSONResponse FeeRefund
+
+func (response PostPaymentRefund201JSONResponse) VisitPostPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostPaymentRefund400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response PostPaymentRefund400ApplicationProblemPlusJSONResponse) VisitPostPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostPaymentRefund401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response PostPaymentRefund401ApplicationProblemPlusJSONResponse) VisitPostPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostPaymentRefund403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response PostPaymentRefund403ApplicationProblemPlusJSONResponse) VisitPostPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostPaymentRefund404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response PostPaymentRefund404ApplicationProblemPlusJSONResponse) VisitPostPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostPaymentRefund409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response PostPaymentRefund409ApplicationProblemPlusJSONResponse) VisitPostPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefundRequestObject struct {
+	RefundId openapi_types.UUID `json:"refundId"`
+}
+
+type GetPaymentRefundResponseObject interface {
+	VisitGetPaymentRefundResponse(w http.ResponseWriter) error
+}
+
+type GetPaymentRefund200JSONResponse FeeRefund
+
+func (response GetPaymentRefund200JSONResponse) VisitGetPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefund401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentRefund401ApplicationProblemPlusJSONResponse) VisitGetPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefund403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentRefund403ApplicationProblemPlusJSONResponse) VisitGetPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefund404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentRefund404ApplicationProblemPlusJSONResponse) VisitGetPaymentRefundResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListPaymentsRequestObject struct {
 	Params ListPaymentsParams
 }
@@ -24580,6 +25127,56 @@ type GetPayment404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetPayment404ApplicationProblemPlusJSONResponse) VisitGetPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefundOptionsRequestObject struct {
+	PaymentId openapi_types.UUID `json:"paymentId"`
+}
+
+type GetPaymentRefundOptionsResponseObject interface {
+	VisitGetPaymentRefundOptionsResponse(w http.ResponseWriter) error
+}
+
+type GetPaymentRefundOptions200JSONResponse FeeRefundOptions
+
+func (response GetPaymentRefundOptions200JSONResponse) VisitGetPaymentRefundOptionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefundOptions401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentRefundOptions401ApplicationProblemPlusJSONResponse) VisitGetPaymentRefundOptionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefundOptions403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentRefundOptions403ApplicationProblemPlusJSONResponse) VisitGetPaymentRefundOptionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentRefundOptions404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentRefundOptions404ApplicationProblemPlusJSONResponse) VisitGetPaymentRefundOptionsResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -34309,12 +34906,24 @@ type StrictServerInterface interface {
 	// Remove an account's guardian link
 	// (DELETE /parent-links/{userId})
 	UnlinkParentAccount(ctx context.Context, request UnlinkParentAccountRequestObject) (UnlinkParentAccountResponseObject, error)
+	// List refunds and cancellations
+	// (GET /payment-refunds)
+	ListPaymentRefunds(ctx context.Context, request ListPaymentRefundsRequestObject) (ListPaymentRefundsResponseObject, error)
+	// Give money back against a payment
+	// (POST /payment-refunds)
+	PostPaymentRefund(ctx context.Context, request PostPaymentRefundRequestObject) (PostPaymentRefundResponseObject, error)
+	// A refund with the fee heads it gave back
+	// (GET /payment-refunds/{refundId})
+	GetPaymentRefund(ctx context.Context, request GetPaymentRefundRequestObject) (GetPaymentRefundResponseObject, error)
 	// List payments taken at the counter
 	// (GET /payments)
 	ListPayments(ctx context.Context, request ListPaymentsRequestObject) (ListPaymentsResponseObject, error)
 	// A payment with the fee heads it paid
 	// (GET /payments/{paymentId})
 	GetPayment(ctx context.Context, request GetPaymentRequestObject) (GetPaymentResponseObject, error)
+	// What can still be given back on a payment
+	// (GET /payments/{paymentId}/refund-options)
+	GetPaymentRefundOptions(ctx context.Context, request GetPaymentRefundOptionsRequestObject) (GetPaymentRefundOptionsResponseObject, error)
 	// Permissions of the institute's enabled modules
 	// (GET /permissions/catalog)
 	ListPermissionCatalog(ctx context.Context, request ListPermissionCatalogRequestObject) (ListPermissionCatalogResponseObject, error)
@@ -38913,6 +39522,87 @@ func (sh *strictHandler) UnlinkParentAccount(ctx echo.Context, userId openapi_ty
 	return nil
 }
 
+// ListPaymentRefunds operation middleware
+func (sh *strictHandler) ListPaymentRefunds(ctx echo.Context, params ListPaymentRefundsParams) error {
+	var request ListPaymentRefundsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListPaymentRefunds(ctx.Request().Context(), request.(ListPaymentRefundsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPaymentRefunds")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListPaymentRefundsResponseObject); ok {
+		return validResponse.VisitListPaymentRefundsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// PostPaymentRefund operation middleware
+func (sh *strictHandler) PostPaymentRefund(ctx echo.Context, params PostPaymentRefundParams) error {
+	var request PostPaymentRefundRequestObject
+
+	request.Params = params
+
+	var body PostPaymentRefundJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.PostPaymentRefund(ctx.Request().Context(), request.(PostPaymentRefundRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PostPaymentRefund")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(PostPaymentRefundResponseObject); ok {
+		return validResponse.VisitPostPaymentRefundResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetPaymentRefund operation middleware
+func (sh *strictHandler) GetPaymentRefund(ctx echo.Context, refundId openapi_types.UUID) error {
+	var request GetPaymentRefundRequestObject
+
+	request.RefundId = refundId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetPaymentRefund(ctx.Request().Context(), request.(GetPaymentRefundRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPaymentRefund")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetPaymentRefundResponseObject); ok {
+		return validResponse.VisitGetPaymentRefundResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListPayments operation middleware
 func (sh *strictHandler) ListPayments(ctx echo.Context, params ListPaymentsParams) error {
 	var request ListPaymentsRequestObject
@@ -38957,6 +39647,31 @@ func (sh *strictHandler) GetPayment(ctx echo.Context, paymentId openapi_types.UU
 		return err
 	} else if validResponse, ok := response.(GetPaymentResponseObject); ok {
 		return validResponse.VisitGetPaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetPaymentRefundOptions operation middleware
+func (sh *strictHandler) GetPaymentRefundOptions(ctx echo.Context, paymentId openapi_types.UUID) error {
+	var request GetPaymentRefundOptionsRequestObject
+
+	request.PaymentId = paymentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetPaymentRefundOptions(ctx.Request().Context(), request.(GetPaymentRefundOptionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPaymentRefundOptions")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetPaymentRefundOptionsResponseObject); ok {
+		return validResponse.VisitGetPaymentRefundOptionsResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

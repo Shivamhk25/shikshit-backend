@@ -22,18 +22,25 @@ type Payment struct {
 	ScheduleID, ScheduleName, YearID, YearName, Method   string
 	PaidOn                                               string
 	Reference, CollectedBy                               *string
-	Amount                                               int
+	Status                                               string // paid or cancelled (FEE-16)
+	Amount, Refunded                                     int    // Refunded: given back by refunds, not cancellations
 	CreatedAt                                            time.Time
 }
 
 // PaymentFilter narrows the payments list. From and To bound the payment day (inclusive).
 type PaymentFilter struct{ StudentID, ScheduleID, YearID, Method, From, To string }
 
-// PaymentPage is one page of payments plus the sum of every matching payment, in paise.
+// PaymentPage is one page of payments plus what every matching payment kept, in paise: cancelled payments count
+// nothing and refunds are taken off.
 type PaymentPage struct {
 	crud.Page[Payment]
 	TotalAmount int
 }
+
+const (
+	cancelled = `EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation')`
+	refunded  = `COALESCE((SELECT sum(f.amount) FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'refund'), 0)`
+)
 
 // PaymentSortKeys are the sort keys clients may use.
 var PaymentSortKeys = crud.Sorts{"number": "r.receipt_no", "paidOn": "r.paid_on", "amount": "r.amount", "studentName": "student_name", "createdAt": "r.created_at"}
@@ -95,7 +102,7 @@ func (s Service) Payments(ctx context.Context, q crud.ListQuery, f PaymentFilter
 	}
 	from := ` FROM fee_receipts r JOIN students st ON st.tenant_id = r.tenant_id AND st.id = r.student_id WHERE ` + cond
 	err = tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
-		if err := tx.QueryRow(ctx, `SELECT count(*), COALESCE(sum(r.amount), 0)`+from, args...).Scan(&out.Total, &out.TotalAmount); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT count(*), COALESCE(sum(CASE WHEN `+cancelled+` THEN 0 ELSE r.amount - `+refunded+` END), 0)`+from, args...).Scan(&out.Total, &out.TotalAmount); err != nil {
 			return err
 		}
 		order := q.OrderBy
@@ -105,7 +112,7 @@ func (s Service) Payments(ctx context.Context, q crud.ListQuery, f PaymentFilter
 		rows, err := tx.Query(ctx, `SELECT r.id::text, r.receipt_no, r.student_id::text, btrim(st.first_name || ' ' || COALESCE(st.last_name, '')) AS student_name,
 				st.registration_code, r.schedule_id::text, (SELECT fs.name FROM fee_schedules fs WHERE fs.tenant_id = r.tenant_id AND fs.id = r.schedule_id),
 				r.year_id::text, (SELECT y.name FROM academic_years y WHERE y.tenant_id = r.tenant_id AND y.id = r.year_id), r.method, r.paid_on::text,
-				r.reference, (SELECT u.display_name FROM users u WHERE u.tenant_id = r.tenant_id AND u.id = r.collected_by), r.amount, r.created_at`+
+				r.reference, (SELECT u.display_name FROM users u WHERE u.tenant_id = r.tenant_id AND u.id = r.collected_by), r.amount, CASE WHEN `+cancelled+` THEN 'cancelled' ELSE 'paid' END, `+refunded+`, r.created_at`+
 			from+` ORDER BY `+order+`, r.id LIMIT `+strconv.Itoa(q.Size)+` OFFSET `+strconv.Itoa(q.Offset()), args...)
 		if err != nil {
 			return err
@@ -114,7 +121,7 @@ func (s Service) Payments(ctx context.Context, q crud.ListQuery, f PaymentFilter
 		for rows.Next() {
 			var p Payment
 			if err := rows.Scan(&p.ID, &p.Number, &p.StudentID, &p.StudentName, &p.RegistrationCode, &p.ScheduleID, &p.ScheduleName,
-				&p.YearID, &p.YearName, &p.Method, &p.PaidOn, &p.Reference, &p.CollectedBy, &p.Amount, &p.CreatedAt); err != nil {
+				&p.YearID, &p.YearName, &p.Method, &p.PaidOn, &p.Reference, &p.CollectedBy, &p.Amount, &p.Status, &p.Refunded, &p.CreatedAt); err != nil {
 				return err
 			}
 			out.Items = append(out.Items, p)

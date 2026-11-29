@@ -74,6 +74,7 @@ var Screens = []Screen{
 	{ID: "fee_collection", Label: "Fee collection", Icon: "wallet", Order: 54, Permission: "fee.fee_collection.view", Module: "fee", TenantWide: true},
 	{ID: "student_fee_elections", Label: "Student fee elections", Icon: "list-checks", Order: 59, Permission: "fee.student_fee_elections.view", Module: "fee", TenantWide: true},
 	{ID: "payments", Label: "Payments", Icon: "banknote", Order: 54, Permission: "fee.payments.view", Module: "fee", TenantWide: true},
+	{ID: "payment_refunds", Label: "Payment refunds", Icon: "undo-2", Order: 54, Permission: "fee.payment_refunds.view", Module: "fee", TenantWide: true},
 	{ID: "scope_assignments", Label: "Class assignments", Icon: "user-check", Order: 60, Permission: "iam.scope_assignments.view", Module: "iam"},
 	{ID: "users", Label: "Users", Icon: "user-cog", Order: 61, Permission: "iam.users.view", Module: "iam"},
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},
