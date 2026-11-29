@@ -1636,6 +1636,339 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transport-fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transport fees */
+        get: operations["listTransportFees"];
+        put?: never;
+        /** Add a transport fee */
+        post: operations["createTransportFee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-fees/{transportFeeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transportFeeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a transport fee */
+        get: operations["getTransportFee"];
+        /** Replace a transport fee's fields */
+        put: operations["updateTransportFee"];
+        post?: never;
+        /** Delete a transport fee (soft delete; its code can be reused) */
+        delete: operations["deleteTransportFee"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/registration-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List registration payments */
+        get: operations["listRegistrationPayments"];
+        put?: never;
+        /**
+         * Take a registration fee
+         * @description Needs an `Idempotency-Key`: the same key and payment again returns the first (200); a different payment, 409.
+         *     A registration that was rejected or withdrawn takes no fee (`closed`); one already paid is refused (`already_paid`)
+         *     until that payment is cancelled. Cheque and bank transfer need a reference.
+         */
+        post: operations["postRegistrationPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/registration-payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        /** A registration payment */
+        get: operations["getRegistrationPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/registration-payments/{paymentId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a registration payment
+         * @description Only a paid payment; the reason is kept. A new payment may then be taken.
+         */
+        post: operations["cancelRegistrationPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/fee-dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What one of the signed-in parent's children owes, per fee schedule
+         * @description Active schedules of the years the child is enrolled in, with what is owed today (late fees included). 404 for a child not linked to the account.
+         */
+        get: operations["listMyFeeDues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/fee-declarations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Declarations for the signed-in parent's children */
+        get: operations["listMyFeeDeclarations"];
+        put?: never;
+        /**
+         * Tell the school a fee was paid outside the counter
+         * @description For a child linked to the account; at most what is owed today (`more_than_due`); one waiting declaration per
+         *     child and schedule (`already_waiting`). Numbered ACK-NNNNNN.
+         */
+        post: operations["declareFeePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-declarations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List payment declarations
+         * @description Oldest first by default, so the longest-waiting are reviewed first.
+         */
+        get: operations["listPaymentDeclarations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-declarations/{declarationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                declarationId: string;
+            };
+            cookie?: never;
+        };
+        /** A payment declaration */
+        get: operations["getPaymentDeclaration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-declarations/{declarationId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                declarationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a declaration and post its receipt
+         * @description Posts a receipt for the declared amount and day (method as declared). Accepting twice posts one receipt. More
+         *     than is owed now (paid meanwhile at the counter) is refused (`more_than_due`): reject it instead. A decided one is refused (`decided`).
+         */
+        post: operations["acceptPaymentDeclaration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-declarations/{declarationId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                declarationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a declaration with a reason */
+        post: operations["rejectPaymentDeclaration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/fee-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Online payments for the signed-in parent's children */
+        get: operations["listMyFeePayments"];
+        put?: never;
+        /**
+         * Start an online fee payment
+         * @description For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
+         *     request again returns the first payment (200); a different request, 409.
+         */
+        post: operations["startFeePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-gateway-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List online payments and their gateway status
+         * @description Search by GW- reference or student. `needsReview` keeps paid payments that have no receipt.
+         */
+        get: operations["listGatewayPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-gateway-status/{paymentRef}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The payment id or its GW- reference. */
+                paymentRef: string;
+            };
+            cookie?: never;
+        };
+        /** An online payment, by id or GW- reference */
+        get: operations["getGatewayPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-gateway-status/{paymentRef}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentRef: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the gateway again
+         * @description Records what the gateway says. Once paid, posts the receipt (checking twice posts one). A paid payment that can no
+         *     longer be posted (paid meanwhile at the counter) keeps a `reviewNote` for a refund. Paid never goes back.
+         */
+        post: operations["checkGatewayPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-gateway-status/{paymentRef}/sandbox-settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentRef: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a sandbox payment as paid or failed (sandbox only)
+         * @description For trying the flow without a real gateway; then checks it. 409 `not_sandbox` once a real gateway is wired in.
+         */
+        post: operations["settleSandboxPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fee-collection-register": {
         parameters: {
             query?: never;
@@ -6357,6 +6690,248 @@ export interface components {
             reason: string;
             /** @description For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation. */
             lines?: components["schemas"]["FeeRefundLineInput"][];
+        };
+        TransportFee: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /**
+             * @description A fixed amount, or an amount per kilometre.
+             * @enum {string}
+             */
+            chargeType: "fixed" | "per_km";
+            /** @enum {string} */
+            transportType: "bus" | "van" | "auto" | "other";
+            /** @description Paise (₹1 = 100); per kilometre when the charge type is per_km. */
+            amount: number;
+            /** @description Always INR. */
+            currency: string;
+            /** @enum {string} */
+            billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
+            /** @enum {string} */
+            appliesTo: "all" | "new_students" | "existing_students";
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description Not before the start; null = open-ended.
+             */
+            effectiveUntil: string | null;
+            remarks: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportFeePage: {
+            items: components["schemas"]["TransportFee"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportFeeInput: {
+            code: string;
+            /**
+             * @description A fixed amount, or an amount per kilometre.
+             * @enum {string}
+             */
+            chargeType: "fixed" | "per_km";
+            /** @enum {string} */
+            transportType: "bus" | "van" | "auto" | "other";
+            /** @description Paise (₹1 = 100); per kilometre when the charge type is per_km. */
+            amount: number;
+            /** @enum {string} */
+            billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
+            /** @enum {string} */
+            appliesTo: "all" | "new_students" | "existing_students";
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description Not before the start; null = open-ended.
+             */
+            effectiveUntil?: string | null;
+            remarks?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        RegistrationPayment: {
+            /** Format: uuid */
+            id: string;
+            /** @description REG-<year>-NNNNNN */
+            number: string;
+            /** Format: uuid */
+            registrationId: string;
+            applicationNumber: string;
+            applicantName: string;
+            className: string;
+            yearName: string;
+            amount: number;
+            currency: string;
+            /** @enum {string} */
+            method: "cash" | "card" | "upi" | "cheque" | "bank_transfer";
+            /** Format: date */
+            paidOn: string;
+            reference: string | null;
+            note: string | null;
+            collectedBy: string | null;
+            /** @enum {string} */
+            status: "paid" | "cancelled";
+            /** Format: date-time */
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RegistrationPaymentPage: {
+            items: components["schemas"]["RegistrationPayment"][];
+            page: components["schemas"]["PageInfo"];
+            totalAmount: number;
+            currency: string;
+        };
+        RegistrationPaymentInput: {
+            /** Format: uuid */
+            registrationId: string;
+            /** @enum {string} */
+            method: "cash" | "card" | "upi" | "cheque" | "bank_transfer";
+            /** @description Paise. */
+            amount: number;
+            /**
+             * Format: date
+             * @description Defaults to today (India); not in the future.
+             */
+            paidOn?: string;
+            reference?: string | null;
+            note?: string | null;
+        };
+        ReasonInput: {
+            reason: string;
+        };
+        MyFeeDue: {
+            /** Format: uuid */
+            scheduleId: string;
+            scheduleName: string;
+            /** Format: date */
+            dueDate: string;
+            yearName: string;
+            /** @description Paise owed today, late fees included. */
+            totalDue: number;
+        };
+        MyFeeDues: {
+            currency: string;
+            items: components["schemas"]["MyFeeDue"][];
+        };
+        FeeDeclaration: {
+            /** Format: uuid */
+            id: string;
+            /** @description ACK-NNNNNN */
+            ackNo: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            /** Format: uuid */
+            scheduleId: string;
+            scheduleName: string;
+            amount: number;
+            currency: string;
+            /** Format: date */
+            paidOn: string;
+            /** @enum {string} */
+            method: "bank_transfer" | "upi" | "cheque";
+            reference: string;
+            note: string | null;
+            /** @enum {string} */
+            status: "awaiting_review" | "accepted" | "rejected";
+            declaredBy: string | null;
+            decidedBy: string | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decisionNote: string | null;
+            /** Format: uuid */
+            receiptId: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        FeeDeclarationList: {
+            items: components["schemas"]["FeeDeclaration"][];
+        };
+        FeeDeclarationInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: uuid */
+            scheduleId: string;
+            /** @description Paise. */
+            amount: number;
+            /**
+             * Format: date
+             * @description Not in the future.
+             */
+            paidOn: string;
+            /** @enum {string} */
+            method: "bank_transfer" | "upi" | "cheque";
+            /** @description Transaction id or cheque number. */
+            reference: string;
+            note?: string | null;
+        };
+        FeeDeclarationPage: {
+            items: components["schemas"]["FeeDeclaration"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        GatewayPayment: {
+            /** Format: uuid */
+            id: string;
+            /** @description GW- followed by 16 hex characters */
+            ref: string;
+            provider: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            /** Format: uuid */
+            scheduleId: string;
+            scheduleName: string;
+            amount: number;
+            currency: string;
+            /** @enum {string} */
+            status: "pending" | "paid" | "failed";
+            checkoutUrl: string | null;
+            failureReason: string | null;
+            reviewNote: string | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            checkedAt: string | null;
+            /** Format: uuid */
+            receiptId: string | null;
+            receiptNumber: string | null;
+            initiatedBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        GatewayPaymentList: {
+            items: components["schemas"]["GatewayPayment"][];
+        };
+        GatewayPaymentInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: uuid */
+            scheduleId: string;
+            /** @description Paise. */
+            amount: number;
+        };
+        GatewayPaymentPage: {
+            items: components["schemas"]["GatewayPayment"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        SandboxSettleInput: {
+            /** @enum {string} */
+            status: "paid" | "failed";
         };
         FeeRegisterRow: {
             /** Format: uuid */
@@ -12905,6 +13480,637 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportFees: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, amount, effectiveFrom, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                chargeType?: "fixed" | "per_km";
+                transportType?: "bus" | "van" | "auto" | "other";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportFeePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportFeeInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportFee"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transportFeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transport fee. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportFee"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transportFeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportFeeInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportFee"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transportFeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listRegistrationPayments: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, applicantName, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                registrationId?: string;
+                yearId?: string;
+                method?: "cash" | "card" | "upi" | "cheque" | "bank_transfer";
+                status?: "paid" | "cancelled";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page; totalAmount sums the paid ones. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationPaymentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postRegistrationPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on money, posting and send operations; repeating a key returns the original result. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description Replayed; the first payment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationPayment"];
+                };
+            };
+            /** @description Taken. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationPayment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getRegistrationPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The payment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationPayment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    cancelRegistrationPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            /** @description Cancelled. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationPayment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listMyFeeDues: {
+        parameters: {
+            query: {
+                studentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The schedules. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyFeeDues"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listMyFeeDeclarations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first, at most 200. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDeclarationList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    declareFeePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeDeclarationInput"];
+            };
+        };
+        responses: {
+            /** @description Declared; waiting for review. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDeclaration"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    listPaymentDeclarations: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `createdAt, paidOn, amount, studentName`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "awaiting_review" | "accepted" | "rejected";
+                studentId?: string;
+                scheduleId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDeclarationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getPaymentDeclaration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                declarationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The declaration. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDeclaration"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    acceptPaymentDeclaration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                declarationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDeclaration"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    rejectPaymentDeclaration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                declarationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            /** @description Rejected; the parent is told why. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDeclaration"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listMyFeePayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first, at most 200. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayPaymentList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    startFeePayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on money, posting and send operations; repeating a key returns the original result. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GatewayPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description Replayed; the first payment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayPayment"];
+                };
+            };
+            /** @description Started. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayPayment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listGatewayPayments: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `createdAt, amount, studentName`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "pending" | "paid" | "failed";
+                needsReview?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayPaymentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGatewayPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The payment id or its GW- reference. */
+                paymentRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The payment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayPayment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    checkGatewayPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The payment after the check. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayPayment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    settleSandboxPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxSettleInput"];
+            };
+        };
+        responses: {
+            /** @description The payment after the check. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayPayment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getFeeCollectionRegister: {

@@ -4738,6 +4738,783 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /transport-fees:
+    get:
+      operationId: listTransportFees
+      summary: List transport fees
+      tags:
+        - fee
+      x-permission: fee.transport_fees.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, amount, effectiveFrom, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: chargeType
+          in: query
+          schema:
+            type: string
+            enum:
+              - fixed
+              - per_km
+        - name: transportType
+          in: query
+          schema:
+            type: string
+            enum:
+              - bus
+              - van
+              - auto
+              - other
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportFeePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransportFee
+      summary: Add a transport fee
+      tags:
+        - fee
+      x-permission: fee.transport_fees.create
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportFeeInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportFee'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-fees/{transportFeeId}:
+    parameters:
+      - name: transportFeeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTransportFee
+      summary: Get a transport fee
+      tags:
+        - fee
+      x-permission: fee.transport_fees.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The transport fee.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportFee'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTransportFee
+      summary: Replace a transport fee's fields
+      tags:
+        - fee
+      x-permission: fee.transport_fees.edit
+      x-module: fee
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportFeeInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportFee'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTransportFee
+      summary: Delete a transport fee (soft delete; its code can be reused)
+      tags:
+        - fee
+      x-permission: fee.transport_fees.delete
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /registration-payments:
+    get:
+      operationId: listRegistrationPayments
+      summary: List registration payments
+      tags:
+        - fee
+      x-permission: fee.registration_payments.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, applicantName, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: registrationId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: method
+          in: query
+          schema:
+            type: string
+            enum:
+              - cash
+              - card
+              - upi
+              - cheque
+              - bank_transfer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - paid
+              - cancelled
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: One page; totalAmount sums the paid ones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPaymentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: postRegistrationPayment
+      summary: Take a registration fee
+      description: |
+        Needs an `Idempotency-Key`: the same key and payment again returns the first (200); a different payment, 409.
+        A registration that was rejected or withdrawn takes no fee (`closed`); one already paid is refused (`already_paid`)
+        until that payment is cancelled. Cheque and bank transfer need a reference.
+      tags:
+        - fee
+      x-permission: fee.registration_payments.create
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationPaymentInput'
+      responses:
+        '200':
+          description: Replayed; the first payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '201':
+          description: Taken.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /registration-payments/{paymentId}:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getRegistrationPayment
+      summary: A registration payment
+      tags:
+        - fee
+      x-permission: fee.registration_payments.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /registration-payments/{paymentId}/cancel:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: cancelRegistrationPayment
+      summary: Cancel a registration payment
+      description: |
+        Only a paid payment; the reason is kept. A new payment may then be taken.
+      tags:
+        - fee
+      x-permission: fee.registration_payments.edit
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+      responses:
+        '200':
+          description: Cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/fee-dues:
+    get:
+      operationId: listMyFeeDues
+      summary: What one of the signed-in parent's children owes, per fee schedule
+      description: |
+        Active schedules of the years the child is enrolled in, with what is owed today (late fees included). 404 for a child not linked to the account.
+      tags:
+        - fee
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The schedules.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyFeeDues'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/fee-declarations:
+    get:
+      operationId: listMyFeeDeclarations
+      summary: Declarations for the signed-in parent's children
+      tags:
+        - fee
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: Newest first, at most 200.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclarationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: declareFeePayment
+      summary: Tell the school a fee was paid outside the counter
+      description: |
+        For a child linked to the account; at most what is owed today (`more_than_due`); one waiting declaration per
+        child and schedule (`already_waiting`). Numbered ACK-NNNNNN.
+      tags:
+        - fee
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeDeclarationInput'
+      responses:
+        '201':
+          description: Declared; waiting for review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /payment-declarations:
+    get:
+      operationId: listPaymentDeclarations
+      summary: List payment declarations
+      description: |
+        Oldest first by default, so the longest-waiting are reviewed first.
+      tags:
+        - fee
+      x-permission: fee.payment_declarations.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `createdAt, paidOn, amount, studentName`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - awaiting_review
+              - accepted
+              - rejected
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: scheduleId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclarationPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payment-declarations/{declarationId}:
+    parameters:
+      - name: declarationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPaymentDeclaration
+      summary: A payment declaration
+      tags:
+        - fee
+      x-permission: fee.payment_declarations.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The declaration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payment-declarations/{declarationId}/accept:
+    parameters:
+      - name: declarationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: acceptPaymentDeclaration
+      summary: Accept a declaration and post its receipt
+      description: |
+        Posts a receipt for the declared amount and day (method as declared). Accepting twice posts one receipt. More
+        than is owed now (paid meanwhile at the counter) is refused (`more_than_due`): reject it instead. A decided one is refused (`decided`).
+      tags:
+        - fee
+      x-permission: fee.payment_declarations.edit
+      x-module: fee
+      x-parity: Web-only
+      responses:
+        '200':
+          description: Accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payment-declarations/{declarationId}/reject:
+    parameters:
+      - name: declarationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: rejectPaymentDeclaration
+      summary: Reject a declaration with a reason
+      tags:
+        - fee
+      x-permission: fee.payment_declarations.edit
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+      responses:
+        '200':
+          description: Rejected; the parent is told why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/fee-payments:
+    get:
+      operationId: listMyFeePayments
+      summary: Online payments for the signed-in parent's children
+      tags:
+        - fee
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: Newest first, at most 200.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: startFeePayment
+      summary: Start an online fee payment
+      description: |
+        For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
+        request again returns the first payment (200); a different request, 409.
+      tags:
+        - fee
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayPaymentInput'
+      responses:
+        '200':
+          description: Replayed; the first payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '201':
+          description: Started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /payment-gateway-status:
+    get:
+      operationId: listGatewayPayments
+      summary: List online payments and their gateway status
+      description: |
+        Search by GW- reference or student. `needsReview` keeps paid payments that have no receipt.
+      tags:
+        - fee
+      x-permission: fee.payment_gateway_status.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `createdAt, amount, studentName`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - pending
+              - paid
+              - failed
+        - name: needsReview
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payment-gateway-status/{paymentRef}:
+    parameters:
+      - name: paymentRef
+        in: path
+        required: true
+        description: The payment id or its GW- reference.
+        schema:
+          type: string
+          maxLength: 64
+    get:
+      operationId: getGatewayPayment
+      summary: An online payment, by id or GW- reference
+      tags:
+        - fee
+      x-permission: fee.payment_gateway_status.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payment-gateway-status/{paymentRef}/check:
+    parameters:
+      - name: paymentRef
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+    post:
+      operationId: checkGatewayPayment
+      summary: Ask the gateway again
+      description: |
+        Records what the gateway says. Once paid, posts the receipt (checking twice posts one). A paid payment that can no
+        longer be posted (paid meanwhile at the counter) keeps a `reviewNote` for a refund. Paid never goes back.
+      tags:
+        - fee
+      x-permission: fee.payment_gateway_status.edit
+      x-module: fee
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The payment after the check.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payment-gateway-status/{paymentRef}/sandbox-settle:
+    parameters:
+      - name: paymentRef
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+    post:
+      operationId: settleSandboxPayment
+      summary: End a sandbox payment as paid or failed (sandbox only)
+      description: |
+        For trying the flow without a real gateway; then checks it. 409 `not_sandbox` once a real gateway is wired in.
+      tags:
+        - fee
+      x-permission: fee.payment_gateway_status.edit
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SandboxSettleInput'
+      responses:
+        '200':
+          description: The payment after the check.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /fee-collection-register:
     get:
       operationId: getFeeCollectionRegister
@@ -15424,6 +16201,623 @@ components:
           description: For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation.
           items:
             $ref: '#/components/schemas/FeeRefundLineInput'
+    TransportFee:
+      type: object
+      required:
+        - id
+        - code
+        - chargeType
+        - transportType
+        - amount
+        - currency
+        - billingFrequency
+        - appliesTo
+        - effectiveFrom
+        - effectiveUntil
+        - remarks
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        chargeType:
+          type: string
+          enum:
+            - fixed
+            - per_km
+          description: A fixed amount, or an amount per kilometre.
+        transportType:
+          type: string
+          enum:
+            - bus
+            - van
+            - auto
+            - other
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+          description: Paise (₹1 = 100); per kilometre when the charge type is per_km.
+        currency:
+          type: string
+          description: Always INR.
+        billingFrequency:
+          type: string
+          enum:
+            - once
+            - monthly
+            - quarterly
+            - half_yearly
+            - annually
+        appliesTo:
+          type: string
+          enum:
+            - all
+            - new_students
+            - existing_students
+        effectiveFrom:
+          type: string
+          format: date
+        effectiveUntil:
+          type: string
+          format: date
+          nullable: true
+          description: Not before the start; null = open-ended.
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransportFeePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportFee'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TransportFeeInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - chargeType
+        - transportType
+        - amount
+        - billingFrequency
+        - appliesTo
+        - effectiveFrom
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        chargeType:
+          type: string
+          enum:
+            - fixed
+            - per_km
+          description: A fixed amount, or an amount per kilometre.
+        transportType:
+          type: string
+          enum:
+            - bus
+            - van
+            - auto
+            - other
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+          description: Paise (₹1 = 100); per kilometre when the charge type is per_km.
+        billingFrequency:
+          type: string
+          enum:
+            - once
+            - monthly
+            - quarterly
+            - half_yearly
+            - annually
+        appliesTo:
+          type: string
+          enum:
+            - all
+            - new_students
+            - existing_students
+        effectiveFrom:
+          type: string
+          format: date
+        effectiveUntil:
+          type: string
+          format: date
+          nullable: true
+          description: Not before the start; null = open-ended.
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    RegistrationPayment:
+      type: object
+      required:
+        - id
+        - number
+        - registrationId
+        - applicationNumber
+        - applicantName
+        - className
+        - yearName
+        - amount
+        - currency
+        - method
+        - paidOn
+        - reference
+        - note
+        - collectedBy
+        - status
+        - cancelledAt
+        - cancelReason
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          description: REG-<year>-NNNNNN
+        registrationId:
+          type: string
+          format: uuid
+        applicationNumber:
+          type: string
+        applicantName:
+          type: string
+        className:
+          type: string
+        yearName:
+          type: string
+        amount:
+          type: integer
+        currency:
+          type: string
+        method:
+          type: string
+          enum:
+            - cash
+            - card
+            - upi
+            - cheque
+            - bank_transfer
+        paidOn:
+          type: string
+          format: date
+        reference:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        collectedBy:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+            - paid
+            - cancelled
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelReason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    RegistrationPaymentPage:
+      type: object
+      required:
+        - items
+        - page
+        - totalAmount
+        - currency
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistrationPayment'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+        totalAmount:
+          type: integer
+        currency:
+          type: string
+    RegistrationPaymentInput:
+      type: object
+      required:
+        - registrationId
+        - method
+        - amount
+      properties:
+        registrationId:
+          type: string
+          format: uuid
+        method:
+          type: string
+          enum:
+            - cash
+            - card
+            - upi
+            - cheque
+            - bank_transfer
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+          description: Paise.
+        paidOn:
+          type: string
+          format: date
+          description: Defaults to today (India); not in the future.
+        reference:
+          type: string
+          nullable: true
+          maxLength: 100
+        note:
+          type: string
+          nullable: true
+          maxLength: 500
+    ReasonInput:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    MyFeeDue:
+      type: object
+      required:
+        - scheduleId
+        - scheduleName
+        - dueDate
+        - yearName
+        - totalDue
+      properties:
+        scheduleId:
+          type: string
+          format: uuid
+        scheduleName:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        yearName:
+          type: string
+        totalDue:
+          type: integer
+          description: Paise owed today, late fees included.
+    MyFeeDues:
+      type: object
+      required:
+        - items
+        - currency
+      properties:
+        currency:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyFeeDue'
+    FeeDeclaration:
+      type: object
+      required:
+        - id
+        - ackNo
+        - studentId
+        - studentName
+        - registrationCode
+        - scheduleId
+        - scheduleName
+        - amount
+        - currency
+        - paidOn
+        - method
+        - reference
+        - note
+        - status
+        - declaredBy
+        - decidedBy
+        - decidedAt
+        - decisionNote
+        - receiptId
+        - receiptNumber
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        ackNo:
+          type: string
+          description: ACK-NNNNNN
+        studentId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+        registrationCode:
+          type: string
+        scheduleId:
+          type: string
+          format: uuid
+        scheduleName:
+          type: string
+        amount:
+          type: integer
+        currency:
+          type: string
+        paidOn:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+            - bank_transfer
+            - upi
+            - cheque
+        reference:
+          type: string
+        note:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+            - awaiting_review
+            - accepted
+            - rejected
+        declaredBy:
+          type: string
+          nullable: true
+        decidedBy:
+          type: string
+          nullable: true
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        decisionNote:
+          type: string
+          nullable: true
+        receiptId:
+          type: string
+          format: uuid
+          nullable: true
+        receiptNumber:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    FeeDeclarationList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeDeclaration'
+    FeeDeclarationInput:
+      type: object
+      required:
+        - studentId
+        - scheduleId
+        - amount
+        - paidOn
+        - method
+        - reference
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        scheduleId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+          description: Paise.
+        paidOn:
+          type: string
+          format: date
+          description: Not in the future.
+        method:
+          type: string
+          enum:
+            - bank_transfer
+            - upi
+            - cheque
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Transaction id or cheque number.
+        note:
+          type: string
+          nullable: true
+          maxLength: 500
+    FeeDeclarationPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeDeclaration'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    GatewayPayment:
+      type: object
+      required:
+        - id
+        - ref
+        - provider
+        - studentId
+        - studentName
+        - registrationCode
+        - scheduleId
+        - scheduleName
+        - amount
+        - currency
+        - status
+        - checkoutUrl
+        - failureReason
+        - reviewNote
+        - paidAt
+        - checkedAt
+        - receiptId
+        - receiptNumber
+        - initiatedBy
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        ref:
+          type: string
+          description: GW- followed by 16 hex characters
+        provider:
+          type: string
+        studentId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+        registrationCode:
+          type: string
+        scheduleId:
+          type: string
+          format: uuid
+        scheduleName:
+          type: string
+        amount:
+          type: integer
+        currency:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - paid
+            - failed
+        checkoutUrl:
+          type: string
+          nullable: true
+        failureReason:
+          type: string
+          nullable: true
+        reviewNote:
+          type: string
+          nullable: true
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        checkedAt:
+          type: string
+          format: date-time
+          nullable: true
+        receiptId:
+          type: string
+          format: uuid
+          nullable: true
+        receiptNumber:
+          type: string
+          nullable: true
+        initiatedBy:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    GatewayPaymentList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GatewayPayment'
+    GatewayPaymentInput:
+      type: object
+      required:
+        - studentId
+        - scheduleId
+        - amount
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        scheduleId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+          description: Paise.
+    GatewayPaymentPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GatewayPayment'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    SandboxSettleInput:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - paid
+            - failed
     FeeRegisterRow:
       type: object
       required:

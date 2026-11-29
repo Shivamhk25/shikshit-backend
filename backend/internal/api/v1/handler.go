@@ -91,6 +91,10 @@ type Handler struct {
 	studentFeeElections    StudentFeeElectionService
 	payments               PaymentService
 	feeReports             FeeReportService
+	transportFees          TransportFeeService
+	regPayments            RegistrationPaymentService
+	declarations           DeclarationService
+	gateway                GatewayService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

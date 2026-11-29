@@ -47,7 +47,7 @@ type Receipt struct {
 	CreatedAt                                                                                time.Time
 }
 
-func normalisePost(in PostInput, today string) (PostInput, error) {
+func normalisePost(in PostInput, today string, methods []string) (PostInput, error) {
 	var errs crud.FieldErrors
 	in.StudentID, in.ScheduleID, in.Method, in.PaidOn = strings.TrimSpace(in.StudentID), strings.TrimSpace(in.ScheduleID), strings.TrimSpace(in.Method), strings.TrimSpace(in.PaidOn)
 	in.Reference, in.Note = crud.TrimPtr(in.Reference), crud.TrimPtr(in.Note)
@@ -59,7 +59,7 @@ func normalisePost(in PostInput, today string) (PostInput, error) {
 	} else if in.PaidOn > today {
 		errs.Add("paidOn", "in_future", "The payment date cannot be in the future.")
 	}
-	errs.Choice("method", in.Method, Methods...)
+	errs.Choice("method", in.Method, methods...)
 	if in.Method == "cheque" && in.Reference == nil {
 		errs.Add("reference", "required", "Enter the cheque number.")
 	}
@@ -81,6 +81,20 @@ func hashOf(in PostInput) string {
 // than is owed, splits the amount across late fees then fee heads, and saves a numbered receipt, all in one
 // transaction. Sending the same key and payment again returns the first receipt (replayed = true) and charges nothing.
 func (s Service) Post(ctx context.Context, a audit.Actor, key string, in PostInput) (Receipt, bool, error) {
+	return s.post(ctx, a, key, in, Methods)
+}
+
+// InternalMethods are the ways a receipt can also come about: a parent's accepted declaration (FEE-06) or an online
+// gateway payment (FEE-04).
+var InternalMethods = []string{"cash", "card", "upi", "cheque", "bank_transfer", "online"}
+
+// PostInternal is Post for receipts made by the system on someone's behalf (an accepted declaration, a gateway
+// payment), which may use InternalMethods.
+func (s Service) PostInternal(ctx context.Context, a audit.Actor, key string, in PostInput) (Receipt, bool, error) {
+	return s.post(ctx, a, key, in, InternalMethods)
+}
+
+func (s Service) post(ctx context.Context, a audit.Actor, key string, in PostInput, methods []string) (Receipt, bool, error) {
 	key = strings.TrimSpace(key)
 	if len(key) < 8 || len(key) > 128 {
 		return Receipt{}, false, crud.FieldErrors{{Field: "Idempotency-Key", Code: "invalid", Message: "Send an Idempotency-Key header of 8 to 128 characters."}}
@@ -88,7 +102,7 @@ func (s Service) Post(ctx context.Context, a audit.Actor, key string, in PostInp
 	if _, limited := scope.ClassSections(ctx); limited {
 		return Receipt{}, false, ErrNotFound
 	}
-	in, err := normalisePost(in, Today(time.Now()))
+	in, err := normalisePost(in, Today(time.Now()), methods)
 	if err != nil {
 		return Receipt{}, false, err
 	}

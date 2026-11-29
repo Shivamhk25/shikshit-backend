@@ -342,6 +342,27 @@ const (
 	FeeCategoryInputStatusInactive FeeCategoryInputStatus = "inactive"
 )
 
+// Defines values for FeeDeclarationMethod.
+const (
+	FeeDeclarationMethodBankTransfer FeeDeclarationMethod = "bank_transfer"
+	FeeDeclarationMethodCheque       FeeDeclarationMethod = "cheque"
+	FeeDeclarationMethodUpi          FeeDeclarationMethod = "upi"
+)
+
+// Defines values for FeeDeclarationStatus.
+const (
+	FeeDeclarationStatusAccepted       FeeDeclarationStatus = "accepted"
+	FeeDeclarationStatusAwaitingReview FeeDeclarationStatus = "awaiting_review"
+	FeeDeclarationStatusRejected       FeeDeclarationStatus = "rejected"
+)
+
+// Defines values for FeeDeclarationInputMethod.
+const (
+	FeeDeclarationInputMethodBankTransfer FeeDeclarationInputMethod = "bank_transfer"
+	FeeDeclarationInputMethodCheque       FeeDeclarationInputMethod = "cheque"
+	FeeDeclarationInputMethodUpi          FeeDeclarationInputMethod = "upi"
+)
+
 // Defines values for FeePaymentMethod.
 const (
 	FeePaymentMethodCard   FeePaymentMethod = "card"
@@ -486,6 +507,13 @@ const (
 const (
 	FeeTypeInputStatusActive   FeeTypeInputStatus = "active"
 	FeeTypeInputStatusInactive FeeTypeInputStatus = "inactive"
+)
+
+// Defines values for GatewayPaymentStatus.
+const (
+	GatewayPaymentStatusFailed  GatewayPaymentStatus = "failed"
+	GatewayPaymentStatusPaid    GatewayPaymentStatus = "paid"
+	GatewayPaymentStatusPending GatewayPaymentStatus = "pending"
 )
 
 // Defines values for GoLiveDomainStatus.
@@ -792,6 +820,30 @@ const (
 	Keep         PromotionUpdateInputRollMode = "keep"
 )
 
+// Defines values for RegistrationPaymentMethod.
+const (
+	RegistrationPaymentMethodBankTransfer RegistrationPaymentMethod = "bank_transfer"
+	RegistrationPaymentMethodCard         RegistrationPaymentMethod = "card"
+	RegistrationPaymentMethodCash         RegistrationPaymentMethod = "cash"
+	RegistrationPaymentMethodCheque       RegistrationPaymentMethod = "cheque"
+	RegistrationPaymentMethodUpi          RegistrationPaymentMethod = "upi"
+)
+
+// Defines values for RegistrationPaymentStatus.
+const (
+	RegistrationPaymentStatusCancelled RegistrationPaymentStatus = "cancelled"
+	RegistrationPaymentStatusPaid      RegistrationPaymentStatus = "paid"
+)
+
+// Defines values for RegistrationPaymentInputMethod.
+const (
+	RegistrationPaymentInputMethodBankTransfer RegistrationPaymentInputMethod = "bank_transfer"
+	RegistrationPaymentInputMethodCard         RegistrationPaymentInputMethod = "card"
+	RegistrationPaymentInputMethodCash         RegistrationPaymentInputMethod = "cash"
+	RegistrationPaymentInputMethodCheque       RegistrationPaymentInputMethod = "cheque"
+	RegistrationPaymentInputMethodUpi          RegistrationPaymentInputMethod = "upi"
+)
+
 // Defines values for RoleGrantScope.
 const (
 	RoleGrantScopeAssignedHostel RoleGrantScope = "assigned_hostel"
@@ -871,6 +923,12 @@ const (
 	RoomInputTypeLibrary   RoomInputType = "library"
 	RoomInputTypeOther     RoomInputType = "other"
 	RoomInputTypeStaff     RoomInputType = "staff"
+)
+
+// Defines values for SandboxSettleInputStatus.
+const (
+	SandboxSettleInputStatusFailed SandboxSettleInputStatus = "failed"
+	SandboxSettleInputStatusPaid   SandboxSettleInputStatus = "paid"
 )
 
 // Defines values for SchoolClassStatus.
@@ -1248,6 +1306,78 @@ const (
 	TextbookInputStatusInactive TextbookInputStatus = "inactive"
 )
 
+// Defines values for TransportFeeAppliesTo.
+const (
+	TransportFeeAppliesToAll              TransportFeeAppliesTo = "all"
+	TransportFeeAppliesToExistingStudents TransportFeeAppliesTo = "existing_students"
+	TransportFeeAppliesToNewStudents      TransportFeeAppliesTo = "new_students"
+)
+
+// Defines values for TransportFeeBillingFrequency.
+const (
+	TransportFeeBillingFrequencyAnnually   TransportFeeBillingFrequency = "annually"
+	TransportFeeBillingFrequencyHalfYearly TransportFeeBillingFrequency = "half_yearly"
+	TransportFeeBillingFrequencyMonthly    TransportFeeBillingFrequency = "monthly"
+	TransportFeeBillingFrequencyOnce       TransportFeeBillingFrequency = "once"
+	TransportFeeBillingFrequencyQuarterly  TransportFeeBillingFrequency = "quarterly"
+)
+
+// Defines values for TransportFeeChargeType.
+const (
+	TransportFeeChargeTypeFixed TransportFeeChargeType = "fixed"
+	TransportFeeChargeTypePerKm TransportFeeChargeType = "per_km"
+)
+
+// Defines values for TransportFeeStatus.
+const (
+	TransportFeeStatusActive   TransportFeeStatus = "active"
+	TransportFeeStatusInactive TransportFeeStatus = "inactive"
+)
+
+// Defines values for TransportFeeTransportType.
+const (
+	TransportFeeTransportTypeAuto  TransportFeeTransportType = "auto"
+	TransportFeeTransportTypeBus   TransportFeeTransportType = "bus"
+	TransportFeeTransportTypeOther TransportFeeTransportType = "other"
+	TransportFeeTransportTypeVan   TransportFeeTransportType = "van"
+)
+
+// Defines values for TransportFeeInputAppliesTo.
+const (
+	TransportFeeInputAppliesToAll              TransportFeeInputAppliesTo = "all"
+	TransportFeeInputAppliesToExistingStudents TransportFeeInputAppliesTo = "existing_students"
+	TransportFeeInputAppliesToNewStudents      TransportFeeInputAppliesTo = "new_students"
+)
+
+// Defines values for TransportFeeInputBillingFrequency.
+const (
+	TransportFeeInputBillingFrequencyAnnually   TransportFeeInputBillingFrequency = "annually"
+	TransportFeeInputBillingFrequencyHalfYearly TransportFeeInputBillingFrequency = "half_yearly"
+	TransportFeeInputBillingFrequencyMonthly    TransportFeeInputBillingFrequency = "monthly"
+	TransportFeeInputBillingFrequencyOnce       TransportFeeInputBillingFrequency = "once"
+	TransportFeeInputBillingFrequencyQuarterly  TransportFeeInputBillingFrequency = "quarterly"
+)
+
+// Defines values for TransportFeeInputChargeType.
+const (
+	TransportFeeInputChargeTypeFixed TransportFeeInputChargeType = "fixed"
+	TransportFeeInputChargeTypePerKm TransportFeeInputChargeType = "per_km"
+)
+
+// Defines values for TransportFeeInputStatus.
+const (
+	TransportFeeInputStatusActive   TransportFeeInputStatus = "active"
+	TransportFeeInputStatusInactive TransportFeeInputStatus = "inactive"
+)
+
+// Defines values for TransportFeeInputTransportType.
+const (
+	TransportFeeInputTransportTypeAuto  TransportFeeInputTransportType = "auto"
+	TransportFeeInputTransportTypeBus   TransportFeeInputTransportType = "bus"
+	TransportFeeInputTransportTypeOther TransportFeeInputTransportType = "other"
+	TransportFeeInputTransportTypeVan   TransportFeeInputTransportType = "van"
+)
+
 // Defines values for UserPersonType.
 const (
 	UserPersonTypeGuardian UserPersonType = "guardian"
@@ -1479,9 +1609,9 @@ const (
 
 // Defines values for GetFeeCollectionRegisterParamsStatus.
 const (
-	Paid    GetFeeCollectionRegisterParamsStatus = "paid"
-	Partial GetFeeCollectionRegisterParamsStatus = "partial"
-	Unpaid  GetFeeCollectionRegisterParamsStatus = "unpaid"
+	GetFeeCollectionRegisterParamsStatusPaid    GetFeeCollectionRegisterParamsStatus = "paid"
+	GetFeeCollectionRegisterParamsStatusPartial GetFeeCollectionRegisterParamsStatus = "partial"
+	GetFeeCollectionRegisterParamsStatusUnpaid  GetFeeCollectionRegisterParamsStatus = "unpaid"
 )
 
 // Defines values for ListFeeSchedulesParamsStatus.
@@ -1530,8 +1660,8 @@ const (
 
 // Defines values for ListLateFeeRulesParamsValueType.
 const (
-	Fixed      ListLateFeeRulesParamsValueType = "fixed"
-	Percentage ListLateFeeRulesParamsValueType = "percentage"
+	ListLateFeeRulesParamsValueTypeFixed      ListLateFeeRulesParamsValueType = "fixed"
+	ListLateFeeRulesParamsValueTypePercentage ListLateFeeRulesParamsValueType = "percentage"
 )
 
 // Defines values for ListLateFeeRulesParamsStatus.
@@ -1558,6 +1688,20 @@ const (
 	Insert UploadImportMultipartBodyStrategy = "insert"
 	Update UploadImportMultipartBodyStrategy = "update"
 	Upsert UploadImportMultipartBodyStrategy = "upsert"
+)
+
+// Defines values for ListPaymentDeclarationsParamsStatus.
+const (
+	ListPaymentDeclarationsParamsStatusAccepted       ListPaymentDeclarationsParamsStatus = "accepted"
+	ListPaymentDeclarationsParamsStatusAwaitingReview ListPaymentDeclarationsParamsStatus = "awaiting_review"
+	ListPaymentDeclarationsParamsStatusRejected       ListPaymentDeclarationsParamsStatus = "rejected"
+)
+
+// Defines values for ListGatewayPaymentsParamsStatus.
+const (
+	ListGatewayPaymentsParamsStatusFailed  ListGatewayPaymentsParamsStatus = "failed"
+	ListGatewayPaymentsParamsStatusPaid    ListGatewayPaymentsParamsStatus = "paid"
+	ListGatewayPaymentsParamsStatusPending ListGatewayPaymentsParamsStatus = "pending"
 )
 
 // Defines values for ListPaymentRefundsParamsKind.
@@ -1602,6 +1746,21 @@ const (
 	Committed ListPromotionsParamsStatus = "committed"
 	Draft     ListPromotionsParamsStatus = "draft"
 	Undone    ListPromotionsParamsStatus = "undone"
+)
+
+// Defines values for ListRegistrationPaymentsParamsMethod.
+const (
+	BankTransfer ListRegistrationPaymentsParamsMethod = "bank_transfer"
+	Card         ListRegistrationPaymentsParamsMethod = "card"
+	Cash         ListRegistrationPaymentsParamsMethod = "cash"
+	Cheque       ListRegistrationPaymentsParamsMethod = "cheque"
+	Upi          ListRegistrationPaymentsParamsMethod = "upi"
+)
+
+// Defines values for ListRegistrationPaymentsParamsStatus.
+const (
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListRoomsParamsStatus.
@@ -1654,11 +1813,11 @@ const (
 
 // Defines values for ListStudentRegistrationsParamsStatus.
 const (
-	Accepted    ListStudentRegistrationsParamsStatus = "accepted"
-	Rejected    ListStudentRegistrationsParamsStatus = "rejected"
-	Submitted   ListStudentRegistrationsParamsStatus = "submitted"
-	UnderReview ListStudentRegistrationsParamsStatus = "under_review"
-	Withdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
+	ListStudentRegistrationsParamsStatusAccepted    ListStudentRegistrationsParamsStatus = "accepted"
+	ListStudentRegistrationsParamsStatusRejected    ListStudentRegistrationsParamsStatus = "rejected"
+	ListStudentRegistrationsParamsStatusSubmitted   ListStudentRegistrationsParamsStatus = "submitted"
+	ListStudentRegistrationsParamsStatusUnderReview ListStudentRegistrationsParamsStatus = "under_review"
+	ListStudentRegistrationsParamsStatusWithdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
 )
 
 // Defines values for ListStudentsParamsStatus.
@@ -1702,12 +1861,32 @@ const (
 	ListTextbooksParamsStatusInactive ListTextbooksParamsStatus = "inactive"
 )
 
+// Defines values for ListTransportFeesParamsChargeType.
+const (
+	ListTransportFeesParamsChargeTypeFixed ListTransportFeesParamsChargeType = "fixed"
+	ListTransportFeesParamsChargeTypePerKm ListTransportFeesParamsChargeType = "per_km"
+)
+
+// Defines values for ListTransportFeesParamsTransportType.
+const (
+	Auto  ListTransportFeesParamsTransportType = "auto"
+	Bus   ListTransportFeesParamsTransportType = "bus"
+	Other ListTransportFeesParamsTransportType = "other"
+	Van   ListTransportFeesParamsTransportType = "van"
+)
+
+// Defines values for ListTransportFeesParamsStatus.
+const (
+	ListTransportFeesParamsStatusActive   ListTransportFeesParamsStatus = "active"
+	ListTransportFeesParamsStatusInactive ListTransportFeesParamsStatus = "inactive"
+)
+
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -2902,6 +3081,70 @@ type FeeDashboard struct {
 	YearName string             `json:"yearName"`
 }
 
+// FeeDeclaration defines model for FeeDeclaration.
+type FeeDeclaration struct {
+	// AckNo ACK-NNNNNN
+	AckNo            string               `json:"ackNo"`
+	Amount           int                  `json:"amount"`
+	CreatedAt        time.Time            `json:"createdAt"`
+	Currency         string               `json:"currency"`
+	DecidedAt        *time.Time           `json:"decidedAt"`
+	DecidedBy        *string              `json:"decidedBy"`
+	DecisionNote     *string              `json:"decisionNote"`
+	DeclaredBy       *string              `json:"declaredBy"`
+	Id               openapi_types.UUID   `json:"id"`
+	Method           FeeDeclarationMethod `json:"method"`
+	Note             *string              `json:"note"`
+	PaidOn           openapi_types.Date   `json:"paidOn"`
+	ReceiptId        *openapi_types.UUID  `json:"receiptId"`
+	ReceiptNumber    *string              `json:"receiptNumber"`
+	Reference        string               `json:"reference"`
+	RegistrationCode string               `json:"registrationCode"`
+	ScheduleId       openapi_types.UUID   `json:"scheduleId"`
+	ScheduleName     string               `json:"scheduleName"`
+	Status           FeeDeclarationStatus `json:"status"`
+	StudentId        openapi_types.UUID   `json:"studentId"`
+	StudentName      string               `json:"studentName"`
+}
+
+// FeeDeclarationMethod defines model for FeeDeclaration.Method.
+type FeeDeclarationMethod string
+
+// FeeDeclarationStatus defines model for FeeDeclaration.Status.
+type FeeDeclarationStatus string
+
+// FeeDeclarationInput defines model for FeeDeclarationInput.
+type FeeDeclarationInput struct {
+	// Amount Paise.
+	Amount int                       `json:"amount"`
+	Method FeeDeclarationInputMethod `json:"method"`
+	Note   *string                   `json:"note"`
+
+	// PaidOn Not in the future.
+	PaidOn openapi_types.Date `json:"paidOn"`
+
+	// Reference Transaction id or cheque number.
+	Reference  string             `json:"reference"`
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+	StudentId  openapi_types.UUID `json:"studentId"`
+}
+
+// FeeDeclarationInputMethod defines model for FeeDeclarationInput.Method.
+type FeeDeclarationInputMethod string
+
+// FeeDeclarationList defines model for FeeDeclarationList.
+type FeeDeclarationList struct {
+	Items []FeeDeclaration `json:"items"`
+}
+
+// FeeDeclarationPage defines model for FeeDeclarationPage.
+type FeeDeclarationPage struct {
+	Items []FeeDeclaration `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // FeeDueLine defines model for FeeDueLine.
 type FeeDueLine struct {
 	CategoryName string             `json:"categoryName"`
@@ -3405,6 +3648,56 @@ type FeeTypeInputStatus string
 // FeeTypePage defines model for FeeTypePage.
 type FeeTypePage struct {
 	Items []FeeType `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// GatewayPayment defines model for GatewayPayment.
+type GatewayPayment struct {
+	Amount        int                 `json:"amount"`
+	CheckedAt     *time.Time          `json:"checkedAt"`
+	CheckoutUrl   *string             `json:"checkoutUrl"`
+	CreatedAt     time.Time           `json:"createdAt"`
+	Currency      string              `json:"currency"`
+	FailureReason *string             `json:"failureReason"`
+	Id            openapi_types.UUID  `json:"id"`
+	InitiatedBy   *string             `json:"initiatedBy"`
+	PaidAt        *time.Time          `json:"paidAt"`
+	Provider      string              `json:"provider"`
+	ReceiptId     *openapi_types.UUID `json:"receiptId"`
+	ReceiptNumber *string             `json:"receiptNumber"`
+
+	// Ref GW- followed by 16 hex characters
+	Ref              string               `json:"ref"`
+	RegistrationCode string               `json:"registrationCode"`
+	ReviewNote       *string              `json:"reviewNote"`
+	ScheduleId       openapi_types.UUID   `json:"scheduleId"`
+	ScheduleName     string               `json:"scheduleName"`
+	Status           GatewayPaymentStatus `json:"status"`
+	StudentId        openapi_types.UUID   `json:"studentId"`
+	StudentName      string               `json:"studentName"`
+}
+
+// GatewayPaymentStatus defines model for GatewayPayment.Status.
+type GatewayPaymentStatus string
+
+// GatewayPaymentInput defines model for GatewayPaymentInput.
+type GatewayPaymentInput struct {
+	// Amount Paise.
+	Amount     int                `json:"amount"`
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+	StudentId  openapi_types.UUID `json:"studentId"`
+}
+
+// GatewayPaymentList defines model for GatewayPaymentList.
+type GatewayPaymentList struct {
+	Items []GatewayPayment `json:"items"`
+}
+
+// GatewayPaymentPage defines model for GatewayPaymentPage.
+type GatewayPaymentPage struct {
+	Items []GatewayPayment `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -4000,6 +4293,23 @@ type MyChild struct {
 // MyChildRelation defines model for MyChild.Relation.
 type MyChildRelation string
 
+// MyFeeDue defines model for MyFeeDue.
+type MyFeeDue struct {
+	DueDate      openapi_types.Date `json:"dueDate"`
+	ScheduleId   openapi_types.UUID `json:"scheduleId"`
+	ScheduleName string             `json:"scheduleName"`
+
+	// TotalDue Paise owed today, late fees included.
+	TotalDue int    `json:"totalDue"`
+	YearName string `json:"yearName"`
+}
+
+// MyFeeDues defines model for MyFeeDues.
+type MyFeeDues struct {
+	Currency string     `json:"currency"`
+	Items    []MyFeeDue `json:"items"`
+}
+
 // NavItem One navigation entry. Paths and routes are NOT sent; each client resolves `screenId`
 // through the shared screen registry (FND-28).
 type NavItem struct {
@@ -4439,6 +4749,11 @@ type ReadinessCheck struct {
 	Total int    `json:"total"`
 }
 
+// ReasonInput defines model for ReasonInput.
+type ReasonInput struct {
+	Reason string `json:"reason"`
+}
+
 // RefreshRequest defines model for RefreshRequest.
 type RefreshRequest struct {
 	RefreshToken *string `json:"refreshToken,omitempty"`
@@ -4454,6 +4769,62 @@ type RegisterEnquiryInput struct {
 	// Gender male, female or other.
 	Gender *string             `json:"gender,omitempty"`
 	YearId *openapi_types.UUID `json:"yearId,omitempty"`
+}
+
+// RegistrationPayment defines model for RegistrationPayment.
+type RegistrationPayment struct {
+	Amount            int                       `json:"amount"`
+	ApplicantName     string                    `json:"applicantName"`
+	ApplicationNumber string                    `json:"applicationNumber"`
+	CancelReason      *string                   `json:"cancelReason"`
+	CancelledAt       *time.Time                `json:"cancelledAt"`
+	ClassName         string                    `json:"className"`
+	CollectedBy       *string                   `json:"collectedBy"`
+	CreatedAt         time.Time                 `json:"createdAt"`
+	Currency          string                    `json:"currency"`
+	Id                openapi_types.UUID        `json:"id"`
+	Method            RegistrationPaymentMethod `json:"method"`
+	Note              *string                   `json:"note"`
+
+	// Number REG-<year>-NNNNNN
+	Number         string                    `json:"number"`
+	PaidOn         openapi_types.Date        `json:"paidOn"`
+	Reference      *string                   `json:"reference"`
+	RegistrationId openapi_types.UUID        `json:"registrationId"`
+	Status         RegistrationPaymentStatus `json:"status"`
+	YearName       string                    `json:"yearName"`
+}
+
+// RegistrationPaymentMethod defines model for RegistrationPayment.Method.
+type RegistrationPaymentMethod string
+
+// RegistrationPaymentStatus defines model for RegistrationPayment.Status.
+type RegistrationPaymentStatus string
+
+// RegistrationPaymentInput defines model for RegistrationPaymentInput.
+type RegistrationPaymentInput struct {
+	// Amount Paise.
+	Amount int                            `json:"amount"`
+	Method RegistrationPaymentInputMethod `json:"method"`
+	Note   *string                        `json:"note"`
+
+	// PaidOn Defaults to today (India); not in the future.
+	PaidOn         *openapi_types.Date `json:"paidOn,omitempty"`
+	Reference      *string             `json:"reference"`
+	RegistrationId openapi_types.UUID  `json:"registrationId"`
+}
+
+// RegistrationPaymentInputMethod defines model for RegistrationPaymentInput.Method.
+type RegistrationPaymentInputMethod string
+
+// RegistrationPaymentPage defines model for RegistrationPaymentPage.
+type RegistrationPaymentPage struct {
+	Currency string                `json:"currency"`
+	Items    []RegistrationPayment `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page        PageInfo `json:"page"`
+	TotalAmount int      `json:"totalAmount"`
 }
 
 // Role defines model for Role.
@@ -4746,6 +5117,14 @@ type RoomPage struct {
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
 }
+
+// SandboxSettleInput defines model for SandboxSettleInput.
+type SandboxSettleInput struct {
+	Status SandboxSettleInputStatus `json:"status"`
+}
+
+// SandboxSettleInputStatus defines model for SandboxSettleInput.Status.
+type SandboxSettleInputStatus string
 
 // SchoolClass defines model for SchoolClass.
 type SchoolClass struct {
@@ -6185,6 +6564,88 @@ type TokenResponse struct {
 	RefreshTokenExpiresAt time.Time `json:"refreshTokenExpiresAt"`
 }
 
+// TransportFee defines model for TransportFee.
+type TransportFee struct {
+	// Amount Paise (₹1 = 100); per kilometre when the charge type is per_km.
+	Amount           int                          `json:"amount"`
+	AppliesTo        TransportFeeAppliesTo        `json:"appliesTo"`
+	BillingFrequency TransportFeeBillingFrequency `json:"billingFrequency"`
+
+	// ChargeType A fixed amount, or an amount per kilometre.
+	ChargeType TransportFeeChargeType `json:"chargeType"`
+	Code       string                 `json:"code"`
+	CreatedAt  time.Time              `json:"createdAt"`
+
+	// Currency Always INR.
+	Currency      string             `json:"currency"`
+	EffectiveFrom openapi_types.Date `json:"effectiveFrom"`
+
+	// EffectiveUntil Not before the start; null = open-ended.
+	EffectiveUntil *openapi_types.Date       `json:"effectiveUntil"`
+	Id             openapi_types.UUID        `json:"id"`
+	Remarks        *string                   `json:"remarks"`
+	Status         TransportFeeStatus        `json:"status"`
+	TransportType  TransportFeeTransportType `json:"transportType"`
+	UpdatedAt      time.Time                 `json:"updatedAt"`
+}
+
+// TransportFeeAppliesTo defines model for TransportFee.AppliesTo.
+type TransportFeeAppliesTo string
+
+// TransportFeeBillingFrequency defines model for TransportFee.BillingFrequency.
+type TransportFeeBillingFrequency string
+
+// TransportFeeChargeType A fixed amount, or an amount per kilometre.
+type TransportFeeChargeType string
+
+// TransportFeeStatus defines model for TransportFee.Status.
+type TransportFeeStatus string
+
+// TransportFeeTransportType defines model for TransportFee.TransportType.
+type TransportFeeTransportType string
+
+// TransportFeeInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportFeeInput struct {
+	// Amount Paise (₹1 = 100); per kilometre when the charge type is per_km.
+	Amount           int                               `json:"amount"`
+	AppliesTo        TransportFeeInputAppliesTo        `json:"appliesTo"`
+	BillingFrequency TransportFeeInputBillingFrequency `json:"billingFrequency"`
+
+	// ChargeType A fixed amount, or an amount per kilometre.
+	ChargeType    TransportFeeInputChargeType `json:"chargeType"`
+	Code          string                      `json:"code"`
+	EffectiveFrom openapi_types.Date          `json:"effectiveFrom"`
+
+	// EffectiveUntil Not before the start; null = open-ended.
+	EffectiveUntil *openapi_types.Date            `json:"effectiveUntil"`
+	Remarks        *string                        `json:"remarks"`
+	Status         *TransportFeeInputStatus       `json:"status,omitempty"`
+	TransportType  TransportFeeInputTransportType `json:"transportType"`
+}
+
+// TransportFeeInputAppliesTo defines model for TransportFeeInput.AppliesTo.
+type TransportFeeInputAppliesTo string
+
+// TransportFeeInputBillingFrequency defines model for TransportFeeInput.BillingFrequency.
+type TransportFeeInputBillingFrequency string
+
+// TransportFeeInputChargeType A fixed amount, or an amount per kilometre.
+type TransportFeeInputChargeType string
+
+// TransportFeeInputStatus defines model for TransportFeeInput.Status.
+type TransportFeeInputStatus string
+
+// TransportFeeInputTransportType defines model for TransportFeeInput.TransportType.
+type TransportFeeInputTransportType string
+
+// TransportFeePage defines model for TransportFeePage.
+type TransportFeePage struct {
+	Items []TransportFee `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // User defines model for User.
 type User struct {
 	AccessVersion      int                 `json:"accessVersion"`
@@ -6829,6 +7290,17 @@ type GetMyAccessParams struct {
 // GetMyAccessParamsXClient defines parameters for GetMyAccess.
 type GetMyAccessParamsXClient string
 
+// ListMyFeeDuesParams defines parameters for ListMyFeeDues.
+type ListMyFeeDuesParams struct {
+	StudentId openapi_types.UUID `form:"studentId" json:"studentId"`
+}
+
+// StartFeePaymentParams defines parameters for StartFeePayment.
+type StartFeePaymentParams struct {
+	// IdempotencyKey Required on money, posting and send operations; repeating a key returns the original result.
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
 // ListMyNotificationsParams defines parameters for ListMyNotifications.
 type ListMyNotificationsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -6898,6 +7370,37 @@ type LinkParentAccountJSONBody struct {
 type SetParentChildAccessJSONBody struct {
 	NoAccess bool `json:"noAccess"`
 }
+
+// ListPaymentDeclarationsParams defines parameters for ListPaymentDeclarations.
+type ListPaymentDeclarationsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `createdAt, paidOn, amount, studentName`.
+	Sort       *string                              `form:"sort,omitempty" json:"sort,omitempty"`
+	Q          *Search                              `form:"q,omitempty" json:"q,omitempty"`
+	Status     *ListPaymentDeclarationsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	StudentId  *openapi_types.UUID                  `form:"studentId,omitempty" json:"studentId,omitempty"`
+	ScheduleId *openapi_types.UUID                  `form:"scheduleId,omitempty" json:"scheduleId,omitempty"`
+}
+
+// ListPaymentDeclarationsParamsStatus defines parameters for ListPaymentDeclarations.
+type ListPaymentDeclarationsParamsStatus string
+
+// ListGatewayPaymentsParams defines parameters for ListGatewayPayments.
+type ListGatewayPaymentsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `createdAt, amount, studentName`.
+	Sort        *string                          `form:"sort,omitempty" json:"sort,omitempty"`
+	Q           *Search                          `form:"q,omitempty" json:"q,omitempty"`
+	Status      *ListGatewayPaymentsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	NeedsReview *bool                            `form:"needsReview,omitempty" json:"needsReview,omitempty"`
+}
+
+// ListGatewayPaymentsParamsStatus defines parameters for ListGatewayPayments.
+type ListGatewayPaymentsParamsStatus string
 
 // ListPaymentRefundsParams defines parameters for ListPaymentRefunds.
 type ListPaymentRefundsParams struct {
@@ -7045,6 +7548,34 @@ type GetPromotionProposalParams struct {
 	ToYearId   openapi_types.UUID `form:"toYearId" json:"toYearId"`
 	ClassId    openapi_types.UUID `form:"classId" json:"classId"`
 	SectionId  openapi_types.UUID `form:"sectionId" json:"sectionId"`
+}
+
+// ListRegistrationPaymentsParams defines parameters for ListRegistrationPayments.
+type ListRegistrationPaymentsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, applicantName, createdAt`.
+	Sort           *string                               `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                               `form:"q,omitempty" json:"q,omitempty"`
+	RegistrationId *openapi_types.UUID                   `form:"registrationId,omitempty" json:"registrationId,omitempty"`
+	YearId         *openapi_types.UUID                   `form:"yearId,omitempty" json:"yearId,omitempty"`
+	Method         *ListRegistrationPaymentsParamsMethod `form:"method,omitempty" json:"method,omitempty"`
+	Status         *ListRegistrationPaymentsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	From           *openapi_types.Date                   `form:"from,omitempty" json:"from,omitempty"`
+	To             *openapi_types.Date                   `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// ListRegistrationPaymentsParamsMethod defines parameters for ListRegistrationPayments.
+type ListRegistrationPaymentsParamsMethod string
+
+// ListRegistrationPaymentsParamsStatus defines parameters for ListRegistrationPayments.
+type ListRegistrationPaymentsParamsStatus string
+
+// PostRegistrationPaymentParams defines parameters for PostRegistrationPayment.
+type PostRegistrationPaymentParams struct {
+	// IdempotencyKey Required on money, posting and send operations; repeating a key returns the original result.
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
 }
 
 // CloneRoleJSONBody defines parameters for CloneRole.
@@ -7382,6 +7913,28 @@ type ListTextbooksParams struct {
 // ListTextbooksParamsStatus defines parameters for ListTextbooks.
 type ListTextbooksParamsStatus string
 
+// ListTransportFeesParams defines parameters for ListTransportFees.
+type ListTransportFeesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, amount, effectiveFrom, createdAt`.
+	Sort          *string                               `form:"sort,omitempty" json:"sort,omitempty"`
+	Q             *Search                               `form:"q,omitempty" json:"q,omitempty"`
+	ChargeType    *ListTransportFeesParamsChargeType    `form:"chargeType,omitempty" json:"chargeType,omitempty"`
+	TransportType *ListTransportFeesParamsTransportType `form:"transportType,omitempty" json:"transportType,omitempty"`
+	Status        *ListTransportFeesParamsStatus        `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportFeesParamsChargeType defines parameters for ListTransportFees.
+type ListTransportFeesParamsChargeType string
+
+// ListTransportFeesParamsTransportType defines parameters for ListTransportFees.
+type ListTransportFeesParamsTransportType string
+
+// ListTransportFeesParamsStatus defines parameters for ListTransportFees.
+type ListTransportFeesParamsStatus string
+
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -7571,6 +8124,12 @@ type CreateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 // UpdateLateFeeRuleJSONRequestBody defines body for UpdateLateFeeRule for application/json ContentType.
 type UpdateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 
+// DeclareFeePaymentJSONRequestBody defines body for DeclareFeePayment for application/json ContentType.
+type DeclareFeePaymentJSONRequestBody = FeeDeclarationInput
+
+// StartFeePaymentJSONRequestBody defines body for StartFeePayment for application/json ContentType.
+type StartFeePaymentJSONRequestBody = GatewayPaymentInput
+
 // ConfirmMyMfaSetupJSONRequestBody defines body for ConfirmMyMfaSetup for application/json ContentType.
 type ConfirmMyMfaSetupJSONRequestBody = MfaCode
 
@@ -7606,6 +8165,12 @@ type LinkParentAccountJSONRequestBody LinkParentAccountJSONBody
 
 // SetParentChildAccessJSONRequestBody defines body for SetParentChildAccess for application/json ContentType.
 type SetParentChildAccessJSONRequestBody SetParentChildAccessJSONBody
+
+// RejectPaymentDeclarationJSONRequestBody defines body for RejectPaymentDeclaration for application/json ContentType.
+type RejectPaymentDeclarationJSONRequestBody = ReasonInput
+
+// SettleSandboxPaymentJSONRequestBody defines body for SettleSandboxPayment for application/json ContentType.
+type SettleSandboxPaymentJSONRequestBody = SandboxSettleInput
 
 // PostPaymentRefundJSONRequestBody defines body for PostPaymentRefund for application/json ContentType.
 type PostPaymentRefundJSONRequestBody = FeeRefundInput
@@ -7651,6 +8216,12 @@ type UpdatePromotionJSONRequestBody = PromotionUpdateInput
 
 // UndoPromotionJSONRequestBody defines body for UndoPromotion for application/json ContentType.
 type UndoPromotionJSONRequestBody = PromotionUndoInput
+
+// PostRegistrationPaymentJSONRequestBody defines body for PostRegistrationPayment for application/json ContentType.
+type PostRegistrationPaymentJSONRequestBody = RegistrationPaymentInput
+
+// CancelRegistrationPaymentJSONRequestBody defines body for CancelRegistrationPayment for application/json ContentType.
+type CancelRegistrationPaymentJSONRequestBody = ReasonInput
 
 // CreateRoleJSONRequestBody defines body for CreateRole for application/json ContentType.
 type CreateRoleJSONRequestBody = RoleInput
@@ -7798,6 +8369,12 @@ type CreateTextbookJSONRequestBody = TextbookInput
 
 // UpdateTextbookJSONRequestBody defines body for UpdateTextbook for application/json ContentType.
 type UpdateTextbookJSONRequestBody = TextbookInput
+
+// CreateTransportFeeJSONRequestBody defines body for CreateTransportFee for application/json ContentType.
+type CreateTransportFeeJSONRequestBody = TransportFeeInput
+
+// UpdateTransportFeeJSONRequestBody defines body for UpdateTransportFee for application/json ContentType.
+type UpdateTransportFeeJSONRequestBody = TransportFeeInput
 
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = UserCreateInput
@@ -8185,6 +8762,21 @@ type ServerInterface interface {
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx echo.Context) error
+	// Declarations for the signed-in parent's children
+	// (GET /me/fee-declarations)
+	ListMyFeeDeclarations(ctx echo.Context) error
+	// Tell the school a fee was paid outside the counter
+	// (POST /me/fee-declarations)
+	DeclareFeePayment(ctx echo.Context) error
+	// What one of the signed-in parent's children owes, per fee schedule
+	// (GET /me/fee-dues)
+	ListMyFeeDues(ctx echo.Context, params ListMyFeeDuesParams) error
+	// Online payments for the signed-in parent's children
+	// (GET /me/fee-payments)
+	ListMyFeePayments(ctx echo.Context) error
+	// Start an online fee payment
+	// (POST /me/fee-payments)
+	StartFeePayment(ctx echo.Context, params StartFeePaymentParams) error
 	// The signed-in user's two-step sign-in
 	// (GET /me/mfa)
 	GetMyMfa(ctx echo.Context) error
@@ -8284,6 +8876,30 @@ type ServerInterface interface {
 	// Remove an account's guardian link
 	// (DELETE /parent-links/{userId})
 	UnlinkParentAccount(ctx echo.Context, userId openapi_types.UUID) error
+	// List payment declarations
+	// (GET /payment-declarations)
+	ListPaymentDeclarations(ctx echo.Context, params ListPaymentDeclarationsParams) error
+	// A payment declaration
+	// (GET /payment-declarations/{declarationId})
+	GetPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error
+	// Accept a declaration and post its receipt
+	// (POST /payment-declarations/{declarationId}/accept)
+	AcceptPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error
+	// Reject a declaration with a reason
+	// (POST /payment-declarations/{declarationId}/reject)
+	RejectPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error
+	// List online payments and their gateway status
+	// (GET /payment-gateway-status)
+	ListGatewayPayments(ctx echo.Context, params ListGatewayPaymentsParams) error
+	// An online payment, by id or GW- reference
+	// (GET /payment-gateway-status/{paymentRef})
+	GetGatewayPayment(ctx echo.Context, paymentRef string) error
+	// Ask the gateway again
+	// (POST /payment-gateway-status/{paymentRef}/check)
+	CheckGatewayPayment(ctx echo.Context, paymentRef string) error
+	// End a sandbox payment as paid or failed (sandbox only)
+	// (POST /payment-gateway-status/{paymentRef}/sandbox-settle)
+	SettleSandboxPayment(ctx echo.Context, paymentRef string) error
 	// List refunds and cancellations
 	// (GET /payment-refunds)
 	ListPaymentRefunds(ctx echo.Context, params ListPaymentRefundsParams) error
@@ -8389,6 +9005,18 @@ type ServerInterface interface {
 	// Take back a committed batch inside the undo window
 	// (POST /promotions/{batchId}/undo)
 	UndoPromotion(ctx echo.Context, batchId openapi_types.UUID) error
+	// List registration payments
+	// (GET /registration-payments)
+	ListRegistrationPayments(ctx echo.Context, params ListRegistrationPaymentsParams) error
+	// Take a registration fee
+	// (POST /registration-payments)
+	PostRegistrationPayment(ctx echo.Context, params PostRegistrationPaymentParams) error
+	// A registration payment
+	// (GET /registration-payments/{paymentId})
+	GetRegistrationPayment(ctx echo.Context, paymentId openapi_types.UUID) error
+	// Cancel a registration payment
+	// (POST /registration-payments/{paymentId}/cancel)
+	CancelRegistrationPayment(ctx echo.Context, paymentId openapi_types.UUID) error
 	// List roles
 	// (GET /roles)
 	ListRoles(ctx echo.Context) error
@@ -8746,6 +9374,21 @@ type ServerInterface interface {
 	// Replace a textbook's fields
 	// (PUT /textbooks/{textbookId})
 	UpdateTextbook(ctx echo.Context, textbookId openapi_types.UUID) error
+	// List transport fees
+	// (GET /transport-fees)
+	ListTransportFees(ctx echo.Context, params ListTransportFeesParams) error
+	// Add a transport fee
+	// (POST /transport-fees)
+	CreateTransportFee(ctx echo.Context) error
+	// Delete a transport fee (soft delete; its code can be reused)
+	// (DELETE /transport-fees/{transportFeeId})
+	DeleteTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error
+	// Get a transport fee
+	// (GET /transport-fees/{transportFeeId})
+	GetTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error
+	// Replace a transport fee's fields
+	// (PUT /transport-fees/{transportFeeId})
+	UpdateTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error
 	// List users
 	// (GET /users)
 	ListUsers(ctx echo.Context, params ListUsersParams) error
@@ -11800,6 +12443,92 @@ func (w *ServerInterfaceWrapper) ListMyChildren(ctx echo.Context) error {
 	return err
 }
 
+// ListMyFeeDeclarations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyFeeDeclarations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyFeeDeclarations(ctx)
+	return err
+}
+
+// DeclareFeePayment converts echo context to params.
+func (w *ServerInterfaceWrapper) DeclareFeePayment(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeclareFeePayment(ctx)
+	return err
+}
+
+// ListMyFeeDues converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyFeeDues(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMyFeeDuesParams
+	// ------------- Required query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyFeeDues(ctx, params)
+	return err
+}
+
+// ListMyFeePayments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyFeePayments(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyFeePayments(ctx)
+	return err
+}
+
+// StartFeePayment converts echo context to params.
+func (w *ServerInterfaceWrapper) StartFeePayment(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartFeePaymentParams
+
+	headers := ctx.Request().Header
+	// ------------- Required header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Expected one value for Idempotency-Key, got %d", n))
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter Idempotency-Key: %s", err))
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+	} else {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Header parameter Idempotency-Key is required, but not found"))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.StartFeePayment(ctx, params)
+	return err
+}
+
 // GetMyMfa converts echo context to params.
 func (w *ServerInterfaceWrapper) GetMyMfa(ctx echo.Context) error {
 	var err error
@@ -12378,6 +13107,231 @@ func (w *ServerInterfaceWrapper) UnlinkParentAccount(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UnlinkParentAccount(ctx, userId)
+	return err
+}
+
+// ListPaymentDeclarations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListPaymentDeclarations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPaymentDeclarationsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// ------------- Optional query parameter "scheduleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "scheduleId", ctx.QueryParams(), &params.ScheduleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListPaymentDeclarations(ctx, params)
+	return err
+}
+
+// GetPaymentDeclaration converts echo context to params.
+func (w *ServerInterfaceWrapper) GetPaymentDeclaration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "declarationId" -------------
+	var declarationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "declarationId", ctx.Param("declarationId"), &declarationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter declarationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetPaymentDeclaration(ctx, declarationId)
+	return err
+}
+
+// AcceptPaymentDeclaration converts echo context to params.
+func (w *ServerInterfaceWrapper) AcceptPaymentDeclaration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "declarationId" -------------
+	var declarationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "declarationId", ctx.Param("declarationId"), &declarationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter declarationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.AcceptPaymentDeclaration(ctx, declarationId)
+	return err
+}
+
+// RejectPaymentDeclaration converts echo context to params.
+func (w *ServerInterfaceWrapper) RejectPaymentDeclaration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "declarationId" -------------
+	var declarationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "declarationId", ctx.Param("declarationId"), &declarationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter declarationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.RejectPaymentDeclaration(ctx, declarationId)
+	return err
+}
+
+// ListGatewayPayments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGatewayPayments(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGatewayPaymentsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "needsReview" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "needsReview", ctx.QueryParams(), &params.NeedsReview)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter needsReview: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGatewayPayments(ctx, params)
+	return err
+}
+
+// GetGatewayPayment converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGatewayPayment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "paymentRef" -------------
+	var paymentRef string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paymentRef", ctx.Param("paymentRef"), &paymentRef, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter paymentRef: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGatewayPayment(ctx, paymentRef)
+	return err
+}
+
+// CheckGatewayPayment converts echo context to params.
+func (w *ServerInterfaceWrapper) CheckGatewayPayment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "paymentRef" -------------
+	var paymentRef string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paymentRef", ctx.Param("paymentRef"), &paymentRef, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter paymentRef: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CheckGatewayPayment(ctx, paymentRef)
+	return err
+}
+
+// SettleSandboxPayment converts echo context to params.
+func (w *ServerInterfaceWrapper) SettleSandboxPayment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "paymentRef" -------------
+	var paymentRef string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paymentRef", ctx.Param("paymentRef"), &paymentRef, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter paymentRef: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SettleSandboxPayment(ctx, paymentRef)
 	return err
 }
 
@@ -13159,6 +14113,158 @@ func (w *ServerInterfaceWrapper) UndoPromotion(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UndoPromotion(ctx, batchId)
+	return err
+}
+
+// ListRegistrationPayments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListRegistrationPayments(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListRegistrationPaymentsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "registrationId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "registrationId", ctx.QueryParams(), &params.RegistrationId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registrationId: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "method" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "method", ctx.QueryParams(), &params.Method)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter method: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListRegistrationPayments(ctx, params)
+	return err
+}
+
+// PostRegistrationPayment converts echo context to params.
+func (w *ServerInterfaceWrapper) PostRegistrationPayment(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostRegistrationPaymentParams
+
+	headers := ctx.Request().Header
+	// ------------- Required header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey IdempotencyKey
+		n := len(valueList)
+		if n != 1 {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Expected one value for Idempotency-Key, got %d", n))
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter Idempotency-Key: %s", err))
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+	} else {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Header parameter Idempotency-Key is required, but not found"))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.PostRegistrationPayment(ctx, params)
+	return err
+}
+
+// GetRegistrationPayment converts echo context to params.
+func (w *ServerInterfaceWrapper) GetRegistrationPayment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "paymentId" -------------
+	var paymentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paymentId", ctx.Param("paymentId"), &paymentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter paymentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetRegistrationPayment(ctx, paymentId)
+	return err
+}
+
+// CancelRegistrationPayment converts echo context to params.
+func (w *ServerInterfaceWrapper) CancelRegistrationPayment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "paymentId" -------------
+	var paymentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paymentId", ctx.Param("paymentId"), &paymentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter paymentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CancelRegistrationPayment(ctx, paymentId)
 	return err
 }
 
@@ -16000,6 +17106,133 @@ func (w *ServerInterfaceWrapper) UpdateTextbook(ctx echo.Context) error {
 	return err
 }
 
+// ListTransportFees converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportFees(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportFeesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "chargeType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "chargeType", ctx.QueryParams(), &params.ChargeType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter chargeType: %s", err))
+	}
+
+	// ------------- Optional query parameter "transportType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "transportType", ctx.QueryParams(), &params.TransportType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter transportType: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportFees(ctx, params)
+	return err
+}
+
+// CreateTransportFee converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportFee(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportFee(ctx)
+	return err
+}
+
+// DeleteTransportFee converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportFee(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "transportFeeId" -------------
+	var transportFeeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "transportFeeId", ctx.Param("transportFeeId"), &transportFeeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter transportFeeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportFee(ctx, transportFeeId)
+	return err
+}
+
+// GetTransportFee converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportFee(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "transportFeeId" -------------
+	var transportFeeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "transportFeeId", ctx.Param("transportFeeId"), &transportFeeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter transportFeeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportFee(ctx, transportFeeId)
+	return err
+}
+
+// UpdateTransportFee converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportFee(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "transportFeeId" -------------
+	var transportFeeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "transportFeeId", ctx.Param("transportFeeId"), &transportFeeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter transportFeeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportFee(ctx, transportFeeId)
+	return err
+}
+
 // ListUsers converts echo context to params.
 func (w *ServerInterfaceWrapper) ListUsers(ctx echo.Context) error {
 	var err error
@@ -16511,6 +17744,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/late-fee-rules/:ruleId", wrapper.UpdateLateFeeRule)
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
+	router.GET(baseURL+"/me/fee-declarations", wrapper.ListMyFeeDeclarations)
+	router.POST(baseURL+"/me/fee-declarations", wrapper.DeclareFeePayment)
+	router.GET(baseURL+"/me/fee-dues", wrapper.ListMyFeeDues)
+	router.GET(baseURL+"/me/fee-payments", wrapper.ListMyFeePayments)
+	router.POST(baseURL+"/me/fee-payments", wrapper.StartFeePayment)
 	router.GET(baseURL+"/me/mfa", wrapper.GetMyMfa)
 	router.POST(baseURL+"/me/mfa/confirm", wrapper.ConfirmMyMfaSetup)
 	router.POST(baseURL+"/me/mfa/disable", wrapper.DisableMyMfa)
@@ -16544,6 +17782,14 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/parent-links", wrapper.LinkParentAccount)
 	router.PUT(baseURL+"/parent-links/children/:linkId/access", wrapper.SetParentChildAccess)
 	router.DELETE(baseURL+"/parent-links/:userId", wrapper.UnlinkParentAccount)
+	router.GET(baseURL+"/payment-declarations", wrapper.ListPaymentDeclarations)
+	router.GET(baseURL+"/payment-declarations/:declarationId", wrapper.GetPaymentDeclaration)
+	router.POST(baseURL+"/payment-declarations/:declarationId/accept", wrapper.AcceptPaymentDeclaration)
+	router.POST(baseURL+"/payment-declarations/:declarationId/reject", wrapper.RejectPaymentDeclaration)
+	router.GET(baseURL+"/payment-gateway-status", wrapper.ListGatewayPayments)
+	router.GET(baseURL+"/payment-gateway-status/:paymentRef", wrapper.GetGatewayPayment)
+	router.POST(baseURL+"/payment-gateway-status/:paymentRef/check", wrapper.CheckGatewayPayment)
+	router.POST(baseURL+"/payment-gateway-status/:paymentRef/sandbox-settle", wrapper.SettleSandboxPayment)
 	router.GET(baseURL+"/payment-refunds", wrapper.ListPaymentRefunds)
 	router.POST(baseURL+"/payment-refunds", wrapper.PostPaymentRefund)
 	router.GET(baseURL+"/payment-refunds/:refundId", wrapper.GetPaymentRefund)
@@ -16579,6 +17825,10 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/promotions/:batchId/commit", wrapper.CommitPromotion)
 	router.POST(baseURL+"/promotions/:batchId/preview", wrapper.PreviewPromotion)
 	router.POST(baseURL+"/promotions/:batchId/undo", wrapper.UndoPromotion)
+	router.GET(baseURL+"/registration-payments", wrapper.ListRegistrationPayments)
+	router.POST(baseURL+"/registration-payments", wrapper.PostRegistrationPayment)
+	router.GET(baseURL+"/registration-payments/:paymentId", wrapper.GetRegistrationPayment)
+	router.POST(baseURL+"/registration-payments/:paymentId/cancel", wrapper.CancelRegistrationPayment)
 	router.GET(baseURL+"/roles", wrapper.ListRoles)
 	router.POST(baseURL+"/roles", wrapper.CreateRole)
 	router.DELETE(baseURL+"/roles/:roleId", wrapper.DeleteRole)
@@ -16698,6 +17948,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/textbooks/:textbookId", wrapper.DeleteTextbook)
 	router.GET(baseURL+"/textbooks/:textbookId", wrapper.GetTextbook)
 	router.PUT(baseURL+"/textbooks/:textbookId", wrapper.UpdateTextbook)
+	router.GET(baseURL+"/transport-fees", wrapper.ListTransportFees)
+	router.POST(baseURL+"/transport-fees", wrapper.CreateTransportFee)
+	router.DELETE(baseURL+"/transport-fees/:transportFeeId", wrapper.DeleteTransportFee)
+	router.GET(baseURL+"/transport-fees/:transportFeeId", wrapper.GetTransportFee)
+	router.PUT(baseURL+"/transport-fees/:transportFeeId", wrapper.UpdateTransportFee)
 	router.GET(baseURL+"/users", wrapper.ListUsers)
 	router.POST(baseURL+"/users", wrapper.CreateUser)
 	router.GET(baseURL+"/users/:userId", wrapper.GetUser)
@@ -23555,6 +24810,198 @@ func (response ListMyChildren401ApplicationProblemPlusJSONResponse) VisitListMyC
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListMyFeeDeclarationsRequestObject struct {
+}
+
+type ListMyFeeDeclarationsResponseObject interface {
+	VisitListMyFeeDeclarationsResponse(w http.ResponseWriter) error
+}
+
+type ListMyFeeDeclarations200JSONResponse FeeDeclarationList
+
+func (response ListMyFeeDeclarations200JSONResponse) VisitListMyFeeDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeeDeclarations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyFeeDeclarations401ApplicationProblemPlusJSONResponse) VisitListMyFeeDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeclareFeePaymentRequestObject struct {
+	Body *DeclareFeePaymentJSONRequestBody
+}
+
+type DeclareFeePaymentResponseObject interface {
+	VisitDeclareFeePaymentResponse(w http.ResponseWriter) error
+}
+
+type DeclareFeePayment201JSONResponse FeeDeclaration
+
+func (response DeclareFeePayment201JSONResponse) VisitDeclareFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeclareFeePayment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response DeclareFeePayment400ApplicationProblemPlusJSONResponse) VisitDeclareFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeclareFeePayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeclareFeePayment401ApplicationProblemPlusJSONResponse) VisitDeclareFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeeDuesRequestObject struct {
+	Params ListMyFeeDuesParams
+}
+
+type ListMyFeeDuesResponseObject interface {
+	VisitListMyFeeDuesResponse(w http.ResponseWriter) error
+}
+
+type ListMyFeeDues200JSONResponse MyFeeDues
+
+func (response ListMyFeeDues200JSONResponse) VisitListMyFeeDuesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeeDues401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyFeeDues401ApplicationProblemPlusJSONResponse) VisitListMyFeeDuesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeeDues404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyFeeDues404ApplicationProblemPlusJSONResponse) VisitListMyFeeDuesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeePaymentsRequestObject struct {
+}
+
+type ListMyFeePaymentsResponseObject interface {
+	VisitListMyFeePaymentsResponse(w http.ResponseWriter) error
+}
+
+type ListMyFeePayments200JSONResponse GatewayPaymentList
+
+func (response ListMyFeePayments200JSONResponse) VisitListMyFeePaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeePayments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyFeePayments401ApplicationProblemPlusJSONResponse) VisitListMyFeePaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type StartFeePaymentRequestObject struct {
+	Params StartFeePaymentParams
+	Body   *StartFeePaymentJSONRequestBody
+}
+
+type StartFeePaymentResponseObject interface {
+	VisitStartFeePaymentResponse(w http.ResponseWriter) error
+}
+
+type StartFeePayment200JSONResponse GatewayPayment
+
+func (response StartFeePayment200JSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type StartFeePayment201JSONResponse GatewayPayment
+
+func (response StartFeePayment201JSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type StartFeePayment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response StartFeePayment400ApplicationProblemPlusJSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type StartFeePayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response StartFeePayment401ApplicationProblemPlusJSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type StartFeePayment409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response StartFeePayment409ApplicationProblemPlusJSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetMyMfaRequestObject struct {
 }
 
@@ -25286,6 +26733,485 @@ func (response UnlinkParentAccount404ApplicationProblemPlusJSONResponse) VisitUn
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListPaymentDeclarationsRequestObject struct {
+	Params ListPaymentDeclarationsParams
+}
+
+type ListPaymentDeclarationsResponseObject interface {
+	VisitListPaymentDeclarationsResponse(w http.ResponseWriter) error
+}
+
+type ListPaymentDeclarations200JSONResponse FeeDeclarationPage
+
+func (response ListPaymentDeclarations200JSONResponse) VisitListPaymentDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentDeclarations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentDeclarations400ApplicationProblemPlusJSONResponse) VisitListPaymentDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentDeclarations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentDeclarations401ApplicationProblemPlusJSONResponse) VisitListPaymentDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentDeclarations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentDeclarations403ApplicationProblemPlusJSONResponse) VisitListPaymentDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPaymentDeclarations404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListPaymentDeclarations404ApplicationProblemPlusJSONResponse) VisitListPaymentDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentDeclarationRequestObject struct {
+	DeclarationId openapi_types.UUID `json:"declarationId"`
+}
+
+type GetPaymentDeclarationResponseObject interface {
+	VisitGetPaymentDeclarationResponse(w http.ResponseWriter) error
+}
+
+type GetPaymentDeclaration200JSONResponse FeeDeclaration
+
+func (response GetPaymentDeclaration200JSONResponse) VisitGetPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentDeclaration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentDeclaration401ApplicationProblemPlusJSONResponse) VisitGetPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentDeclaration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentDeclaration403ApplicationProblemPlusJSONResponse) VisitGetPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentDeclaration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentDeclaration404ApplicationProblemPlusJSONResponse) VisitGetPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AcceptPaymentDeclarationRequestObject struct {
+	DeclarationId openapi_types.UUID `json:"declarationId"`
+}
+
+type AcceptPaymentDeclarationResponseObject interface {
+	VisitAcceptPaymentDeclarationResponse(w http.ResponseWriter) error
+}
+
+type AcceptPaymentDeclaration200JSONResponse FeeDeclaration
+
+func (response AcceptPaymentDeclaration200JSONResponse) VisitAcceptPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AcceptPaymentDeclaration400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response AcceptPaymentDeclaration400ApplicationProblemPlusJSONResponse) VisitAcceptPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AcceptPaymentDeclaration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response AcceptPaymentDeclaration401ApplicationProblemPlusJSONResponse) VisitAcceptPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AcceptPaymentDeclaration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response AcceptPaymentDeclaration403ApplicationProblemPlusJSONResponse) VisitAcceptPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AcceptPaymentDeclaration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response AcceptPaymentDeclaration404ApplicationProblemPlusJSONResponse) VisitAcceptPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RejectPaymentDeclarationRequestObject struct {
+	DeclarationId openapi_types.UUID `json:"declarationId"`
+	Body          *RejectPaymentDeclarationJSONRequestBody
+}
+
+type RejectPaymentDeclarationResponseObject interface {
+	VisitRejectPaymentDeclarationResponse(w http.ResponseWriter) error
+}
+
+type RejectPaymentDeclaration200JSONResponse FeeDeclaration
+
+func (response RejectPaymentDeclaration200JSONResponse) VisitRejectPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RejectPaymentDeclaration400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response RejectPaymentDeclaration400ApplicationProblemPlusJSONResponse) VisitRejectPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RejectPaymentDeclaration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response RejectPaymentDeclaration401ApplicationProblemPlusJSONResponse) VisitRejectPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RejectPaymentDeclaration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response RejectPaymentDeclaration403ApplicationProblemPlusJSONResponse) VisitRejectPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RejectPaymentDeclaration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response RejectPaymentDeclaration404ApplicationProblemPlusJSONResponse) VisitRejectPaymentDeclarationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGatewayPaymentsRequestObject struct {
+	Params ListGatewayPaymentsParams
+}
+
+type ListGatewayPaymentsResponseObject interface {
+	VisitListGatewayPaymentsResponse(w http.ResponseWriter) error
+}
+
+type ListGatewayPayments200JSONResponse GatewayPaymentPage
+
+func (response ListGatewayPayments200JSONResponse) VisitListGatewayPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGatewayPayments400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGatewayPayments400ApplicationProblemPlusJSONResponse) VisitListGatewayPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGatewayPayments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGatewayPayments401ApplicationProblemPlusJSONResponse) VisitListGatewayPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGatewayPayments403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGatewayPayments403ApplicationProblemPlusJSONResponse) VisitListGatewayPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGatewayPayments404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGatewayPayments404ApplicationProblemPlusJSONResponse) VisitListGatewayPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGatewayPaymentRequestObject struct {
+	PaymentRef string `json:"paymentRef"`
+}
+
+type GetGatewayPaymentResponseObject interface {
+	VisitGetGatewayPaymentResponse(w http.ResponseWriter) error
+}
+
+type GetGatewayPayment200JSONResponse GatewayPayment
+
+func (response GetGatewayPayment200JSONResponse) VisitGetGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGatewayPayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGatewayPayment401ApplicationProblemPlusJSONResponse) VisitGetGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGatewayPayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGatewayPayment403ApplicationProblemPlusJSONResponse) VisitGetGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGatewayPayment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGatewayPayment404ApplicationProblemPlusJSONResponse) VisitGetGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CheckGatewayPaymentRequestObject struct {
+	PaymentRef string `json:"paymentRef"`
+}
+
+type CheckGatewayPaymentResponseObject interface {
+	VisitCheckGatewayPaymentResponse(w http.ResponseWriter) error
+}
+
+type CheckGatewayPayment200JSONResponse GatewayPayment
+
+func (response CheckGatewayPayment200JSONResponse) VisitCheckGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CheckGatewayPayment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CheckGatewayPayment400ApplicationProblemPlusJSONResponse) VisitCheckGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CheckGatewayPayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CheckGatewayPayment401ApplicationProblemPlusJSONResponse) VisitCheckGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CheckGatewayPayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CheckGatewayPayment403ApplicationProblemPlusJSONResponse) VisitCheckGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CheckGatewayPayment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CheckGatewayPayment404ApplicationProblemPlusJSONResponse) VisitCheckGatewayPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SettleSandboxPaymentRequestObject struct {
+	PaymentRef string `json:"paymentRef"`
+	Body       *SettleSandboxPaymentJSONRequestBody
+}
+
+type SettleSandboxPaymentResponseObject interface {
+	VisitSettleSandboxPaymentResponse(w http.ResponseWriter) error
+}
+
+type SettleSandboxPayment200JSONResponse GatewayPayment
+
+func (response SettleSandboxPayment200JSONResponse) VisitSettleSandboxPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SettleSandboxPayment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SettleSandboxPayment400ApplicationProblemPlusJSONResponse) VisitSettleSandboxPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SettleSandboxPayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SettleSandboxPayment401ApplicationProblemPlusJSONResponse) VisitSettleSandboxPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SettleSandboxPayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SettleSandboxPayment403ApplicationProblemPlusJSONResponse) VisitSettleSandboxPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SettleSandboxPayment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SettleSandboxPayment404ApplicationProblemPlusJSONResponse) VisitSettleSandboxPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SettleSandboxPayment409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response SettleSandboxPayment409ApplicationProblemPlusJSONResponse) VisitSettleSandboxPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListPaymentRefundsRequestObject struct {
 	Params ListPaymentRefundsParams
 }
@@ -26975,6 +28901,261 @@ type UndoPromotion409ApplicationProblemPlusJSONResponse struct {
 func (response UndoPromotion409ApplicationProblemPlusJSONResponse) VisitUndoPromotionResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRegistrationPaymentsRequestObject struct {
+	Params ListRegistrationPaymentsParams
+}
+
+type ListRegistrationPaymentsResponseObject interface {
+	VisitListRegistrationPaymentsResponse(w http.ResponseWriter) error
+}
+
+type ListRegistrationPayments200JSONResponse RegistrationPaymentPage
+
+func (response ListRegistrationPayments200JSONResponse) VisitListRegistrationPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRegistrationPayments400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListRegistrationPayments400ApplicationProblemPlusJSONResponse) VisitListRegistrationPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRegistrationPayments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListRegistrationPayments401ApplicationProblemPlusJSONResponse) VisitListRegistrationPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRegistrationPayments403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListRegistrationPayments403ApplicationProblemPlusJSONResponse) VisitListRegistrationPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRegistrationPayments404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListRegistrationPayments404ApplicationProblemPlusJSONResponse) VisitListRegistrationPaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostRegistrationPaymentRequestObject struct {
+	Params PostRegistrationPaymentParams
+	Body   *PostRegistrationPaymentJSONRequestBody
+}
+
+type PostRegistrationPaymentResponseObject interface {
+	VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error
+}
+
+type PostRegistrationPayment200JSONResponse RegistrationPayment
+
+func (response PostRegistrationPayment200JSONResponse) VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostRegistrationPayment201JSONResponse RegistrationPayment
+
+func (response PostRegistrationPayment201JSONResponse) VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostRegistrationPayment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response PostRegistrationPayment400ApplicationProblemPlusJSONResponse) VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostRegistrationPayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response PostRegistrationPayment401ApplicationProblemPlusJSONResponse) VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostRegistrationPayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response PostRegistrationPayment403ApplicationProblemPlusJSONResponse) VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostRegistrationPayment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response PostRegistrationPayment404ApplicationProblemPlusJSONResponse) VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PostRegistrationPayment409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response PostRegistrationPayment409ApplicationProblemPlusJSONResponse) VisitPostRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRegistrationPaymentRequestObject struct {
+	PaymentId openapi_types.UUID `json:"paymentId"`
+}
+
+type GetRegistrationPaymentResponseObject interface {
+	VisitGetRegistrationPaymentResponse(w http.ResponseWriter) error
+}
+
+type GetRegistrationPayment200JSONResponse RegistrationPayment
+
+func (response GetRegistrationPayment200JSONResponse) VisitGetRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRegistrationPayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetRegistrationPayment401ApplicationProblemPlusJSONResponse) VisitGetRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRegistrationPayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetRegistrationPayment403ApplicationProblemPlusJSONResponse) VisitGetRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRegistrationPayment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetRegistrationPayment404ApplicationProblemPlusJSONResponse) VisitGetRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelRegistrationPaymentRequestObject struct {
+	PaymentId openapi_types.UUID `json:"paymentId"`
+	Body      *CancelRegistrationPaymentJSONRequestBody
+}
+
+type CancelRegistrationPaymentResponseObject interface {
+	VisitCancelRegistrationPaymentResponse(w http.ResponseWriter) error
+}
+
+type CancelRegistrationPayment200JSONResponse RegistrationPayment
+
+func (response CancelRegistrationPayment200JSONResponse) VisitCancelRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelRegistrationPayment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CancelRegistrationPayment400ApplicationProblemPlusJSONResponse) VisitCancelRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelRegistrationPayment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CancelRegistrationPayment401ApplicationProblemPlusJSONResponse) VisitCancelRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelRegistrationPayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CancelRegistrationPayment403ApplicationProblemPlusJSONResponse) VisitCancelRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelRegistrationPayment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CancelRegistrationPayment404ApplicationProblemPlusJSONResponse) VisitCancelRegistrationPaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -33893,6 +36074,289 @@ func (response UpdateTextbook404ApplicationProblemPlusJSONResponse) VisitUpdateT
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTransportFeesRequestObject struct {
+	Params ListTransportFeesParams
+}
+
+type ListTransportFeesResponseObject interface {
+	VisitListTransportFeesResponse(w http.ResponseWriter) error
+}
+
+type ListTransportFees200JSONResponse TransportFeePage
+
+func (response ListTransportFees200JSONResponse) VisitListTransportFeesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportFees400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportFees400ApplicationProblemPlusJSONResponse) VisitListTransportFeesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportFees401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportFees401ApplicationProblemPlusJSONResponse) VisitListTransportFeesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportFees403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportFees403ApplicationProblemPlusJSONResponse) VisitListTransportFeesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportFees404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportFees404ApplicationProblemPlusJSONResponse) VisitListTransportFeesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportFeeRequestObject struct {
+	Body *CreateTransportFeeJSONRequestBody
+}
+
+type CreateTransportFeeResponseObject interface {
+	VisitCreateTransportFeeResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportFee201JSONResponse TransportFee
+
+func (response CreateTransportFee201JSONResponse) VisitCreateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportFee400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportFee400ApplicationProblemPlusJSONResponse) VisitCreateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportFee401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportFee401ApplicationProblemPlusJSONResponse) VisitCreateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportFee403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportFee403ApplicationProblemPlusJSONResponse) VisitCreateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportFee404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportFee404ApplicationProblemPlusJSONResponse) VisitCreateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportFeeRequestObject struct {
+	TransportFeeId openapi_types.UUID `json:"transportFeeId"`
+}
+
+type DeleteTransportFeeResponseObject interface {
+	VisitDeleteTransportFeeResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportFee204Response struct {
+}
+
+func (response DeleteTransportFee204Response) VisitDeleteTransportFeeResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportFee401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportFee401ApplicationProblemPlusJSONResponse) VisitDeleteTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportFee403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportFee403ApplicationProblemPlusJSONResponse) VisitDeleteTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportFee404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportFee404ApplicationProblemPlusJSONResponse) VisitDeleteTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportFeeRequestObject struct {
+	TransportFeeId openapi_types.UUID `json:"transportFeeId"`
+}
+
+type GetTransportFeeResponseObject interface {
+	VisitGetTransportFeeResponse(w http.ResponseWriter) error
+}
+
+type GetTransportFee200JSONResponse TransportFee
+
+func (response GetTransportFee200JSONResponse) VisitGetTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportFee401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportFee401ApplicationProblemPlusJSONResponse) VisitGetTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportFee403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportFee403ApplicationProblemPlusJSONResponse) VisitGetTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportFee404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportFee404ApplicationProblemPlusJSONResponse) VisitGetTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportFeeRequestObject struct {
+	TransportFeeId openapi_types.UUID `json:"transportFeeId"`
+	Body           *UpdateTransportFeeJSONRequestBody
+}
+
+type UpdateTransportFeeResponseObject interface {
+	VisitUpdateTransportFeeResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportFee200JSONResponse TransportFee
+
+func (response UpdateTransportFee200JSONResponse) VisitUpdateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportFee400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportFee400ApplicationProblemPlusJSONResponse) VisitUpdateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportFee401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportFee401ApplicationProblemPlusJSONResponse) VisitUpdateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportFee403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportFee403ApplicationProblemPlusJSONResponse) VisitUpdateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportFee404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportFee404ApplicationProblemPlusJSONResponse) VisitUpdateTransportFeeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListUsersRequestObject struct {
 	Params ListUsersParams
 }
@@ -35273,6 +37737,21 @@ type StrictServerInterface interface {
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx context.Context, request ListMyChildrenRequestObject) (ListMyChildrenResponseObject, error)
+	// Declarations for the signed-in parent's children
+	// (GET /me/fee-declarations)
+	ListMyFeeDeclarations(ctx context.Context, request ListMyFeeDeclarationsRequestObject) (ListMyFeeDeclarationsResponseObject, error)
+	// Tell the school a fee was paid outside the counter
+	// (POST /me/fee-declarations)
+	DeclareFeePayment(ctx context.Context, request DeclareFeePaymentRequestObject) (DeclareFeePaymentResponseObject, error)
+	// What one of the signed-in parent's children owes, per fee schedule
+	// (GET /me/fee-dues)
+	ListMyFeeDues(ctx context.Context, request ListMyFeeDuesRequestObject) (ListMyFeeDuesResponseObject, error)
+	// Online payments for the signed-in parent's children
+	// (GET /me/fee-payments)
+	ListMyFeePayments(ctx context.Context, request ListMyFeePaymentsRequestObject) (ListMyFeePaymentsResponseObject, error)
+	// Start an online fee payment
+	// (POST /me/fee-payments)
+	StartFeePayment(ctx context.Context, request StartFeePaymentRequestObject) (StartFeePaymentResponseObject, error)
 	// The signed-in user's two-step sign-in
 	// (GET /me/mfa)
 	GetMyMfa(ctx context.Context, request GetMyMfaRequestObject) (GetMyMfaResponseObject, error)
@@ -35372,6 +37851,30 @@ type StrictServerInterface interface {
 	// Remove an account's guardian link
 	// (DELETE /parent-links/{userId})
 	UnlinkParentAccount(ctx context.Context, request UnlinkParentAccountRequestObject) (UnlinkParentAccountResponseObject, error)
+	// List payment declarations
+	// (GET /payment-declarations)
+	ListPaymentDeclarations(ctx context.Context, request ListPaymentDeclarationsRequestObject) (ListPaymentDeclarationsResponseObject, error)
+	// A payment declaration
+	// (GET /payment-declarations/{declarationId})
+	GetPaymentDeclaration(ctx context.Context, request GetPaymentDeclarationRequestObject) (GetPaymentDeclarationResponseObject, error)
+	// Accept a declaration and post its receipt
+	// (POST /payment-declarations/{declarationId}/accept)
+	AcceptPaymentDeclaration(ctx context.Context, request AcceptPaymentDeclarationRequestObject) (AcceptPaymentDeclarationResponseObject, error)
+	// Reject a declaration with a reason
+	// (POST /payment-declarations/{declarationId}/reject)
+	RejectPaymentDeclaration(ctx context.Context, request RejectPaymentDeclarationRequestObject) (RejectPaymentDeclarationResponseObject, error)
+	// List online payments and their gateway status
+	// (GET /payment-gateway-status)
+	ListGatewayPayments(ctx context.Context, request ListGatewayPaymentsRequestObject) (ListGatewayPaymentsResponseObject, error)
+	// An online payment, by id or GW- reference
+	// (GET /payment-gateway-status/{paymentRef})
+	GetGatewayPayment(ctx context.Context, request GetGatewayPaymentRequestObject) (GetGatewayPaymentResponseObject, error)
+	// Ask the gateway again
+	// (POST /payment-gateway-status/{paymentRef}/check)
+	CheckGatewayPayment(ctx context.Context, request CheckGatewayPaymentRequestObject) (CheckGatewayPaymentResponseObject, error)
+	// End a sandbox payment as paid or failed (sandbox only)
+	// (POST /payment-gateway-status/{paymentRef}/sandbox-settle)
+	SettleSandboxPayment(ctx context.Context, request SettleSandboxPaymentRequestObject) (SettleSandboxPaymentResponseObject, error)
 	// List refunds and cancellations
 	// (GET /payment-refunds)
 	ListPaymentRefunds(ctx context.Context, request ListPaymentRefundsRequestObject) (ListPaymentRefundsResponseObject, error)
@@ -35477,6 +37980,18 @@ type StrictServerInterface interface {
 	// Take back a committed batch inside the undo window
 	// (POST /promotions/{batchId}/undo)
 	UndoPromotion(ctx context.Context, request UndoPromotionRequestObject) (UndoPromotionResponseObject, error)
+	// List registration payments
+	// (GET /registration-payments)
+	ListRegistrationPayments(ctx context.Context, request ListRegistrationPaymentsRequestObject) (ListRegistrationPaymentsResponseObject, error)
+	// Take a registration fee
+	// (POST /registration-payments)
+	PostRegistrationPayment(ctx context.Context, request PostRegistrationPaymentRequestObject) (PostRegistrationPaymentResponseObject, error)
+	// A registration payment
+	// (GET /registration-payments/{paymentId})
+	GetRegistrationPayment(ctx context.Context, request GetRegistrationPaymentRequestObject) (GetRegistrationPaymentResponseObject, error)
+	// Cancel a registration payment
+	// (POST /registration-payments/{paymentId}/cancel)
+	CancelRegistrationPayment(ctx context.Context, request CancelRegistrationPaymentRequestObject) (CancelRegistrationPaymentResponseObject, error)
 	// List roles
 	// (GET /roles)
 	ListRoles(ctx context.Context, request ListRolesRequestObject) (ListRolesResponseObject, error)
@@ -35834,6 +38349,21 @@ type StrictServerInterface interface {
 	// Replace a textbook's fields
 	// (PUT /textbooks/{textbookId})
 	UpdateTextbook(ctx context.Context, request UpdateTextbookRequestObject) (UpdateTextbookResponseObject, error)
+	// List transport fees
+	// (GET /transport-fees)
+	ListTransportFees(ctx context.Context, request ListTransportFeesRequestObject) (ListTransportFeesResponseObject, error)
+	// Add a transport fee
+	// (POST /transport-fees)
+	CreateTransportFee(ctx context.Context, request CreateTransportFeeRequestObject) (CreateTransportFeeResponseObject, error)
+	// Delete a transport fee (soft delete; its code can be reused)
+	// (DELETE /transport-fees/{transportFeeId})
+	DeleteTransportFee(ctx context.Context, request DeleteTransportFeeRequestObject) (DeleteTransportFeeResponseObject, error)
+	// Get a transport fee
+	// (GET /transport-fees/{transportFeeId})
+	GetTransportFee(ctx context.Context, request GetTransportFeeRequestObject) (GetTransportFeeResponseObject, error)
+	// Replace a transport fee's fields
+	// (PUT /transport-fees/{transportFeeId})
+	UpdateTransportFee(ctx context.Context, request UpdateTransportFeeRequestObject) (UpdateTransportFeeResponseObject, error)
 	// List users
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -39197,6 +41727,137 @@ func (sh *strictHandler) ListMyChildren(ctx echo.Context) error {
 	return nil
 }
 
+// ListMyFeeDeclarations operation middleware
+func (sh *strictHandler) ListMyFeeDeclarations(ctx echo.Context) error {
+	var request ListMyFeeDeclarationsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyFeeDeclarations(ctx.Request().Context(), request.(ListMyFeeDeclarationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyFeeDeclarations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyFeeDeclarationsResponseObject); ok {
+		return validResponse.VisitListMyFeeDeclarationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeclareFeePayment operation middleware
+func (sh *strictHandler) DeclareFeePayment(ctx echo.Context) error {
+	var request DeclareFeePaymentRequestObject
+
+	var body DeclareFeePaymentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeclareFeePayment(ctx.Request().Context(), request.(DeclareFeePaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeclareFeePayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeclareFeePaymentResponseObject); ok {
+		return validResponse.VisitDeclareFeePaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListMyFeeDues operation middleware
+func (sh *strictHandler) ListMyFeeDues(ctx echo.Context, params ListMyFeeDuesParams) error {
+	var request ListMyFeeDuesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyFeeDues(ctx.Request().Context(), request.(ListMyFeeDuesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyFeeDues")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyFeeDuesResponseObject); ok {
+		return validResponse.VisitListMyFeeDuesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListMyFeePayments operation middleware
+func (sh *strictHandler) ListMyFeePayments(ctx echo.Context) error {
+	var request ListMyFeePaymentsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyFeePayments(ctx.Request().Context(), request.(ListMyFeePaymentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyFeePayments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyFeePaymentsResponseObject); ok {
+		return validResponse.VisitListMyFeePaymentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// StartFeePayment operation middleware
+func (sh *strictHandler) StartFeePayment(ctx echo.Context, params StartFeePaymentParams) error {
+	var request StartFeePaymentRequestObject
+
+	request.Params = params
+
+	var body StartFeePaymentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.StartFeePayment(ctx.Request().Context(), request.(StartFeePaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartFeePayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(StartFeePaymentResponseObject); ok {
+		return validResponse.VisitStartFeePaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // GetMyMfa operation middleware
 func (sh *strictHandler) GetMyMfa(ctx echo.Context) error {
 	var request GetMyMfaRequestObject
@@ -40057,6 +42718,218 @@ func (sh *strictHandler) UnlinkParentAccount(ctx echo.Context, userId openapi_ty
 		return err
 	} else if validResponse, ok := response.(UnlinkParentAccountResponseObject); ok {
 		return validResponse.VisitUnlinkParentAccountResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListPaymentDeclarations operation middleware
+func (sh *strictHandler) ListPaymentDeclarations(ctx echo.Context, params ListPaymentDeclarationsParams) error {
+	var request ListPaymentDeclarationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListPaymentDeclarations(ctx.Request().Context(), request.(ListPaymentDeclarationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPaymentDeclarations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListPaymentDeclarationsResponseObject); ok {
+		return validResponse.VisitListPaymentDeclarationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetPaymentDeclaration operation middleware
+func (sh *strictHandler) GetPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error {
+	var request GetPaymentDeclarationRequestObject
+
+	request.DeclarationId = declarationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetPaymentDeclaration(ctx.Request().Context(), request.(GetPaymentDeclarationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPaymentDeclaration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetPaymentDeclarationResponseObject); ok {
+		return validResponse.VisitGetPaymentDeclarationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// AcceptPaymentDeclaration operation middleware
+func (sh *strictHandler) AcceptPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error {
+	var request AcceptPaymentDeclarationRequestObject
+
+	request.DeclarationId = declarationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.AcceptPaymentDeclaration(ctx.Request().Context(), request.(AcceptPaymentDeclarationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AcceptPaymentDeclaration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(AcceptPaymentDeclarationResponseObject); ok {
+		return validResponse.VisitAcceptPaymentDeclarationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// RejectPaymentDeclaration operation middleware
+func (sh *strictHandler) RejectPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error {
+	var request RejectPaymentDeclarationRequestObject
+
+	request.DeclarationId = declarationId
+
+	var body RejectPaymentDeclarationJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.RejectPaymentDeclaration(ctx.Request().Context(), request.(RejectPaymentDeclarationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RejectPaymentDeclaration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(RejectPaymentDeclarationResponseObject); ok {
+		return validResponse.VisitRejectPaymentDeclarationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGatewayPayments operation middleware
+func (sh *strictHandler) ListGatewayPayments(ctx echo.Context, params ListGatewayPaymentsParams) error {
+	var request ListGatewayPaymentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGatewayPayments(ctx.Request().Context(), request.(ListGatewayPaymentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGatewayPayments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGatewayPaymentsResponseObject); ok {
+		return validResponse.VisitListGatewayPaymentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGatewayPayment operation middleware
+func (sh *strictHandler) GetGatewayPayment(ctx echo.Context, paymentRef string) error {
+	var request GetGatewayPaymentRequestObject
+
+	request.PaymentRef = paymentRef
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGatewayPayment(ctx.Request().Context(), request.(GetGatewayPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGatewayPayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGatewayPaymentResponseObject); ok {
+		return validResponse.VisitGetGatewayPaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CheckGatewayPayment operation middleware
+func (sh *strictHandler) CheckGatewayPayment(ctx echo.Context, paymentRef string) error {
+	var request CheckGatewayPaymentRequestObject
+
+	request.PaymentRef = paymentRef
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CheckGatewayPayment(ctx.Request().Context(), request.(CheckGatewayPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CheckGatewayPayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CheckGatewayPaymentResponseObject); ok {
+		return validResponse.VisitCheckGatewayPaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SettleSandboxPayment operation middleware
+func (sh *strictHandler) SettleSandboxPayment(ctx echo.Context, paymentRef string) error {
+	var request SettleSandboxPaymentRequestObject
+
+	request.PaymentRef = paymentRef
+
+	var body SettleSandboxPaymentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SettleSandboxPayment(ctx.Request().Context(), request.(SettleSandboxPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SettleSandboxPayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SettleSandboxPaymentResponseObject); ok {
+		return validResponse.VisitSettleSandboxPaymentResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -40997,6 +43870,118 @@ func (sh *strictHandler) UndoPromotion(ctx echo.Context, batchId openapi_types.U
 		return err
 	} else if validResponse, ok := response.(UndoPromotionResponseObject); ok {
 		return validResponse.VisitUndoPromotionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListRegistrationPayments operation middleware
+func (sh *strictHandler) ListRegistrationPayments(ctx echo.Context, params ListRegistrationPaymentsParams) error {
+	var request ListRegistrationPaymentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRegistrationPayments(ctx.Request().Context(), request.(ListRegistrationPaymentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRegistrationPayments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListRegistrationPaymentsResponseObject); ok {
+		return validResponse.VisitListRegistrationPaymentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// PostRegistrationPayment operation middleware
+func (sh *strictHandler) PostRegistrationPayment(ctx echo.Context, params PostRegistrationPaymentParams) error {
+	var request PostRegistrationPaymentRequestObject
+
+	request.Params = params
+
+	var body PostRegistrationPaymentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.PostRegistrationPayment(ctx.Request().Context(), request.(PostRegistrationPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PostRegistrationPayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(PostRegistrationPaymentResponseObject); ok {
+		return validResponse.VisitPostRegistrationPaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetRegistrationPayment operation middleware
+func (sh *strictHandler) GetRegistrationPayment(ctx echo.Context, paymentId openapi_types.UUID) error {
+	var request GetRegistrationPaymentRequestObject
+
+	request.PaymentId = paymentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRegistrationPayment(ctx.Request().Context(), request.(GetRegistrationPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRegistrationPayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetRegistrationPaymentResponseObject); ok {
+		return validResponse.VisitGetRegistrationPaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CancelRegistrationPayment operation middleware
+func (sh *strictHandler) CancelRegistrationPayment(ctx echo.Context, paymentId openapi_types.UUID) error {
+	var request CancelRegistrationPaymentRequestObject
+
+	request.PaymentId = paymentId
+
+	var body CancelRegistrationPaymentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CancelRegistrationPayment(ctx.Request().Context(), request.(CancelRegistrationPaymentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CancelRegistrationPayment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CancelRegistrationPaymentResponseObject); ok {
+		return validResponse.VisitCancelRegistrationPaymentResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -44223,6 +47208,141 @@ func (sh *strictHandler) UpdateTextbook(ctx echo.Context, textbookId openapi_typ
 		return err
 	} else if validResponse, ok := response.(UpdateTextbookResponseObject); ok {
 		return validResponse.VisitUpdateTextbookResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportFees operation middleware
+func (sh *strictHandler) ListTransportFees(ctx echo.Context, params ListTransportFeesParams) error {
+	var request ListTransportFeesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportFees(ctx.Request().Context(), request.(ListTransportFeesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportFees")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportFeesResponseObject); ok {
+		return validResponse.VisitListTransportFeesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportFee operation middleware
+func (sh *strictHandler) CreateTransportFee(ctx echo.Context) error {
+	var request CreateTransportFeeRequestObject
+
+	var body CreateTransportFeeJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportFee(ctx.Request().Context(), request.(CreateTransportFeeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportFee")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportFeeResponseObject); ok {
+		return validResponse.VisitCreateTransportFeeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportFee operation middleware
+func (sh *strictHandler) DeleteTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error {
+	var request DeleteTransportFeeRequestObject
+
+	request.TransportFeeId = transportFeeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportFee(ctx.Request().Context(), request.(DeleteTransportFeeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportFee")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportFeeResponseObject); ok {
+		return validResponse.VisitDeleteTransportFeeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportFee operation middleware
+func (sh *strictHandler) GetTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error {
+	var request GetTransportFeeRequestObject
+
+	request.TransportFeeId = transportFeeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportFee(ctx.Request().Context(), request.(GetTransportFeeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportFee")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportFeeResponseObject); ok {
+		return validResponse.VisitGetTransportFeeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportFee operation middleware
+func (sh *strictHandler) UpdateTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error {
+	var request UpdateTransportFeeRequestObject
+
+	request.TransportFeeId = transportFeeId
+
+	var body UpdateTransportFeeJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportFee(ctx.Request().Context(), request.(UpdateTransportFeeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportFee")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportFeeResponseObject); ok {
+		return validResponse.VisitUpdateTransportFeeResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

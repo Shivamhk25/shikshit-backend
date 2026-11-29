@@ -627,6 +627,29 @@ RESOURCES += [
 ]
 
 
+RESOURCES += [
+    dict(
+        stem="transportfees", nouns="transport fees", module="fee", name="TransportFee", plural="TransportFees", path="/transport-fees", idParam="transportFeeId",
+        perm="fee.transport_fees", pkg="transportfees", domain="Rate", field="transportFees", noun="transport fee", in_use=False,
+        sort="code, amount, effectiveFrom, createdAt",
+        filters=[dict(n="chargeType", k="enum", enum=["fixed", "per_km"]), dict(n="transportType", k="enum", enum=["bus", "van", "auto", "other"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="chargeType", k="enum", enum=["fixed", "per_km"], req=True, desc="A fixed amount, or an amount per kilometre."),
+            dict(n="transportType", k="enum", enum=["bus", "van", "auto", "other"], req=True),
+            dict(n="amount", k="int", req=True, lo=1, hi=1000000000, desc="Paise (₹1 = 100); per kilometre when the charge type is per_km."),
+            dict(n="currency", k="string", ro=True, desc="Always INR."),
+            dict(n="billingFrequency", k="enum", enum=FREQUENCIES, req=True),
+            dict(n="appliesTo", k="enum", enum=["all", "new_students", "existing_students"], req=True),
+            dict(n="effectiveFrom", k="date", req=True),
+            dict(n="effectiveUntil", k="date?", desc="Not before the start; null = open-ended."),
+            dict(n="remarks", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 

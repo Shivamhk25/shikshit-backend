@@ -185,6 +185,38 @@ paths:
     $ref: './modules/fee-refunds.yaml#/paths/~1payment-refunds'
   /payment-refunds/{refundId}:
     $ref: './modules/fee-refunds.yaml#/paths/~1payment-refunds~1{refundId}'
+  /transport-fees:
+    $ref: './modules/fee-transportfees.yaml#/paths/~1transport-fees'
+  /transport-fees/{transportFeeId}:
+    $ref: './modules/fee-transportfees.yaml#/paths/~1transport-fees~1{transportFeeId}'
+  /registration-payments:
+    $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments'
+  /registration-payments/{paymentId}:
+    $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments~1{paymentId}'
+  /registration-payments/{paymentId}/cancel:
+    $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments~1{paymentId}~1cancel'
+  /me/fee-dues:
+    $ref: './modules/fee-declarations.yaml#/paths/~1me~1fee-dues'
+  /me/fee-declarations:
+    $ref: './modules/fee-declarations.yaml#/paths/~1me~1fee-declarations'
+  /payment-declarations:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations'
+  /payment-declarations/{declarationId}:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}'
+  /payment-declarations/{declarationId}/accept:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}~1accept'
+  /payment-declarations/{declarationId}/reject:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}~1reject'
+  /me/fee-payments:
+    $ref: './modules/fee-gateway.yaml#/paths/~1me~1fee-payments'
+  /payment-gateway-status:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status'
+  /payment-gateway-status/{paymentRef}:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status~1{paymentRef}'
+  /payment-gateway-status/{paymentRef}/check:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status~1{paymentRef}~1check'
+  /payment-gateway-status/{paymentRef}/sandbox-settle:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status~1{paymentRef}~1sandbox-settle'
   /fee-collection-register:
     $ref: './modules/fee-reports.yaml#/paths/~1fee-collection-register'
   /fee-insights/dashboard:

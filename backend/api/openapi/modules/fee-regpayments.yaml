@@ -1,0 +1,186 @@
+# Registration payments (FEE-02). Written by hand: the fee taken for an admission registration (the application
+# fee). One paid payment per registration, numbered REG-<year>-NNNNNN, idempotent; only cancelled, never edited.
+# Tenant-wide grants only.
+paths:
+  /registration-payments:
+    get:
+      operationId: listRegistrationPayments
+      summary: List registration payments
+      tags: [fee]
+      x-permission: fee.registration_payments.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - { name: sort, in: query, description: "Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, applicantName, createdAt`.", schema: { type: string } }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - { name: registrationId, in: query, schema: { type: string, format: uuid } }
+        - { name: yearId, in: query, schema: { type: string, format: uuid } }
+        - { name: method, in: query, schema: { type: string, enum: [cash, card, upi, cheque, bank_transfer] } }
+        - { name: status, in: query, schema: { type: string, enum: [paid, cancelled] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: One page; totalAmount sums the paid ones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPaymentPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    post:
+      operationId: postRegistrationPayment
+      summary: Take a registration fee
+      description: |
+        Needs an `Idempotency-Key`: the same key and payment again returns the first (200); a different payment, 409.
+        A registration that was rejected or withdrawn takes no fee (`closed`); one already paid is refused (`already_paid`)
+        until that payment is cancelled. Cheque and bank transfer need a reference.
+      tags: [fee]
+      x-permission: fee.registration_payments.create
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationPaymentInput'
+      responses:
+        '200':
+          description: Replayed; the first payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '201':
+          description: Taken.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /registration-payments/{paymentId}:
+    parameters:
+      - { name: paymentId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getRegistrationPayment
+      summary: A registration payment
+      tags: [fee]
+      x-permission: fee.registration_payments.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /registration-payments/{paymentId}/cancel:
+    parameters:
+      - { name: paymentId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: cancelRegistrationPayment
+      summary: Cancel a registration payment
+      description: |
+        Only a paid payment; the reason is kept. A new payment may then be taken.
+      tags: [fee]
+      x-permission: fee.registration_payments.edit
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonInput'
+      responses:
+        '200':
+          description: Cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationPayment'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    ReasonInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    RegistrationPaymentInput:
+      type: object
+      required: [registrationId, method, amount]
+      properties:
+        registrationId: { type: string, format: uuid }
+        method: { type: string, enum: [cash, card, upi, cheque, bank_transfer] }
+        amount: { type: integer, minimum: 1, maximum: 1000000000, description: "Paise." }
+        paidOn: { type: string, format: date, description: "Defaults to today (India); not in the future." }
+        reference: { type: string, nullable: true, maxLength: 100 }
+        note: { type: string, nullable: true, maxLength: 500 }
+    RegistrationPayment:
+      type: object
+      required: [id, number, registrationId, applicationNumber, applicantName, className, yearName, amount, currency, method, paidOn, reference, note, collectedBy, status, cancelledAt, cancelReason, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: "REG-<year>-NNNNNN" }
+        registrationId: { type: string, format: uuid }
+        applicationNumber: { type: string }
+        applicantName: { type: string }
+        className: { type: string }
+        yearName: { type: string }
+        amount: { type: integer }
+        currency: { type: string }
+        method: { type: string, enum: [cash, card, upi, cheque, bank_transfer] }
+        paidOn: { type: string, format: date }
+        reference: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        collectedBy: { type: string, nullable: true }
+        status: { type: string, enum: [paid, cancelled] }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+        cancelReason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    RegistrationPaymentPage:
+      type: object
+      required: [items, page, totalAmount, currency]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/RegistrationPayment' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+        totalAmount: { type: integer }
+        currency: { type: string }

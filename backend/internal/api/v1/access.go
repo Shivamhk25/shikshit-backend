@@ -215,6 +215,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateStudentFeeElection":  {"fee.student_fee_elections.create", "fee"},
 	"UpdateStudentFeeElection":  {"fee.student_fee_elections.edit", "fee"},
 	"DeleteStudentFeeElection":  {"fee.student_fee_elections.delete", "fee"},
+	"ListTransportFees":         {"fee.transport_fees.view", "fee"},
+	"GetTransportFee":           {"fee.transport_fees.view", "fee"},
+	"CreateTransportFee":        {"fee.transport_fees.create", "fee"},
+	"UpdateTransportFee":        {"fee.transport_fees.edit", "fee"},
+	"DeleteTransportFee":        {"fee.transport_fees.delete", "fee"},
 	"ListPayments":              {"fee.payments.view", "fee"},
 	"GetPayment":                {"fee.payments.view", "fee"},
 	"ListStudentEnrollments":    {"stu.students.view", "stu"},
@@ -340,6 +345,9 @@ var scopedResources = map[string]*scopePolicy{
 	"fee.payment_refunds":                 {},
 	"fee.student_fee_collection_register": {},
 	"fee.fee_insights":                    {},
+	"fee.registration_payments":           {},
+	"fee.payment_declarations":            {},
+	"fee.payment_gateway_status":          {},
 	"adm.admissions":                      {},
 }
 

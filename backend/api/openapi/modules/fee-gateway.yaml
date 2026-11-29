@@ -1,0 +1,231 @@
+# Online fee payments and gateway status (FEE-04). Written by hand. A parent starts an online payment (/me/...); the
+# gateway (decision D8: sandbox until a real one is chosen) says pending, paid or failed. Staff look a payment up and
+# "check again"; once paid a normal receipt is posted (method online). Staff operations are tenant-wide grants only.
+paths:
+  /me/fee-payments:
+    get:
+      operationId: listMyFeePayments
+      summary: Online payments for the signed-in parent's children
+      tags: [fee]
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: Newest first, at most 200.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+    post:
+      operationId: startFeePayment
+      summary: Start an online fee payment
+      description: |
+        For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
+        request again returns the first payment (200); a different request, 409.
+      tags: [fee]
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayPaymentInput'
+      responses:
+        '200':
+          description: Replayed; the first payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '201':
+          description: Started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /payment-gateway-status:
+    get:
+      operationId: listGatewayPayments
+      summary: List online payments and their gateway status
+      description: |
+        Search by GW- reference or student. `needsReview` keeps paid payments that have no receipt.
+      tags: [fee]
+      x-permission: fee.payment_gateway_status.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - { name: sort, in: query, description: "Comma-separated keys, `-` prefix for descending. Allowed `createdAt, amount, studentName`.", schema: { type: string } }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - { name: status, in: query, schema: { type: string, enum: [pending, paid, failed] } }
+        - { name: needsReview, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payment-gateway-status/{paymentRef}:
+    parameters:
+      - { name: paymentRef, in: path, required: true, description: "The payment id or its GW- reference.", schema: { type: string, maxLength: 64 } }
+    get:
+      operationId: getGatewayPayment
+      summary: An online payment, by id or GW- reference
+      tags: [fee]
+      x-permission: fee.payment_gateway_status.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payment-gateway-status/{paymentRef}/check:
+    parameters:
+      - { name: paymentRef, in: path, required: true, schema: { type: string, maxLength: 64 } }
+    post:
+      operationId: checkGatewayPayment
+      summary: Ask the gateway again
+      description: |
+        Records what the gateway says. Once paid, posts the receipt (checking twice posts one). A paid payment that can no
+        longer be posted (paid meanwhile at the counter) keeps a `reviewNote` for a refund. Paid never goes back.
+      tags: [fee]
+      x-permission: fee.payment_gateway_status.edit
+      x-module: fee
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The payment after the check.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payment-gateway-status/{paymentRef}/sandbox-settle:
+    parameters:
+      - { name: paymentRef, in: path, required: true, schema: { type: string, maxLength: 64 } }
+    post:
+      operationId: settleSandboxPayment
+      summary: End a sandbox payment as paid or failed (sandbox only)
+      description: |
+        For trying the flow without a real gateway; then checks it. 409 `not_sandbox` once a real gateway is wired in.
+      tags: [fee]
+      x-permission: fee.payment_gateway_status.edit
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SandboxSettleInput'
+      responses:
+        '200':
+          description: The payment after the check.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPayment'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  schemas:
+    GatewayPaymentInput:
+      type: object
+      required: [studentId, scheduleId, amount]
+      properties:
+        studentId: { type: string, format: uuid }
+        scheduleId: { type: string, format: uuid }
+        amount: { type: integer, minimum: 1, maximum: 1000000000, description: "Paise." }
+    SandboxSettleInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [paid, failed] }
+    GatewayPayment:
+      type: object
+      required: [id, ref, provider, studentId, studentName, registrationCode, scheduleId, scheduleName, amount, currency, status, checkoutUrl, failureReason, reviewNote, paidAt, checkedAt, receiptId, receiptNumber, initiatedBy, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        ref: { type: string, description: "GW- followed by 16 hex characters" }
+        provider: { type: string }
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        registrationCode: { type: string }
+        scheduleId: { type: string, format: uuid }
+        scheduleName: { type: string }
+        amount: { type: integer }
+        currency: { type: string }
+        status: { type: string, enum: [pending, paid, failed] }
+        checkoutUrl: { type: string, nullable: true }
+        failureReason: { type: string, nullable: true }
+        reviewNote: { type: string, nullable: true }
+        paidAt: { type: string, format: date-time, nullable: true }
+        checkedAt: { type: string, format: date-time, nullable: true }
+        receiptId: { type: string, format: uuid, nullable: true }
+        receiptNumber: { type: string, nullable: true }
+        initiatedBy: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    GatewayPaymentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GatewayPayment' }
+    GatewayPaymentPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GatewayPayment' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+
