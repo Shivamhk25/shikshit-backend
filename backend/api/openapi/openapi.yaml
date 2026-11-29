@@ -185,6 +185,12 @@ paths:
     $ref: './modules/fee-refunds.yaml#/paths/~1payment-refunds'
   /payment-refunds/{refundId}:
     $ref: './modules/fee-refunds.yaml#/paths/~1payment-refunds~1{refundId}'
+  /fee-collection-register:
+    $ref: './modules/fee-reports.yaml#/paths/~1fee-collection-register'
+  /fee-insights/dashboard:
+    $ref: './modules/fee-reports.yaml#/paths/~1fee-insights~1dashboard'
+  /fee-insights/trend:
+    $ref: './modules/fee-reports.yaml#/paths/~1fee-insights~1trend'
   /fee-structures:
     $ref: './modules/fee-feestructures.yaml#/paths/~1fee-structures'
   /fee-schedules:

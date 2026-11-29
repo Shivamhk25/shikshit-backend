@@ -1636,6 +1636,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fee-collection-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every enrolled student's billed, concession, paid and due for one fee schedule
+         * @description `totals` sums every matching student, not only this page.
+         */
+        get: operations["getFeeCollectionRegister"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-insights/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A year's fee position, by class and by schedule
+         * @description For the year asked (the current one when left out), optionally one class. `collected` is what fee heads were
+         *     paid, leaving out cancelled payments; `outstanding` is what is still owed on them; `penalty` is late fees
+         *     paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
+         */
+        get: operations["getFeeInsightsDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-insights/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Money taken and given back, month by month
+         * @description Payments (fee heads and late fees, cancelled ones left out) by the month they were paid; refunds by the month they were given. Only months with money are listed.
+         */
+        get: operations["getFeeInsightsTrend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fee-structures": {
         parameters: {
             query?: never;
@@ -6295,6 +6357,85 @@ export interface components {
             reason: string;
             /** @description For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation. */
             lines?: components["schemas"]["FeeRefundLineInput"][];
+        };
+        FeeRegisterRow: {
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            className: string;
+            sectionName: string;
+            rollNumber: string | null;
+            billed: number;
+            concession: number;
+            net: number;
+            paid: number;
+            due: number;
+            /** @enum {string} */
+            status: "paid" | "partial" | "unpaid";
+        };
+        FeeRegisterTotals: {
+            students: number;
+            billed: number;
+            concession: number;
+            net: number;
+            paid: number;
+            due: number;
+        };
+        FeeRegisterPage: {
+            items: components["schemas"]["FeeRegisterRow"][];
+            page: components["schemas"]["PageInfo"];
+            totals: components["schemas"]["FeeRegisterTotals"];
+            scheduleName: string;
+            /** Format: date */
+            dueDate: string;
+            yearName: string;
+            currency: string;
+        };
+        FeeFigures: {
+            billed: number;
+            concession: number;
+            net: number;
+            collected: number;
+            outstanding: number;
+        };
+        FeeSlice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /**
+             * Format: date
+             * @description Schedules only.
+             */
+            dueDate: string | null;
+            figures: components["schemas"]["FeeFigures"];
+        };
+        FeeDashboard: {
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            figures: components["schemas"]["FeeFigures"];
+            /** @description Late fees paid. */
+            penalty: number;
+            refunded: number;
+            /** @description collected / net, basis points; 0 when nothing is billed. */
+            efficiencyBp: number;
+            currency: string;
+            byClass: components["schemas"]["FeeSlice"][];
+            bySchedule: components["schemas"]["FeeSlice"][];
+        };
+        FeeTrendMonth: {
+            /** @description YYYY-MM */
+            month: string;
+            collected: number;
+            refunded: number;
+        };
+        FeeTrend: {
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            currency: string;
+            months: components["schemas"]["FeeTrendMonth"][];
         };
         FeeStructureRow: {
             /** Format: uuid */
@@ -12761,6 +12902,95 @@ export interface operations {
                     "application/json": components["schemas"]["FeeRefund"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeCollectionRegister: {
+        parameters: {
+            query: {
+                scheduleId: string;
+                classId?: string;
+                sectionId?: string;
+                /** @description paid: nothing owed; partial; unpaid: nothing paid yet. */
+                status?: "paid" | "partial" | "unpaid";
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeRegisterPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeInsightsDashboard: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                classId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The figures. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDashboard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeInsightsTrend: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                classId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The months. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeTrend"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

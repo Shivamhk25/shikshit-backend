@@ -4738,6 +4738,140 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /fee-collection-register:
+    get:
+      operationId: getFeeCollectionRegister
+      summary: Every enrolled student's billed, concession, paid and due for one fee schedule
+      description: '`totals` sums every matching student, not only this page.'
+      tags:
+        - fee
+      x-permission: fee.student_fee_collection_register.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - name: scheduleId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          description: 'paid: nothing owed; partial; unpaid: nothing paid yet.'
+          schema:
+            type: string
+            enum:
+              - paid
+              - partial
+              - unpaid
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRegisterPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /fee-insights/dashboard:
+    get:
+      operationId: getFeeInsightsDashboard
+      summary: A year's fee position, by class and by schedule
+      description: |
+        For the year asked (the current one when left out), optionally one class. `collected` is what fee heads were
+        paid, leaving out cancelled payments; `outstanding` is what is still owed on them; `penalty` is late fees
+        paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
+      tags:
+        - fee
+      x-permission: fee.fee_insights.view
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDashboard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /fee-insights/trend:
+    get:
+      operationId: getFeeInsightsTrend
+      summary: Money taken and given back, month by month
+      description: Payments (fee heads and late fees, cancelled ones left out) by the month they were paid; refunds by the month they were given. Only months with money are listed.
+      tags:
+        - fee
+      x-permission: fee.fee_insights.view
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The months.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeTrend'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /fee-structures:
     get:
       operationId: getFeeStructure
@@ -15290,6 +15424,212 @@ components:
           description: For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation.
           items:
             $ref: '#/components/schemas/FeeRefundLineInput'
+    FeeRegisterRow:
+      type: object
+      required:
+        - studentId
+        - studentName
+        - registrationCode
+        - className
+        - sectionName
+        - rollNumber
+        - billed
+        - concession
+        - net
+        - paid
+        - due
+        - status
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+        registrationCode:
+          type: string
+        className:
+          type: string
+        sectionName:
+          type: string
+        rollNumber:
+          type: string
+          nullable: true
+        billed:
+          type: integer
+        concession:
+          type: integer
+        net:
+          type: integer
+        paid:
+          type: integer
+        due:
+          type: integer
+        status:
+          type: string
+          enum:
+            - paid
+            - partial
+            - unpaid
+    FeeRegisterTotals:
+      type: object
+      required:
+        - students
+        - billed
+        - concession
+        - net
+        - paid
+        - due
+      properties:
+        students:
+          type: integer
+        billed:
+          type: integer
+        concession:
+          type: integer
+        net:
+          type: integer
+        paid:
+          type: integer
+        due:
+          type: integer
+    FeeRegisterPage:
+      type: object
+      required:
+        - items
+        - page
+        - totals
+        - scheduleName
+        - dueDate
+        - yearName
+        - currency
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeRegisterRow'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+        totals:
+          $ref: '#/components/schemas/FeeRegisterTotals'
+        scheduleName:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        yearName:
+          type: string
+        currency:
+          type: string
+    FeeFigures:
+      type: object
+      required:
+        - billed
+        - concession
+        - net
+        - collected
+        - outstanding
+      properties:
+        billed:
+          type: integer
+        concession:
+          type: integer
+        net:
+          type: integer
+        collected:
+          type: integer
+        outstanding:
+          type: integer
+    FeeSlice:
+      type: object
+      required:
+        - id
+        - name
+        - dueDate
+        - figures
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          description: Schedules only.
+        figures:
+          $ref: '#/components/schemas/FeeFigures'
+    FeeDashboard:
+      type: object
+      required:
+        - yearId
+        - yearName
+        - figures
+        - penalty
+        - refunded
+        - efficiencyBp
+        - currency
+        - byClass
+        - bySchedule
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        figures:
+          $ref: '#/components/schemas/FeeFigures'
+        penalty:
+          type: integer
+          description: Late fees paid.
+        refunded:
+          type: integer
+        efficiencyBp:
+          type: integer
+          description: collected / net, basis points; 0 when nothing is billed.
+        currency:
+          type: string
+        byClass:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeSlice'
+        bySchedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeSlice'
+    FeeTrendMonth:
+      type: object
+      required:
+        - month
+        - collected
+        - refunded
+      properties:
+        month:
+          type: string
+          description: YYYY-MM
+        collected:
+          type: integer
+        refunded:
+          type: integer
+    FeeTrend:
+      type: object
+      required:
+        - yearId
+        - yearName
+        - currency
+        - months
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        currency:
+          type: string
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeeTrendMonth'
     FeeStructureRow:
       type: object
       required:

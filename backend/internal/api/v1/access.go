@@ -333,12 +333,14 @@ var scopedResources = map[string]*scopePolicy{
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
-	"fee.student_concessions":   {},
-	"fee.fee_collection":        {},
-	"fee.student_fee_elections": {},
-	"fee.payments":              {},
-	"fee.payment_refunds":       {},
-	"adm.admissions":            {},
+	"fee.student_concessions":             {},
+	"fee.fee_collection":                  {},
+	"fee.student_fee_elections":           {},
+	"fee.payments":                        {},
+	"fee.payment_refunds":                 {},
+	"fee.student_fee_collection_register": {},
+	"fee.fee_insights":                    {},
+	"adm.admissions":                      {},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those

@@ -408,6 +408,13 @@ const (
 	FeeRefundInputMethodUpi          FeeRefundInputMethod = "upi"
 )
 
+// Defines values for FeeRegisterRowStatus.
+const (
+	FeeRegisterRowStatusPaid    FeeRegisterRowStatus = "paid"
+	FeeRegisterRowStatusPartial FeeRegisterRowStatus = "partial"
+	FeeRegisterRowStatusUnpaid  FeeRegisterRowStatus = "unpaid"
+)
+
 // Defines values for FeeScheduleStatus.
 const (
 	FeeScheduleStatusActive   FeeScheduleStatus = "active"
@@ -1470,6 +1477,13 @@ const (
 	ListFeeCategoriesParamsStatusInactive ListFeeCategoriesParamsStatus = "inactive"
 )
 
+// Defines values for GetFeeCollectionRegisterParamsStatus.
+const (
+	Paid    GetFeeCollectionRegisterParamsStatus = "paid"
+	Partial GetFeeCollectionRegisterParamsStatus = "partial"
+	Unpaid  GetFeeCollectionRegisterParamsStatus = "unpaid"
+)
+
 // Defines values for ListFeeSchedulesParamsStatus.
 const (
 	ListFeeSchedulesParamsStatusActive   ListFeeSchedulesParamsStatus = "active"
@@ -1640,11 +1654,11 @@ const (
 
 // Defines values for ListStudentRegistrationsParamsStatus.
 const (
-	ListStudentRegistrationsParamsStatusAccepted    ListStudentRegistrationsParamsStatus = "accepted"
-	ListStudentRegistrationsParamsStatusRejected    ListStudentRegistrationsParamsStatus = "rejected"
-	ListStudentRegistrationsParamsStatusSubmitted   ListStudentRegistrationsParamsStatus = "submitted"
-	ListStudentRegistrationsParamsStatusUnderReview ListStudentRegistrationsParamsStatus = "under_review"
-	ListStudentRegistrationsParamsStatusWithdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
+	Accepted    ListStudentRegistrationsParamsStatus = "accepted"
+	Rejected    ListStudentRegistrationsParamsStatus = "rejected"
+	Submitted   ListStudentRegistrationsParamsStatus = "submitted"
+	UnderReview ListStudentRegistrationsParamsStatus = "under_review"
+	Withdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
 )
 
 // Defines values for ListStudentsParamsStatus.
@@ -2871,6 +2885,23 @@ type FeeCategoryPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// FeeDashboard defines model for FeeDashboard.
+type FeeDashboard struct {
+	ByClass    []FeeSlice `json:"byClass"`
+	BySchedule []FeeSlice `json:"bySchedule"`
+	Currency   string     `json:"currency"`
+
+	// EfficiencyBp collected / net, basis points; 0 when nothing is billed.
+	EfficiencyBp int        `json:"efficiencyBp"`
+	Figures      FeeFigures `json:"figures"`
+
+	// Penalty Late fees paid.
+	Penalty  int                `json:"penalty"`
+	Refunded int                `json:"refunded"`
+	YearId   openapi_types.UUID `json:"yearId"`
+	YearName string             `json:"yearName"`
+}
+
 // FeeDueLine defines model for FeeDueLine.
 type FeeDueLine struct {
 	CategoryName string             `json:"categoryName"`
@@ -2899,6 +2930,15 @@ type FeeDues struct {
 	StudentId        openapi_types.UUID `json:"studentId"`
 	StudentName      string             `json:"studentName"`
 	TotalDue         int                `json:"totalDue"`
+}
+
+// FeeFigures defines model for FeeFigures.
+type FeeFigures struct {
+	Billed      int `json:"billed"`
+	Collected   int `json:"collected"`
+	Concession  int `json:"concession"`
+	Net         int `json:"net"`
+	Outstanding int `json:"outstanding"`
 }
 
 // FeeLateFee defines model for FeeLateFee.
@@ -3125,6 +3165,48 @@ type FeeRefundPage struct {
 	TotalAmount int `json:"totalAmount"`
 }
 
+// FeeRegisterPage defines model for FeeRegisterPage.
+type FeeRegisterPage struct {
+	Currency string             `json:"currency"`
+	DueDate  openapi_types.Date `json:"dueDate"`
+	Items    []FeeRegisterRow   `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page         PageInfo          `json:"page"`
+	ScheduleName string            `json:"scheduleName"`
+	Totals       FeeRegisterTotals `json:"totals"`
+	YearName     string            `json:"yearName"`
+}
+
+// FeeRegisterRow defines model for FeeRegisterRow.
+type FeeRegisterRow struct {
+	Billed           int                  `json:"billed"`
+	ClassName        string               `json:"className"`
+	Concession       int                  `json:"concession"`
+	Due              int                  `json:"due"`
+	Net              int                  `json:"net"`
+	Paid             int                  `json:"paid"`
+	RegistrationCode string               `json:"registrationCode"`
+	RollNumber       *string              `json:"rollNumber"`
+	SectionName      string               `json:"sectionName"`
+	Status           FeeRegisterRowStatus `json:"status"`
+	StudentId        openapi_types.UUID   `json:"studentId"`
+	StudentName      string               `json:"studentName"`
+}
+
+// FeeRegisterRowStatus defines model for FeeRegisterRow.Status.
+type FeeRegisterRowStatus string
+
+// FeeRegisterTotals defines model for FeeRegisterTotals.
+type FeeRegisterTotals struct {
+	Billed     int `json:"billed"`
+	Concession int `json:"concession"`
+	Due        int `json:"due"`
+	Net        int `json:"net"`
+	Paid       int `json:"paid"`
+	Students   int `json:"students"`
+}
+
 // FeeRosterStudent defines model for FeeRosterStudent.
 type FeeRosterStudent struct {
 	Name string `json:"name"`
@@ -3186,6 +3268,15 @@ type FeeSchedulePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// FeeSlice defines model for FeeSlice.
+type FeeSlice struct {
+	// DueDate Schedules only.
+	DueDate *openapi_types.Date `json:"dueDate"`
+	Figures FeeFigures          `json:"figures"`
+	Id      openapi_types.UUID  `json:"id"`
+	Name    string              `json:"name"`
+}
+
 // FeeStructure defines model for FeeStructure.
 type FeeStructure struct {
 	ClassId   openapi_types.UUID `json:"classId"`
@@ -3236,6 +3327,23 @@ type FeeStructureSave struct {
 		FeeTypeId openapi_types.UUID `json:"feeTypeId"`
 	} `json:"items"`
 	YearId openapi_types.UUID `json:"yearId"`
+}
+
+// FeeTrend defines model for FeeTrend.
+type FeeTrend struct {
+	Currency string             `json:"currency"`
+	Months   []FeeTrendMonth    `json:"months"`
+	YearId   openapi_types.UUID `json:"yearId"`
+	YearName string             `json:"yearName"`
+}
+
+// FeeTrendMonth defines model for FeeTrendMonth.
+type FeeTrendMonth struct {
+	Collected int `json:"collected"`
+
+	// Month YYYY-MM
+	Month    string `json:"month"`
+	Refunded int    `json:"refunded"`
 }
 
 // FeeType defines model for FeeType.
@@ -6563,6 +6671,25 @@ type ListFeeCategoriesParams struct {
 // ListFeeCategoriesParamsStatus defines parameters for ListFeeCategories.
 type ListFeeCategoriesParamsStatus string
 
+// GetFeeCollectionRegisterParams defines parameters for GetFeeCollectionRegister.
+type GetFeeCollectionRegisterParams struct {
+	ScheduleId openapi_types.UUID  `form:"scheduleId" json:"scheduleId"`
+	ClassId    *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+	SectionId  *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
+
+	// Status paid: nothing owed; partial; unpaid: nothing paid yet.
+	Status   *GetFeeCollectionRegisterParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	Page     *Page                                 `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize                             `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`.
+	Sort *string `form:"sort,omitempty" json:"sort,omitempty"`
+	Q    *Search `form:"q,omitempty" json:"q,omitempty"`
+}
+
+// GetFeeCollectionRegisterParamsStatus defines parameters for GetFeeCollectionRegister.
+type GetFeeCollectionRegisterParamsStatus string
+
 // GetFeeDuesParams defines parameters for GetFeeDues.
 type GetFeeDuesParams struct {
 	ScheduleId openapi_types.UUID  `form:"scheduleId" json:"scheduleId"`
@@ -6584,6 +6711,18 @@ type GetFeeCollectionRosterParams struct {
 
 	// PaidOn Day the late fees are worked out for; today in India when absent.
 	PaidOn *openapi_types.Date `form:"paidOn,omitempty" json:"paidOn,omitempty"`
+}
+
+// GetFeeInsightsDashboardParams defines parameters for GetFeeInsightsDashboard.
+type GetFeeInsightsDashboardParams struct {
+	YearId  *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+	ClassId *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+}
+
+// GetFeeInsightsTrendParams defines parameters for GetFeeInsightsTrend.
+type GetFeeInsightsTrendParams struct {
+	YearId  *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+	ClassId *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
 }
 
 // ListFeeSchedulesParams defines parameters for ListFeeSchedules.
@@ -7926,6 +8065,9 @@ type ServerInterface interface {
 	// Replace a fee category's fields
 	// (PUT /fee-categories/{categoryId})
 	UpdateFeeCategory(ctx echo.Context, categoryId openapi_types.UUID) error
+	// Every enrolled student's billed, concession, paid and due for one fee schedule
+	// (GET /fee-collection-register)
+	GetFeeCollectionRegister(ctx echo.Context, params GetFeeCollectionRegisterParams) error
 	// What one student owes for a schedule, head by head
 	// (GET /fee-collection/dues)
 	GetFeeDues(ctx echo.Context, params GetFeeDuesParams) error
@@ -7941,6 +8083,12 @@ type ServerInterface interface {
 	// The students of a class section with what each owes for a schedule
 	// (GET /fee-collection/roster)
 	GetFeeCollectionRoster(ctx echo.Context, params GetFeeCollectionRosterParams) error
+	// A year's fee position, by class and by schedule
+	// (GET /fee-insights/dashboard)
+	GetFeeInsightsDashboard(ctx echo.Context, params GetFeeInsightsDashboardParams) error
+	// Money taken and given back, month by month
+	// (GET /fee-insights/trend)
+	GetFeeInsightsTrend(ctx echo.Context, params GetFeeInsightsTrendParams) error
 	// List fee schedules
 	// (GET /fee-schedules)
 	ListFeeSchedules(ctx echo.Context, params ListFeeSchedulesParams) error
@@ -10631,6 +10779,75 @@ func (w *ServerInterfaceWrapper) UpdateFeeCategory(ctx echo.Context) error {
 	return err
 }
 
+// GetFeeCollectionRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) GetFeeCollectionRegister(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetFeeCollectionRegisterParams
+	// ------------- Required query parameter "scheduleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "scheduleId", ctx.QueryParams(), &params.ScheduleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetFeeCollectionRegister(ctx, params)
+	return err
+}
+
 // GetFeeDues converts echo context to params.
 func (w *ServerInterfaceWrapper) GetFeeDues(ctx echo.Context) error {
 	var err error
@@ -10772,6 +10989,60 @@ func (w *ServerInterfaceWrapper) GetFeeCollectionRoster(ctx echo.Context) error 
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetFeeCollectionRoster(ctx, params)
+	return err
+}
+
+// GetFeeInsightsDashboard converts echo context to params.
+func (w *ServerInterfaceWrapper) GetFeeInsightsDashboard(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetFeeInsightsDashboardParams
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetFeeInsightsDashboard(ctx, params)
+	return err
+}
+
+// GetFeeInsightsTrend converts echo context to params.
+func (w *ServerInterfaceWrapper) GetFeeInsightsTrend(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetFeeInsightsTrendParams
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetFeeInsightsTrend(ctx, params)
 	return err
 }
 
@@ -16200,11 +16471,14 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-categories/:categoryId", wrapper.DeleteFeeCategory)
 	router.GET(baseURL+"/fee-categories/:categoryId", wrapper.GetFeeCategory)
 	router.PUT(baseURL+"/fee-categories/:categoryId", wrapper.UpdateFeeCategory)
+	router.GET(baseURL+"/fee-collection-register", wrapper.GetFeeCollectionRegister)
 	router.GET(baseURL+"/fee-collection/dues", wrapper.GetFeeDues)
 	router.POST(baseURL+"/fee-collection/payments", wrapper.PostFeePayment)
 	router.GET(baseURL+"/fee-collection/receipts/:receiptId", wrapper.GetFeeReceipt)
 	router.GET(baseURL+"/fee-collection/receipts/:receiptId/receipt.pdf", wrapper.GetFeeReceiptPdf)
 	router.GET(baseURL+"/fee-collection/roster", wrapper.GetFeeCollectionRoster)
+	router.GET(baseURL+"/fee-insights/dashboard", wrapper.GetFeeInsightsDashboard)
+	router.GET(baseURL+"/fee-insights/trend", wrapper.GetFeeInsightsTrend)
 	router.GET(baseURL+"/fee-schedules", wrapper.ListFeeSchedules)
 	router.POST(baseURL+"/fee-schedules", wrapper.CreateFeeSchedule)
 	router.DELETE(baseURL+"/fee-schedules/:scheduleId", wrapper.DeleteFeeSchedule)
@@ -20995,6 +21269,67 @@ func (response UpdateFeeCategory404ApplicationProblemPlusJSONResponse) VisitUpda
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetFeeCollectionRegisterRequestObject struct {
+	Params GetFeeCollectionRegisterParams
+}
+
+type GetFeeCollectionRegisterResponseObject interface {
+	VisitGetFeeCollectionRegisterResponse(w http.ResponseWriter) error
+}
+
+type GetFeeCollectionRegister200JSONResponse FeeRegisterPage
+
+func (response GetFeeCollectionRegister200JSONResponse) VisitGetFeeCollectionRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeCollectionRegister400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeCollectionRegister400ApplicationProblemPlusJSONResponse) VisitGetFeeCollectionRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeCollectionRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeCollectionRegister401ApplicationProblemPlusJSONResponse) VisitGetFeeCollectionRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeCollectionRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeCollectionRegister403ApplicationProblemPlusJSONResponse) VisitGetFeeCollectionRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeCollectionRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeCollectionRegister404ApplicationProblemPlusJSONResponse) VisitGetFeeCollectionRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetFeeDuesRequestObject struct {
 	Params GetFeeDuesParams
 }
@@ -21320,6 +21655,128 @@ type GetFeeCollectionRoster404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetFeeCollectionRoster404ApplicationProblemPlusJSONResponse) VisitGetFeeCollectionRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsDashboardRequestObject struct {
+	Params GetFeeInsightsDashboardParams
+}
+
+type GetFeeInsightsDashboardResponseObject interface {
+	VisitGetFeeInsightsDashboardResponse(w http.ResponseWriter) error
+}
+
+type GetFeeInsightsDashboard200JSONResponse FeeDashboard
+
+func (response GetFeeInsightsDashboard200JSONResponse) VisitGetFeeInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsDashboard400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsDashboard400ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsDashboard401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsDashboard401ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsDashboard403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsDashboard403ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsDashboard404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsDashboard404ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsTrendRequestObject struct {
+	Params GetFeeInsightsTrendParams
+}
+
+type GetFeeInsightsTrendResponseObject interface {
+	VisitGetFeeInsightsTrendResponse(w http.ResponseWriter) error
+}
+
+type GetFeeInsightsTrend200JSONResponse FeeTrend
+
+func (response GetFeeInsightsTrend200JSONResponse) VisitGetFeeInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsTrend400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsTrend400ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsTrend401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsTrend401ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsTrend403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsTrend403ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeInsightsTrend404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeInsightsTrend404ApplicationProblemPlusJSONResponse) VisitGetFeeInsightsTrendResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -34696,6 +35153,9 @@ type StrictServerInterface interface {
 	// Replace a fee category's fields
 	// (PUT /fee-categories/{categoryId})
 	UpdateFeeCategory(ctx context.Context, request UpdateFeeCategoryRequestObject) (UpdateFeeCategoryResponseObject, error)
+	// Every enrolled student's billed, concession, paid and due for one fee schedule
+	// (GET /fee-collection-register)
+	GetFeeCollectionRegister(ctx context.Context, request GetFeeCollectionRegisterRequestObject) (GetFeeCollectionRegisterResponseObject, error)
 	// What one student owes for a schedule, head by head
 	// (GET /fee-collection/dues)
 	GetFeeDues(ctx context.Context, request GetFeeDuesRequestObject) (GetFeeDuesResponseObject, error)
@@ -34711,6 +35171,12 @@ type StrictServerInterface interface {
 	// The students of a class section with what each owes for a schedule
 	// (GET /fee-collection/roster)
 	GetFeeCollectionRoster(ctx context.Context, request GetFeeCollectionRosterRequestObject) (GetFeeCollectionRosterResponseObject, error)
+	// A year's fee position, by class and by schedule
+	// (GET /fee-insights/dashboard)
+	GetFeeInsightsDashboard(ctx context.Context, request GetFeeInsightsDashboardRequestObject) (GetFeeInsightsDashboardResponseObject, error)
+	// Money taken and given back, month by month
+	// (GET /fee-insights/trend)
+	GetFeeInsightsTrend(ctx context.Context, request GetFeeInsightsTrendRequestObject) (GetFeeInsightsTrendResponseObject, error)
 	// List fee schedules
 	// (GET /fee-schedules)
 	ListFeeSchedules(ctx context.Context, request ListFeeSchedulesRequestObject) (ListFeeSchedulesResponseObject, error)
@@ -37673,6 +38139,31 @@ func (sh *strictHandler) UpdateFeeCategory(ctx echo.Context, categoryId openapi_
 	return nil
 }
 
+// GetFeeCollectionRegister operation middleware
+func (sh *strictHandler) GetFeeCollectionRegister(ctx echo.Context, params GetFeeCollectionRegisterParams) error {
+	var request GetFeeCollectionRegisterRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetFeeCollectionRegister(ctx.Request().Context(), request.(GetFeeCollectionRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFeeCollectionRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetFeeCollectionRegisterResponseObject); ok {
+		return validResponse.VisitGetFeeCollectionRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // GetFeeDues operation middleware
 func (sh *strictHandler) GetFeeDues(ctx echo.Context, params GetFeeDuesParams) error {
 	var request GetFeeDuesRequestObject
@@ -37798,6 +38289,56 @@ func (sh *strictHandler) GetFeeCollectionRoster(ctx echo.Context, params GetFeeC
 		return err
 	} else if validResponse, ok := response.(GetFeeCollectionRosterResponseObject); ok {
 		return validResponse.VisitGetFeeCollectionRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetFeeInsightsDashboard operation middleware
+func (sh *strictHandler) GetFeeInsightsDashboard(ctx echo.Context, params GetFeeInsightsDashboardParams) error {
+	var request GetFeeInsightsDashboardRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetFeeInsightsDashboard(ctx.Request().Context(), request.(GetFeeInsightsDashboardRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFeeInsightsDashboard")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetFeeInsightsDashboardResponseObject); ok {
+		return validResponse.VisitGetFeeInsightsDashboardResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetFeeInsightsTrend operation middleware
+func (sh *strictHandler) GetFeeInsightsTrend(ctx echo.Context, params GetFeeInsightsTrendParams) error {
+	var request GetFeeInsightsTrendRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetFeeInsightsTrend(ctx.Request().Context(), request.(GetFeeInsightsTrendRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFeeInsightsTrend")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetFeeInsightsTrendResponseObject); ok {
+		return validResponse.VisitGetFeeInsightsTrendResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

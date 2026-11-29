@@ -6453,6 +6453,147 @@ export const GetPaymentRefundResponse = zod.object({
 
 
 /**
+ * `totals` sums every matching student, not only this page.
+ * @summary Every enrolled student's billed, concession, paid and due for one fee schedule
+ */
+export const getFeeCollectionRegisterQueryPageDefault = 1;
+export const getFeeCollectionRegisterQueryPageMin = 1;
+
+export const getFeeCollectionRegisterQueryPageSizeDefault = 50;
+export const getFeeCollectionRegisterQueryPageSizeMin = 1;
+export const getFeeCollectionRegisterQueryPageSizeMax = 200;
+
+
+
+export const GetFeeCollectionRegisterQueryParams = zod.object({
+  "scheduleId": zod.string().uuid(),
+  "classId": zod.string().uuid().optional(),
+  "sectionId": zod.string().uuid().optional(),
+  "status": zod.enum(['paid', 'partial', 'unpaid']).optional().describe('paid: nothing owed; partial; unpaid: nothing paid yet.'),
+  "page": zod.number().int().min(getFeeCollectionRegisterQueryPageMin).default(getFeeCollectionRegisterQueryPageDefault),
+  "pageSize": zod.number().int().min(getFeeCollectionRegisterQueryPageSizeMin).max(getFeeCollectionRegisterQueryPageSizeMax).default(getFeeCollectionRegisterQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`.'),
+  "q": zod.string().optional()
+})
+
+export const getFeeCollectionRegisterResponsePageNumberMin = 1;
+
+export const getFeeCollectionRegisterResponsePageSizeMin = 1;
+export const getFeeCollectionRegisterResponsePageSizeMax = 200;
+
+export const getFeeCollectionRegisterResponsePageTotalMin = 0;
+
+
+
+export const GetFeeCollectionRegisterResponse = zod.object({
+  "items": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "rollNumber": zod.string().nullable(),
+  "billed": zod.number().int(),
+  "concession": zod.number().int(),
+  "net": zod.number().int(),
+  "paid": zod.number().int(),
+  "due": zod.number().int(),
+  "status": zod.enum(['paid', 'partial', 'unpaid'])
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(getFeeCollectionRegisterResponsePageNumberMin),
+  "size": zod.number().int().min(getFeeCollectionRegisterResponsePageSizeMin).max(getFeeCollectionRegisterResponsePageSizeMax),
+  "total": zod.number().int().min(getFeeCollectionRegisterResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.'),
+  "totals": zod.object({
+  "students": zod.number().int(),
+  "billed": zod.number().int(),
+  "concession": zod.number().int(),
+  "net": zod.number().int(),
+  "paid": zod.number().int(),
+  "due": zod.number().int()
+}),
+  "scheduleName": zod.string(),
+  "dueDate": zod.string().date(),
+  "yearName": zod.string(),
+  "currency": zod.string()
+})
+
+
+/**
+ * For the year asked (the current one when left out), optionally one class. `collected` is what fee heads were
+ * paid, leaving out cancelled payments; `outstanding` is what is still owed on them; `penalty` is late fees
+ * paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
+ * @summary A year's fee position, by class and by schedule
+ */
+export const GetFeeInsightsDashboardQueryParams = zod.object({
+  "yearId": zod.string().uuid().optional(),
+  "classId": zod.string().uuid().optional()
+})
+
+export const GetFeeInsightsDashboardResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "figures": zod.object({
+  "billed": zod.number().int(),
+  "concession": zod.number().int(),
+  "net": zod.number().int(),
+  "collected": zod.number().int(),
+  "outstanding": zod.number().int()
+}),
+  "penalty": zod.number().int().describe('Late fees paid.'),
+  "refunded": zod.number().int(),
+  "efficiencyBp": zod.number().int().describe('collected / net, basis points; 0 when nothing is billed.'),
+  "currency": zod.string(),
+  "byClass": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "dueDate": zod.string().date().nullable().describe('Schedules only.'),
+  "figures": zod.object({
+  "billed": zod.number().int(),
+  "concession": zod.number().int(),
+  "net": zod.number().int(),
+  "collected": zod.number().int(),
+  "outstanding": zod.number().int()
+})
+})),
+  "bySchedule": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "dueDate": zod.string().date().nullable().describe('Schedules only.'),
+  "figures": zod.object({
+  "billed": zod.number().int(),
+  "concession": zod.number().int(),
+  "net": zod.number().int(),
+  "collected": zod.number().int(),
+  "outstanding": zod.number().int()
+})
+}))
+})
+
+
+/**
+ * Payments (fee heads and late fees, cancelled ones left out) by the month they were paid; refunds by the month they were given. Only months with money are listed.
+ * @summary Money taken and given back, month by month
+ */
+export const GetFeeInsightsTrendQueryParams = zod.object({
+  "yearId": zod.string().uuid().optional(),
+  "classId": zod.string().uuid().optional()
+})
+
+export const GetFeeInsightsTrendResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "currency": zod.string(),
+  "months": zod.array(zod.object({
+  "month": zod.string().describe('YYYY-MM'),
+  "collected": zod.number().int(),
+  "refunded": zod.number().int()
+}))
+})
+
+
+/**
  * Needs `fee.fee_structures.view`. Lists every active fee type (and any inactive one that still has an amount),
  * with `amount` null when it is not set up for the class. `total` is the sum of the amounts set, each counted once.
  * 404 when the class does not exist.
