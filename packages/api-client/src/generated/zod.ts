@@ -5588,6 +5588,395 @@ export const DeleteConcessionTypeResponse = zod.void()
 
 
 /**
+ * @summary List student concessions
+ */
+export const listStudentConcessionsQueryPageDefault = 1;
+export const listStudentConcessionsQueryPageMin = 1;
+
+export const listStudentConcessionsQueryPageSizeDefault = 50;
+export const listStudentConcessionsQueryPageSizeMin = 1;
+export const listStudentConcessionsQueryPageSizeMax = 200;
+
+
+
+export const ListStudentConcessionsQueryParams = zod.object({
+  "page": zod.number().int().min(listStudentConcessionsQueryPageMin).default(listStudentConcessionsQueryPageDefault),
+  "pageSize": zod.number().int().min(listStudentConcessionsQueryPageSizeMin).max(listStudentConcessionsQueryPageSizeMax).default(listStudentConcessionsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `studentName, effectiveFrom, createdAt`.'),
+  "q": zod.string().optional(),
+  "studentId": zod.string().uuid().optional(),
+  "concessionTypeId": zod.string().uuid().optional(),
+  "feeTypeId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listStudentConcessionsResponseItemsItemNoteMax = 500;
+
+export const listStudentConcessionsResponsePageNumberMin = 1;
+
+export const listStudentConcessionsResponsePageSizeMin = 1;
+export const listStudentConcessionsResponsePageSizeMax = 200;
+
+export const listStudentConcessionsResponsePageTotalMin = 0;
+
+
+
+export const ListStudentConcessionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "concessionTypeId": zod.string().uuid(),
+  "concessionTypeCode": zod.string(),
+  "concessionTypeName": zod.string(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveUntil": zod.string().date().nullable(),
+  "note": zod.string().max(listStudentConcessionsResponseItemsItemNoteMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listStudentConcessionsResponsePageNumberMin),
+  "size": zod.number().int().min(listStudentConcessionsResponsePageSizeMin).max(listStudentConcessionsResponsePageSizeMax),
+  "total": zod.number().int().min(listStudentConcessionsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a student concession
+ */
+export const createStudentConcessionBodyValueMin = 1;
+
+export const createStudentConcessionBodyNoteMax = 500;
+
+export const createStudentConcessionBodyFeeTypeIdsMin = 1;
+export const createStudentConcessionBodyFeeTypeIdsMax = 50;
+
+export const createStudentConcessionBodyStatusDefault = `active`;
+
+export const CreateStudentConcessionBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "concessionTypeId": zod.string().uuid().describe('An active concession type.'),
+  "value": zod.number().int().min(createStudentConcessionBodyValueMin).nullish().describe('In the type\'s unit; null takes the type\'s default.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveUntil": zod.string().date().nullish().describe('Not before the start; null = open-ended.'),
+  "note": zod.string().max(createStudentConcessionBodyNoteMax).nullish(),
+  "feeTypeIds": zod.array(zod.string().uuid()).min(createStudentConcessionBodyFeeTypeIdsMin).max(createStudentConcessionBodyFeeTypeIdsMax).describe('Active fee types; a type the record already has may stay even if inactive now.'),
+  "status": zod.enum(['active', 'inactive']).default(createStudentConcessionBodyStatusDefault)
+}).describe('Every field is replaced on update, including the fee types. Blank optional text is stored as null.')
+
+export const createStudentConcessionResponseNoteMax = 500;
+
+
+
+export const CreateStudentConcessionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "concessionTypeId": zod.string().uuid(),
+  "concessionTypeCode": zod.string(),
+  "concessionTypeName": zod.string(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveUntil": zod.string().date().nullable(),
+  "note": zod.string().max(createStudentConcessionResponseNoteMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a student concession
+ */
+export const GetStudentConcessionParams = zod.object({
+  "concessionId": zod.string().uuid()
+})
+
+export const getStudentConcessionResponseNoteMax = 500;
+
+
+
+export const GetStudentConcessionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "concessionTypeId": zod.string().uuid(),
+  "concessionTypeCode": zod.string(),
+  "concessionTypeName": zod.string(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveUntil": zod.string().date().nullable(),
+  "note": zod.string().max(getStudentConcessionResponseNoteMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a student concession and its fee types
+ */
+export const UpdateStudentConcessionParams = zod.object({
+  "concessionId": zod.string().uuid()
+})
+
+export const updateStudentConcessionBodyValueMin = 1;
+
+export const updateStudentConcessionBodyNoteMax = 500;
+
+export const updateStudentConcessionBodyFeeTypeIdsMin = 1;
+export const updateStudentConcessionBodyFeeTypeIdsMax = 50;
+
+export const updateStudentConcessionBodyStatusDefault = `active`;
+
+export const UpdateStudentConcessionBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "concessionTypeId": zod.string().uuid().describe('An active concession type.'),
+  "value": zod.number().int().min(updateStudentConcessionBodyValueMin).nullish().describe('In the type\'s unit; null takes the type\'s default.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveUntil": zod.string().date().nullish().describe('Not before the start; null = open-ended.'),
+  "note": zod.string().max(updateStudentConcessionBodyNoteMax).nullish(),
+  "feeTypeIds": zod.array(zod.string().uuid()).min(updateStudentConcessionBodyFeeTypeIdsMin).max(updateStudentConcessionBodyFeeTypeIdsMax).describe('Active fee types; a type the record already has may stay even if inactive now.'),
+  "status": zod.enum(['active', 'inactive']).default(updateStudentConcessionBodyStatusDefault)
+}).describe('Every field is replaced on update, including the fee types. Blank optional text is stored as null.')
+
+export const updateStudentConcessionResponseNoteMax = 500;
+
+
+
+export const UpdateStudentConcessionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "concessionTypeId": zod.string().uuid(),
+  "concessionTypeCode": zod.string(),
+  "concessionTypeName": zod.string(),
+  "valueType": zod.enum(['fixed', 'percentage']),
+  "value": zod.number().int().describe('Paise when fixed, basis points when a percentage.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveUntil": zod.string().date().nullable(),
+  "note": zod.string().max(updateStudentConcessionResponseNoteMax).nullable(),
+  "feeTypes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string()
+})),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a student concession (soft delete)
+ */
+export const DeleteStudentConcessionParams = zod.object({
+  "concessionId": zod.string().uuid()
+})
+
+export const DeleteStudentConcessionResponse = zod.void()
+
+
+/**
+ * @summary The students of a class section with what each owes for a schedule
+ */
+export const GetFeeCollectionRosterQueryParams = zod.object({
+  "scheduleId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid(),
+  "paidOn": zod.string().date().optional().describe('Day the late fees are worked out for; today in India when absent.')
+})
+
+export const GetFeeCollectionRosterResponse = zod.object({
+  "items": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string(),
+  "registrationCode": zod.string(),
+  "rollNumber": zod.string().nullable(),
+  "totalDue": zod.number().int().describe('Paise, late fees included.'),
+  "paid": zod.number().int().describe('Paise paid so far for this schedule.')
+}))
+})
+
+
+/**
+ * @summary What one student owes for a schedule, head by head
+ */
+export const GetFeeDuesQueryParams = zod.object({
+  "scheduleId": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "paidOn": zod.string().date().optional()
+})
+
+export const GetFeeDuesResponse = zod.object({
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "scheduleId": zod.string().uuid(),
+  "scheduleName": zod.string(),
+  "dueDate": zod.string().date(),
+  "paidOn": zod.string().date(),
+  "currency": zod.string(),
+  "lines": zod.array(zod.object({
+  "feeTypeId": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string(),
+  "categoryName": zod.string(),
+  "gross": zod.number().int(),
+  "concession": zod.number().int(),
+  "net": zod.number().int(),
+  "paid": zod.number().int(),
+  "due": zod.number().int()
+})),
+  "lateFees": zod.array(zod.object({
+  "ruleId": zod.string().uuid(),
+  "code": zod.string(),
+  "amount": zod.number().int(),
+  "paid": zod.number().int(),
+  "due": zod.number().int()
+})),
+  "totalDue": zod.number().int()
+})
+
+
+/**
+ * Needs `fee.fee_collection.create` and an `Idempotency-Key`. The dues are worked out again inside the posting;
+ * an amount above what is due is refused (400 `more_than_due`). The amount pays late fees first, then fee heads in
+ * order; less than the due is a partial payment. The receipt is numbered `RCT-<year>-NNNNNN` per academic year and
+ * cannot be changed. Two counters paying for the same student take turns. Repeating the key with the same payment
+ * returns the first receipt with 200; with a different payment, 409 `idempotency_key_reused`.
+ * @summary Take a payment at the counter and issue a receipt
+ */
+export const postFeePaymentHeaderIdempotencyKeyMin = 8;
+export const postFeePaymentHeaderIdempotencyKeyMax = 128;
+
+
+
+export const PostFeePaymentHeader = zod.object({
+  "Idempotency-Key": zod.string().min(postFeePaymentHeaderIdempotencyKeyMin).max(postFeePaymentHeaderIdempotencyKeyMax).describe('Required on money, posting and send operations; repeating a key returns the original result.')
+})
+
+export const postFeePaymentBodyAmountMin = 1;
+export const postFeePaymentBodyAmountMax = 1000000000;
+
+export const postFeePaymentBodyReferenceMax = 100;
+
+export const postFeePaymentBodyNoteMax = 500;
+
+
+
+export const PostFeePaymentBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "scheduleId": zod.string().uuid(),
+  "method": zod.enum(['cash', 'card', 'upi', 'cheque']),
+  "amount": zod.number().int().min(postFeePaymentBodyAmountMin).max(postFeePaymentBodyAmountMax).describe('Paise; at most what is due.'),
+  "paidOn": zod.string().date().optional().describe('Not in the future; today in India when absent.'),
+  "reference": zod.string().max(postFeePaymentBodyReferenceMax).nullish().describe('Cheque number (required for a cheque), UPI or card reference.'),
+  "note": zod.string().max(postFeePaymentBodyNoteMax).nullish()
+})
+
+export const PostFeePaymentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "scheduleId": zod.string().uuid(),
+  "scheduleName": zod.string(),
+  "yearName": zod.string(),
+  "method": zod.enum(['cash', 'card', 'upi', 'cheque']),
+  "paidOn": zod.string().date(),
+  "reference": zod.string().nullable(),
+  "note": zod.string().nullable(),
+  "collectedBy": zod.string().nullable(),
+  "amount": zod.number().int(),
+  "currency": zod.string(),
+  "lines": zod.array(zod.object({
+  "kind": zod.enum(['fee', 'late_fee']),
+  "label": zod.string(),
+  "amount": zod.number().int()
+})),
+  "createdAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary A posted receipt
+ */
+export const GetFeeReceiptParams = zod.object({
+  "receiptId": zod.string().uuid()
+})
+
+export const GetFeeReceiptResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string(),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "scheduleId": zod.string().uuid(),
+  "scheduleName": zod.string(),
+  "yearName": zod.string(),
+  "method": zod.enum(['cash', 'card', 'upi', 'cheque']),
+  "paidOn": zod.string().date(),
+  "reference": zod.string().nullable(),
+  "note": zod.string().nullable(),
+  "collectedBy": zod.string().nullable(),
+  "amount": zod.number().int(),
+  "currency": zod.string(),
+  "lines": zod.array(zod.object({
+  "kind": zod.enum(['fee', 'late_fee']),
+  "label": zod.string(),
+  "amount": zod.number().int()
+})),
+  "createdAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * Same access as the receipt. Text the PDF fonts cannot draw (Latin only for now, decision A-28) is refused with
+ * 422 `pdf_unsupported_text`; use the on-screen receipt or print it from the browser.
+ * @summary The receipt as a PDF
+ */
+export const GetFeeReceiptPdfParams = zod.object({
+  "receiptId": zod.string().uuid()
+})
+
+export const GetFeeReceiptPdfResponse = zod.unknown()
+
+
+/**
  * Needs `fee.fee_structures.view`. Lists every active fee type (and any inactive one that still has an amount),
  * with `amount` null when it is not set up for the class. `total` is the sum of the amounts set, each counted once.
  * 404 when the class does not exist.

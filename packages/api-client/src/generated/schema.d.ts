@@ -1349,6 +1349,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student-concessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student concessions */
+        get: operations["listStudentConcessions"];
+        put?: never;
+        /** Add a student concession */
+        post: operations["createStudentConcession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-concessions/{concessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a student concession */
+        get: operations["getStudentConcession"];
+        /** Replace a student concession and its fee types */
+        put: operations["updateStudentConcession"];
+        post?: never;
+        /** Delete a student concession (soft delete) */
+        delete: operations["deleteStudentConcession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-collection/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The students of a class section with what each owes for a schedule */
+        get: operations["getFeeCollectionRoster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-collection/dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What one student owes for a schedule, head by head */
+        get: operations["getFeeDues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-collection/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a payment at the counter and issue a receipt
+         * @description Needs `fee.fee_collection.create` and an `Idempotency-Key`. The dues are worked out again inside the posting;
+         *     an amount above what is due is refused (400 `more_than_due`). The amount pays late fees first, then fee heads in
+         *     order; less than the due is a partial payment. The receipt is numbered `RCT-<year>-NNNNNN` per academic year and
+         *     cannot be changed. Two counters paying for the same student take turns. Repeating the key with the same payment
+         *     returns the first receipt with 200; with a different payment, 409 `idempotency_key_reused`.
+         */
+        post: operations["postFeePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-collection/receipts/{receiptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        /** A posted receipt */
+        get: operations["getFeeReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-collection/receipts/{receiptId}/receipt.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The receipt as a PDF
+         * @description Same access as the receipt. Text the PDF fonts cannot draw (Latin only for now, decision A-28) is refused with
+         *     422 `pdf_unsupported_text`; use the on-screen receipt or print it from the browser.
+         */
+        get: operations["getFeeReceiptPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fee-structures": {
         parameters: {
             query?: never;
@@ -5654,6 +5793,172 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        LinkedFeeType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
+        StudentConcession: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            /** Format: uuid */
+            concessionTypeId: string;
+            concessionTypeCode: string;
+            concessionTypeName: string;
+            /** @enum {string} */
+            valueType: "fixed" | "percentage";
+            /** @description Paise when fixed, basis points when a percentage. */
+            value: number;
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveUntil: string | null;
+            note: string | null;
+            feeTypes: components["schemas"]["LinkedFeeType"][];
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StudentConcessionPage: {
+            items: components["schemas"]["StudentConcession"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update, including the fee types. Blank optional text is stored as null. */
+        StudentConcessionInput: {
+            /** Format: uuid */
+            studentId: string;
+            /**
+             * Format: uuid
+             * @description An active concession type.
+             */
+            concessionTypeId: string;
+            /** @description In the type's unit; null takes the type's default. */
+            value?: number | null;
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description Not before the start; null = open-ended.
+             */
+            effectiveUntil?: string | null;
+            note?: string | null;
+            /** @description Active fee types; a type the record already has may stay even if inactive now. */
+            feeTypeIds: string[];
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        FeeRosterStudent: {
+            /** Format: uuid */
+            studentId: string;
+            name: string;
+            registrationCode: string;
+            rollNumber: string | null;
+            /** @description Paise, late fees included. */
+            totalDue: number;
+            /** @description Paise paid so far for this schedule. */
+            paid: number;
+        };
+        FeeDueLine: {
+            /** Format: uuid */
+            feeTypeId: string;
+            code: string;
+            name: string;
+            categoryName: string;
+            gross: number;
+            concession: number;
+            net: number;
+            paid: number;
+            due: number;
+        };
+        FeeLateFee: {
+            /** Format: uuid */
+            ruleId: string;
+            code: string;
+            amount: number;
+            paid: number;
+            due: number;
+        };
+        FeeDues: {
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            className: string;
+            sectionName: string;
+            /** Format: uuid */
+            scheduleId: string;
+            scheduleName: string;
+            /** Format: date */
+            dueDate: string;
+            /** Format: date */
+            paidOn: string;
+            currency: string;
+            lines: components["schemas"]["FeeDueLine"][];
+            lateFees: components["schemas"]["FeeLateFee"][];
+            totalDue: number;
+        };
+        FeePaymentInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: uuid */
+            scheduleId: string;
+            /** @enum {string} */
+            method: "cash" | "card" | "upi" | "cheque";
+            /** @description Paise; at most what is due. */
+            amount: number;
+            /**
+             * Format: date
+             * @description Not in the future; today in India when absent.
+             */
+            paidOn?: string;
+            /** @description Cheque number (required for a cheque), UPI or card reference. */
+            reference?: string | null;
+            note?: string | null;
+        };
+        FeeReceiptLine: {
+            /** @enum {string} */
+            kind: "fee" | "late_fee";
+            label: string;
+            amount: number;
+        };
+        FeeReceipt: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            registrationCode: string;
+            className: string;
+            sectionName: string;
+            /** Format: uuid */
+            scheduleId: string;
+            scheduleName: string;
+            yearName: string;
+            /** @enum {string} */
+            method: "cash" | "card" | "upi" | "cheque";
+            /** Format: date */
+            paidOn: string;
+            reference: string | null;
+            note: string | null;
+            collectedBy: string | null;
+            amount: number;
+            currency: string;
+            lines: components["schemas"]["FeeReceiptLine"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
         FeeStructureRow: {
             /** Format: uuid */
             feeTypeId: string;
@@ -5699,12 +6004,6 @@ export interface components {
             updated: number;
             removed: number;
             unchanged: number;
-        };
-        LinkedFeeType: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            name: string;
         };
         FeeSchedule: {
             /** Format: uuid */
@@ -7922,6 +8221,8 @@ export interface components {
         RolloverStep: components["schemas"]["RolloverStepId"];
         OnboardingDomain: "academic" | "students" | "staff" | "fees" | "library" | "transport" | "residential" | "cafeteria" | "inventory" | "health" | "devices" | "communication" | "certificates";
         BatchId: string;
+        /** @description Required on money, posting and send operations; repeating a key returns the original result. */
+        IdempotencyKey: string;
         TransferIdPath: string;
         PauseIdPath: string;
         ChoiceIdPath: string;
@@ -11493,6 +11794,308 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listStudentConcessions: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, effectiveFrom, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                concessionTypeId?: string;
+                feeTypeId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConcessionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createStudentConcession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConcessionInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConcession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentConcession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The student concession. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConcession"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateStudentConcession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConcessionInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConcession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteStudentConcession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeCollectionRoster: {
+        parameters: {
+            query: {
+                scheduleId: string;
+                classId: string;
+                sectionId: string;
+                /** @description Day the late fees are worked out for; today in India when absent. */
+                paidOn?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The students, by roll number. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["FeeRosterStudent"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeDues: {
+        parameters: {
+            query: {
+                scheduleId: string;
+                studentId: string;
+                paidOn?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The dues. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeDues"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    postFeePayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on money, posting and send operations; repeating a key returns the original result. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeePaymentInput"];
+            };
+        };
+        responses: {
+            /** @description This key was used before for the same payment; the first receipt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeReceipt"];
+                };
+            };
+            /** @description Posted. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeReceipt"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getFeeReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The receipt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeReceipt"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeReceiptPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="receipt-<number>.pdf"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     getFeeStructure: {

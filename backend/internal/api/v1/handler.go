@@ -86,6 +86,8 @@ type Handler struct {
 	feeSchedules           FeeScheduleService
 	lateFeeRules           LateFeeRuleService
 	feeStructures          FeeStructureService
+	studentConcessions     StudentConcessionService
+	feeCollection          FeeCollectionService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

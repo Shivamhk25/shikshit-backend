@@ -108,6 +108,7 @@ func InUse(ctx context.Context, tx pgx.Tx, feeTypeID string) (bool, error) {
 	var used bool
 	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM fee_schedule_fee_types x JOIN fee_schedules o ON o.tenant_id = x.tenant_id AND o.id = x.schedule_id AND o.deleted_at IS NULL WHERE x.fee_type_id::text = $1)
 		OR EXISTS (SELECT 1 FROM late_fee_rule_fee_types x JOIN late_fee_rules o ON o.tenant_id = x.tenant_id AND o.id = x.rule_id AND o.deleted_at IS NULL WHERE x.fee_type_id::text = $1)
-		OR EXISTS (SELECT 1 FROM fee_structures x WHERE x.fee_type_id::text = $1)`, feeTypeID).Scan(&used)
+		OR EXISTS (SELECT 1 FROM fee_structures x WHERE x.fee_type_id::text = $1)
+		OR EXISTS (SELECT 1 FROM student_concession_fee_types x JOIN student_concessions o ON o.tenant_id = x.tenant_id AND o.id = x.concession_id AND o.deleted_at IS NULL WHERE x.fee_type_id::text = $1)`, feeTypeID).Scan(&used)
 	return used, err
 }
