@@ -780,6 +780,23 @@ const (
 	Verify MfaChallengeMfaRequired = "verify"
 )
 
+// Defines values for MyAbsenceReportStage.
+const (
+	MyAbsenceReportStageExcused    MyAbsenceReportStage = "excused"
+	MyAbsenceReportStageNotExcused MyAbsenceReportStage = "not_excused"
+	MyAbsenceReportStageReported   MyAbsenceReportStage = "reported"
+)
+
+// Defines values for MyAttendanceDayCategory.
+const (
+	MyAttendanceDayCategoryAbsent  MyAttendanceDayCategory = "absent"
+	MyAttendanceDayCategoryExcused MyAttendanceDayCategory = "excused"
+	MyAttendanceDayCategoryHalfDay MyAttendanceDayCategory = "half_day"
+	MyAttendanceDayCategoryHoliday MyAttendanceDayCategory = "holiday"
+	MyAttendanceDayCategoryLate    MyAttendanceDayCategory = "late"
+	MyAttendanceDayCategoryPresent MyAttendanceDayCategory = "present"
+)
+
 // Defines values for MyChildRelation.
 const (
 	MyChildRelationFather      MyChildRelation = "father"
@@ -788,6 +805,31 @@ const (
 	MyChildRelationMother      MyChildRelation = "mother"
 	MyChildRelationOther       MyChildRelation = "other"
 	MyChildRelationSibling     MyChildRelation = "sibling"
+)
+
+// Defines values for MyChildProfileGender.
+const (
+	MyChildProfileGenderFemale MyChildProfileGender = "female"
+	MyChildProfileGenderMale   MyChildProfileGender = "male"
+	MyChildProfileGenderOther  MyChildProfileGender = "other"
+)
+
+// Defines values for MyChildProfileRelation.
+const (
+	MyChildProfileRelationFather      MyChildProfileRelation = "father"
+	MyChildProfileRelationGrandparent MyChildProfileRelation = "grandparent"
+	MyChildProfileRelationGuardian    MyChildProfileRelation = "guardian"
+	MyChildProfileRelationMother      MyChildProfileRelation = "mother"
+	MyChildProfileRelationOther       MyChildProfileRelation = "other"
+	MyChildProfileRelationSibling     MyChildProfileRelation = "sibling"
+)
+
+// Defines values for MyChildProfileStatus.
+const (
+	MyChildProfileStatusActive      MyChildProfileStatus = "active"
+	MyChildProfileStatusAlumni      MyChildProfileStatus = "alumni"
+	MyChildProfileStatusPaused      MyChildProfileStatus = "paused"
+	MyChildProfileStatusTransferred MyChildProfileStatus = "transferred"
 )
 
 // Defines values for ParentAccountStatus.
@@ -1920,8 +1962,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListRoomsParamsStatus.
@@ -4799,6 +4841,63 @@ type MfaStatus struct {
 	Required bool `json:"required"`
 }
 
+// MyAbsenceReport defines model for MyAbsenceReport.
+type MyAbsenceReport struct {
+	Code         string               `json:"code"`
+	FirstDayAway openapi_types.Date   `json:"firstDayAway"`
+	LastDayAway  openapi_types.Date   `json:"lastDayAway"`
+	Reason       string               `json:"reason"`
+	Stage        MyAbsenceReportStage `json:"stage"`
+}
+
+// MyAbsenceReportStage defines model for MyAbsenceReport.Stage.
+type MyAbsenceReportStage string
+
+// MyAttendanceCalendar defines model for MyAttendanceCalendar.
+type MyAttendanceCalendar struct {
+	// Absences Live reports overlapping the month, ascending by first day away.
+	Absences []MyAbsenceReport `json:"absences"`
+
+	// Days Ascending by date.
+	Days []MyAttendanceDay `json:"days"`
+
+	// Month `YYYY-MM`.
+	Month     string              `json:"month"`
+	StudentId openapi_types.UUID  `json:"studentId"`
+	Summary   MyAttendanceSummary `json:"summary"`
+}
+
+// MyAttendanceDay defines model for MyAttendanceDay.
+type MyAttendanceDay struct {
+	Category MyAttendanceDayCategory `json:"category"`
+
+	// Color #RRGGBB
+	Color         string             `json:"color"`
+	Date          openapi_types.Date `json:"date"`
+	EarlyCheckout bool               `json:"earlyCheckout"`
+
+	// Note The teacher's note on the kept mark of that day; null when there is none.
+	Note       *string `json:"note"`
+	ShortName  *string `json:"shortName"`
+	StatusName string  `json:"statusName"`
+}
+
+// MyAttendanceDayCategory defines model for MyAttendanceDay.Category.
+type MyAttendanceDayCategory string
+
+// MyAttendanceSummary defines model for MyAttendanceSummary.
+type MyAttendanceSummary struct {
+	Absent  int `json:"absent"`
+	Excused int `json:"excused"`
+	HalfDay int `json:"halfDay"`
+	Holiday int `json:"holiday"`
+	Late    int `json:"late"`
+
+	// Marked Number of days.
+	Marked  int `json:"marked"`
+	Present int `json:"present"`
+}
+
 // MyChild defines model for MyChild.
 type MyChild struct {
 	Name             string             `json:"name"`
@@ -4809,6 +4908,40 @@ type MyChild struct {
 
 // MyChildRelation defines model for MyChild.Relation.
 type MyChildRelation string
+
+// MyChildEnrollment defines model for MyChildEnrollment.
+type MyChildEnrollment struct {
+	ClassName   string  `json:"className"`
+	RollNumber  *string `json:"rollNumber"`
+	SectionName string  `json:"sectionName"`
+	YearName    string  `json:"yearName"`
+}
+
+// MyChildProfile defines model for MyChildProfile.
+type MyChildProfile struct {
+	AdmissionDate *openapi_types.Date `json:"admissionDate"`
+	DateOfBirth   openapi_types.Date  `json:"dateOfBirth"`
+
+	// Enrollment The live enrollment of the current academic year, else the latest live one; null when there is none.
+	Enrollment *MyChildEnrollment   `json:"enrollment"`
+	Gender     MyChildProfileGender `json:"gender"`
+
+	// Name First, middle and last name, single spaces.
+	Name             string                 `json:"name"`
+	RegistrationCode string                 `json:"registrationCode"`
+	Relation         MyChildProfileRelation `json:"relation"`
+	Status           MyChildProfileStatus   `json:"status"`
+	StudentId        openapi_types.UUID     `json:"studentId"`
+}
+
+// MyChildProfileGender defines model for MyChildProfile.Gender.
+type MyChildProfileGender string
+
+// MyChildProfileRelation defines model for MyChildProfile.Relation.
+type MyChildProfileRelation string
+
+// MyChildProfileStatus defines model for MyChildProfile.Status.
+type MyChildProfileStatus string
 
 // MyFeeDue defines model for MyFeeDue.
 type MyFeeDue struct {
@@ -7967,6 +8100,14 @@ type GetMyAccessParams struct {
 // GetMyAccessParamsXClient defines parameters for GetMyAccess.
 type GetMyAccessParamsXClient string
 
+// GetMyChildAttendanceCalendarParams defines parameters for GetMyChildAttendanceCalendar.
+type GetMyChildAttendanceCalendarParams struct {
+	StudentId string `form:"studentId" json:"studentId"`
+
+	// Month The month, `YYYY-MM`.
+	Month string `form:"month" json:"month"`
+}
+
 // ListMyFeeDuesParams defines parameters for ListMyFeeDues.
 type ListMyFeeDuesParams struct {
 	StudentId openapi_types.UUID `form:"studentId" json:"studentId"`
@@ -9556,9 +9697,15 @@ type ServerInterface interface {
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx echo.Context, params GetMyAccessParams) error
+	// One month of a child's attendance, for the signed-in parent
+	// (GET /me/attendance-calendar)
+	GetMyChildAttendanceCalendar(ctx echo.Context, params GetMyChildAttendanceCalendarParams) error
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx echo.Context) error
+	// The profile of one of the signed-in parent's children
+	// (GET /me/children/{studentId}/profile)
+	GetMyChildProfile(ctx echo.Context, studentId string) error
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx echo.Context) error
@@ -13786,6 +13933,33 @@ func (w *ServerInterfaceWrapper) GetMyAccess(ctx echo.Context) error {
 	return err
 }
 
+// GetMyChildAttendanceCalendar converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyChildAttendanceCalendar(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetMyChildAttendanceCalendarParams
+	// ------------- Required query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// ------------- Required query parameter "month" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "month", ctx.QueryParams(), &params.Month)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter month: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyChildAttendanceCalendar(ctx, params)
+	return err
+}
+
 // ListMyChildren converts echo context to params.
 func (w *ServerInterfaceWrapper) ListMyChildren(ctx echo.Context) error {
 	var err error
@@ -13794,6 +13968,24 @@ func (w *ServerInterfaceWrapper) ListMyChildren(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.ListMyChildren(ctx)
+	return err
+}
+
+// GetMyChildProfile converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyChildProfile(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "studentId" -------------
+	var studentId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "studentId", ctx.Param("studentId"), &studentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyChildProfile(ctx, studentId)
 	return err
 }
 
@@ -19278,7 +19470,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/late-fee-rules/:ruleId", wrapper.GetLateFeeRule)
 	router.PUT(baseURL+"/late-fee-rules/:ruleId", wrapper.UpdateLateFeeRule)
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
+	router.GET(baseURL+"/me/attendance-calendar", wrapper.GetMyChildAttendanceCalendar)
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
+	router.GET(baseURL+"/me/children/:studentId/profile", wrapper.GetMyChildProfile)
 	router.GET(baseURL+"/me/fee-declarations", wrapper.ListMyFeeDeclarations)
 	router.POST(baseURL+"/me/fee-declarations", wrapper.DeclareFeePayment)
 	router.GET(baseURL+"/me/fee-dues", wrapper.ListMyFeeDues)
@@ -27530,6 +27724,67 @@ func (response GetMyAccess501ApplicationProblemPlusJSONResponse) VisitGetMyAcces
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetMyChildAttendanceCalendarRequestObject struct {
+	Params GetMyChildAttendanceCalendarParams
+}
+
+type GetMyChildAttendanceCalendarResponseObject interface {
+	VisitGetMyChildAttendanceCalendarResponse(w http.ResponseWriter) error
+}
+
+type GetMyChildAttendanceCalendar200JSONResponse MyAttendanceCalendar
+
+func (response GetMyChildAttendanceCalendar200JSONResponse) VisitGetMyChildAttendanceCalendarResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildAttendanceCalendar400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildAttendanceCalendar400ApplicationProblemPlusJSONResponse) VisitGetMyChildAttendanceCalendarResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildAttendanceCalendar401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildAttendanceCalendar401ApplicationProblemPlusJSONResponse) VisitGetMyChildAttendanceCalendarResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildAttendanceCalendar403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildAttendanceCalendar403ApplicationProblemPlusJSONResponse) VisitGetMyChildAttendanceCalendarResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildAttendanceCalendar404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildAttendanceCalendar404ApplicationProblemPlusJSONResponse) VisitGetMyChildAttendanceCalendarResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListMyChildrenRequestObject struct {
 }
 
@@ -27555,6 +27810,56 @@ type ListMyChildren401ApplicationProblemPlusJSONResponse struct {
 func (response ListMyChildren401ApplicationProblemPlusJSONResponse) VisitListMyChildrenResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfileRequestObject struct {
+	StudentId string `json:"studentId"`
+}
+
+type GetMyChildProfileResponseObject interface {
+	VisitGetMyChildProfileResponse(w http.ResponseWriter) error
+}
+
+type GetMyChildProfile200JSONResponse MyChildProfile
+
+func (response GetMyChildProfile200JSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfile401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildProfile401ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfile403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildProfile403ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfile404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildProfile404ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -40907,9 +41212,15 @@ type StrictServerInterface interface {
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx context.Context, request GetMyAccessRequestObject) (GetMyAccessResponseObject, error)
+	// One month of a child's attendance, for the signed-in parent
+	// (GET /me/attendance-calendar)
+	GetMyChildAttendanceCalendar(ctx context.Context, request GetMyChildAttendanceCalendarRequestObject) (GetMyChildAttendanceCalendarResponseObject, error)
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx context.Context, request ListMyChildrenRequestObject) (ListMyChildrenResponseObject, error)
+	// The profile of one of the signed-in parent's children
+	// (GET /me/children/{studentId}/profile)
+	GetMyChildProfile(ctx context.Context, request GetMyChildProfileRequestObject) (GetMyChildProfileResponseObject, error)
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx context.Context, request ListMyFeeDeclarationsRequestObject) (ListMyFeeDeclarationsResponseObject, error)
@@ -45483,6 +45794,31 @@ func (sh *strictHandler) GetMyAccess(ctx echo.Context, params GetMyAccessParams)
 	return nil
 }
 
+// GetMyChildAttendanceCalendar operation middleware
+func (sh *strictHandler) GetMyChildAttendanceCalendar(ctx echo.Context, params GetMyChildAttendanceCalendarParams) error {
+	var request GetMyChildAttendanceCalendarRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyChildAttendanceCalendar(ctx.Request().Context(), request.(GetMyChildAttendanceCalendarRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyChildAttendanceCalendar")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyChildAttendanceCalendarResponseObject); ok {
+		return validResponse.VisitGetMyChildAttendanceCalendarResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListMyChildren operation middleware
 func (sh *strictHandler) ListMyChildren(ctx echo.Context) error {
 	var request ListMyChildrenRequestObject
@@ -45500,6 +45836,31 @@ func (sh *strictHandler) ListMyChildren(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(ListMyChildrenResponseObject); ok {
 		return validResponse.VisitListMyChildrenResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyChildProfile operation middleware
+func (sh *strictHandler) GetMyChildProfile(ctx echo.Context, studentId string) error {
+	var request GetMyChildProfileRequestObject
+
+	request.StudentId = studentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyChildProfile(ctx.Request().Context(), request.(GetMyChildProfileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyChildProfile")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyChildProfileResponseObject); ok {
+		return validResponse.VisitGetMyChildProfileResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

@@ -321,6 +321,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"SetParentChildAccess":      {"iam.parent_links.edit", "iam"},
 	"GetInstituteAppearance":    {"iam.appearance.view", "iam"},
 	"SetInstituteAppearance":    {"iam.appearance.manage", "iam"},
+	// parent self-service (founder A-35): the role decides whether the screen is on; which child is decided by the
+	// service (stuscope.ChildOfAccount). The Parent template grants slf.*.* with scope own_children, which Compute
+	// keeps as a permission with no scoped records; slf resources are not in scopedResources, so no narrowing applies.
+	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
+	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
 }
 
 // scopedResources lists resources whose records are personal data of children. A caller whose scope for the resource

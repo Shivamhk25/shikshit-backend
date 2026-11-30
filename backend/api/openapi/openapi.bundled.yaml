@@ -11069,6 +11069,82 @@ paths:
                       $ref: '#/components/schemas/MyChild'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /me/children/{studentId}/profile:
+    get:
+      operationId: getMyChildProfile
+      summary: The profile of one of the signed-in parent's children
+      description: |
+        Name, registration code, the account's relation, date of birth, admission date, status and the current
+        enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. Needs
+        `slf.child_switcher.view` (403 otherwise). 404 for a child not linked to the account and while the
+        Self-service or Students module is off. The read is audited.
+      tags:
+        - slf
+      x-permission: slf.child_switcher.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyChildProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/attendance-calendar:
+    get:
+      operationId: getMyChildAttendanceCalendar
+      summary: One month of a child's attendance, for the signed-in parent
+      description: |
+        Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
+        day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
+        The office's note and the reporter of an absence report are not returned. Needs
+        `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
+        Self-service, Students or Attendance module is off. The read is audited.
+      tags:
+        - slf
+      x-permission: slf.attendance_calendar.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: month
+          in: query
+          required: true
+          description: The month, `YYYY-MM`.
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+      responses:
+        '200':
+          description: The month.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyAttendanceCalendar'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /institute/appearance:
     get:
       operationId: getInstituteAppearance
@@ -22984,6 +23060,194 @@ components:
             - grandparent
             - sibling
             - other
+    MyChildEnrollment:
+      type: object
+      required:
+        - yearName
+        - className
+        - sectionName
+        - rollNumber
+      properties:
+        yearName:
+          type: string
+        className:
+          type: string
+        sectionName:
+          type: string
+        rollNumber:
+          type: string
+          nullable: true
+    MyChildProfile:
+      type: object
+      required:
+        - studentId
+        - name
+        - registrationCode
+        - relation
+        - gender
+        - dateOfBirth
+        - admissionDate
+        - status
+        - enrollment
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          description: First, middle and last name, single spaces.
+        registrationCode:
+          type: string
+        relation:
+          type: string
+          enum:
+            - father
+            - mother
+            - guardian
+            - grandparent
+            - sibling
+            - other
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+            - other
+        dateOfBirth:
+          type: string
+          format: date
+        admissionDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum:
+            - active
+            - paused
+            - transferred
+            - alumni
+        enrollment:
+          type: object
+          nullable: true
+          description: The live enrollment of the current academic year, else the latest live one; null when there is none.
+          allOf:
+            - $ref: '#/components/schemas/MyChildEnrollment'
+    MyAttendanceDay:
+      type: object
+      required:
+        - date
+        - statusName
+        - shortName
+        - category
+        - color
+        - earlyCheckout
+        - note
+      properties:
+        date:
+          type: string
+          format: date
+        statusName:
+          type: string
+        shortName:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum:
+            - present
+            - absent
+            - late
+            - excused
+            - half_day
+            - holiday
+        color:
+          type: string
+          description: '#RRGGBB'
+        earlyCheckout:
+          type: boolean
+        note:
+          type: string
+          nullable: true
+          description: The teacher's note on the kept mark of that day; null when there is none.
+    MyAbsenceReport:
+      type: object
+      required:
+        - code
+        - reason
+        - firstDayAway
+        - lastDayAway
+        - stage
+      properties:
+        code:
+          type: string
+        reason:
+          type: string
+        firstDayAway:
+          type: string
+          format: date
+        lastDayAway:
+          type: string
+          format: date
+        stage:
+          type: string
+          enum:
+            - reported
+            - excused
+            - not_excused
+    MyAttendanceSummary:
+      type: object
+      required:
+        - marked
+        - present
+        - absent
+        - late
+        - excused
+        - halfDay
+        - holiday
+      properties:
+        marked:
+          type: integer
+          description: Number of days.
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        excused:
+          type: integer
+        halfDay:
+          type: integer
+        holiday:
+          type: integer
+    MyAttendanceCalendar:
+      type: object
+      required:
+        - studentId
+        - month
+        - days
+        - absences
+        - summary
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        month:
+          type: string
+          description: '`YYYY-MM`.'
+        days:
+          type: array
+          description: Ascending by date.
+          items:
+            $ref: '#/components/schemas/MyAttendanceDay'
+        absences:
+          type: array
+          description: Live reports overlapping the month, ascending by first day away.
+          items:
+            $ref: '#/components/schemas/MyAbsenceReport'
+        summary:
+          $ref: '#/components/schemas/MyAttendanceSummary'
     Appearance:
       type: object
       required:

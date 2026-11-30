@@ -10,7 +10,12 @@
 //   - one account per guardian (users_tenant_person_uq), and an account linked to a student cannot become a parent;
 //   - a parent sees only children linked to their guardian record, never through a "no access" link, never a
 //     deleted student, guardian or link, and only inside their institute;
-//   - every change bumps the account's access version, so the parent's apps refetch.
+//   - linking gives the account the institute's Parent role (user_roles.reason = 'parent_link', founder A-35), so a
+//     school turns parent self-service off per role; an account that already holds the role keeps its grant, and an
+//     institute without a live role code 'parent' still links (the audit entry says "missing");
+//   - unlinking removes only the grant made by linking, never a Parent role an admin assigned by hand;
+//   - every change bumps the account's access version, so the parent's apps refetch (the user_roles trigger bumps it
+//     again for a role change, which is what invalidates authz.Cache).
 package parentlinks
 
 import (
@@ -75,6 +80,54 @@ const DefaultSort = "displayName"
 
 // Service reads and writes parent links.
 type Service struct{ DB tenancy.Beginner }
+
+// LinkReason marks a user_roles row made by linking an account to a guardian, so unlinking can tell it apart from a
+// role an admin assigned (whose reason is not this).
+const LinkReason = "parent_link"
+
+// What happened to the Parent role on link or unlink, as recorded in the audit entry.
+const (
+	roleGranted = "granted" // the link made the grant
+	roleHeld    = "held"    // the account already had a grant of the role (by hand or an earlier link): untouched
+	roleMissing = "missing" // the institute has no live role with code 'parent': linked without a role
+	roleRemoved = "removed" // unlink removed the grant the link had made
+	roleKept    = "kept"    // unlink found no link-made grant: any hand-assigned Parent role stays
+)
+
+// grantParentRole gives the account the institute's Parent role, marked as made by linking. It never changes an
+// existing grant of that role, whoever made it.
+func grantParentRole(ctx context.Context, tx pgx.Tx, a audit.Actor, userID string) (string, error) {
+	var tenantID, roleID string
+	err := tx.QueryRow(ctx, `SELECT tenant_id::text, id::text FROM roles WHERE code = 'parent' AND deleted_at IS NULL`).Scan(&tenantID, &roleID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return roleMissing, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	tag, err := tx.Exec(ctx, `INSERT INTO user_roles (tenant_id, user_id, role_id, granted_by, reason)
+		VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5) ON CONFLICT (user_id, role_id) DO NOTHING`,
+		tenantID, userID, roleID, nullableUUID(a.UserID), LinkReason)
+	if err != nil {
+		return "", err
+	}
+	if tag.RowsAffected() == 0 {
+		return roleHeld, nil
+	}
+	return roleGranted, nil
+}
+
+// revokeLinkRole removes the role grants that linking made, and nothing else.
+func revokeLinkRole(ctx context.Context, tx pgx.Tx, userID string) (string, error) {
+	tag, err := tx.Exec(ctx, `DELETE FROM user_roles WHERE user_id = $1::uuid AND reason = $2`, userID, LinkReason)
+	if err != nil {
+		return "", err
+	}
+	if tag.RowsAffected() == 0 {
+		return roleKept, nil
+	}
+	return roleRemoved, nil
+}
 
 const accountColumns = `u.id::text, u.username::text, u.display_name, u.status, u.person_id::text, g.name, g.phone`
 
@@ -224,8 +277,16 @@ func (s Service) Link(ctx context.Context, a audit.Actor, userID, guardianID str
 			before = personID
 		}
 		if before != nil && *before == guardianID {
-			out, err = getAccount(ctx, tx, userID)
-			return err
+			// already linked: only repair a missing Parent role (for example one an admin removed by mistake)
+			if out, err = getAccount(ctx, tx, userID); err != nil {
+				return err
+			}
+			role, err := grantParentRole(ctx, tx, a, userID)
+			if err != nil || role != roleGranted {
+				return err
+			}
+			return audit.Record(ctx, tx, a, audit.Entry{Action: "parent_links.link", ResourceType: "user", ResourceID: userID,
+				Before: map[string]any{"guardianId": before}, After: map[string]any{"guardianId": guardianID, "parentRole": role}})
 		}
 		if _, err := tx.Exec(ctx, `UPDATE users SET person_type = 'guardian', person_id = $2::uuid, access_version = access_version + 1
 			WHERE id = $1::uuid AND deleted_at IS NULL`, userID, guardianID); err != nil {
@@ -235,16 +296,21 @@ func (s Service) Link(ctx context.Context, a audit.Actor, userID, guardianID str
 			}
 			return err
 		}
+		role, err := grantParentRole(ctx, tx, a, userID)
+		if err != nil {
+			return err
+		}
 		if out, err = getAccount(ctx, tx, userID); err != nil {
 			return err
 		}
 		return audit.Record(ctx, tx, a, audit.Entry{Action: "parent_links.link", ResourceType: "user", ResourceID: userID,
-			Before: map[string]any{"guardianId": before}, After: map[string]any{"guardianId": guardianID}})
+			Before: map[string]any{"guardianId": before}, After: map[string]any{"guardianId": guardianID, "parentRole": role}})
 	})
 	return out, err
 }
 
-// Unlink removes the guardian link from a parent account: the account stays, but sees no children.
+// Unlink removes the guardian link from a parent account: the account stays, but sees no children. The Parent role
+// goes too when linking gave it; one an admin assigned stays.
 func (s Service) Unlink(ctx context.Context, a audit.Actor, userID string) error {
 	if _, err := uuid.Parse(userID); err != nil {
 		return ErrNotFound
@@ -262,8 +328,12 @@ func (s Service) Unlink(ctx context.Context, a audit.Actor, userID string) error
 		if _, err := tx.Exec(ctx, `UPDATE users SET person_type = NULL, person_id = NULL, access_version = access_version + 1 WHERE id = $1::uuid`, userID); err != nil {
 			return err
 		}
+		role, err := revokeLinkRole(ctx, tx, userID)
+		if err != nil {
+			return err
+		}
 		return audit.Record(ctx, tx, a, audit.Entry{Action: "parent_links.unlink", ResourceType: "user", ResourceID: userID,
-			Before: map[string]any{"guardianId": guardianID}, After: map[string]any{"guardianId": nil}})
+			Before: map[string]any{"guardianId": guardianID}, After: map[string]any{"guardianId": nil, "parentRole": role}})
 	})
 }
 
