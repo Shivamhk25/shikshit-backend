@@ -105,6 +105,7 @@ type Handler struct {
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 	selfService            SelfService
+	today                  TodayService
 
 	platform       PlatformAuthenticator
 	institutes     InstituteService

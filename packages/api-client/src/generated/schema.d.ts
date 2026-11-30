@@ -4336,6 +4336,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The Today view of one of the signed-in parent's children, or of the signed-in student
+         * @description `date` is today in India. Cards: `attendance` (today's mark, as on the attendance calendar; a holiday with no
+         *     mark shows as holiday; null while Attendance is off or without `slf.attendance_calendar.view`), `fees` (what
+         *     is owed today, as /me/fee-dues; null while Fees is off, without `slf.fee_dues.view`, and for student
+         *     accounts), `notices` (the account's unread notifications and the latest three), `events` (holidays and
+         *     calendar events of the next 14 days, at most 5; null while Academic is off). A student account may omit
+         *     studentId. 400 when a parent omits it. 404 for a child not linked to the account and while Self-service or
+         *     Students is off. The read is audited.
+         */
+        get: operations["getMyToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -9729,6 +9755,67 @@ export interface components {
             /** @description Live reports overlapping the month, ascending by first day away. */
             absences: components["schemas"]["MyAbsenceReport"][];
             summary: components["schemas"]["MyAttendanceSummary"];
+        };
+        MyTodayStudent: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Class and section of the current enrollment. */
+            className: string | null;
+        };
+        MyTodayAttendance: {
+            /**
+             * @description Excused counts as absent, a half day as present; the label keeps the school's status name.
+             * @enum {string}
+             */
+            status: "present" | "absent" | "late" | "holiday" | "not_marked";
+            label: string;
+            /** @enum {string} */
+            tone: "success" | "danger" | "warning" | "neutral";
+            /** @description The teacher's note on today's mark. */
+            note: string | null;
+        };
+        MyTodayDue: {
+            scheduleName: string;
+            /** Format: date */
+            dueOn: string;
+            /** @description Paise. */
+            amount: number;
+        };
+        MyTodayFees: {
+            /** @enum {string} */
+            currency: "INR";
+            /** @description Paise owed on schedules past their due date. */
+            overdueTotal: number;
+            /** @description The earliest schedule due today or later with something owed. */
+            nextDue: components["schemas"]["MyTodayDue"] | null;
+        };
+        MyTodayNotice: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MyTodayNotices: {
+            unread: number;
+            latest: components["schemas"]["MyTodayNotice"][];
+        };
+        MyTodayEvent: {
+            /** Format: date */
+            date: string;
+            title: string;
+            /** @enum {string} */
+            kind: "holiday" | "event";
+        };
+        MyToday: {
+            /** Format: date */
+            date: string;
+            student: components["schemas"]["MyTodayStudent"];
+            attendance: components["schemas"]["MyTodayAttendance"] | null;
+            fees: components["schemas"]["MyTodayFees"] | null;
+            notices: components["schemas"]["MyTodayNotices"] | null;
+            events: components["schemas"]["MyTodayEvent"][] | null;
         };
         Appearance: {
             /** @example #1F3A5F */
@@ -19641,6 +19728,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyAttendanceCalendar"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyToday: {
+        parameters: {
+            query?: {
+                studentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The view. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyToday"];
                 };
             };
             400: components["responses"]["BadRequest"];

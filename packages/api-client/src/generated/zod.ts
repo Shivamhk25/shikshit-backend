@@ -12633,6 +12633,65 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
 
 
 /**
+ * `date` is today in India. Cards: `attendance` (today's mark, as on the attendance calendar; a holiday with no
+mark shows as holiday; null while Attendance is off or without `slf.attendance_calendar.view`), `fees` (what
+is owed today, as /me/fee-dues; null while Fees is off, without `slf.fee_dues.view`, and for student
+accounts), `notices` (the account's unread notifications and the latest three), `events` (holidays and
+calendar events of the next 14 days, at most 5; null while Academic is off). A student account may omit
+studentId. 400 when a parent omits it. 404 for a child not linked to the account and while Self-service or
+Students is off. The read is audited.
+
+ * @summary The Today view of one of the signed-in parent's children, or of the signed-in student
+ */
+export const getMyTodayQueryParams = zod.object({
+  "studentId": zod.string().optional()
+})
+
+export const getMyTodayResponseNoticesLatestMax = 3;
+
+export const getMyTodayResponseEventsMax = 5;
+
+
+
+export const getMyTodayResponse = zod.object({
+  "date": zod.string().date(),
+  "student": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "className": zod.string().nullable().describe('Class and section of the current enrollment.')
+}),
+  "attendance": zod.object({
+  "status": zod.enum(['present', 'absent', 'late', 'holiday', 'not_marked']).describe('Excused counts as absent, a half day as present; the label keeps the school\'s status name.'),
+  "label": zod.string(),
+  "tone": zod.enum(['success', 'danger', 'warning', 'neutral']),
+  "note": zod.string().nullable().describe('The teacher\'s note on today\'s mark.')
+}).nullable(),
+  "fees": zod.object({
+  "currency": zod.enum(['INR']),
+  "overdueTotal": zod.number().describe('Paise owed on schedules past their due date.'),
+  "nextDue": zod.object({
+  "scheduleName": zod.string(),
+  "dueOn": zod.string().date(),
+  "amount": zod.number().describe('Paise.')
+}).nullable().describe('The earliest schedule due today or later with something owed.')
+}).nullable(),
+  "notices": zod.object({
+  "unread": zod.number(),
+  "latest": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "createdAt": zod.string().datetime({})
+})).max(getMyTodayResponseNoticesLatestMax)
+}).nullable(),
+  "events": zod.array(zod.object({
+  "date": zod.string().date(),
+  "title": zod.string(),
+  "kind": zod.enum(['holiday', 'event'])
+})).max(getMyTodayResponseEventsMax).nullable()
+})
+
+
+/**
  * Defaults (navy, classic) when the institute has not chosen. Everyone also gets these in `/me/access` under `tenant.brand`.
  * @summary The institute's accent colour and design preset
  */
