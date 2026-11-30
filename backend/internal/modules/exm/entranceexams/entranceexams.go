@@ -1,6 +1,6 @@
 // Package entranceexams implements EXM-03 Entrance Exams: an admission test for applicants to an academic year, on
 // one day, between a start and an end time, with maximum and passing marks. The database numbers each exam
-// (EEX-000123). No personal data is stored here.
+// (EEX-000123). The classes an exam is for are EXM-08 (package entranceexammappings). No personal data is stored here.
 package entranceexams
 
 import (
@@ -38,6 +38,7 @@ type EntranceExam struct {
 	MaxMarks     int       `json:"maxMarks"`
 	PassingMarks int       `json:"passingMarks"`
 	Instructions *string   `json:"instructions"`
+	ClassCount   int       `json:"classCount"`
 	CreatedAt    time.Time `json:"createdAt"`
 	UpdatedAt    time.Time `json:"updatedAt"`
 }
@@ -63,12 +64,13 @@ const DefaultSort = "-examDate"
 const columns = `id::text, code, year_id::text,
 	(SELECT y.name FROM academic_years y WHERE y.tenant_id = entrance_exams.tenant_id AND y.id = entrance_exams.year_id) AS year_name,
 	title, exam_date::text, exam_centre, to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI'), max_marks, passing_marks, instructions,
+	(SELECT count(*)::int FROM entrance_exam_classes m WHERE m.tenant_id = entrance_exams.tenant_id AND m.entrance_exam_id = entrance_exams.id AND m.deleted_at IS NULL) AS class_count,
 	created_at, updated_at`
 
 func scan(r resource.Scanner) (EntranceExam, error) {
 	var e EntranceExam
 	err := r.Scan(&e.ID, &e.Code, &e.YearID, &e.YearName, &e.Title, &e.ExamDate, &e.ExamCentre, &e.StartTime, &e.EndTime, &e.MaxMarks, &e.PassingMarks,
-		&e.Instructions, &e.CreatedAt, &e.UpdatedAt)
+		&e.Instructions, &e.ClassCount, &e.CreatedAt, &e.UpdatedAt)
 	return e, err
 }
 
@@ -122,6 +124,11 @@ var spec = resource.Spec[EntranceExam, Input]{
 		}
 		return fe.OrNil()
 	},
+	// an exam still mapped to classes cannot be deleted: applicants of those classes would lose their exam
+	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
+		return refs.Used(ctx, tx, id, `SELECT count(*) FROM entrance_exam_classes WHERE entrance_exam_id::text = $1 AND deleted_at IS NULL`,
+			"This entrance exam is still mapped to classes. Remove the mappings first.")
+	},
 	Constraints: map[string]crud.FieldError{
 		"entrance_exams_tenant_id_year_id_fkey": {Field: "yearId", Code: "not_found", Message: "This academic year does not exist."},
 	},
@@ -158,7 +165,7 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 	return s.store().Update(ctx, a, id, in)
 }
 
-// Delete soft-deletes an entrance exam.
+// Delete soft-deletes an entrance exam that is mapped to no class.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
 	return s.store().Delete(ctx, a, id)
 }
