@@ -1980,6 +1980,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /grade-scales:
     get:
       operationId: listGradeScales
@@ -2255,6 +2257,178 @@ paths:
       tags:
         - exm
       x-permission: exm.grade_scales.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /examinations:
+    get:
+      operationId: listExaminations
+      summary: List examinations
+      tags:
+        - exm
+      x-permission: exm.examinations.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: termId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: examinationTypeId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: teacherId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createExamination
+      summary: Add a examination
+      tags:
+        - exm
+      x-permission: exm.examinations.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Examination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /examinations/{examinationId}:
+    parameters:
+      - name: examinationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getExamination
+      summary: Get a examination
+      tags:
+        - exm
+      x-permission: exm.examinations.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The examination.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Examination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateExamination
+      summary: Replace a examination's fields
+      tags:
+        - exm
+      x-permission: exm.examinations.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Examination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteExamination
+      summary: Delete a examination (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.examinations.delete
       x-module: exm
       x-parity: Companion
       responses:
@@ -15329,6 +15503,196 @@ components:
           type: string
           nullable: true
           maxLength: 200
+    Examination:
+      type: object
+      required:
+        - id
+        - title
+        - examinationTypeId
+        - examinationTypeCode
+        - examinationTypeName
+        - termId
+        - termTitle
+        - yearId
+        - yearName
+        - classId
+        - classCode
+        - className
+        - sectionId
+        - sectionCode
+        - sectionName
+        - subjectId
+        - subjectCode
+        - subjectName
+        - teacherId
+        - teacherName
+        - examDate
+        - startTime
+        - endTime
+        - maxMarks
+        - passingMarks
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 150
+        examinationTypeId:
+          type: string
+          format: uuid
+          description: An active examination type.
+        examinationTypeCode:
+          type: string
+        examinationTypeName:
+          type: string
+        termId:
+          type: string
+          format: uuid
+          description: The academic term; the examination belongs to the term's academic year.
+        termTitle:
+          type: string
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        classId:
+          type: string
+          format: uuid
+        classCode:
+          type: string
+        className:
+          type: string
+        sectionId:
+          type: string
+          format: uuid
+          description: A section mapped to the class in the term's academic year.
+        sectionCode:
+          type: string
+        sectionName:
+          type: string
+        subjectId:
+          type: string
+          format: uuid
+        subjectCode:
+          type: string
+        subjectName:
+          type: string
+        teacherId:
+          type: string
+          format: uuid
+          nullable: true
+          description: An active staff member (GET /colleagues).
+        teacherName:
+          type: string
+          nullable: true
+        examDate:
+          type: string
+          format: date
+          description: A day inside the academic term.
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, India time.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, after the start time; needs a start time.
+        maxMarks:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        passingMarks:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: Not above maxMarks.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ExaminationPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Examination'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    ExaminationInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - title
+        - examinationTypeId
+        - termId
+        - classId
+        - sectionId
+        - subjectId
+        - examDate
+        - maxMarks
+        - passingMarks
+      properties:
+        title:
+          type: string
+          maxLength: 150
+        examinationTypeId:
+          type: string
+          format: uuid
+          description: An active examination type.
+        termId:
+          type: string
+          format: uuid
+          description: The academic term; the examination belongs to the term's academic year.
+        classId:
+          type: string
+          format: uuid
+        sectionId:
+          type: string
+          format: uuid
+          description: A section mapped to the class in the term's academic year.
+        subjectId:
+          type: string
+          format: uuid
+        teacherId:
+          type: string
+          format: uuid
+          nullable: true
+          description: An active staff member (GET /colleagues).
+        examDate:
+          type: string
+          format: date
+          description: A day inside the academic term.
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, India time.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, after the start time; needs a start time.
+        maxMarks:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        passingMarks:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: Not above maxMarks.
     EntityConfig:
       type: object
       required:

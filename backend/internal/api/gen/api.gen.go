@@ -3499,6 +3499,93 @@ type EntityConfigPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// Examination defines model for Examination.
+type Examination struct {
+	ClassCode string             `json:"classCode"`
+	ClassId   openapi_types.UUID `json:"classId"`
+	ClassName string             `json:"className"`
+	CreatedAt time.Time          `json:"createdAt"`
+
+	// EndTime 24-hour HH:MM, after the start time; needs a start time.
+	EndTime *string `json:"endTime"`
+
+	// ExamDate A day inside the academic term.
+	ExamDate            openapi_types.Date `json:"examDate"`
+	ExaminationTypeCode string             `json:"examinationTypeCode"`
+
+	// ExaminationTypeId An active examination type.
+	ExaminationTypeId   openapi_types.UUID `json:"examinationTypeId"`
+	ExaminationTypeName string             `json:"examinationTypeName"`
+	Id                  openapi_types.UUID `json:"id"`
+	MaxMarks            int                `json:"maxMarks"`
+
+	// PassingMarks Not above maxMarks.
+	PassingMarks int    `json:"passingMarks"`
+	SectionCode  string `json:"sectionCode"`
+
+	// SectionId A section mapped to the class in the term's academic year.
+	SectionId   openapi_types.UUID `json:"sectionId"`
+	SectionName string             `json:"sectionName"`
+
+	// StartTime 24-hour HH:MM, India time.
+	StartTime   *string            `json:"startTime"`
+	SubjectCode string             `json:"subjectCode"`
+	SubjectId   openapi_types.UUID `json:"subjectId"`
+	SubjectName string             `json:"subjectName"`
+
+	// TeacherId An active staff member (GET /colleagues).
+	TeacherId   *openapi_types.UUID `json:"teacherId"`
+	TeacherName *string             `json:"teacherName"`
+
+	// TermId The academic term; the examination belongs to the term's academic year.
+	TermId    openapi_types.UUID `json:"termId"`
+	TermTitle string             `json:"termTitle"`
+	Title     string             `json:"title"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+	YearId    openapi_types.UUID `json:"yearId"`
+	YearName  string             `json:"yearName"`
+}
+
+// ExaminationInput Every field is replaced on update. Blank optional text is stored as null.
+type ExaminationInput struct {
+	ClassId openapi_types.UUID `json:"classId"`
+
+	// EndTime 24-hour HH:MM, after the start time; needs a start time.
+	EndTime *string `json:"endTime"`
+
+	// ExamDate A day inside the academic term.
+	ExamDate openapi_types.Date `json:"examDate"`
+
+	// ExaminationTypeId An active examination type.
+	ExaminationTypeId openapi_types.UUID `json:"examinationTypeId"`
+	MaxMarks          int                `json:"maxMarks"`
+
+	// PassingMarks Not above maxMarks.
+	PassingMarks int `json:"passingMarks"`
+
+	// SectionId A section mapped to the class in the term's academic year.
+	SectionId openapi_types.UUID `json:"sectionId"`
+
+	// StartTime 24-hour HH:MM, India time.
+	StartTime *string            `json:"startTime"`
+	SubjectId openapi_types.UUID `json:"subjectId"`
+
+	// TeacherId An active staff member (GET /colleagues).
+	TeacherId *openapi_types.UUID `json:"teacherId"`
+
+	// TermId The academic term; the examination belongs to the term's academic year.
+	TermId openapi_types.UUID `json:"termId"`
+	Title  string             `json:"title"`
+}
+
+// ExaminationPage defines model for ExaminationPage.
+type ExaminationPage struct {
+	Items []Examination `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // ExaminationType defines model for ExaminationType.
 type ExaminationType struct {
 	Code        string                `json:"code"`
@@ -7969,6 +8056,23 @@ type ListExaminationTypesParams struct {
 // ListExaminationTypesParamsStatus defines parameters for ListExaminationTypes.
 type ListExaminationTypesParamsStatus string
 
+// ListExaminationsParams defines parameters for ListExaminations.
+type ListExaminationsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`.
+	Sort              *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q                 *Search             `form:"q,omitempty" json:"q,omitempty"`
+	YearId            *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+	TermId            *openapi_types.UUID `form:"termId,omitempty" json:"termId,omitempty"`
+	ExaminationTypeId *openapi_types.UUID `form:"examinationTypeId,omitempty" json:"examinationTypeId,omitempty"`
+	ClassId           *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+	SectionId         *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
+	SubjectId         *openapi_types.UUID `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+	TeacherId         *openapi_types.UUID `form:"teacherId,omitempty" json:"teacherId,omitempty"`
+}
+
 // ListFeeCategoriesParams defines parameters for ListFeeCategories.
 type ListFeeCategoriesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9012,6 +9116,12 @@ type CreateExaminationTypeJSONRequestBody = ExaminationTypeInput
 // UpdateExaminationTypeJSONRequestBody defines body for UpdateExaminationType for application/json ContentType.
 type UpdateExaminationTypeJSONRequestBody = ExaminationTypeInput
 
+// CreateExaminationJSONRequestBody defines body for CreateExamination for application/json ContentType.
+type CreateExaminationJSONRequestBody = ExaminationInput
+
+// UpdateExaminationJSONRequestBody defines body for UpdateExamination for application/json ContentType.
+type UpdateExaminationJSONRequestBody = ExaminationInput
+
 // CreateFeeCategoryJSONRequestBody defines body for CreateFeeCategory for application/json ContentType.
 type CreateFeeCategoryJSONRequestBody = FeeCategoryInput
 
@@ -9656,6 +9766,21 @@ type ServerInterface interface {
 	// Replace a examination type's fields
 	// (PUT /examination-types/{examinationTypeId})
 	UpdateExaminationType(ctx echo.Context, examinationTypeId openapi_types.UUID) error
+	// List examinations
+	// (GET /examinations)
+	ListExaminations(ctx echo.Context, params ListExaminationsParams) error
+	// Add a examination
+	// (POST /examinations)
+	CreateExamination(ctx echo.Context) error
+	// Delete a examination (soft delete; its code can be reused)
+	// (DELETE /examinations/{examinationId})
+	DeleteExamination(ctx echo.Context, examinationId openapi_types.UUID) error
+	// Get a examination
+	// (GET /examinations/{examinationId})
+	GetExamination(ctx echo.Context, examinationId openapi_types.UUID) error
+	// Replace a examination's fields
+	// (PUT /examinations/{examinationId})
+	UpdateExamination(ctx echo.Context, examinationId openapi_types.UUID) error
 	// List fee categories
 	// (GET /fee-categories)
 	ListFeeCategories(ctx echo.Context, params ListFeeCategoriesParams) error
@@ -13005,6 +13130,161 @@ func (w *ServerInterfaceWrapper) UpdateExaminationType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateExaminationType(ctx, examinationTypeId)
+	return err
+}
+
+// ListExaminations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListExaminations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListExaminationsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "termId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "termId", ctx.QueryParams(), &params.TermId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter termId: %s", err))
+	}
+
+	// ------------- Optional query parameter "examinationTypeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "examinationTypeId", ctx.QueryParams(), &params.ExaminationTypeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationTypeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "subjectId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "subjectId", ctx.QueryParams(), &params.SubjectId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter subjectId: %s", err))
+	}
+
+	// ------------- Optional query parameter "teacherId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "teacherId", ctx.QueryParams(), &params.TeacherId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter teacherId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListExaminations(ctx, params)
+	return err
+}
+
+// CreateExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateExamination(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateExamination(ctx)
+	return err
+}
+
+// DeleteExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteExamination(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "examinationId" -------------
+	var examinationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "examinationId", ctx.Param("examinationId"), &examinationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteExamination(ctx, examinationId)
+	return err
+}
+
+// GetExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) GetExamination(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "examinationId" -------------
+	var examinationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "examinationId", ctx.Param("examinationId"), &examinationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetExamination(ctx, examinationId)
+	return err
+}
+
+// UpdateExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateExamination(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "examinationId" -------------
+	var examinationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "examinationId", ctx.Param("examinationId"), &examinationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateExamination(ctx, examinationId)
 	return err
 }
 
@@ -19844,6 +20124,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/examination-types/:examinationTypeId", wrapper.DeleteExaminationType)
 	router.GET(baseURL+"/examination-types/:examinationTypeId", wrapper.GetExaminationType)
 	router.PUT(baseURL+"/examination-types/:examinationTypeId", wrapper.UpdateExaminationType)
+	router.GET(baseURL+"/examinations", wrapper.ListExaminations)
+	router.POST(baseURL+"/examinations", wrapper.CreateExamination)
+	router.DELETE(baseURL+"/examinations/:examinationId", wrapper.DeleteExamination)
+	router.GET(baseURL+"/examinations/:examinationId", wrapper.GetExamination)
+	router.PUT(baseURL+"/examinations/:examinationId", wrapper.UpdateExamination)
 	router.GET(baseURL+"/fee-categories", wrapper.ListFeeCategories)
 	router.POST(baseURL+"/fee-categories", wrapper.CreateFeeCategory)
 	router.DELETE(baseURL+"/fee-categories/:categoryId", wrapper.DeleteFeeCategory)
@@ -25684,6 +25969,17 @@ func (response DeleteExaminationType404ApplicationProblemPlusJSONResponse) Visit
 	return json.NewEncoder(w).Encode(response)
 }
 
+type DeleteExaminationType409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExaminationType409ApplicationProblemPlusJSONResponse) VisitDeleteExaminationTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetExaminationTypeRequestObject struct {
 	ExaminationTypeId openapi_types.UUID `json:"examinationTypeId"`
 }
@@ -25790,6 +26086,289 @@ type UpdateExaminationType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateExaminationType404ApplicationProblemPlusJSONResponse) VisitUpdateExaminationTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminationsRequestObject struct {
+	Params ListExaminationsParams
+}
+
+type ListExaminationsResponseObject interface {
+	VisitListExaminationsResponse(w http.ResponseWriter) error
+}
+
+type ListExaminations200JSONResponse ExaminationPage
+
+func (response ListExaminations200JSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations400ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations401ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations403ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations404ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExaminationRequestObject struct {
+	Body *CreateExaminationJSONRequestBody
+}
+
+type CreateExaminationResponseObject interface {
+	VisitCreateExaminationResponse(w http.ResponseWriter) error
+}
+
+type CreateExamination201JSONResponse Examination
+
+func (response CreateExamination201JSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination400ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination401ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination403ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination404ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteExaminationRequestObject struct {
+	ExaminationId openapi_types.UUID `json:"examinationId"`
+}
+
+type DeleteExaminationResponseObject interface {
+	VisitDeleteExaminationResponse(w http.ResponseWriter) error
+}
+
+type DeleteExamination204Response struct {
+}
+
+func (response DeleteExamination204Response) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExamination401ApplicationProblemPlusJSONResponse) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExamination403ApplicationProblemPlusJSONResponse) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExamination404ApplicationProblemPlusJSONResponse) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExaminationRequestObject struct {
+	ExaminationId openapi_types.UUID `json:"examinationId"`
+}
+
+type GetExaminationResponseObject interface {
+	VisitGetExaminationResponse(w http.ResponseWriter) error
+}
+
+type GetExamination200JSONResponse Examination
+
+func (response GetExamination200JSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetExamination401ApplicationProblemPlusJSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetExamination403ApplicationProblemPlusJSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetExamination404ApplicationProblemPlusJSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExaminationRequestObject struct {
+	ExaminationId openapi_types.UUID `json:"examinationId"`
+	Body          *UpdateExaminationJSONRequestBody
+}
+
+type UpdateExaminationResponseObject interface {
+	VisitUpdateExaminationResponse(w http.ResponseWriter) error
+}
+
+type UpdateExamination200JSONResponse Examination
+
+func (response UpdateExamination200JSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination400ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination401ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination403ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination404ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -42255,6 +42834,21 @@ type StrictServerInterface interface {
 	// Replace a examination type's fields
 	// (PUT /examination-types/{examinationTypeId})
 	UpdateExaminationType(ctx context.Context, request UpdateExaminationTypeRequestObject) (UpdateExaminationTypeResponseObject, error)
+	// List examinations
+	// (GET /examinations)
+	ListExaminations(ctx context.Context, request ListExaminationsRequestObject) (ListExaminationsResponseObject, error)
+	// Add a examination
+	// (POST /examinations)
+	CreateExamination(ctx context.Context, request CreateExaminationRequestObject) (CreateExaminationResponseObject, error)
+	// Delete a examination (soft delete; its code can be reused)
+	// (DELETE /examinations/{examinationId})
+	DeleteExamination(ctx context.Context, request DeleteExaminationRequestObject) (DeleteExaminationResponseObject, error)
+	// Get a examination
+	// (GET /examinations/{examinationId})
+	GetExamination(ctx context.Context, request GetExaminationRequestObject) (GetExaminationResponseObject, error)
+	// Replace a examination's fields
+	// (PUT /examinations/{examinationId})
+	UpdateExamination(ctx context.Context, request UpdateExaminationRequestObject) (UpdateExaminationResponseObject, error)
 	// List fee categories
 	// (GET /fee-categories)
 	ListFeeCategories(ctx context.Context, request ListFeeCategoriesRequestObject) (ListFeeCategoriesResponseObject, error)
@@ -45906,6 +46500,141 @@ func (sh *strictHandler) UpdateExaminationType(ctx echo.Context, examinationType
 		return err
 	} else if validResponse, ok := response.(UpdateExaminationTypeResponseObject); ok {
 		return validResponse.VisitUpdateExaminationTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListExaminations operation middleware
+func (sh *strictHandler) ListExaminations(ctx echo.Context, params ListExaminationsParams) error {
+	var request ListExaminationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListExaminations(ctx.Request().Context(), request.(ListExaminationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListExaminations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListExaminationsResponseObject); ok {
+		return validResponse.VisitListExaminationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateExamination operation middleware
+func (sh *strictHandler) CreateExamination(ctx echo.Context) error {
+	var request CreateExaminationRequestObject
+
+	var body CreateExaminationJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateExamination(ctx.Request().Context(), request.(CreateExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateExaminationResponseObject); ok {
+		return validResponse.VisitCreateExaminationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteExamination operation middleware
+func (sh *strictHandler) DeleteExamination(ctx echo.Context, examinationId openapi_types.UUID) error {
+	var request DeleteExaminationRequestObject
+
+	request.ExaminationId = examinationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteExamination(ctx.Request().Context(), request.(DeleteExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteExaminationResponseObject); ok {
+		return validResponse.VisitDeleteExaminationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetExamination operation middleware
+func (sh *strictHandler) GetExamination(ctx echo.Context, examinationId openapi_types.UUID) error {
+	var request GetExaminationRequestObject
+
+	request.ExaminationId = examinationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetExamination(ctx.Request().Context(), request.(GetExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetExaminationResponseObject); ok {
+		return validResponse.VisitGetExaminationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateExamination operation middleware
+func (sh *strictHandler) UpdateExamination(ctx echo.Context, examinationId openapi_types.UUID) error {
+	var request UpdateExaminationRequestObject
+
+	request.ExaminationId = examinationId
+
+	var body UpdateExaminationJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateExamination(ctx.Request().Context(), request.(UpdateExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateExaminationResponseObject); ok {
+		return validResponse.VisitUpdateExaminationResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

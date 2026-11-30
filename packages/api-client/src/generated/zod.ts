@@ -2582,6 +2582,246 @@ export const deleteGradeScaleBandParams = zod.object({
 
 
 /**
+ * @summary List examinations
+ */
+export const listExaminationsQueryPageDefault = 1;
+
+export const listExaminationsQueryPageSizeDefault = 50;
+export const listExaminationsQueryPageSizeMax = 200;
+
+
+
+export const listExaminationsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listExaminationsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listExaminationsQueryPageSizeMax).default(listExaminationsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "termId": zod.string().uuid().optional(),
+  "examinationTypeId": zod.string().uuid().optional(),
+  "classId": zod.string().uuid().optional(),
+  "sectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional(),
+  "teacherId": zod.string().uuid().optional()
+})
+
+export const listExaminationsResponseItemsItemTitleMax = 150;
+
+export const listExaminationsResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listExaminationsResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listExaminationsResponseItemsItemMaxMarksMax = 1000;
+
+export const listExaminationsResponseItemsItemPassingMarksMin = 0;
+export const listExaminationsResponseItemsItemPassingMarksMax = 1000;
+
+
+export const listExaminationsResponsePageSizeMax = 200;
+
+export const listExaminationsResponsePageTotalMin = 0;
+
+
+
+export const listExaminationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(listExaminationsResponseItemsItemTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET \/colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(listExaminationsResponseItemsItemStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(listExaminationsResponseItemsItemEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(listExaminationsResponseItemsItemMaxMarksMax),
+  "passingMarks": zod.number().min(listExaminationsResponseItemsItemPassingMarksMin).max(listExaminationsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listExaminationsResponsePageSizeMax),
+  "total": zod.number().min(listExaminationsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a examination
+ */
+export const createExaminationBodyTitleMax = 150;
+
+export const createExaminationBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationBodyMaxMarksMax = 1000;
+
+export const createExaminationBodyPassingMarksMin = 0;
+export const createExaminationBodyPassingMarksMax = 1000;
+
+
+
+export const createExaminationBody = zod.object({
+  "title": zod.string().max(createExaminationBodyTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "subjectId": zod.string().uuid(),
+  "teacherId": zod.string().uuid().nullish().describe('An active staff member (GET \/colleagues).'),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(createExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(createExaminationBodyMaxMarksMax),
+  "passingMarks": zod.number().min(createExaminationBodyPassingMarksMin).max(createExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a examination
+ */
+export const getExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+export const getExaminationResponseTitleMax = 150;
+
+export const getExaminationResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getExaminationResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getExaminationResponseMaxMarksMax = 1000;
+
+export const getExaminationResponsePassingMarksMin = 0;
+export const getExaminationResponsePassingMarksMax = 1000;
+
+
+
+export const getExaminationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(getExaminationResponseTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET \/colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(getExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(getExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(getExaminationResponseMaxMarksMax),
+  "passingMarks": zod.number().min(getExaminationResponsePassingMarksMin).max(getExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a examination's fields
+ */
+export const updateExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+export const updateExaminationBodyTitleMax = 150;
+
+export const updateExaminationBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationBodyMaxMarksMax = 1000;
+
+export const updateExaminationBodyPassingMarksMin = 0;
+export const updateExaminationBodyPassingMarksMax = 1000;
+
+
+
+export const updateExaminationBody = zod.object({
+  "title": zod.string().max(updateExaminationBodyTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "subjectId": zod.string().uuid(),
+  "teacherId": zod.string().uuid().nullish().describe('An active staff member (GET \/colleagues).'),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(updateExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(updateExaminationBodyMaxMarksMax),
+  "passingMarks": zod.number().min(updateExaminationBodyPassingMarksMin).max(updateExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateExaminationResponseTitleMax = 150;
+
+export const updateExaminationResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationResponseMaxMarksMax = 1000;
+
+export const updateExaminationResponsePassingMarksMin = 0;
+export const updateExaminationResponsePassingMarksMax = 1000;
+
+
+
+export const updateExaminationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(updateExaminationResponseTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET \/colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(updateExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(updateExaminationResponseMaxMarksMax),
+  "passingMarks": zod.number().min(updateExaminationResponsePassingMarksMin).max(updateExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a examination (soft delete; its code can be reused)
+ */
+export const deleteExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;

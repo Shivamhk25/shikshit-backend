@@ -175,6 +175,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateGradeScaleBand":      {"exm.grade_scales.create", "exm"},
 	"UpdateGradeScaleBand":      {"exm.grade_scales.edit", "exm"},
 	"DeleteGradeScaleBand":      {"exm.grade_scales.delete", "exm"},
+	"ListExaminations":          {"exm.examinations.view", "exm"},
+	"GetExamination":            {"exm.examinations.view", "exm"},
+	"CreateExamination":         {"exm.examinations.create", "exm"},
+	"UpdateExamination":         {"exm.examinations.edit", "exm"},
+	"DeleteExamination":         {"exm.examinations.delete", "exm"},
 	"ListEntityConfigs":         {"ten.entity_configs.view", "ten"},
 	"GetEntityConfig":           {"ten.entity_configs.view", "ten"},
 	"CreateEntityConfig":        {"ten.entity_configs.create", "ten"},
@@ -375,6 +380,9 @@ var scopedResources = map[string]*scopePolicy{
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
+	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
+	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
+	"exm.examinations": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	"fee.student_concessions":             {},
