@@ -44,6 +44,7 @@ type Handler struct {
 	subjects      SubjectService
 
 	schoolDivisions SchoolDivisionService
+	entityConfigs   EntityConfigService
 	campuses        CampusService
 	holidays        HolidayService
 	calendarEvents  CalendarEventService
