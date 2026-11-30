@@ -35,6 +35,7 @@ var Screens = []Screen{
 	// Year rollover sits with the academic years it works on. It is for the person who sets up the next year, so it is
 	// tenant-wide only: the API refuses any narrower grant.
 	{ID: "year_rollover", Label: "Year rollover", Icon: "calendar-sync", Order: 22, Permission: "ten.year_rollover.view", Module: "ten", TenantWide: true},
+	{ID: "entity_configs", Label: "Entity configs", Icon: "list-checks", Order: 22, Permission: "ten.entity_configs.view", Module: "ten"},
 	{ID: "classes", Label: "Classes", Icon: "layers", Order: 23, Permission: "aca.classes.view", Module: "aca"},
 	{ID: "sections", Label: "Sections", Icon: "columns", Order: 24, Permission: "aca.sections.view", Module: "aca"},
 	{ID: "subjects", Label: "Subjects", Icon: "book-open", Order: 25, Permission: "aca.subjects.view", Module: "aca"},
@@ -68,6 +69,7 @@ var Screens = []Screen{
 	{ID: "attendance_insights", Label: "Attendance insights", Icon: "bar-chart-3", Order: 49, Permission: "att.attendance_insights.view", Module: "att", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "attendance_registers", Label: "Attendance registers", Icon: "clipboard-list", Order: 51, Permission: "att.attendance_registers.view", Module: "att"},
 	{ID: "attendance_statuses", Label: "Attendance statuses", Icon: "list-checks", Order: 50, Permission: "att.attendance_statuses.view", Module: "att"},
+	{ID: "student_absences", Label: "Student absences", Icon: "user-x", Order: 52, Permission: "att.student_absences.view", Module: "att", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "scope_assignments", Label: "Class assignments", Icon: "user-check", Order: 60, Permission: "iam.scope_assignments.view", Module: "iam"},
 	{ID: "users", Label: "Users", Icon: "user-cog", Order: 61, Permission: "iam.users.view", Module: "iam"},
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},

@@ -586,6 +586,49 @@ RESOURCES += [
     ),
 ]
 
+RESOURCES += [
+    dict(
+        stem="entityconfigs", nouns="entity configs", module="ten", name="EntityConfig", plural="EntityConfigs", path="/entity-configs", idParam="configId",
+        perm="ten.entity_configs", pkg="entityconfigs", domain="Config", field="entityConfigs", noun="entity config", in_use=False,
+        sort="configType, code, name, sortOrder, createdAt",
+        filters=[
+            dict(n="configType", k="enum", enum=["house", "leave_reason", "visit_purpose", "document_kind", "complaint_type"]),
+            dict(n="status", k="enum", enum=["active", "inactive"]),
+        ],
+        fields=[
+            dict(n="configType", k="enum", enum=["house", "leave_reason", "visit_purpose", "document_kind", "complaint_type"], req=True, desc="Which list the entry belongs to."),
+            dict(n="code", k="string", req=True, max=30),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="description", k="string?", max=500),
+            dict(n="sortOrder", k="int", default=0, lo=0, hi=100000),
+            STATUS,
+        ],
+    ),
+]
+
+RESOURCES += [
+    dict(
+        stem="studentabsences", nouns="student absences", module="att", name="StudentAbsence", plural="StudentAbsences", path="/student-absences", idParam="absenceId",
+        perm="att.student_absences", pkg="studentabsences", domain="Absence", field="studentAbsences", noun="student absence", in_use=False, audit_read=True,
+        sort="code, studentName, firstDayAway, lastDayAway, stage, createdAt",
+        filters=[dict(n="studentId", k="uuid"), dict(n="stage", k="enum", enum=["reported", "excused", "not_excused"]), dict(n="excuseRequested", k="bool")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ABS-000045); never changes and is not reused."),
+            dict(n="studentId", k="uuid", req=True),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="className", k="string?", ro=True, desc="The class the student is enrolled in now; empty when not enrolled."),
+            dict(n="reason", k="string", req=True, max=500),
+            dict(n="firstDayAway", k="date", req=True),
+            dict(n="lastDayAway", k="date", req=True, desc="Not before the first day."),
+            dict(n="excuseRequested", k="bool", default=False, desc="The family asks for the absence to be excused."),
+            dict(n="stage", k="enum", enum=["reported", "excused", "not_excused"], default="reported", desc="Where the report stands; the school sets excused or not excused."),
+            dict(n="reportedBy", k="string?", max=100, desc="Who told the school, for example the mother."),
+            dict(n="note", k="string?", max=1000),
+        ],
+    ),
+]
+
 
 def lower_first(s):
     return s[0].lower() + s[1:]

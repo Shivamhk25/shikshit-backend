@@ -622,6 +622,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/entity-configs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List entity configs */
+        get: operations["listEntityConfigs"];
+        put?: never;
+        /** Add a entity config */
+        post: operations["createEntityConfig"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entity-configs/{configId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                configId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a entity config */
+        get: operations["getEntityConfig"];
+        /** Replace a entity config's fields */
+        put: operations["updateEntityConfig"];
+        post?: never;
+        /** Delete a entity config (soft delete; its code can be reused) */
+        delete: operations["deleteEntityConfig"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/school-divisions": {
         parameters: {
             query?: never;
@@ -1386,6 +1425,45 @@ export interface paths {
         post?: never;
         /** Delete a student (soft delete; its code can be reused) */
         delete: operations["deleteStudent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-absences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student absences */
+        get: operations["listStudentAbsences"];
+        put?: never;
+        /** Add a student absence */
+        post: operations["createStudentAbsence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-absences/{absenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                absenceId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a student absence */
+        get: operations["getStudentAbsence"];
+        /** Replace a student absence's fields */
+        put: operations["updateStudentAbsence"];
+        post?: never;
+        /** Delete a student absence (soft delete; its code can be reused) */
+        delete: operations["deleteStudentAbsence"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4882,6 +4960,47 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        EntityConfig: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Which list the entry belongs to.
+             * @enum {string}
+             */
+            configType: "house" | "leave_reason" | "visit_purpose" | "document_kind" | "complaint_type";
+            code: string;
+            name: string;
+            description: string | null;
+            sortOrder: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntityConfigPage: {
+            items: components["schemas"]["EntityConfig"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        EntityConfigInput: {
+            /**
+             * @description Which list the entry belongs to.
+             * @enum {string}
+             */
+            configType: "house" | "leave_reason" | "visit_purpose" | "document_kind" | "complaint_type";
+            code: string;
+            name: string;
+            description?: string | null;
+            /** @default 0 */
+            sortOrder: number;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
         SchoolDivision: {
             /** Format: uuid */
             id: string;
@@ -5689,6 +5808,71 @@ export interface components {
              */
             status: "active" | "paused" | "transferred" | "alumni";
             remarks?: string | null;
+        };
+        StudentAbsence: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given automatically, per institute (ABS-000045); never changes and is not reused. */
+            code: string;
+            /** Format: uuid */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /** @description The class the student is enrolled in now; empty when not enrolled. */
+            className: string | null;
+            reason: string;
+            /** Format: date */
+            firstDayAway: string;
+            /**
+             * Format: date
+             * @description Not before the first day.
+             */
+            lastDayAway: string;
+            /** @description The family asks for the absence to be excused. */
+            excuseRequested: boolean;
+            /**
+             * @description Where the report stands; the school sets excused or not excused.
+             * @enum {string}
+             */
+            stage: "reported" | "excused" | "not_excused";
+            /** @description Who told the school, for example the mother. */
+            reportedBy: string | null;
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StudentAbsencePage: {
+            items: components["schemas"]["StudentAbsence"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        StudentAbsenceInput: {
+            /** Format: uuid */
+            studentId: string;
+            reason: string;
+            /** Format: date */
+            firstDayAway: string;
+            /**
+             * Format: date
+             * @description Not before the first day.
+             */
+            lastDayAway: string;
+            /**
+             * @description The family asks for the absence to be excused.
+             * @default false
+             */
+            excuseRequested: boolean;
+            /**
+             * @description Where the report stands; the school sets excused or not excused.
+             * @default reported
+             * @enum {string}
+             */
+            stage: "reported" | "excused" | "not_excused";
+            /** @description Who told the school, for example the mother. */
+            reportedBy?: string | null;
+            note?: string | null;
         };
         StudentEnrollment: {
             /** Format: uuid */
@@ -9442,6 +9626,144 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listEntityConfigs: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `configType, code, name, sortOrder, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                configType?: "house" | "leave_reason" | "visit_purpose" | "document_kind" | "complaint_type";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityConfigPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createEntityConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntityConfigInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityConfig"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEntityConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                configId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entity config. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityConfig"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateEntityConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                configId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntityConfigInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityConfig"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteEntityConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                configId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listSchoolDivisions: {
         parameters: {
             query?: {
@@ -11380,6 +11702,145 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listStudentAbsences: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, studentName, firstDayAway, lastDayAway, stage, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                stage?: "reported" | "excused" | "not_excused";
+                excuseRequested?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAbsencePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createStudentAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentAbsenceInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAbsence"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                absenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The student absence. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAbsence"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateStudentAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                absenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentAbsenceInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAbsence"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteStudentAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                absenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listStudentEnrollments: {
