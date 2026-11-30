@@ -2072,6 +2072,169 @@ export const deleteAttendanceStatusParams = zod.object({
 
 
 /**
+ * @summary List examination types
+ */
+export const listExaminationTypesQueryPageDefault = 1;
+
+export const listExaminationTypesQueryPageSizeDefault = 50;
+export const listExaminationTypesQueryPageSizeMax = 200;
+
+
+
+export const listExaminationTypesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listExaminationTypesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listExaminationTypesQueryPageSizeMax).default(listExaminationTypesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, weightage, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listExaminationTypesResponseItemsItemCodeMax = 20;
+
+export const listExaminationTypesResponseItemsItemNameMax = 100;
+
+export const listExaminationTypesResponseItemsItemWeightageMin = 0;
+export const listExaminationTypesResponseItemsItemWeightageMax = 10000;
+
+export const listExaminationTypesResponseItemsItemDescriptionMax = 500;
+
+
+export const listExaminationTypesResponsePageSizeMax = 200;
+
+export const listExaminationTypesResponsePageTotalMin = 0;
+
+
+
+export const listExaminationTypesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listExaminationTypesResponseItemsItemCodeMax),
+  "name": zod.string().max(listExaminationTypesResponseItemsItemNameMax),
+  "weightage": zod.number().min(listExaminationTypesResponseItemsItemWeightageMin).max(listExaminationTypesResponseItemsItemWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(listExaminationTypesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listExaminationTypesResponsePageSizeMax),
+  "total": zod.number().min(listExaminationTypesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a examination type
+ */
+export const createExaminationTypeBodyCodeMax = 20;
+
+export const createExaminationTypeBodyNameMax = 100;
+
+export const createExaminationTypeBodyWeightageMin = 0;
+export const createExaminationTypeBodyWeightageMax = 10000;
+
+export const createExaminationTypeBodyDescriptionMax = 500;
+
+export const createExaminationTypeBodyStatusDefault = "active";
+
+export const createExaminationTypeBody = zod.object({
+  "code": zod.string().max(createExaminationTypeBodyCodeMax),
+  "name": zod.string().max(createExaminationTypeBodyNameMax),
+  "weightage": zod.number().min(createExaminationTypeBodyWeightageMin).max(createExaminationTypeBodyWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(createExaminationTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createExaminationTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a examination type
+ */
+export const getExaminationTypeParams = zod.object({
+  "examinationTypeId": zod.string().uuid()
+})
+
+export const getExaminationTypeResponseCodeMax = 20;
+
+export const getExaminationTypeResponseNameMax = 100;
+
+export const getExaminationTypeResponseWeightageMin = 0;
+export const getExaminationTypeResponseWeightageMax = 10000;
+
+export const getExaminationTypeResponseDescriptionMax = 500;
+
+
+
+export const getExaminationTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getExaminationTypeResponseCodeMax),
+  "name": zod.string().max(getExaminationTypeResponseNameMax),
+  "weightage": zod.number().min(getExaminationTypeResponseWeightageMin).max(getExaminationTypeResponseWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(getExaminationTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a examination type's fields
+ */
+export const updateExaminationTypeParams = zod.object({
+  "examinationTypeId": zod.string().uuid()
+})
+
+export const updateExaminationTypeBodyCodeMax = 20;
+
+export const updateExaminationTypeBodyNameMax = 100;
+
+export const updateExaminationTypeBodyWeightageMin = 0;
+export const updateExaminationTypeBodyWeightageMax = 10000;
+
+export const updateExaminationTypeBodyDescriptionMax = 500;
+
+export const updateExaminationTypeBodyStatusDefault = "active";
+
+export const updateExaminationTypeBody = zod.object({
+  "code": zod.string().max(updateExaminationTypeBodyCodeMax),
+  "name": zod.string().max(updateExaminationTypeBodyNameMax),
+  "weightage": zod.number().min(updateExaminationTypeBodyWeightageMin).max(updateExaminationTypeBodyWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(updateExaminationTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateExaminationTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateExaminationTypeResponseCodeMax = 20;
+
+export const updateExaminationTypeResponseNameMax = 100;
+
+export const updateExaminationTypeResponseWeightageMin = 0;
+export const updateExaminationTypeResponseWeightageMax = 10000;
+
+export const updateExaminationTypeResponseDescriptionMax = 500;
+
+
+
+export const updateExaminationTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateExaminationTypeResponseCodeMax),
+  "name": zod.string().max(updateExaminationTypeResponseNameMax),
+  "weightage": zod.number().min(updateExaminationTypeResponseWeightageMin).max(updateExaminationTypeResponseWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(updateExaminationTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a examination type (soft delete; its code can be reused)
+ */
+export const deleteExaminationTypeParams = zod.object({
+  "examinationTypeId": zod.string().uuid()
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;
