@@ -1980,6 +1980,292 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /grade-scales:
+    get:
+      operationId: listGradeScales
+      summary: List grade scales
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScalePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createGradeScale
+      summary: Add a grade scale
+      tags:
+        - exm
+      x-permission: exm.grade_scales.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScale'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grade-scales/{scaleId}:
+    parameters:
+      - name: scaleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getGradeScale
+      summary: Get a grade scale
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The grade scale.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScale'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateGradeScale
+      summary: Replace a grade scale's fields
+      tags:
+        - exm
+      x-permission: exm.grade_scales.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScale'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteGradeScale
+      summary: Delete a grade scale (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.grade_scales.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grade-scale-bands:
+    get:
+      operationId: listGradeScaleBands
+      summary: List grade scale bands
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: scaleId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBandPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createGradeScaleBand
+      summary: Add a grade scale band
+      tags:
+        - exm
+      x-permission: exm.grade_scales.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleBandInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grade-scale-bands/{bandId}:
+    parameters:
+      - name: bandId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getGradeScaleBand
+      summary: Get a grade scale band
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The grade scale band.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBand'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateGradeScaleBand
+      summary: Replace a grade scale band's fields
+      tags:
+        - exm
+      x-permission: exm.grade_scales.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleBandInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteGradeScaleBand
+      summary: Delete a grade scale band (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.grade_scales.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /entity-configs:
     get:
       operationId: listEntityConfigs
@@ -14854,6 +15140,195 @@ components:
             - active
             - inactive
           default: active
+    GradeScale:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - description
+        - bandCount
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        bandCount:
+          type: integer
+          description: How many bands the scale has (GET /grade-scale-bands?scaleId=...).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    GradeScalePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeScale'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    GradeScaleInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    GradeScaleBand:
+      type: object
+      required:
+        - id
+        - scaleId
+        - scaleName
+        - grade
+        - minPercent
+        - maxPercent
+        - gradePoint
+        - color
+        - remarks
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        scaleId:
+          type: string
+          format: uuid
+          description: The grade scale the band belongs to.
+        scaleName:
+          type: string
+        grade:
+          type: string
+          maxLength: 20
+          description: The label, such as A1 or 7. Unique within the scale.
+        minPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Lowest percentage, in basis points (91% = 9100), included.
+        maxPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+        gradePoint:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Optional grade point, such as 10 or 3.7; at most two decimals.
+        color:
+          type: string
+          nullable: true
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Hex colour such as #2E7D32.'
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 200
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    GradeScaleBandPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeScaleBand'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    GradeScaleBandInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - scaleId
+        - grade
+        - minPercent
+        - maxPercent
+      properties:
+        scaleId:
+          type: string
+          format: uuid
+          description: The grade scale the band belongs to.
+        grade:
+          type: string
+          maxLength: 20
+          description: The label, such as A1 or 7. Unique within the scale.
+        minPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Lowest percentage, in basis points (91% = 9100), included.
+        maxPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+        gradePoint:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Optional grade point, such as 10 or 3.7; at most two decimals.
+        color:
+          type: string
+          nullable: true
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Hex colour such as #2E7D32.'
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 200
     EntityConfig:
       type: object
       required:

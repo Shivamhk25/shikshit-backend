@@ -643,6 +643,18 @@ const (
 	GoLiveGateTenantStatusSuspended  GoLiveGateTenantStatus = "suspended"
 )
 
+// Defines values for GradeScaleStatus.
+const (
+	GradeScaleStatusActive   GradeScaleStatus = "active"
+	GradeScaleStatusInactive GradeScaleStatus = "inactive"
+)
+
+// Defines values for GradeScaleInputStatus.
+const (
+	GradeScaleInputStatusActive   GradeScaleInputStatus = "active"
+	GradeScaleInputStatusInactive GradeScaleInputStatus = "inactive"
+)
+
 // Defines values for HealthStatus.
 const (
 	Ok HealthStatus = "ok"
@@ -1813,6 +1825,12 @@ const (
 	ListFeeTypesParamsStatusInactive ListFeeTypesParamsStatus = "inactive"
 )
 
+// Defines values for ListGradeScalesParamsStatus.
+const (
+	ListGradeScalesParamsStatusActive   ListGradeScalesParamsStatus = "active"
+	ListGradeScalesParamsStatusInactive ListGradeScalesParamsStatus = "inactive"
+)
+
 // Defines values for ListHolidaysParamsHolidayType.
 const (
 	ListHolidaysParamsHolidayTypeOther      ListHolidaysParamsHolidayType = "other"
@@ -2069,10 +2087,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -4295,6 +4313,97 @@ type GoLiveSignoff struct {
 
 	// Snapshot The readiness of every domain at the moment of sign-off.
 	Snapshot []GoLiveDomain `json:"snapshot"`
+}
+
+// GradeScale defines model for GradeScale.
+type GradeScale struct {
+	// BandCount How many bands the scale has (GET /grade-scale-bands?scaleId=...).
+	BandCount   int                `json:"bandCount"`
+	Code        string             `json:"code"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	Description *string            `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
+	Status      GradeScaleStatus   `json:"status"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+}
+
+// GradeScaleStatus defines model for GradeScale.Status.
+type GradeScaleStatus string
+
+// GradeScaleBand defines model for GradeScaleBand.
+type GradeScaleBand struct {
+	// Color Hex colour such as #2E7D32.
+	Color     *string   `json:"color"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Grade The label, such as A1 or 7. Unique within the scale.
+	Grade string `json:"grade"`
+
+	// GradePoint Optional grade point, such as 10 or 3.7; at most two decimals.
+	GradePoint *float64           `json:"gradePoint"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// MaxPercent Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+	MaxPercent int `json:"maxPercent"`
+
+	// MinPercent Lowest percentage, in basis points (91% = 9100), included.
+	MinPercent int     `json:"minPercent"`
+	Remarks    *string `json:"remarks"`
+
+	// ScaleId The grade scale the band belongs to.
+	ScaleId   openapi_types.UUID `json:"scaleId"`
+	ScaleName string             `json:"scaleName"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+}
+
+// GradeScaleBandInput Every field is replaced on update. Blank optional text is stored as null.
+type GradeScaleBandInput struct {
+	// Color Hex colour such as #2E7D32.
+	Color *string `json:"color"`
+
+	// Grade The label, such as A1 or 7. Unique within the scale.
+	Grade string `json:"grade"`
+
+	// GradePoint Optional grade point, such as 10 or 3.7; at most two decimals.
+	GradePoint *float64 `json:"gradePoint"`
+
+	// MaxPercent Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+	MaxPercent int `json:"maxPercent"`
+
+	// MinPercent Lowest percentage, in basis points (91% = 9100), included.
+	MinPercent int     `json:"minPercent"`
+	Remarks    *string `json:"remarks"`
+
+	// ScaleId The grade scale the band belongs to.
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+// GradeScaleBandPage defines model for GradeScaleBandPage.
+type GradeScaleBandPage struct {
+	Items []GradeScaleBand `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// GradeScaleInput Every field is replaced on update. Blank optional text is stored as null.
+type GradeScaleInput struct {
+	Code        string                 `json:"code"`
+	Description *string                `json:"description"`
+	Name        string                 `json:"name"`
+	Status      *GradeScaleInputStatus `json:"status,omitempty"`
+}
+
+// GradeScaleInputStatus defines model for GradeScaleInput.Status.
+type GradeScaleInputStatus string
+
+// GradeScalePage defines model for GradeScalePage.
+type GradeScalePage struct {
+	Items []GradeScale `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
 }
 
 // Guardian defines model for Guardian.
@@ -7979,6 +8088,31 @@ type ListFeeTypesParamsApplicability string
 // ListFeeTypesParamsStatus defines parameters for ListFeeTypes.
 type ListFeeTypesParamsStatus string
 
+// ListGradeScaleBandsParams defines parameters for ListGradeScaleBands.
+type ListGradeScaleBandsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.
+	Sort    *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q       *Search             `form:"q,omitempty" json:"q,omitempty"`
+	ScaleId *openapi_types.UUID `form:"scaleId,omitempty" json:"scaleId,omitempty"`
+}
+
+// ListGradeScalesParams defines parameters for ListGradeScales.
+type ListGradeScalesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.
+	Sort   *string                      `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                      `form:"q,omitempty" json:"q,omitempty"`
+	Status *ListGradeScalesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListGradeScalesParamsStatus defines parameters for ListGradeScales.
+type ListGradeScalesParamsStatus string
+
 // ListGuardiansParams defines parameters for ListGuardians.
 type ListGuardiansParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -8905,6 +9039,18 @@ type CreateFeeTypeJSONRequestBody = FeeTypeInput
 // UpdateFeeTypeJSONRequestBody defines body for UpdateFeeType for application/json ContentType.
 type UpdateFeeTypeJSONRequestBody = FeeTypeInput
 
+// CreateGradeScaleBandJSONRequestBody defines body for CreateGradeScaleBand for application/json ContentType.
+type CreateGradeScaleBandJSONRequestBody = GradeScaleBandInput
+
+// UpdateGradeScaleBandJSONRequestBody defines body for UpdateGradeScaleBand for application/json ContentType.
+type UpdateGradeScaleBandJSONRequestBody = GradeScaleBandInput
+
+// CreateGradeScaleJSONRequestBody defines body for CreateGradeScale for application/json ContentType.
+type CreateGradeScaleJSONRequestBody = GradeScaleInput
+
+// UpdateGradeScaleJSONRequestBody defines body for UpdateGradeScale for application/json ContentType.
+type UpdateGradeScaleJSONRequestBody = GradeScaleInput
+
 // CreateGuardianJSONRequestBody defines body for CreateGuardian for application/json ContentType.
 type CreateGuardianJSONRequestBody = GuardianInput
 
@@ -9591,6 +9737,36 @@ type ServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx echo.Context, feeTypeId openapi_types.UUID) error
+	// List grade scale bands
+	// (GET /grade-scale-bands)
+	ListGradeScaleBands(ctx echo.Context, params ListGradeScaleBandsParams) error
+	// Add a grade scale band
+	// (POST /grade-scale-bands)
+	CreateGradeScaleBand(ctx echo.Context) error
+	// Delete a grade scale band (soft delete; its code can be reused)
+	// (DELETE /grade-scale-bands/{bandId})
+	DeleteGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// Get a grade scale band
+	// (GET /grade-scale-bands/{bandId})
+	GetGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// Replace a grade scale band's fields
+	// (PUT /grade-scale-bands/{bandId})
+	UpdateGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// List grade scales
+	// (GET /grade-scales)
+	ListGradeScales(ctx echo.Context, params ListGradeScalesParams) error
+	// Add a grade scale
+	// (POST /grade-scales)
+	CreateGradeScale(ctx echo.Context) error
+	// Delete a grade scale (soft delete; its code can be reused)
+	// (DELETE /grade-scales/{scaleId})
+	DeleteGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
+	// Get a grade scale
+	// (GET /grade-scales/{scaleId})
+	GetGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
+	// Replace a grade scale's fields
+	// (PUT /grade-scales/{scaleId})
+	UpdateGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx echo.Context, params ListGuardiansParams) error
@@ -13544,6 +13720,232 @@ func (w *ServerInterfaceWrapper) UpdateFeeType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateFeeType(ctx, feeTypeId)
+	return err
+}
+
+// ListGradeScaleBands converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGradeScaleBands(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGradeScaleBandsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "scaleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "scaleId", ctx.QueryParams(), &params.ScaleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGradeScaleBands(ctx, params)
+	return err
+}
+
+// CreateGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateGradeScaleBand(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateGradeScaleBand(ctx)
+	return err
+}
+
+// DeleteGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// GetGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// UpdateGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// ListGradeScales converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGradeScales(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGradeScalesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGradeScales(ctx, params)
+	return err
+}
+
+// CreateGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateGradeScale(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateGradeScale(ctx)
+	return err
+}
+
+// DeleteGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteGradeScale(ctx, scaleId)
+	return err
+}
+
+// GetGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGradeScale(ctx, scaleId)
+	return err
+}
+
+// UpdateGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateGradeScale(ctx, scaleId)
 	return err
 }
 
@@ -19469,6 +19871,16 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-types/:feeTypeId", wrapper.DeleteFeeType)
 	router.GET(baseURL+"/fee-types/:feeTypeId", wrapper.GetFeeType)
 	router.PUT(baseURL+"/fee-types/:feeTypeId", wrapper.UpdateFeeType)
+	router.GET(baseURL+"/grade-scale-bands", wrapper.ListGradeScaleBands)
+	router.POST(baseURL+"/grade-scale-bands", wrapper.CreateGradeScaleBand)
+	router.DELETE(baseURL+"/grade-scale-bands/:bandId", wrapper.DeleteGradeScaleBand)
+	router.GET(baseURL+"/grade-scale-bands/:bandId", wrapper.GetGradeScaleBand)
+	router.PUT(baseURL+"/grade-scale-bands/:bandId", wrapper.UpdateGradeScaleBand)
+	router.GET(baseURL+"/grade-scales", wrapper.ListGradeScales)
+	router.POST(baseURL+"/grade-scales", wrapper.CreateGradeScale)
+	router.DELETE(baseURL+"/grade-scales/:scaleId", wrapper.DeleteGradeScale)
+	router.GET(baseURL+"/grade-scales/:scaleId", wrapper.GetGradeScale)
+	router.PUT(baseURL+"/grade-scales/:scaleId", wrapper.UpdateGradeScale)
 	router.GET(baseURL+"/guardians", wrapper.ListGuardians)
 	router.POST(baseURL+"/guardians", wrapper.CreateGuardian)
 	router.DELETE(baseURL+"/guardians/:guardianId", wrapper.DeleteGuardian)
@@ -26973,6 +27385,572 @@ type UpdateFeeType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateFeeType404ApplicationProblemPlusJSONResponse) VisitUpdateFeeTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBandsRequestObject struct {
+	Params ListGradeScaleBandsParams
+}
+
+type ListGradeScaleBandsResponseObject interface {
+	VisitListGradeScaleBandsResponse(w http.ResponseWriter) error
+}
+
+type ListGradeScaleBands200JSONResponse GradeScaleBandPage
+
+func (response ListGradeScaleBands200JSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands400ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands401ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands403ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands404ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBandRequestObject struct {
+	Body *CreateGradeScaleBandJSONRequestBody
+}
+
+type CreateGradeScaleBandResponseObject interface {
+	VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type CreateGradeScaleBand201JSONResponse GradeScaleBand
+
+func (response CreateGradeScaleBand201JSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand400ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+}
+
+type DeleteGradeScaleBandResponseObject interface {
+	VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type DeleteGradeScaleBand204Response struct {
+}
+
+func (response DeleteGradeScaleBand204Response) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+}
+
+type GetGradeScaleBandResponseObject interface {
+	VisitGetGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type GetGradeScaleBand200JSONResponse GradeScaleBand
+
+func (response GetGradeScaleBand200JSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+	Body   *UpdateGradeScaleBandJSONRequestBody
+}
+
+type UpdateGradeScaleBandResponseObject interface {
+	VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type UpdateGradeScaleBand200JSONResponse GradeScaleBand
+
+func (response UpdateGradeScaleBand200JSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand400ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScalesRequestObject struct {
+	Params ListGradeScalesParams
+}
+
+type ListGradeScalesResponseObject interface {
+	VisitListGradeScalesResponse(w http.ResponseWriter) error
+}
+
+type ListGradeScales200JSONResponse GradeScalePage
+
+func (response ListGradeScales200JSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales400ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales401ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales403ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales404ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleRequestObject struct {
+	Body *CreateGradeScaleJSONRequestBody
+}
+
+type CreateGradeScaleResponseObject interface {
+	VisitCreateGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type CreateGradeScale201JSONResponse GradeScale
+
+func (response CreateGradeScale201JSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale400ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale401ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale403ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale404ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+type DeleteGradeScaleResponseObject interface {
+	VisitDeleteGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type DeleteGradeScale204Response struct {
+}
+
+func (response DeleteGradeScale204Response) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale401ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale403ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale404ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+type GetGradeScaleResponseObject interface {
+	VisitGetGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type GetGradeScale200JSONResponse GradeScale
+
+func (response GetGradeScale200JSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale401ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale403ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale404ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+	Body    *UpdateGradeScaleJSONRequestBody
+}
+
+type UpdateGradeScaleResponseObject interface {
+	VisitUpdateGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type UpdateGradeScale200JSONResponse GradeScale
+
+func (response UpdateGradeScale200JSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale400ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale401ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale403ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale404ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -41358,6 +42336,36 @@ type StrictServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx context.Context, request UpdateFeeTypeRequestObject) (UpdateFeeTypeResponseObject, error)
+	// List grade scale bands
+	// (GET /grade-scale-bands)
+	ListGradeScaleBands(ctx context.Context, request ListGradeScaleBandsRequestObject) (ListGradeScaleBandsResponseObject, error)
+	// Add a grade scale band
+	// (POST /grade-scale-bands)
+	CreateGradeScaleBand(ctx context.Context, request CreateGradeScaleBandRequestObject) (CreateGradeScaleBandResponseObject, error)
+	// Delete a grade scale band (soft delete; its code can be reused)
+	// (DELETE /grade-scale-bands/{bandId})
+	DeleteGradeScaleBand(ctx context.Context, request DeleteGradeScaleBandRequestObject) (DeleteGradeScaleBandResponseObject, error)
+	// Get a grade scale band
+	// (GET /grade-scale-bands/{bandId})
+	GetGradeScaleBand(ctx context.Context, request GetGradeScaleBandRequestObject) (GetGradeScaleBandResponseObject, error)
+	// Replace a grade scale band's fields
+	// (PUT /grade-scale-bands/{bandId})
+	UpdateGradeScaleBand(ctx context.Context, request UpdateGradeScaleBandRequestObject) (UpdateGradeScaleBandResponseObject, error)
+	// List grade scales
+	// (GET /grade-scales)
+	ListGradeScales(ctx context.Context, request ListGradeScalesRequestObject) (ListGradeScalesResponseObject, error)
+	// Add a grade scale
+	// (POST /grade-scales)
+	CreateGradeScale(ctx context.Context, request CreateGradeScaleRequestObject) (CreateGradeScaleResponseObject, error)
+	// Delete a grade scale (soft delete; its code can be reused)
+	// (DELETE /grade-scales/{scaleId})
+	DeleteGradeScale(ctx context.Context, request DeleteGradeScaleRequestObject) (DeleteGradeScaleResponseObject, error)
+	// Get a grade scale
+	// (GET /grade-scales/{scaleId})
+	GetGradeScale(ctx context.Context, request GetGradeScaleRequestObject) (GetGradeScaleResponseObject, error)
+	// Replace a grade scale's fields
+	// (PUT /grade-scales/{scaleId})
+	UpdateGradeScale(ctx context.Context, request UpdateGradeScaleRequestObject) (UpdateGradeScaleResponseObject, error)
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx context.Context, request ListGuardiansRequestObject) (ListGuardiansResponseObject, error)
@@ -45615,6 +46623,276 @@ func (sh *strictHandler) UpdateFeeType(ctx echo.Context, feeTypeId openapi_types
 		return err
 	} else if validResponse, ok := response.(UpdateFeeTypeResponseObject); ok {
 		return validResponse.VisitUpdateFeeTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGradeScaleBands operation middleware
+func (sh *strictHandler) ListGradeScaleBands(ctx echo.Context, params ListGradeScaleBandsParams) error {
+	var request ListGradeScaleBandsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGradeScaleBands(ctx.Request().Context(), request.(ListGradeScaleBandsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGradeScaleBands")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGradeScaleBandsResponseObject); ok {
+		return validResponse.VisitListGradeScaleBandsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateGradeScaleBand operation middleware
+func (sh *strictHandler) CreateGradeScaleBand(ctx echo.Context) error {
+	var request CreateGradeScaleBandRequestObject
+
+	var body CreateGradeScaleBandJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateGradeScaleBand(ctx.Request().Context(), request.(CreateGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateGradeScaleBandResponseObject); ok {
+		return validResponse.VisitCreateGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteGradeScaleBand operation middleware
+func (sh *strictHandler) DeleteGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request DeleteGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteGradeScaleBand(ctx.Request().Context(), request.(DeleteGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteGradeScaleBandResponseObject); ok {
+		return validResponse.VisitDeleteGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGradeScaleBand operation middleware
+func (sh *strictHandler) GetGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request GetGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGradeScaleBand(ctx.Request().Context(), request.(GetGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGradeScaleBandResponseObject); ok {
+		return validResponse.VisitGetGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateGradeScaleBand operation middleware
+func (sh *strictHandler) UpdateGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request UpdateGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	var body UpdateGradeScaleBandJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateGradeScaleBand(ctx.Request().Context(), request.(UpdateGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateGradeScaleBandResponseObject); ok {
+		return validResponse.VisitUpdateGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGradeScales operation middleware
+func (sh *strictHandler) ListGradeScales(ctx echo.Context, params ListGradeScalesParams) error {
+	var request ListGradeScalesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGradeScales(ctx.Request().Context(), request.(ListGradeScalesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGradeScales")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGradeScalesResponseObject); ok {
+		return validResponse.VisitListGradeScalesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateGradeScale operation middleware
+func (sh *strictHandler) CreateGradeScale(ctx echo.Context) error {
+	var request CreateGradeScaleRequestObject
+
+	var body CreateGradeScaleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateGradeScale(ctx.Request().Context(), request.(CreateGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateGradeScaleResponseObject); ok {
+		return validResponse.VisitCreateGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteGradeScale operation middleware
+func (sh *strictHandler) DeleteGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request DeleteGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteGradeScale(ctx.Request().Context(), request.(DeleteGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteGradeScaleResponseObject); ok {
+		return validResponse.VisitDeleteGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGradeScale operation middleware
+func (sh *strictHandler) GetGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request GetGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGradeScale(ctx.Request().Context(), request.(GetGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGradeScaleResponseObject); ok {
+		return validResponse.VisitGetGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateGradeScale operation middleware
+func (sh *strictHandler) UpdateGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request UpdateGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	var body UpdateGradeScaleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateGradeScale(ctx.Request().Context(), request.(UpdateGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateGradeScaleResponseObject); ok {
+		return validResponse.VisitUpdateGradeScaleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
