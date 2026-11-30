@@ -39,6 +39,19 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attinsights"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/capture"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/studentabsences"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/concessiontypes"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feecategories"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feecollection"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feedeclarations"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feegateway"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feeschedules"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feestructures"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feetypes"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/latefeerules"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/regpayments"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/studentconcessions"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/studentfeeelections"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/transportfees"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/scopes"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/importreg"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/onb/controltower"
@@ -50,10 +63,12 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/students"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/ten/entityconfigs"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/ten/rollover"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/approvals"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/authz"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/importer"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/jobs"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/payments"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/seed"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/shared/dbtest"
@@ -158,11 +173,20 @@ func newAccessStack(t *testing.T) accessStack {
 		Config:   tenancy.Config{BaseDomains: []string{"shikshit.test"}},
 		Resolver: tenantsByCode{"demo": demo},
 	}))
-	apiv1.Register(e, apiv1.New("test", apiv1.WithAuth(svc), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}), apiv1.WithRooms(rooms.Service{DB: pool}),
+	gatewayProvider := payments.NewSandbox()
+	feeApprovals := approvals.NewRegistry()
+	if err := feecollection.RegisterRefunds(feeApprovals); err != nil {
+		t.Fatal(err)
+	}
+	if err := feedeclarations.Register(feeApprovals, feecollection.Service{DB: pool}); err != nil {
+		t.Fatal(err)
+	}
+	apprSvc := approvals.Service{DB: pool, Reg: feeApprovals, Access: authz.Service{DB: pool}}
+	apiv1.Register(e, apiv1.New("test", apiv1.WithAuth(svc), apiv1.WithApprovals(apprSvc), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}), apiv1.WithRooms(rooms.Service{DB: pool}),
 		apiv1.WithYearRollover(rollover.Service{DB: pool}), apiv1.WithControlTower(controltower.Service{DB: pool}), apiv1.WithGoLive(controltower.Service{DB: pool}),
 		apiv1.WithAcademicYears(years.Service{DB: pool}), apiv1.WithAcademicTerms(terms.Service{DB: pool}), apiv1.WithSchoolClasses(classes.Service{DB: pool}),
 		apiv1.WithSections(sections.Service{DB: pool}), apiv1.WithSubjects(subjects.Service{DB: pool}),
-		apiv1.WithSchoolDivisions(divisions.Service{DB: pool}), apiv1.WithAttendanceRegisters(attendanceregisters.Service{DB: pool}), apiv1.WithAttendanceStatuses(attendancestatuses.Service{DB: pool}), apiv1.WithCaptureAttendance(capture.Service{DB: pool}), apiv1.WithAttendanceInsights(attinsights.Service{DB: pool}), apiv1.WithStudentAbsences(studentabsences.Service{DB: pool}), apiv1.WithEntityConfigs(entityconfigs.Service{DB: pool}), apiv1.WithCampuses(campuses.Service{DB: pool}), apiv1.WithHolidays(holidays.Service{DB: pool}),
+		apiv1.WithSchoolDivisions(divisions.Service{DB: pool}), apiv1.WithFeeCategories(feecategories.Service{DB: pool}), apiv1.WithFeeTypes(feetypes.Service{DB: pool}), apiv1.WithConcessionTypes(concessiontypes.Service{DB: pool}), apiv1.WithFeeSchedules(feeschedules.Service{DB: pool}), apiv1.WithLateFeeRules(latefeerules.Service{DB: pool}), apiv1.WithFeeStructures(feestructures.Service{DB: pool}), apiv1.WithStudentConcessions(studentconcessions.Service{DB: pool}), apiv1.WithFeeCollection(feecollection.Service{DB: pool}), apiv1.WithStudentFeeElections(studentfeeelections.Service{DB: pool}), apiv1.WithFeeSettings(studentfeeelections.Service{DB: pool}), apiv1.WithPayments(feecollection.Service{DB: pool, Approvals: apprSvc}), apiv1.WithFeeReports(feecollection.Service{DB: pool}), apiv1.WithTransportFees(transportfees.Service{DB: pool}), apiv1.WithRegistrationPayments(regpayments.Service{DB: pool}), apiv1.WithDeclarations(feedeclarations.Service{DB: pool, Fees: feecollection.Service{DB: pool}, Approvals: apprSvc}), apiv1.WithGateway(feegateway.Service{DB: pool, Fees: feecollection.Service{DB: pool}, Provider: gatewayProvider}), apiv1.WithAttendanceRegisters(attendanceregisters.Service{DB: pool}), apiv1.WithAttendanceStatuses(attendancestatuses.Service{DB: pool}), apiv1.WithCaptureAttendance(capture.Service{DB: pool}), apiv1.WithAttendanceInsights(attinsights.Service{DB: pool}), apiv1.WithStudentAbsences(studentabsences.Service{DB: pool}), apiv1.WithEntityConfigs(entityconfigs.Service{DB: pool}), apiv1.WithCampuses(campuses.Service{DB: pool}), apiv1.WithHolidays(holidays.Service{DB: pool}),
 		apiv1.WithCalendarEvents(events.Service{DB: pool}), apiv1.WithElectiveGroups(electives.Service{DB: pool}),
 		apiv1.WithClassSectionMappings(classsections.Service{DB: pool}), apiv1.WithAdmissions(admissions.Service{DB: pool}), apiv1.WithPromotions(promotions.Service{DB: pool}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithTextbooks(textbooks.Service{DB: pool}), apiv1.WithTextbookChapters(chapters.Service{DB: pool}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentEnrollments(enrollments.Service{DB: pool}), apiv1.WithGuardians(guardians.Service{DB: pool}), apiv1.WithStudentGuardians(links.Service{DB: pool}), apiv1.WithStudentAddresses(addresses.Service{DB: pool}), apiv1.WithEnquiries(enquiries.Service{DB: pool}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: pool}), apiv1.WithScopeAssignments(scopes.Service{DB: pool}), apiv1.WithStudentRegistrations(registrations.Service{DB: pool}), apiv1.WithAdmissionInsights(insights.Service{DB: pool}),
 		apiv1.WithImports(importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}, importreg.Registry(pool))))
@@ -226,7 +250,7 @@ func TestAdminSeesEverythingInTheEnabledModules(t *testing.T) {
 	for _, n := range got.Workspace.Navigation {
 		ids = append(ids, n.ScreenID)
 	}
-	if strings.Join(ids, ",") != "home,onboarding,control_tower,go_live,rooms,academic_years,academic_terms,year_rollover,entity_configs,classes,sections,subjects,school_divisions,campuses,holidays,calendar_events,elective_groups,class_section_mappings,subject_class_mappings,textbooks,textbook_chapters,enquiries,enquiry_discussions,registrations,admissions,admission_insights,students,student_enrollments,guardians,student_guardians,student_identity,student_addresses,student_electives,elective_changes,promotions,transfers,student_pauses,alumni,capture_attendance,attendance_insights,attendance_registers,attendance_statuses,student_absences,scope_assignments,users,roles,parent_links,appearance,approvals,profile" || strings.Join(got.Mobile.Tabs, ",") != "home,profile" {
+	if strings.Join(ids, ",") != "home,onboarding,control_tower,go_live,rooms,academic_years,academic_terms,year_rollover,entity_configs,classes,sections,subjects,school_divisions,campuses,holidays,calendar_events,elective_groups,class_section_mappings,subject_class_mappings,textbooks,textbook_chapters,enquiries,enquiry_discussions,registrations,admissions,admission_insights,students,student_enrollments,guardians,student_guardians,student_identity,student_addresses,student_electives,elective_changes,promotions,transfers,student_pauses,alumni,fee_categories,fee_types,concession_types,fee_schedules,late_fee_rules,fee_structures,student_concessions,fee_collection,student_fee_elections,payments,payment_refunds,student_fee_collection_registers,registration_payments,payment_declarations,payment_gateway_status,transport_fees,fee_insights,capture_attendance,attendance_insights,attendance_registers,attendance_statuses,student_absences,scope_assignments,users,roles,parent_links,appearance,approvals,profile" || strings.Join(got.Mobile.Tabs, ",") != "home,profile" {
 		t.Errorf("navigation %v tabs %v", ids, got.Mobile.Tabs)
 	}
 	if got.Version < 1 || rec.Header().Get("X-Access-Version") == "" {
@@ -486,8 +510,15 @@ func TestTeacherGetsAttendancePermissionsScopedToAssignedClasses(t *testing.T) {
 	if strings.Join(scoped, ",") != "class_section:12,class_section:14" {
 		t.Errorf("attendance scopes = %v", got.Scopes)
 	}
-	if hasPrefix(got.Permissions, "fee.") || hasPrefix(got.Permissions, "iam.") {
-		t.Errorf("teacher must not hold fee or iam permissions: %v", got.Permissions)
+	// the only fee permission is the insights of their own sections (founder, FEE-07 follow-up)
+	fee := []string{}
+	for _, p := range got.Permissions {
+		if strings.HasPrefix(p, "fee.") && p != "fee.fee_insights.view" {
+			fee = append(fee, p)
+		}
+	}
+	if len(fee) > 0 || hasPrefix(got.Permissions, "iam.") {
+		t.Errorf("teacher must not hold fee (beyond insights) or iam permissions: %v", got.Permissions)
 	}
 }
 

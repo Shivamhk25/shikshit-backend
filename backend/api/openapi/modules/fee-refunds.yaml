@@ -1,0 +1,230 @@
+# Payment refunds (FEE-16). Written by hand: money given back against a counter receipt (FEE-01), idempotent and
+# append-only like receipts, so there is no edit or delete. Tenant-wide grants only: a grant limited to classes or
+# sections sees an empty list and 404 elsewhere.
+paths:
+  /payment-refunds:
+    get:
+      operationId: listPaymentRefunds
+      summary: List refunds and cancellations
+      description: Newest first by default. `totalAmount` sums every approved match (not only this page), in paise.
+      tags: [fee]
+      x-permission: fee.payment_refunds.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `number, refundedOn, amount, studentName, createdAt`.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - { name: studentId, in: query, schema: { type: string, format: uuid } }
+        - { name: receiptId, in: query, schema: { type: string, format: uuid } }
+        - { name: kind, in: query, schema: { type: string, enum: [refund, cancellation] } }
+        - { name: status, in: query, schema: { type: string, enum: [requested, approved, rejected, cancelled] } }
+        - { name: from, in: query, description: Refunded on or after this day., schema: { type: string, format: date } }
+        - { name: to, in: query, description: Refunded on or before this day; not before `from`., schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefundPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    post:
+      operationId: postPaymentRefund
+      summary: Ask to give money back against a payment
+      description: |
+        Needs `fee.payment_refunds.create` and an `Idempotency-Key`. The refund is created `requested` with an approval
+        request (type `fee.payment_refund`); a second person holding `fee.payment_refunds.edit` (another Accountant or
+        the Admin, never the requester) approves it in the approvals inbox, and only then does it change money. A requested
+        one already counts against what may be refunded and blocks a cancellation; a rejected or withdrawn one frees it.
+        Two kinds:
+        - `cancellation` voids the whole payment (entered by mistake, cheque bounced). What it paid is owed again. Not
+          allowed once part of the payment was refunded (`has_refunds`). Leave `lines` out.
+        - `refund` gives back money on refundable fee types only (`not_refundable`), at most what the payment paid on each
+          less earlier refunds (`more_than_paid`). The fee stays settled. Late fees are never refunded.
+        A cancelled payment takes nothing more (`cancelled`). The refund date is between the payment date and today.
+        Numbered `RFD-<year>-NNNNNN` per academic year; what was asked cannot be changed, only decided once. Repeating the key with the same request
+        returns the first refund with 200; with a different one, 409 `idempotency_key_reused`.
+      tags: [fee]
+      x-permission: fee.payment_refunds.create
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeRefundInput'
+      responses:
+        '200':
+          description: This key was used before for the same refund; the first refund.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefund'
+        '201':
+          description: Posted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefund'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /payment-refunds/{refundId}:
+    parameters:
+      - { name: refundId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getPaymentRefund
+      summary: A refund with the fee heads it gave back
+      tags: [fee]
+      x-permission: fee.payment_refunds.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The refund.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefund'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payments/{paymentId}/refund-options:
+    parameters:
+      - { name: paymentId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getPaymentRefundOptions
+      summary: What can still be given back on a payment
+      tags: [fee]
+      x-permission: fee.payment_refunds.view
+      x-module: fee
+      x-parity: Web-only
+      responses:
+        '200':
+          description: Per fee type, what the payment paid, what was refunded and what is still refundable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRefundOptions'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    FeeRefundLine:
+      type: object
+      required: [feeTypeId, name, amount]
+      properties:
+        feeTypeId: { type: string, format: uuid }
+        name: { type: string }
+        amount: { type: integer, description: "Paise." }
+    FeeRefund:
+      type: object
+      required: [id, number, receiptId, receiptNumber, studentId, studentName, registrationCode, yearName, kind, status, amount, currency, refundedOn, method, reference, reason, refundedBy, decidedBy, lines, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: "RFD-<year>-NNNNNN" }
+        receiptId: { type: string, format: uuid }
+        receiptNumber: { type: string }
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        registrationCode: { type: string }
+        yearName: { type: string }
+        kind: { type: string, enum: [refund, cancellation] }
+        status: { type: string, enum: [requested, approved, rejected, cancelled], description: "requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect." }
+        amount: { type: integer, description: "Paise." }
+        currency: { type: string }
+        refundedOn: { type: string, format: date }
+        method: { type: string, enum: [cash, upi, card, cheque, bank_transfer] }
+        reference: { type: string, nullable: true }
+        reason: { type: string }
+        refundedBy: { type: string, nullable: true, description: "Name of the user who asked for it." }
+        decidedBy: { type: string, nullable: true, description: "Name of the user who approved or rejected it." }
+        lines:
+          type: array
+          description: Empty for a list row and for a cancellation.
+          items: { $ref: '#/components/schemas/FeeRefundLine' }
+        createdAt: { type: string, format: date-time }
+    FeeRefundInput:
+      type: object
+      required: [receiptId, kind, method, reason]
+      properties:
+        receiptId: { type: string, format: uuid }
+        kind: { type: string, enum: [refund, cancellation] }
+        refundedOn: { type: string, format: date, description: "Defaults to today (India)." }
+        method: { type: string, enum: [cash, upi, card, cheque, bank_transfer] }
+        reference: { type: string, nullable: true, maxLength: 100, description: "Required for cheque and bank_transfer." }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+        lines:
+          type: array
+          maxItems: 50
+          description: For a refund, the fee types and amounts (paise) given back. Leave out for a cancellation.
+          items: { $ref: '#/components/schemas/FeeRefundLineInput' }
+    FeeRefundPage:
+      type: object
+      required: [items, page, totalAmount, currency]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FeeRefund' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+        totalAmount: { type: integer, description: "Sum of every approved matching refund, in paise." }
+        currency: { type: string }
+    FeeRefundOptions:
+      type: object
+      required: [receiptId, number, amount, refunded, cancelled, cancellable, lines]
+      properties:
+        receiptId: { type: string, format: uuid }
+        number: { type: string }
+        amount: { type: integer }
+        refunded: { type: integer, description: "Given back or waiting for approval, by refunds." }
+        cancelled: { type: boolean }
+        cancellable: { type: boolean, description: "No cancellation and no refund given or waiting for approval." }
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/FeeRefundOptionLine' }
+    FeeRefundLineInput:
+      type: object
+      required: [feeTypeId, amount]
+      properties:
+        feeTypeId: { type: string, format: uuid }
+        amount: { type: integer, minimum: 1 }
+    FeeRefundOptionLine:
+      type: object
+      required: [feeTypeId, name, isRefundable, paid, refunded, refundable]
+      properties:
+        feeTypeId: { type: string, format: uuid }
+        name: { type: string }
+        isRefundable: { type: boolean }
+        paid: { type: integer }
+        refunded: { type: integer }
+        refundable: { type: integer, description: "What can still be given back; 0 when the fee type is not refundable or the payment is cancelled." }

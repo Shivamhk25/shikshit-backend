@@ -1,0 +1,270 @@
+# Fee collection (FEE-01, first slice). Written by hand: dues are computed, a payment is a posting.
+#
+# Dues of a student for a fee schedule: each fee type in the schedule at the class's amount for the year (FEE-11), less
+# concessions in force on the due date (FEE-03), less what earlier receipts paid; plus late fees (FEE-14) when the
+# payment day is past the rule's days after the due date and something it covers is unpaid (a percentage is of the
+# billed amount after concessions). Money is paise (INR). Fee collection is for school-wide grants only.
+#
+# Not in this slice: sending receipts (SMS, WhatsApp, email), online payment, cancellation and refunds, dues lists.
+paths:
+  /fee-collection/roster:
+    get:
+      operationId: getFeeCollectionRoster
+      summary: The students of a class section with what each owes for a schedule
+      tags: [fee]
+      x-permission: fee.fee_collection.view
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - { name: scheduleId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: classId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: sectionId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: paidOn, in: query, schema: { type: string, format: date }, description: "Day the late fees are worked out for; today in India when absent." }
+      responses:
+        '200':
+          description: The students, by roll number.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/FeeRosterStudent' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /fee-collection/dues:
+    get:
+      operationId: getFeeDues
+      summary: What one student owes for a schedule, head by head
+      tags: [fee]
+      x-permission: fee.fee_collection.view
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - { name: scheduleId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: studentId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: paidOn, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The dues.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDues'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /fee-collection/payments:
+    post:
+      operationId: postFeePayment
+      summary: Take a payment at the counter and issue a receipt
+      description: |
+        Needs `fee.fee_collection.create` and an `Idempotency-Key`. The dues are worked out again inside the posting;
+        an amount above what is due is refused (400 `more_than_due`). The amount pays late fees first, then fee heads in
+        order; less than the due is a partial payment. The receipt is numbered `RCT-<year>-NNNNNN` per academic year and
+        cannot be changed. Two counters paying for the same student take turns. Repeating the key with the same payment
+        returns the first receipt with 200; with a different payment, 409 `idempotency_key_reused`.
+      tags: [fee]
+      x-permission: fee.fee_collection.create
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeePaymentInput'
+      responses:
+        '200':
+          description: This key was used before for the same payment; the first receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeReceipt'
+        '201':
+          description: Posted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeReceipt'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /fee-collection/receipts/{receiptId}:
+    parameters:
+      - { name: receiptId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getFeeReceipt
+      summary: A posted receipt
+      tags: [fee]
+      x-permission: fee.fee_collection.view
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: The receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeReceipt'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /fee-collection/receipts/{receiptId}/receipt.pdf:
+    parameters:
+      - { name: receiptId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getFeeReceiptPdf
+      summary: The receipt as a PDF
+      description: |
+        Same access as the receipt. Text the PDF fonts cannot draw (Latin only for now, decision A-28) is refused with
+        422 `pdf_unsupported_text`; use the on-screen receipt or print it from the browser.
+      tags: [fee]
+      x-permission: fee.fee_collection.view
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: The PDF.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+              description: '`attachment; filename="receipt-<number>.pdf"`'
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '422':
+          description: The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../components/common.yaml#/components/schemas/Problem'
+components:
+  schemas:
+    FeeRosterStudent:
+      type: object
+      required: [studentId, name, registrationCode, rollNumber, totalDue, paid]
+      properties:
+        studentId: { type: string, format: uuid }
+        name: { type: string }
+        registrationCode: { type: string }
+        rollNumber: { type: string, nullable: true }
+        totalDue: { type: integer, description: "Paise, late fees included." }
+        paid: { type: integer, description: "Paise paid so far for this schedule." }
+    FeeDueLine:
+      type: object
+      required: [feeTypeId, code, name, categoryName, gross, concession, net, paid, due]
+      properties:
+        feeTypeId: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        categoryName: { type: string }
+        gross: { type: integer }
+        concession: { type: integer }
+        net: { type: integer }
+        paid: { type: integer }
+        due: { type: integer }
+    FeeLateFee:
+      type: object
+      required: [ruleId, code, amount, paid, due]
+      properties:
+        ruleId: { type: string, format: uuid }
+        code: { type: string }
+        amount: { type: integer }
+        paid: { type: integer }
+        due: { type: integer }
+    FeeDues:
+      type: object
+      required: [studentId, studentName, registrationCode, className, sectionName, scheduleId, scheduleName, dueDate, paidOn, currency, lines, lateFees, totalDue]
+      properties:
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        registrationCode: { type: string }
+        className: { type: string }
+        sectionName: { type: string }
+        scheduleId: { type: string, format: uuid }
+        scheduleName: { type: string }
+        dueDate: { type: string, format: date }
+        paidOn: { type: string, format: date }
+        currency: { type: string }
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/FeeDueLine' }
+        lateFees:
+          type: array
+          items: { $ref: '#/components/schemas/FeeLateFee' }
+        totalDue: { type: integer }
+    FeePaymentInput:
+      type: object
+      required: [studentId, scheduleId, method, amount]
+      properties:
+        studentId: { type: string, format: uuid }
+        scheduleId: { type: string, format: uuid }
+        method: { type: string, enum: [cash, card, upi, cheque] }
+        amount: { type: integer, minimum: 1, maximum: 1000000000, description: "Paise; at most what is due." }
+        paidOn: { type: string, format: date, description: "Not in the future; today in India when absent." }
+        reference: { type: string, nullable: true, maxLength: 100, description: "Cheque number (required for a cheque), UPI or card reference." }
+        note: { type: string, nullable: true, maxLength: 500 }
+    FeeReceiptLine:
+      type: object
+      required: [kind, label, amount]
+      properties:
+        kind: { type: string, enum: [fee, late_fee] }
+        label: { type: string }
+        amount: { type: integer }
+    FeeReceipt:
+      type: object
+      required: [id, number, studentId, studentName, registrationCode, className, sectionName, scheduleId, scheduleName, yearName, method, paidOn, reference, note, collectedBy, amount, currency, lines, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        registrationCode: { type: string }
+        className: { type: string }
+        sectionName: { type: string }
+        scheduleId: { type: string, format: uuid }
+        scheduleName: { type: string }
+        yearName: { type: string }
+        method: { type: string, enum: [cash, card, upi, cheque] }
+        paidOn: { type: string, format: date }
+        reference: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        collectedBy: { type: string, nullable: true }
+        amount: { type: integer }
+        currency: { type: string }
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/FeeReceiptLine' }
+        createdAt: { type: string, format: date-time }

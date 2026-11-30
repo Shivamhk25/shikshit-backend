@@ -1,0 +1,151 @@
+# Payments (FEE-15). Written by hand: the receipts posted at the fee counter (FEE-01) as a read-only list. Receipts are
+# append-only, so there is no create, edit or delete here; a mistake is undone by a refund (FEE-16). Tenant-wide grants
+# only: a grant limited to classes or sections sees an empty list and 404 on a receipt.
+paths:
+  /payments:
+    get:
+      operationId: listPayments
+      summary: List payments taken at the counter
+      description: |
+        Newest first by default. `totalAmount` is what every payment matching the filters kept (not only this page), in paise:
+        cancelled payments count nothing and refunds are taken off.
+      tags: [fee]
+      x-permission: fee.payments.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `number, paidOn, amount, studentName, createdAt`.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - name: studentId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: scheduleId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: yearId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: method
+          in: query
+          schema: { type: string, enum: [cash, card, upi, cheque] }
+        - name: from
+          in: query
+          description: Paid on or after this day.
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Paid on or before this day; not before `from`.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeePaymentPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payments/{paymentId}:
+    parameters:
+      - { name: paymentId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getPayment
+      summary: A payment with the fee heads it paid
+      tags: [fee]
+      x-permission: fee.payments.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The receipt.
+          content:
+            application/json:
+              schema:
+                $ref: './fee-collection.yaml#/components/schemas/FeeReceipt'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payments/{paymentId}/receipt.pdf:
+    parameters:
+      - { name: paymentId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getPaymentReceiptPdf
+      summary: The payment's receipt as a PDF
+      description: |
+        The same PDF as `/fee-collection/receipts/{receiptId}/receipt.pdf`, for people who can see payments but not the
+        collection counter. Text the PDF fonts cannot draw is refused with 422 `pdf_unsupported_text`.
+      tags: [fee]
+      x-permission: fee.payments.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The PDF.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+              description: '`attachment; filename="receipt-<number>.pdf"`'
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '422':
+          description: The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '../components/common.yaml#/components/schemas/Problem'
+components:
+  schemas:
+    FeePayment:
+      type: object
+      required: [id, number, studentId, studentName, registrationCode, scheduleId, scheduleName, yearId, yearName, method, paidOn, reference, collectedBy, amount, status, refunded, currency, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: "RCT-<year>-NNNNNN" }
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        registrationCode: { type: string }
+        scheduleId: { type: string, format: uuid }
+        scheduleName: { type: string }
+        yearId: { type: string, format: uuid }
+        yearName: { type: string }
+        method: { type: string, enum: [cash, card, upi, cheque] }
+        paidOn: { type: string, format: date }
+        reference: { type: string, nullable: true }
+        collectedBy: { type: string, nullable: true, description: "Name of the user who took it." }
+        amount: { type: integer, description: "Paise." }
+        status: { type: string, enum: [paid, cancelled], description: "cancelled once a cancellation (FEE-16) voided it." }
+        refunded: { type: integer, description: "Paise given back by refunds (not cancellations)." }
+        currency: { type: string }
+        createdAt: { type: string, format: date-time }
+    FeePaymentPage:
+      type: object
+      required: [items, page, totalAmount, currency]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FeePayment' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+        totalAmount: { type: integer, description: "What every matching payment kept, in paise: cancelled ones count nothing, refunds are taken off." }
+        currency: { type: string }

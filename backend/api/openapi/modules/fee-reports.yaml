@@ -1,0 +1,201 @@
+# Fee collection register (FEE-17) and fee insights (FEE-07). Written by hand, read-only, worked out from one ledger
+# (internal/modules/fee/feecollection/ledger.go) with the counter's rules, so a class's insight figures equal the sum of
+# its register rows. Late fees are not part of billed or net. Late fees accrued and still unpaid on `asOf` (default today)
+# are part of due and outstanding (`lateFee`, `lateFeeDue`), as the counter would charge them that day; insights report
+# late fees paid as penalty. Money is integer paise (INR). Tenant-wide grants only: a grant limited to classes or
+# sections gets 404, except fee insights: a class-section grant (a teacher) sees only those sections.
+paths:
+  /fee-collection-register:
+    get:
+      operationId: getFeeCollectionRegister
+      summary: Every enrolled student's billed, concession, paid and due for one fee schedule
+      description: "`totals` sums every matching student, not only this page."
+      tags: [fee]
+      x-permission: fee.student_fee_collection_register.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - { name: scheduleId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+        - { name: sectionId, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, description: "paid: nothing owed; partial; unpaid: nothing paid yet.", schema: { type: string, enum: [paid, partial, unpaid] } }
+        - { name: asOf, in: query, description: "The day late fees are worked out for (default today, India time).", schema: { type: string, format: date } }
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeRegisterPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /fee-insights/dashboard:
+    get:
+      operationId: getFeeInsightsDashboard
+      summary: A year's fee position, by class and by schedule
+      description: |
+        For the year asked (the current one when left out), optionally one class. `collected` is what fee heads were
+        paid, leaving out cancelled payments; `outstanding` is what is still owed on them plus late fees accrued and not
+        yet paid on `asOf` (`lateFeeDue`); `penalty` is late fees paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
+      tags: [fee]
+      x-permission: fee.fee_insights.view
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - { name: yearId, in: query, schema: { type: string, format: uuid } }
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+        - { name: asOf, in: query, description: "The day late fees are worked out for (default today, India time).", schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDashboard'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /fee-insights/trend:
+    get:
+      operationId: getFeeInsightsTrend
+      summary: Money taken and given back, month by month
+      description: Payments (fee heads and late fees, cancelled ones left out) by the month they were paid; refunds by the month they were given. Only months with money are listed.
+      tags: [fee]
+      x-permission: fee.fee_insights.view
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - { name: yearId, in: query, schema: { type: string, format: uuid } }
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The months.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeTrend'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    FeeRegisterRow:
+      type: object
+      required: [studentId, studentName, registrationCode, className, sectionName, rollNumber, billed, concession, net, paid, lateFee, due, status]
+      properties:
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        registrationCode: { type: string }
+        className: { type: string }
+        sectionName: { type: string }
+        rollNumber: { type: string, nullable: true }
+        billed: { type: integer }
+        concession: { type: integer }
+        net: { type: integer }
+        paid: { type: integer }
+        lateFee: { type: integer, description: "Late fees accrued on asOf and not yet paid; included in due." }
+        due: { type: integer }
+        status: { type: string, enum: [paid, partial, unpaid] }
+    FeeRegisterTotals:
+      type: object
+      required: [students, billed, concession, net, paid, lateFee, due]
+      properties:
+        students: { type: integer }
+        billed: { type: integer }
+        concession: { type: integer }
+        net: { type: integer }
+        paid: { type: integer }
+        lateFee: { type: integer }
+        due: { type: integer }
+    FeeRegisterPage:
+      type: object
+      required: [items, page, totals, scheduleName, dueDate, yearName, currency]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FeeRegisterRow' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+        totals:
+          $ref: '#/components/schemas/FeeRegisterTotals'
+        scheduleName: { type: string }
+        dueDate: { type: string, format: date }
+        yearName: { type: string }
+        currency: { type: string }
+    FeeFigures:
+      type: object
+      required: [billed, concession, net, collected, lateFeeDue, outstanding]
+      properties:
+        billed: { type: integer }
+        concession: { type: integer }
+        net: { type: integer }
+        collected: { type: integer }
+        lateFeeDue: { type: integer, description: "Late fees accrued on asOf and not yet paid; included in outstanding." }
+        outstanding: { type: integer }
+    FeeSlice:
+      type: object
+      required: [id, name, dueDate, figures]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        dueDate: { type: string, format: date, nullable: true, description: "Schedules only." }
+        figures:
+          $ref: '#/components/schemas/FeeFigures'
+    FeeDashboard:
+      type: object
+      required: [yearId, yearName, figures, penalty, refunded, efficiencyBp, currency, byClass, bySchedule]
+      properties:
+        yearId: { type: string, format: uuid }
+        yearName: { type: string }
+        figures:
+          $ref: '#/components/schemas/FeeFigures'
+        penalty: { type: integer, description: "Late fees paid." }
+        refunded: { type: integer }
+        efficiencyBp: { type: integer, description: "collected / net, basis points; 0 when nothing is billed." }
+        currency: { type: string }
+        byClass:
+          type: array
+          items: { $ref: '#/components/schemas/FeeSlice' }
+        bySchedule:
+          type: array
+          items: { $ref: '#/components/schemas/FeeSlice' }
+    FeeTrendMonth:
+      type: object
+      required: [month, collected, refunded]
+      properties:
+        month: { type: string, description: "YYYY-MM" }
+        collected: { type: integer }
+        refunded: { type: integer }
+    FeeTrend:
+      type: object
+      required: [yearId, yearName, currency, months]
+      properties:
+        yearId: { type: string, format: uuid }
+        yearName: { type: string }
+        currency: { type: string }
+        months:
+          type: array
+          items: { $ref: '#/components/schemas/FeeTrendMonth' }

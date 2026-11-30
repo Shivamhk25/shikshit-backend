@@ -1,0 +1,270 @@
+# Payment declarations (FEE-06). Written by hand. A parent declares a fee paid outside the counter (/me/...), fee staff
+# accept it (posting a normal receipt for the declared amount and day) or reject it with a reason; the parent is told
+# in the app. Staff operations are for tenant-wide grants only.
+paths:
+  /me/fee-dues:
+    get:
+      operationId: listMyFeeDues
+      summary: What one of the signed-in parent's children owes, per fee schedule
+      description: |
+        Active schedules of the years the child is enrolled in, with what is owed today (late fees included). 404 for a child not linked to the account.
+      tags: [fee]
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      parameters:
+        - { name: studentId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The schedules.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyFeeDues'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /me/fee-declarations:
+    get:
+      operationId: listMyFeeDeclarations
+      summary: Declarations for the signed-in parent's children
+      tags: [fee]
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: Newest first, at most 200.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclarationList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+    post:
+      operationId: declareFeePayment
+      summary: Tell the school a fee was paid outside the counter
+      description: |
+        For a child linked to the account; at most what is owed today (`more_than_due`); one waiting declaration per
+        child and schedule (`already_waiting`). Numbered ACK-NNNNNN.
+      tags: [fee]
+      x-authenticated: true
+      x-module: fee
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeDeclarationInput'
+      responses:
+        '201':
+          description: Declared; waiting for review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+  /payment-declarations:
+    get:
+      operationId: listPaymentDeclarations
+      summary: List payment declarations
+      description: |
+        Oldest first by default, so the longest-waiting are reviewed first.
+      tags: [fee]
+      x-permission: fee.payment_declarations.view
+      x-module: fee
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - { name: sort, in: query, description: "Comma-separated keys, `-` prefix for descending. Allowed `createdAt, paidOn, amount, studentName`.", schema: { type: string } }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - { name: status, in: query, schema: { type: string, enum: [awaiting_review, awaiting_approval, accepted, rejected] } }
+        - { name: studentId, in: query, schema: { type: string, format: uuid } }
+        - { name: scheduleId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclarationPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payment-declarations/{declarationId}:
+    parameters:
+      - { name: declarationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getPaymentDeclaration
+      summary: A payment declaration
+      tags: [fee]
+      x-permission: fee.payment_declarations.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The declaration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payment-declarations/{declarationId}/accept:
+    parameters:
+      - { name: declarationId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: acceptPaymentDeclaration
+      summary: Send a declaration for approval
+      description: |
+        Moves it to `awaiting_approval` with an approval request (type `fee.payment_declaration`). A second person holding
+        `fee.payment_declarations.edit` (another Accountant or the Admin, never the sender) approves it in the approvals
+        inbox: that posts a receipt for the declared amount and day (method as declared) and tells the parent. If more
+        than is owed by then (paid meanwhile at the counter), the approval is refused with 409: reject it instead, which
+        sends the declaration back to `awaiting_review`. One not awaiting review is refused (`decided`). The parent sees
+        `awaiting_review` until it is decided.
+      tags: [fee]
+      x-permission: fee.payment_declarations.edit
+      x-module: fee
+      x-parity: Web-only
+      responses:
+        '200':
+          description: Sent for approval.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /payment-declarations/{declarationId}/reject:
+    parameters:
+      - { name: declarationId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: rejectPaymentDeclaration
+      summary: Send a declaration for approval to reject it, with the reason
+      description: |
+        Like accepting, rejecting needs a second person: it moves the declaration to `awaiting_approval` with
+        `proposed: reject` and the reason. The approver's yes rejects it and tells the parent the reason; a no sends it
+        back to `awaiting_review`. One not awaiting review is refused (`decided`).
+      tags: [fee]
+      x-permission: fee.payment_declarations.edit
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './fee-regpayments.yaml#/components/schemas/ReasonInput'
+      responses:
+        '200':
+          description: Rejected; the parent is told why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeDeclaration'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    MyFeeDues:
+      type: object
+      required: [items, currency]
+      properties:
+        currency: { type: string }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyFeeDue'
+    MyFeeDue:
+      type: object
+      required: [scheduleId, scheduleName, dueDate, yearName, totalDue]
+      properties:
+        scheduleId: { type: string, format: uuid }
+        scheduleName: { type: string }
+        dueDate: { type: string, format: date }
+        yearName: { type: string }
+        totalDue: { type: integer, description: "Paise owed today, late fees included." }
+    FeeDeclarationInput:
+      type: object
+      required: [studentId, scheduleId, amount, paidOn, method, reference]
+      properties:
+        studentId: { type: string, format: uuid }
+        scheduleId: { type: string, format: uuid }
+        amount: { type: integer, minimum: 1, maximum: 1000000000, description: "Paise." }
+        paidOn: { type: string, format: date, description: "Not in the future." }
+        method: { type: string, enum: [bank_transfer, upi, cheque] }
+        reference: { type: string, minLength: 1, maxLength: 100, description: "Transaction id or cheque number." }
+        note: { type: string, nullable: true, maxLength: 500 }
+    FeeDeclaration:
+      type: object
+      required: [id, ackNo, studentId, studentName, registrationCode, scheduleId, scheduleName, amount, currency, paidOn, method, reference, note, status, declaredBy, sentBy, proposed, proposedReason, decidedBy, decidedAt, decisionNote, receiptId, receiptNumber, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        ackNo: { type: string, description: "ACK-NNNNNN" }
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        registrationCode: { type: string }
+        scheduleId: { type: string, format: uuid }
+        scheduleName: { type: string }
+        amount: { type: integer }
+        currency: { type: string }
+        paidOn: { type: string, format: date }
+        method: { type: string, enum: [bank_transfer, upi, cheque] }
+        reference: { type: string }
+        note: { type: string, nullable: true }
+        status: { type: string, enum: [awaiting_review, awaiting_approval, accepted, rejected] }
+        declaredBy: { type: string, nullable: true }
+        sentBy: { type: string, nullable: true, description: "Staff member who sent it for approval; null for parents." }
+        proposed: { type: string, enum: [accept, reject], nullable: true, description: "While awaiting_approval: what the approver is asked to do. Null for parents." }
+        proposedReason: { type: string, nullable: true, description: "The reason given with a proposed rejection." }
+        decidedBy: { type: string, nullable: true }
+        decidedAt: { type: string, format: date-time, nullable: true }
+        decisionNote: { type: string, nullable: true }
+        receiptId: { type: string, format: uuid, nullable: true }
+        receiptNumber: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    FeeDeclarationList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FeeDeclaration' }
+    FeeDeclarationPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FeeDeclaration' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+

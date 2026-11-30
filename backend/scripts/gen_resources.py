@@ -630,6 +630,114 @@ RESOURCES += [
 ]
 
 
+FREQUENCIES = ["once", "monthly", "quarterly", "half_yearly", "annually"]
+APPLICABILITY = ["all", "new_students", "existing_students", "optional"]
+STATUS_FILTER = dict(n="status", k="enum", enum=["active", "inactive"])
+
+RESOURCES += [
+    dict(
+        stem="feecategories", nouns="fee categories", module="fee", name="FeeCategory", plural="FeeCategories", path="/fee-categories", idParam="categoryId",
+        perm="fee.fee_category", pkg="feecategories", domain="Category", field="feeCategories", noun="fee category", in_use=True,
+        sort="code, name, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="feetypes", nouns="fee types", module="fee", name="FeeType", plural="FeeTypes", path="/fee-types", idParam="feeTypeId",
+        perm="fee.fee_types", pkg="feetypes", domain="FeeType", field="feeTypes", noun="fee type", in_use=True,
+        sort="code, name, categoryName, frequency, createdAt",
+        filters=[dict(n="categoryId", k="uuid"), dict(n="frequency", k="enum", enum=FREQUENCIES), dict(n="applicability", k="enum", enum=APPLICABILITY), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="categoryId", k="uuid", req=True, desc="An active fee category."),
+            dict(n="categoryName", k="string", ro=True),
+            dict(n="frequency", k="enum", enum=FREQUENCIES, req=True, desc="How often it is billed."),
+            dict(n="applicability", k="enum", enum=APPLICABILITY, req=True, desc="Who it is billed to: all students, only new or only existing ones, or those who opt in."),
+            dict(n="isRefundable", k="bool", default=False),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
+RESOURCES += [
+    dict(
+        stem="concessiontypes", nouns="concession types", module="fee", name="ConcessionType", plural="ConcessionTypes", path="/concession-types", idParam="concessionTypeId",
+        perm="fee.concession_types", pkg="concessiontypes", domain="ConcessionType", field="concessionTypes", noun="concession type", in_use=False,
+        sort="code, name, valueType, createdAt",
+        filters=[dict(n="valueType", k="enum", enum=["fixed", "percentage"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="valueType", k="enum", enum=["fixed", "percentage"], req=True, desc="A fixed amount or a percentage of the fee."),
+            dict(n="defaultValue", k="int", req=True, lo=0, hi=1000000000, desc="Paise when fixed (₹1 = 100); basis points when a percentage (12.5% = 1250, at most 10000)."),
+            dict(n="currency", k="string", ro=True, desc="Always INR."),
+            dict(n="rteOnly", k="bool", default=False, desc="Only for students admitted under the Right to Education quota."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
+RESOURCES += [
+    dict(
+        stem="studentfeeelections", nouns="student fee elections", module="fee", name="StudentFeeElection", plural="StudentFeeElections", path="/student-fee-elections", idParam="electionId",
+        perm="fee.student_fee_elections", pkg="studentfeeelections", domain="Election", field="studentFeeElections", noun="student fee election", in_use=False,
+        sort="studentName, feeTypeName, electedOn, createdAt",
+        filters=[dict(n="studentId", k="uuid"), dict(n="feeTypeId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="scheduleId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="studentId", k="uuid", req=True),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="feeTypeId", k="uuid", req=True, desc="An active fee type whose applicability is optional."),
+            dict(n="feeTypeCode", k="string", ro=True),
+            dict(n="feeTypeName", k="string", ro=True),
+            dict(n="yearId", k="uuid", req=True, desc="The academic year the student opts in for. One election per student, fee type and year (or schedule)."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="scheduleId", k="uuid?", desc="Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise."),
+            dict(n="scheduleName", k="string?", ro=True),
+            dict(n="electedOn", k="date", req=True),
+            dict(n="note", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
+RESOURCES += [
+    dict(
+        stem="transportfees", nouns="transport fees", module="fee", name="TransportFee", plural="TransportFees", path="/transport-fees", idParam="transportFeeId",
+        perm="fee.transport_fees", pkg="transportfees", domain="Rate", field="transportFees", noun="transport fee", in_use=False,
+        sort="code, amount, effectiveFrom, createdAt",
+        filters=[dict(n="chargeType", k="enum", enum=["fixed", "per_km"]), dict(n="transportType", k="enum", enum=["bus", "van", "auto", "other"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="chargeType", k="enum", enum=["fixed", "per_km"], req=True, desc="A fixed amount, or an amount per kilometre."),
+            dict(n="transportType", k="enum", enum=["bus", "van", "auto", "other"], req=True),
+            dict(n="amount", k="int", req=True, lo=1, hi=1000000000, desc="Paise (₹1 = 100); per kilometre when the charge type is per_km."),
+            dict(n="currency", k="string", ro=True, desc="Always INR."),
+            dict(n="billingFrequency", k="enum", enum=FREQUENCIES, req=True),
+            dict(n="appliesTo", k="enum", enum=["all", "new_students", "existing_students", "transport_users", "route", "stop", "chosen_students"], req=True,
+                 desc="Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes."),
+            dict(n="appliesToRef", k="string?", max=100, desc="The route or stop name; required for route and stop, ignored otherwise."),
+            dict(n="studentCodes", k="string?", max=6000, desc="Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated."),
+            dict(n="effectiveFrom", k="date", req=True),
+            dict(n="effectiveUntil", k="date?", desc="Not before the start; null = open-ended."),
+            dict(n="remarks", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 

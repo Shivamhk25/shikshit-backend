@@ -85,6 +85,22 @@ type Handler struct {
 	studentTransfers       StudentTransferService
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
+	feeCategories          FeeCategoryService
+	feeTypes               FeeTypeService
+	concessionTypes        ConcessionTypeService
+	feeSchedules           FeeScheduleService
+	lateFeeRules           LateFeeRuleService
+	feeStructures          FeeStructureService
+	studentConcessions     StudentConcessionService
+	feeCollection          FeeCollectionService
+	studentFeeElections    StudentFeeElectionService
+	feeSettings            FeeSettingsService
+	payments               PaymentService
+	feeReports             FeeReportService
+	transportFees          TransportFeeService
+	regPayments            RegistrationPaymentService
+	declarations           DeclarationService
+	gateway                GatewayService
 	studentAbsences        StudentAbsenceService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService

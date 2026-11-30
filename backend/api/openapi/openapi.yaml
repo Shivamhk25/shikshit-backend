@@ -163,6 +163,98 @@ paths:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:
     $ref: './modules/stu-students.yaml#/paths/~1students~1{studentId}'
+  /fee-categories:
+    $ref: './modules/fee-feecategories.yaml#/paths/~1fee-categories'
+  /fee-categories/{categoryId}:
+    $ref: './modules/fee-feecategories.yaml#/paths/~1fee-categories~1{categoryId}'
+  /fee-types:
+    $ref: './modules/fee-feetypes.yaml#/paths/~1fee-types'
+  /fee-types/{feeTypeId}:
+    $ref: './modules/fee-feetypes.yaml#/paths/~1fee-types~1{feeTypeId}'
+  /concession-types:
+    $ref: './modules/fee-concessiontypes.yaml#/paths/~1concession-types'
+  /concession-types/{concessionTypeId}:
+    $ref: './modules/fee-concessiontypes.yaml#/paths/~1concession-types~1{concessionTypeId}'
+  /student-concessions:
+    $ref: './modules/fee-studentconcessions.yaml#/paths/~1student-concessions'
+  /student-concessions/{concessionId}:
+    $ref: './modules/fee-studentconcessions.yaml#/paths/~1student-concessions~1{concessionId}'
+  /fee-collection/roster:
+    $ref: './modules/fee-collection.yaml#/paths/~1fee-collection~1roster'
+  /fee-collection/dues:
+    $ref: './modules/fee-collection.yaml#/paths/~1fee-collection~1dues'
+  /fee-collection/payments:
+    $ref: './modules/fee-collection.yaml#/paths/~1fee-collection~1payments'
+  /fee-collection/receipts/{receiptId}:
+    $ref: './modules/fee-collection.yaml#/paths/~1fee-collection~1receipts~1{receiptId}'
+  /fee-collection/receipts/{receiptId}/receipt.pdf:
+    $ref: './modules/fee-collection.yaml#/paths/~1fee-collection~1receipts~1{receiptId}~1receipt.pdf'
+  /student-fee-elections:
+    $ref: './modules/fee-studentfeeelections.yaml#/paths/~1student-fee-elections'
+  /student-fee-elections/{electionId}:
+    $ref: './modules/fee-studentfeeelections.yaml#/paths/~1student-fee-elections~1{electionId}'
+  /fee-settings:
+    $ref: './modules/fee-settings.yaml#/paths/~1fee-settings'
+  /payments:
+    $ref: './modules/fee-payments.yaml#/paths/~1payments'
+  /payments/{paymentId}:
+    $ref: './modules/fee-payments.yaml#/paths/~1payments~1{paymentId}'
+  /payments/{paymentId}/receipt.pdf:
+    $ref: './modules/fee-payments.yaml#/paths/~1payments~1{paymentId}~1receipt.pdf'
+  /payments/{paymentId}/refund-options:
+    $ref: './modules/fee-refunds.yaml#/paths/~1payments~1{paymentId}~1refund-options'
+  /payment-refunds:
+    $ref: './modules/fee-refunds.yaml#/paths/~1payment-refunds'
+  /payment-refunds/{refundId}:
+    $ref: './modules/fee-refunds.yaml#/paths/~1payment-refunds~1{refundId}'
+  /transport-fees:
+    $ref: './modules/fee-transportfees.yaml#/paths/~1transport-fees'
+  /transport-fees/{transportFeeId}:
+    $ref: './modules/fee-transportfees.yaml#/paths/~1transport-fees~1{transportFeeId}'
+  /registration-payments:
+    $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments'
+  /registration-payments/{paymentId}:
+    $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments~1{paymentId}'
+  /registration-payments/{paymentId}/cancel:
+    $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments~1{paymentId}~1cancel'
+  /me/fee-dues:
+    $ref: './modules/fee-declarations.yaml#/paths/~1me~1fee-dues'
+  /me/fee-declarations:
+    $ref: './modules/fee-declarations.yaml#/paths/~1me~1fee-declarations'
+  /payment-declarations:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations'
+  /payment-declarations/{declarationId}:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}'
+  /payment-declarations/{declarationId}/accept:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}~1accept'
+  /payment-declarations/{declarationId}/reject:
+    $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}~1reject'
+  /me/fee-payments:
+    $ref: './modules/fee-gateway.yaml#/paths/~1me~1fee-payments'
+  /payment-gateway-status:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status'
+  /payment-gateway-status/{paymentRef}:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status~1{paymentRef}'
+  /payment-gateway-status/{paymentRef}/check:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status~1{paymentRef}~1check'
+  /payment-gateway-status/{paymentRef}/sandbox-settle:
+    $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status~1{paymentRef}~1sandbox-settle'
+  /fee-collection-register:
+    $ref: './modules/fee-reports.yaml#/paths/~1fee-collection-register'
+  /fee-insights/dashboard:
+    $ref: './modules/fee-reports.yaml#/paths/~1fee-insights~1dashboard'
+  /fee-insights/trend:
+    $ref: './modules/fee-reports.yaml#/paths/~1fee-insights~1trend'
+  /fee-structures:
+    $ref: './modules/fee-feestructures.yaml#/paths/~1fee-structures'
+  /fee-schedules:
+    $ref: './modules/fee-feeschedules.yaml#/paths/~1fee-schedules'
+  /fee-schedules/{scheduleId}:
+    $ref: './modules/fee-feeschedules.yaml#/paths/~1fee-schedules~1{scheduleId}'
+  /late-fee-rules:
+    $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules'
+  /late-fee-rules/{ruleId}:
+    $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules~1{ruleId}'
   /student-absences:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:
