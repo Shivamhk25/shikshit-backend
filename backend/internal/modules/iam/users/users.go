@@ -9,8 +9,11 @@
 //     audit trail;
 //   - disabling, locking, resetting or setting a password revokes every session of the user.
 //
-// Roles are not given here: the Roles screen (IAM-02) does that, so the "cannot grant what you do not hold" rule
-// lives in one place.
+// Roles are not given here, with one exception: the Roles screen (IAM-02) assigns roles, so the "cannot grant what you
+// do not hold" rule lives in one place. The exception is the role that goes with a person link (founder A-35): linking
+// a user to a guardian gives the Parent role, to a student the Student role, marked as made by the link; changing
+// the link's type takes back only that marked grant (personroles, shared with parent links). A missing role still
+// saves the user.
 package users
 
 import (
@@ -28,6 +31,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/personroles"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
@@ -358,6 +362,10 @@ func (s Service) Create(ctx context.Context, a audit.Actor, in CreateInput) (Use
 		if err != nil {
 			return uniqueError(err)
 		}
+		role, err := personroles.Sync(ctx, tx, a, id, nil, in.PersonType)
+		if err != nil {
+			return err
+		}
 		token, err := s.issueToken(ctx, tx, t.ID, id, "invite", a.UserID)
 		if err != nil {
 			return err
@@ -371,7 +379,7 @@ func (s Service) Create(ctx context.Context, a audit.Actor, in CreateInput) (Use
 			return err
 		}
 		// The audit row holds the user, never the link: the token would let anyone reading the log take the account.
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.create", ResourceType: "user", ResourceID: id, After: u})
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.create", ResourceType: "user", ResourceID: id, After: withRole(u, role)})
 	})
 	return out, err
 }
@@ -450,14 +458,35 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Update
 			out = before
 			return nil
 		}
+		var role personroles.Change
+		if in.PersonType != nil {
+			// before the UPDATE, so the access version it returns already counts the role change
+			if role, err = personroles.Sync(ctx, tx, a, id, before.PersonType, in.PersonType); err != nil {
+				return err
+			}
+		}
 		row := tx.QueryRow(ctx, fmt.Sprintf(`UPDATE users SET %s WHERE id = $1::uuid AND deleted_at IS NULL RETURNING %s`,
 			strings.Join(sets, ", "), columns), args...)
 		if err := scanInto(row, &out); err != nil {
 			return uniqueError(err)
 		}
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.update", ResourceType: "user", ResourceID: id, Before: before, After: out})
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.update", ResourceType: "user", ResourceID: id, Before: before, After: withRole(out, role)})
 	})
 	return out, err
+}
+
+// auditedUser is a user as the audit trail records a create or update: the user plus what the person link did to
+// its roles (absent when nothing applied).
+type auditedUser struct {
+	User
+	PersonRole *personroles.Change `json:"personRole,omitempty"`
+}
+
+func withRole(u User, c personroles.Change) auditedUser {
+	if c.Empty() {
+		return auditedUser{User: u}
+	}
+	return auditedUser{User: u, PersonRole: &c}
 }
 
 // transition is one allowed status change.
