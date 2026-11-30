@@ -163,6 +163,10 @@ paths:
     $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types'
   /duty-types/{dutyTypeId}:
     $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types~1{dutyTypeId}'
+  /duty-rosters:
+    $ref: './modules/aca-dutyrosters.yaml#/paths/~1duty-rosters'
+  /duty-rosters/{dutyRosterId}:
+    $ref: './modules/aca-dutyrosters.yaml#/paths/~1duty-rosters~1{dutyRosterId}'
   /students:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:

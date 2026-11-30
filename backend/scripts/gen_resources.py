@@ -744,6 +744,8 @@ DUTY_TIMES = [
     dict(n="startTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour. Set together with endTime or leave both empty."),
     dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
 ]
+REPEATS = ["daily", "weekly", "monthly"]
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 RESOURCES += [
     dict(
         stem="dutytypes", nouns="duty types", module="aca", name="DutyType", plural="DutyTypes", path="/duty-types", idParam="dutyTypeId",
@@ -759,6 +761,27 @@ RESOURCES += [
             dict(n="needsFreePeriod", k="bool", default=False, desc="The person on duty must have no class at that time."),
             dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
             dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="dutyrosters", nouns="duty rosters", module="aca", name="DutyRoster", plural="DutyRosters", path="/duty-rosters", idParam="dutyRosterId",
+        perm="aca.duty_rosters", pkg="dutyrosters", domain="Roster", field="dutyRosters", noun="duty roster", in_use=False,
+        sort="code, title, dutyTypeName, repeats, fromDate, createdAt",
+        filters=[dict(n="dutyTypeId", k="uuid"), dict(n="repeats", k="enum", enum=REPEATS), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=100),
+            dict(n="dutyTypeId", k="uuid", req=True, desc="An active duty type."),
+            dict(n="dutyTypeName", k="string", ro=True),
+            dict(n="repeats", k="enum", enum=REPEATS, req=True),
+            dict(n="weekday", k="enum?", enum=WEEKDAYS, desc="Required when weekly; ignored (returned empty) otherwise."),
+            dict(n="dayOfMonth", k="int?", lo=1, hi=31, desc="Required when monthly; ignored (returned empty) otherwise."),
+            dict(n="fromDate", k="date", req=True),
+            dict(n="untilDate", k="date?", desc="On or after fromDate; empty = no end."),
+            *DUTY_TIMES,
+            dict(n="includeClosedDays", k="bool", default=False, desc="The duty also runs on holidays and other days the school is closed."),
+            dict(n="notes", k="string?", max=1000),
             STATUS,
         ],
     ),

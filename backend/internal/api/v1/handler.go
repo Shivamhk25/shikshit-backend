@@ -59,6 +59,7 @@ type Handler struct {
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
 	dutyTypes            DutyTypeService
+	dutyRosters          DutyRosterService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
