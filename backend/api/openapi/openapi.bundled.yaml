@@ -11086,12 +11086,12 @@ paths:
   /me/children/{studentId}/profile:
     get:
       operationId: getMyChildProfile
-      summary: The profile of one of the signed-in parent's children
+      summary: The profile of one of the signed-in parent's children, or of the signed-in student
       description: |
         Name, registration code, the account's relation, date of birth, admission date, status and the current
-        enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. Needs
-        `slf.child_switcher.view` (403 otherwise). 404 for a child not linked to the account and while the
-        Self-service or Students module is off. The read is audited.
+        enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. A student account may ask
+        for its own studentId (relation is then null). Needs `slf.child_switcher.view` (403 otherwise). 404 for a
+        child not linked to the account and while the Self-service or Students module is off. The read is audited.
       tags:
         - slf
       x-permission: slf.child_switcher.view
@@ -11116,14 +11116,48 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /me/children/{studentId}/photo:
+    get:
+      operationId: getMyChildPhoto
+      summary: A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+      description: |
+        Same child rule as the profile (a student account may ask for its own studentId). The link lasts 5 minutes,
+        made like getStudentPhoto; every view is audited. Needs `slf.child_switcher.view` (403 otherwise). 404 when
+        the student has no photo, for a child not linked to the account, and while the Self-service or Students
+        module is off.
+      tags:
+        - slf
+      x-permission: slf.child_switcher.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /me/attendance-calendar:
     get:
       operationId: getMyChildAttendanceCalendar
-      summary: One month of a child's attendance, for the signed-in parent
+      summary: One month of a child's attendance, for the signed-in parent or student
       description: |
         Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
         day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
-        The office's note and the reporter of an absence report are not returned. Needs
+        The office's note and the reporter of an absence report are not returned. A student account may ask for its
+        own studentId. Needs
         `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
         Self-service, Students or Attendance module is off. The read is audited.
       tags:
@@ -12807,6 +12841,19 @@ components:
           enum:
             - tenant
             - platform
+        personType:
+          type: string
+          nullable: true
+          enum:
+            - student
+            - guardian
+            - staff
+          description: The person record the account is linked to; null for an account with no link.
+        studentId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The account's own student record; set only when personType is student.
     AccessTenant:
       type: object
       description: The institute the session is bound to. Absent for platform-tier users who have not entered an institute.
@@ -23114,6 +23161,7 @@ components:
           type: string
         relation:
           type: string
+          nullable: true
           enum:
             - father
             - mother
@@ -23121,6 +23169,7 @@ components:
             - grandparent
             - sibling
             - other
+          description: null when a student reads their own profile.
         gender:
           type: string
           enum:
@@ -23147,6 +23196,17 @@ components:
           description: The live enrollment of the current academic year, else the latest live one; null when there is none.
           allOf:
             - $ref: '#/components/schemas/MyChildEnrollment'
+    PhotoLink:
+      type: object
+      required:
+        - url
+        - expiresAt
+      properties:
+        url:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
     MyAttendanceDay:
       type: object
       required:
@@ -24056,17 +24116,6 @@ components:
           description: Send exactly these headers with the PUT.
           additionalProperties:
             type: string
-        expiresAt:
-          type: string
-          format: date-time
-    PhotoLink:
-      type: object
-      required:
-        - url
-        - expiresAt
-      properties:
-        url:
-          type: string
         expiresAt:
           type: string
           format: date-time

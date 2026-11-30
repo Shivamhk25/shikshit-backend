@@ -321,10 +321,12 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"SetParentChildAccess":      {"iam.parent_links.edit", "iam"},
 	"GetInstituteAppearance":    {"iam.appearance.view", "iam"},
 	"SetInstituteAppearance":    {"iam.appearance.manage", "iam"},
-	// parent self-service (founder A-35): the role decides whether the screen is on; which child is decided by the
-	// service (stuscope.ChildOfAccount). The Parent template grants slf.*.* with scope own_children, which Compute
+	// parent and student self-service (founder A-35): the role decides whether the screen is on; which student is
+	// decided by the service (stuscope.SelfOrChildOfAccount). The Student template grants slf.*.* with scope self,
+	// kept the same way. The Parent template grants slf.*.* with scope own_children, which Compute
 	// keeps as a permission with no scoped records; slf resources are not in scopedResources, so no narrowing applies.
 	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
+	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
 	// a parent's own fee screens (founder A-35): the Parent role decides whether they are on; which child is decided
 	// by the fee services (ChildOfAccount). The module stays fee: with Fees off the screens do not exist (404).
@@ -563,6 +565,16 @@ func (h *Handler) GetMyAccess(ctx context.Context, _ gen.GetMyAccessRequestObjec
 func toAccessPayload(a authz.Access) gen.AccessPayload {
 	var out gen.AccessPayload
 	out.User = gen.AccessUser{Id: openapi_types.UUID(uuid.MustParse(a.UserID)), Name: a.UserName, Tier: gen.AccessUserTier("tenant")}
+	if a.PersonType != nil {
+		pt := gen.AccessUserPersonType(*a.PersonType)
+		out.User.PersonType = &pt
+		if *a.PersonType == "student" && a.PersonID != nil {
+			if id, err := uuid.Parse(*a.PersonID); err == nil {
+				sid := openapi_types.UUID(id)
+				out.User.StudentId = &sid
+			}
+		}
+	}
 	t := gen.AccessTenant{Id: openapi_types.UUID(uuid.MustParse(a.Tenant.ID)), Name: a.Tenant.Name, Modules: nonNil(a.Modules)}
 	if primary, ok := a.Tenant.Brand["primary"].(string); ok {
 		t.Brand.Primary = primary

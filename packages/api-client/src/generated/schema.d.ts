@@ -4224,13 +4224,36 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The profile of one of the signed-in parent's children
+         * The profile of one of the signed-in parent's children, or of the signed-in student
          * @description Name, registration code, the account's relation, date of birth, admission date, status and the current
-         *     enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. Needs
-         *     `slf.child_switcher.view` (403 otherwise). 404 for a child not linked to the account and while the
-         *     Self-service or Students module is off. The read is audited.
+         *     enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. A student account may ask
+         *     for its own studentId (relation is then null). Needs `slf.child_switcher.view` (403 otherwise). 404 for a
+         *     child not linked to the account and while the Self-service or Students module is off. The read is audited.
          */
         get: operations["getMyChildProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+         * @description Same child rule as the profile (a student account may ask for its own studentId). The link lasts 5 minutes,
+         *     made like getStudentPhoto; every view is audited. Needs `slf.child_switcher.view` (403 otherwise). 404 when
+         *     the student has no photo, for a child not linked to the account, and while the Self-service or Students
+         *     module is off.
+         */
+        get: operations["getMyChildPhoto"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4247,10 +4270,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * One month of a child's attendance, for the signed-in parent
+         * One month of a child's attendance, for the signed-in parent or student
          * @description Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
          *     day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
-         *     The office's note and the reporter of an absence report are not returned. Needs
+         *     The office's note and the reporter of an absence report are not returned. A student account may ask for its
+         *     own studentId. Needs
          *     `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
          *     Self-service, Students or Attendance module is off. The read is audited.
          */
@@ -5183,6 +5207,16 @@ export interface components {
             name: string;
             /** @enum {string} */
             tier: "tenant" | "platform";
+            /**
+             * @description The person record the account is linked to; null for an account with no link.
+             * @enum {string|null}
+             */
+            personType?: "student" | "guardian" | "staff" | null;
+            /**
+             * Format: uuid
+             * @description The account's own student record; set only when personType is student.
+             */
+            studentId?: string | null;
         };
         /** @description The institute the session is bound to. Absent for platform-tier users who have not entered an institute. */
         AccessTenant: {
@@ -9582,8 +9616,11 @@ export interface components {
             /** @description First, middle and last name, single spaces. */
             name: string;
             registrationCode: string;
-            /** @enum {string} */
-            relation: "father" | "mother" | "guardian" | "grandparent" | "sibling" | "other";
+            /**
+             * @description null when a student reads their own profile.
+             * @enum {string|null}
+             */
+            relation: "father" | "mother" | "guardian" | "grandparent" | "sibling" | "other" | null;
             /** @enum {string} */
             gender: "male" | "female" | "other";
             /** Format: date */
@@ -9594,6 +9631,11 @@ export interface components {
             status: "active" | "paused" | "transferred" | "alumni";
             /** @description The live enrollment of the current academic year, else the latest live one; null when there is none. */
             enrollment: components["schemas"]["MyChildEnrollment"] | null;
+        };
+        PhotoLink: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         MyAttendanceDay: {
             /** Format: date */
@@ -9971,11 +10013,6 @@ export interface components {
             headers: {
                 [key: string]: string;
             };
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        PhotoLink: {
-            url: string;
             /** Format: date-time */
             expiresAt: string;
         };
@@ -19424,6 +19461,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyChildProfile"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyChildPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoLink"];
                 };
             };
             401: components["responses"]["Unauthorized"];
