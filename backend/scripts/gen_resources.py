@@ -740,6 +740,8 @@ RESOURCES += [
 
 ASSIGNMENT_TYPES = ["homework", "classwork", "project", "other"]
 LIFECYCLES = ["draft", "published", "closed"]
+# the assignments that assignment insights (ASG-01) count; the lists take the same filter so a drill-down matches
+COUNTED = "true: only assignments published or closed and active, the ones assignment insights count; false: the others."
 
 RESOURCES += [
     dict(
@@ -747,7 +749,9 @@ RESOURCES += [
         perm="asg.assignments", pkg="assignments", domain="Assignment", field="assignments", noun="assignment", in_use=True, parity="Both",
         sort="code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt",
         filters=[dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="teacherId", k="uuid"),
-                 dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES), dict(n="lifecycle", k="enum", enum=LIFECYCLES), STATUS_FILTER],
+                 dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES), dict(n="lifecycle", k="enum", enum=LIFECYCLES), STATUS_FILTER,
+                 dict(n="dueFrom", k="date", desc="Due on or after this day."), dict(n="dueTo", k="date", desc="Due on or before this day."),
+                 dict(n="counted", k="bool", desc=COUNTED)],
         fields=[
             dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ASG-000045); never changes and is not reused."),
             dict(n="classSectionId", k="uuid", req=True, desc="The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded."),
@@ -777,7 +781,9 @@ RESOURCES += [
         perm="asg.assignment_submissions", pkg="submissions", domain="Submission", field="assignmentSubmissions", noun="assignment submission", in_use=False, audit_read=True, parity="Both",
         sort="submittedOn, studentName, assignmentCode, stage, createdAt",
         filters=[dict(n="assignmentId", k="uuid"), dict(n="studentId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"),
-                 dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"]), dict(n="late", k="bool")],
+                 dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"]), dict(n="late", k="bool"),
+                 dict(n="subjectId", k="uuid", desc="The assignment's subject."), dict(n="dueFrom", k="date", desc="The assignment is due on or after this day."),
+                 dict(n="dueTo", k="date", desc="The assignment is due on or before this day."), dict(n="counted", k="bool", desc=COUNTED)],
         fields=[
             dict(n="assignmentId", k="uuid", req=True, desc="A live assignment; a teacher may only use those of their own class sections. Cannot change after creation."),
             dict(n="assignmentCode", k="string", ro=True),

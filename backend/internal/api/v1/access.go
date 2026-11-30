@@ -391,6 +391,8 @@ var scopedResources = map[string]*scopePolicy{
 	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).
 	"asg.assignments":            {classSections: true, classSectionWrites: true},
 	"asg.assignment_submissions": {classSections: true, classSectionWrites: true},
+	// assignment insights: figures over the same assignments and submissions, narrowed to a teacher's sections (read only)
+	"asg.assignment_insights": {classSections: true},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those

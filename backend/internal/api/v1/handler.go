@@ -104,6 +104,7 @@ type Handler struct {
 	studentAbsences        StudentAbsenceService
 	assignments            AssignmentService
 	assignmentSubmissions  AssignmentSubmissionService
+	assignmentInsights     AssignmentInsightsService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

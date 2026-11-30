@@ -7724,7 +7724,10 @@ export const listAssignmentsQueryParams = zod.object({
   "teacherId": zod.string().uuid().optional(),
   "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']).optional(),
   "lifecycle": zod.enum(['draft', 'published', 'closed']).optional(),
-  "status": zod.enum(['active', 'inactive']).optional()
+  "status": zod.enum(['active', 'inactive']).optional(),
+  "dueFrom": zod.string().date().optional(),
+  "dueTo": zod.string().date().optional(),
+  "counted": zod.boolean().optional()
 })
 
 export const listAssignmentsResponseItemsItemTitleMax = 200;
@@ -7946,7 +7949,11 @@ export const listAssignmentSubmissionsQueryParams = zod.object({
   "yearId": zod.string().uuid().optional(),
   "classSectionId": zod.string().uuid().optional(),
   "stage": zod.enum(['submitted', 'reviewed', 'returned']).optional(),
-  "late": zod.boolean().optional()
+  "late": zod.boolean().optional(),
+  "subjectId": zod.string().uuid().optional(),
+  "dueFrom": zod.string().date().optional(),
+  "dueTo": zod.string().date().optional(),
+  "counted": zod.boolean().optional()
 })
 
 export const listAssignmentSubmissionsResponseItemsItemReferenceMax = 500;
@@ -8118,6 +8125,135 @@ export const updateAssignmentSubmissionResponse = zod.object({
  */
 export const deleteAssignmentSubmissionParams = zod.object({
   "submissionId": zod.string().uuid()
+})
+
+
+/**
+ * Needs `asg.assignment_insights.view`. For the year asked (the current one when left out), optionally limited to
+assignments due between `from` and `to` (either may be left out), one class section and one subject.
+`recent` is the latest-due assignments, at most 10. 400 when `to` is before `from`, or no year is current and
+none is given; 400 (`yearId` not_found) for an unknown year.
+
+ * @summary A year's assignment figures, by class section, teacher and subject
+ */
+export const getAssignmentInsightsDashboardQueryParams = zod.object({
+  "yearId": zod.string().uuid().optional(),
+  "from": zod.string().date().optional().describe('Assignments due on or after this day.'),
+  "to": zod.string().date().optional().describe('Assignments due on or before this day.'),
+  "classSectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional()
+})
+
+export const getAssignmentInsightsDashboardResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "from": zod.string().date().nullable(),
+  "to": zod.string().date().nullable(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+}),
+  "byClassSection": zod.array(zod.object({
+  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+})).describe('In class order; name is the class and section names.'),
+  "byTeacher": zod.array(zod.object({
+  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+})).describe('By name. The teacher is the one the assignment names.'),
+  "bySubject": zod.array(zod.object({
+  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+})).describe('By name.'),
+  "recent": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string(),
+  "dueOn": zod.string().date(),
+  "lifecycle": zod.enum(['published', 'closed']),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "subjectName": zod.string(),
+  "teacherName": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+}))
+})
+
+
+/**
+ * Needs `asg.assignment_insights.view`. Same filters and rules as the dashboard; only months with assignments are listed, oldest first.
+ * @summary Assignment figures by the month the work was due
+ */
+export const getAssignmentInsightsTrendQueryParams = zod.object({
+  "yearId": zod.string().uuid().optional(),
+  "from": zod.string().date().optional().describe('Assignments due on or after this day.'),
+  "to": zod.string().date().optional().describe('Assignments due on or before this day.'),
+  "classSectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional()
+})
+
+export const getAssignmentInsightsTrendResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "months": zod.array(zod.object({
+  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+}))
 })
 
 
