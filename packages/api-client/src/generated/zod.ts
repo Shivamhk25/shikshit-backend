@@ -2822,6 +2822,215 @@ export const deleteExaminationParams = zod.object({
 
 
 /**
+ * @summary List entrance exams
+ */
+export const listEntranceExamsQueryPageDefault = 1;
+
+export const listEntranceExamsQueryPageSizeDefault = 50;
+export const listEntranceExamsQueryPageSizeMax = 200;
+
+
+
+export const listEntranceExamsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listEntranceExamsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listEntranceExamsQueryPageSizeMax).default(listEntranceExamsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, examDate, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional()
+})
+
+export const listEntranceExamsResponseItemsItemTitleMax = 150;
+
+export const listEntranceExamsResponseItemsItemExamCentreMax = 200;
+
+export const listEntranceExamsResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listEntranceExamsResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listEntranceExamsResponseItemsItemMaxMarksMax = 1000;
+
+export const listEntranceExamsResponseItemsItemPassingMarksMin = 0;
+export const listEntranceExamsResponseItemsItemPassingMarksMax = 1000;
+
+export const listEntranceExamsResponseItemsItemInstructionsMax = 2000;
+
+
+export const listEntranceExamsResponsePageSizeMax = 200;
+
+export const listEntranceExamsResponsePageTotalMin = 0;
+
+
+
+export const listEntranceExamsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(listEntranceExamsResponseItemsItemTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(listEntranceExamsResponseItemsItemExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(listEntranceExamsResponseItemsItemStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(listEntranceExamsResponseItemsItemEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().min(1).max(listEntranceExamsResponseItemsItemMaxMarksMax),
+  "passingMarks": zod.number().min(listEntranceExamsResponseItemsItemPassingMarksMin).max(listEntranceExamsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(listEntranceExamsResponseItemsItemInstructionsMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listEntranceExamsResponsePageSizeMax),
+  "total": zod.number().min(listEntranceExamsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a entrance exam
+ */
+export const createEntranceExamBodyTitleMax = 150;
+
+export const createEntranceExamBodyExamCentreMax = 200;
+
+export const createEntranceExamBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamBodyMaxMarksMax = 1000;
+
+export const createEntranceExamBodyPassingMarksMin = 0;
+export const createEntranceExamBodyPassingMarksMax = 1000;
+
+export const createEntranceExamBodyInstructionsMax = 2000;
+
+
+
+export const createEntranceExamBody = zod.object({
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "title": zod.string().max(createEntranceExamBodyTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(createEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(createEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().min(1).max(createEntranceExamBodyMaxMarksMax),
+  "passingMarks": zod.number().min(createEntranceExamBodyPassingMarksMin).max(createEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(createEntranceExamBodyInstructionsMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a entrance exam
+ */
+export const getEntranceExamParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+export const getEntranceExamResponseTitleMax = 150;
+
+export const getEntranceExamResponseExamCentreMax = 200;
+
+export const getEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getEntranceExamResponseMaxMarksMax = 1000;
+
+export const getEntranceExamResponsePassingMarksMin = 0;
+export const getEntranceExamResponsePassingMarksMax = 1000;
+
+export const getEntranceExamResponseInstructionsMax = 2000;
+
+
+
+export const getEntranceExamResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(getEntranceExamResponseTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(getEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(getEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(getEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().min(1).max(getEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().min(getEntranceExamResponsePassingMarksMin).max(getEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(getEntranceExamResponseInstructionsMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a entrance exam's fields
+ */
+export const updateEntranceExamParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+export const updateEntranceExamBodyTitleMax = 150;
+
+export const updateEntranceExamBodyExamCentreMax = 200;
+
+export const updateEntranceExamBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamBodyMaxMarksMax = 1000;
+
+export const updateEntranceExamBodyPassingMarksMin = 0;
+export const updateEntranceExamBodyPassingMarksMax = 1000;
+
+export const updateEntranceExamBodyInstructionsMax = 2000;
+
+
+
+export const updateEntranceExamBody = zod.object({
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "title": zod.string().max(updateEntranceExamBodyTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(updateEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(updateEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().min(1).max(updateEntranceExamBodyMaxMarksMax),
+  "passingMarks": zod.number().min(updateEntranceExamBodyPassingMarksMin).max(updateEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(updateEntranceExamBodyInstructionsMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateEntranceExamResponseTitleMax = 150;
+
+export const updateEntranceExamResponseExamCentreMax = 200;
+
+export const updateEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamResponseMaxMarksMax = 1000;
+
+export const updateEntranceExamResponsePassingMarksMin = 0;
+export const updateEntranceExamResponsePassingMarksMax = 1000;
+
+export const updateEntranceExamResponseInstructionsMax = 2000;
+
+
+
+export const updateEntranceExamResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(updateEntranceExamResponseTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(updateEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(updateEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().min(1).max(updateEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().min(updateEntranceExamResponsePassingMarksMin).max(updateEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(updateEntranceExamResponseInstructionsMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a entrance exam (soft delete; its code can be reused)
+ */
+export const deleteEntranceExamParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;

@@ -778,6 +778,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/entrance-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List entrance exams */
+        get: operations["listEntranceExams"];
+        put?: never;
+        /** Add a entrance exam */
+        post: operations["createEntranceExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exams/{entranceExamId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a entrance exam */
+        get: operations["getEntranceExam"];
+        /** Replace a entrance exam's fields */
+        put: operations["updateEntranceExam"];
+        post?: never;
+        /** Delete a entrance exam (soft delete; its code can be reused) */
+        delete: operations["deleteEntranceExam"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -6299,6 +6338,66 @@ export interface components {
             maxMarks: number;
             /** @description Not above maxMarks. */
             passingMarks: number;
+        };
+        EntranceExam: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given automatically, per institute (EEX-000045); never changes and is not reused. */
+            code: string;
+            /**
+             * Format: uuid
+             * @description The academic year applicants are admitted to.
+             */
+            yearId: string;
+            yearName: string;
+            title: string;
+            /**
+             * Format: date
+             * @description May be before the academic year starts.
+             */
+            examDate: string;
+            /** @description Where the exam is held. */
+            examCentre: string | null;
+            /** @description 24-hour HH:MM, India time. */
+            startTime: string;
+            /** @description 24-hour HH:MM, after the start time. */
+            endTime: string;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
+            instructions: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntranceExamPage: {
+            items: components["schemas"]["EntranceExam"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        EntranceExamInput: {
+            /**
+             * Format: uuid
+             * @description The academic year applicants are admitted to.
+             */
+            yearId: string;
+            title: string;
+            /**
+             * Format: date
+             * @description May be before the academic year starts.
+             */
+            examDate: string;
+            /** @description Where the exam is held. */
+            examCentre?: string | null;
+            /** @description 24-hour HH:MM, India time. */
+            startTime: string;
+            /** @description 24-hour HH:MM, after the start time. */
+            endTime: string;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
+            instructions?: string | null;
         };
         EntityConfig: {
             /** Format: uuid */
@@ -12535,6 +12634,144 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listEntranceExams: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, examDate, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                yearId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExam"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entrance exam. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExam"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExam"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listEntityConfigs: {

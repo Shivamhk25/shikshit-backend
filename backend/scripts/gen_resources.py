@@ -818,6 +818,30 @@ RESOURCES += [
 ]
 
 
+# EXM-03 entrance exams: admission tests for applicants to an academic year.
+RESOURCES += [
+    dict(
+        stem="entranceexams", nouns="entrance exams", module="exm", name="EntranceExam", plural="EntranceExams", path="/entrance-exams", idParam="entranceExamId",
+        perm="exm.entrance_exams", pkg="entranceexams", domain="EntranceExam", field="entranceExams", noun="entrance exam", in_use=True,
+        sort="code, title, examDate, createdAt",
+        filters=[dict(n="yearId", k="uuid")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (EEX-000045); never changes and is not reused."),
+            dict(n="yearId", k="uuid", req=True, desc="The academic year applicants are admitted to."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="examDate", k="date", req=True, desc="May be before the academic year starts."),
+            dict(n="examCentre", k="string?", max=200, desc="Where the exam is held."),
+            dict(n="startTime", k="string", req=True, pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, India time."),
+            dict(n="endTime", k="string", req=True, pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, after the start time."),
+            dict(n="maxMarks", k="int", req=True, lo=1, hi=1000),
+            dict(n="passingMarks", k="int", req=True, lo=0, hi=1000, desc="Not above maxMarks."),
+            dict(n="instructions", k="string?", max=2000),
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 
