@@ -5562,6 +5562,10 @@ paths:
             enum:
               - active
               - inactive
+        - name: unlinked
+          in: query
+          schema:
+            type: boolean
       responses:
         '200':
           description: One page.
@@ -18689,6 +18693,12 @@ components:
         - billingFrequency
         - appliesTo
         - appliesToRef
+        - routeId
+        - routeCode
+        - routeName
+        - stopId
+        - stopCode
+        - stopName
         - studentCodes
         - effectiveFrom
         - effectiveUntil
@@ -18742,12 +18752,34 @@ components:
             - route
             - stop
             - chosen_students
-          description: Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+          description: With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
         appliesToRef:
           type: string
           nullable: true
           maxLength: 100
-          description: The route or stop name; required for route and stop, ignored otherwise.
+          description: 'The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true).'
+        routeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A route a rate uses cannot be deleted.
+        routeCode:
+          type: string
+          nullable: true
+        routeName:
+          type: string
+          nullable: true
+        stopId:
+          type: string
+          format: uuid
+          nullable: true
+          description: A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A stop a rate uses cannot be deleted.
+        stopCode:
+          type: string
+          nullable: true
+        stopName:
+          type: string
+          nullable: true
         studentCodes:
           type: string
           nullable: true
@@ -18839,12 +18871,22 @@ components:
             - route
             - stop
             - chosen_students
-          description: Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+          description: With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
         appliesToRef:
           type: string
           nullable: true
           maxLength: 100
-          description: The route or stop name; required for route and stop, ignored otherwise.
+          description: 'The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true).'
+        routeId:
+          type: string
+          format: uuid
+          nullable: true
+          description: A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A route a rate uses cannot be deleted.
+        stopId:
+          type: string
+          format: uuid
+          nullable: true
+          description: A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A stop a rate uses cannot be deleted.
         studentCodes:
           type: string
           nullable: true

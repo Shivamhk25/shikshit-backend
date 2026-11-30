@@ -1,17 +1,20 @@
 // Package transportfees implements FEE-12 Transport Fees: the rates a school charges for transport, fixed or per
 // kilometre, in paise, for a group of students: all, new or existing students, students who use transport, one route,
-// one stop (named until TRN has routes) or chosen students (by student code). Billing them to students needs routes and
-// distances (TRN); until then they are reference rates.
+// one stop or chosen students (by student code). When the institute has the transport module (TRN) a route or stop
+// rate points at the route or stop by id and shows its name; without it the route or stop is named in free text
+// (A-32). Billing them to students needs routes and distances (TRN); until then they are reference rates.
 package transportfees
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/refs"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
@@ -35,6 +38,12 @@ type Rate struct {
 	BillingFrequency string    `json:"billingFrequency"`
 	AppliesTo        string    `json:"appliesTo"`
 	AppliesToRef     *string   `json:"appliesToRef"`
+	RouteID          *string   `json:"routeId"`
+	RouteCode        *string   `json:"routeCode"`
+	RouteName        *string   `json:"routeName"`
+	StopID           *string   `json:"stopId"`
+	StopCode         *string   `json:"stopCode"`
+	StopName         *string   `json:"stopName"`
 	StudentCodes     *string   `json:"studentCodes"`
 	EffectiveFrom    string    `json:"effectiveFrom"`
 	EffectiveUntil   *string   `json:"effectiveUntil"`
@@ -50,12 +59,14 @@ var AppliesTo = []string{"all", "new_students", "existing_students", "transport_
 // MaxStudents is the most students one rate may list.
 const MaxStudents = 500
 
-// Input is what create and replace accept. AppliesToRef names the route or stop; StudentCodes lists the chosen
-// students' codes, separated by commas, spaces or new lines.
+// Input is what create and replace accept. RouteID or StopID points at the route or stop (transport module on);
+// AppliesToRef names it in free text (module off). StudentCodes lists the chosen students' codes, separated by commas,
+// spaces or new lines.
 type Input struct {
 	Code, ChargeType, TransportType, BillingFrequency, AppliesTo, EffectiveFrom string
 	Amount                                                                      int
 	EffectiveUntil, Remarks, AppliesToRef, StudentCodes                         *string
+	RouteID, StopID                                                             *string
 	Status                                                                      string
 }
 
@@ -77,7 +88,12 @@ func codes(v *string) []string {
 }
 
 // Filter narrows a list.
-type Filter struct{ ChargeType, TransportType, Status string }
+type Filter struct {
+	ChargeType, TransportType, Status string
+	// Unlinked true lists the route and stop rates that name their route or stop in text only (not by id); false the
+	// others.
+	Unlinked *bool
+}
 
 // SortKeys are the sort keys clients may use.
 var SortKeys = crud.Sorts{"code": "lower(code)", "amount": "amount", "effectiveFrom": "effective_from", "createdAt": "created_at"}
@@ -87,7 +103,8 @@ const DefaultSort = "code"
 
 func scan(r resource.Scanner) (Rate, error) {
 	var x Rate
-	err := r.Scan(&x.ID, &x.Code, &x.ChargeType, &x.TransportType, &x.Amount, &x.BillingFrequency, &x.AppliesTo, &x.AppliesToRef, &x.StudentCodes, &x.EffectiveFrom, &x.EffectiveUntil, &x.Remarks, &x.Status, &x.CreatedAt, &x.UpdatedAt)
+	err := r.Scan(&x.ID, &x.Code, &x.ChargeType, &x.TransportType, &x.Amount, &x.BillingFrequency, &x.AppliesTo, &x.AppliesToRef,
+		&x.RouteID, &x.RouteCode, &x.RouteName, &x.StopID, &x.StopCode, &x.StopName, &x.StudentCodes, &x.EffectiveFrom, &x.EffectiveUntil, &x.Remarks, &x.Status, &x.CreatedAt, &x.UpdatedAt)
 	x.Currency = "INR"
 	return x, err
 }
@@ -104,11 +121,29 @@ func Normalise(in Input) (Input, error) {
 	errs.Choice("transportType", in.TransportType, "bus", "van", "auto", "other")
 	errs.Choice("billingFrequency", in.BillingFrequency, "once", "monthly", "quarterly", "half_yearly", "annually")
 	errs.Choice("appliesTo", in.AppliesTo, AppliesTo...)
-	in.AppliesToRef = crud.TrimPtr(in.AppliesToRef)
-	if in.AppliesTo == "route" || in.AppliesTo == "stop" {
-		errs.Required("appliesToRef", "the "+in.AppliesTo+" name", derefOr(in.AppliesToRef), 100)
+	// A route rate keeps a route (by id, or else by name) and a stop rate a stop; whether the id or the name is required
+	// depends on the transport module and is checked in the write transaction.
+	in.AppliesToRef, in.RouteID, in.StopID = crud.TrimPtr(in.AppliesToRef), crud.TrimPtr(in.RouteID), crud.TrimPtr(in.StopID)
+	switch in.AppliesTo {
+	case "route":
+		in.StopID = nil
+	case "stop":
+		in.RouteID = nil
+	default:
+		in.AppliesToRef, in.RouteID, in.StopID = nil, nil, nil
+	}
+	for _, x := range []struct {
+		field string
+		id    *string
+	}{{"routeId", in.RouteID}, {"stopId", in.StopID}} {
+		if x.id != nil && !refs.IsUUID(*x.id) {
+			errs.Add(x.field, "invalid", "Choose the "+strings.TrimSuffix(x.field, "Id")+" from the list.")
+		}
+	}
+	if in.RouteID != nil || in.StopID != nil {
+		in.AppliesToRef = nil // the name comes from the route or stop
 	} else {
-		in.AppliesToRef = nil
+		errs.Optional("appliesToRef", "the name", in.AppliesToRef, 100)
 	}
 	list := codes(in.StudentCodes)
 	in.StudentCodes = nil
@@ -143,15 +178,21 @@ func Normalise(in Input) (Input, error) {
 
 var spec = resource.Spec[Rate, Input]{
 	Table: "transport_fee_rates", Action: "transport_fees", ResourceType: "transport_fee",
-	Columns: `id::text, code, charge_type, transport_type, amount, billing_frequency, applies_to, applies_to_ref, ` + studentCodesColumn + `,
+	Columns: `id::text, code, charge_type, transport_type, amount, billing_frequency, applies_to,
+		COALESCE(` + routeColumn("name") + `, ` + stopColumn("name") + `, applies_to_ref),
+		route_id::text, ` + routeColumn("code") + `, ` + routeColumn("name") + `, stop_id::text, ` + stopColumn("code") + `, ` + stopColumn("name") + `,
+		` + studentCodesColumn + `,
 		effective_from::text, effective_until::text, remarks, status, created_at, updated_at`,
 	Scan: scan, ID: func(x Rate) string { return x.ID },
-	WriteColumns: []string{"code", "charge_type", "transport_type", "amount", "billing_frequency", "applies_to", "applies_to_ref", "effective_from", "effective_until", "remarks", "status"},
+	WriteColumns: []string{"code", "charge_type", "transport_type", "amount", "billing_frequency", "applies_to", "applies_to_ref", "route_id", "stop_id", "effective_from", "effective_until", "remarks", "status"},
 	Args: func(in Input) []any {
-		return []any{in.Code, in.ChargeType, in.TransportType, in.Amount, in.BillingFrequency, in.AppliesTo, in.AppliesToRef, in.EffectiveFrom, in.EffectiveUntil, in.Remarks, in.Status}
+		return []any{in.Code, in.ChargeType, in.TransportType, in.Amount, in.BillingFrequency, in.AppliesTo, in.AppliesToRef, in.RouteID, in.StopID, in.EffectiveFrom, in.EffectiveUntil, in.Remarks, in.Status}
 	},
-	// every chosen code must be a student of the school
 	Check: func(ctx context.Context, tx pgx.Tx, _ string, in Input) error {
+		if in.AppliesTo == "route" || in.AppliesTo == "stop" {
+			return checkPlace(ctx, tx, in)
+		}
+		// every chosen code must be a student of the school
 		list := codes(in.StudentCodes)
 		if len(list) == 0 {
 			return nil
@@ -206,11 +247,44 @@ func lowered(list []string) []string {
 	return out
 }
 
-func derefOr(v *string) string {
-	if v == nil {
-		return ""
+// routeColumn and stopColumn read one column of the route or stop a rate points at.
+func routeColumn(col string) string {
+	return `(SELECT r.` + col + ` FROM transport_routes r WHERE r.tenant_id = transport_fee_rates.tenant_id AND r.id = transport_fee_rates.route_id)`
+}
+
+func stopColumn(col string) string {
+	return `(SELECT s.` + col + ` FROM transport_stops s WHERE s.tenant_id = transport_fee_rates.tenant_id AND s.id = transport_fee_rates.stop_id)`
+}
+
+// checkPlace applies A-32 (f) to a route or stop rate. With the transport module the rate must point at a live route
+// or stop of the school by id; the row is locked for share so that a delete of that route or stop, which locks it for
+// update and then counts the rates using it, cannot miss this one. Without the module the id is refused and the name
+// is required.
+func checkPlace(ctx context.Context, tx pgx.Tx, in Input) error {
+	field, id, table, noun := "routeId", in.RouteID, "transport_routes", "route"
+	if in.AppliesTo == "stop" {
+		field, id, table, noun = "stopId", in.StopID, "transport_stops", "stop"
 	}
-	return *v
+	var on bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM tenant_modules WHERE module_code = 'trn' AND enabled)`).Scan(&on); err != nil {
+		return err
+	}
+	switch {
+	case !on && id != nil:
+		return crud.FieldErrors{{Field: field, Code: "module_off", Message: "This school does not use the transport module: name the " + noun + " instead."}}
+	case !on && in.AppliesToRef == nil:
+		return crud.FieldErrors{{Field: "appliesToRef", Code: "required", Message: "Enter the " + noun + " name."}}
+	case !on:
+		return nil
+	case id == nil:
+		return crud.FieldErrors{{Field: field, Code: "required", Message: "Choose the " + noun + "."}}
+	}
+	var one int
+	err := tx.QueryRow(ctx, `SELECT 1 FROM `+table+` WHERE id = $1::uuid AND deleted_at IS NULL FOR SHARE`, *id).Scan(&one)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return crud.FieldErrors{{Field: field, Code: "not_found", Message: "This " + noun + " does not exist."}}
+	}
+	return err
 }
 
 // Service reads and writes transport fee rates.
@@ -228,8 +302,15 @@ func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Pag
 			conds = append(conds, resource.Cond{SQL: c.col + " = ?", Args: []any{c.v}})
 		}
 	}
+	if f.Unlinked != nil {
+		conds = append(conds, resource.Cond{SQL: unlinkedSQL + " = ?", Args: []any{*f.Unlinked}})
+	}
 	return s.store().List(ctx, q, conds...)
 }
+
+// unlinkedSQL is true for a route or stop rate that names its route or stop in text only: one the A-32 backfill
+// (migration 000094) could not match, or any created while the transport module was off.
+const unlinkedSQL = `(applies_to IN ('route', 'stop') AND route_id IS NULL AND stop_id IS NULL)`
 
 // Get returns one rate.
 func (s Service) Get(ctx context.Context, id string) (Rate, error) { return s.store().Get(ctx, id) }

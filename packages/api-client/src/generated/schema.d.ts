@@ -7512,12 +7512,26 @@ export interface components {
             /** @enum {string} */
             billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
             /**
-             * @description Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+             * @description With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
              * @enum {string}
              */
             appliesTo: "all" | "new_students" | "existing_students" | "transport_users" | "route" | "stop" | "chosen_students";
-            /** @description The route or stop name; required for route and stop, ignored otherwise. */
+            /** @description The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true). */
             appliesToRef: string | null;
+            /**
+             * Format: uuid
+             * @description A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A route a rate uses cannot be deleted.
+             */
+            routeId: string | null;
+            routeCode: string | null;
+            routeName: string | null;
+            /**
+             * Format: uuid
+             * @description A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A stop a rate uses cannot be deleted.
+             */
+            stopId: string | null;
+            stopCode: string | null;
+            stopName: string | null;
             /** @description Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated. */
             studentCodes: string | null;
             /** Format: date */
@@ -7554,12 +7568,22 @@ export interface components {
             /** @enum {string} */
             billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
             /**
-             * @description Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+             * @description With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
              * @enum {string}
              */
             appliesTo: "all" | "new_students" | "existing_students" | "transport_users" | "route" | "stop" | "chosen_students";
-            /** @description The route or stop name; required for route and stop, ignored otherwise. */
+            /** @description The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true). */
             appliesToRef?: string | null;
+            /**
+             * Format: uuid
+             * @description A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A route a rate uses cannot be deleted.
+             */
+            routeId?: string | null;
+            /**
+             * Format: uuid
+             * @description A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. A stop a rate uses cannot be deleted.
+             */
+            stopId?: string | null;
             /** @description Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated. */
             studentCodes?: string | null;
             /** Format: date */
@@ -15388,6 +15412,7 @@ export interface operations {
                 chargeType?: "fixed" | "per_km";
                 transportType?: "bus" | "van" | "auto" | "other";
                 status?: "active" | "inactive";
+                unlinked?: boolean;
             };
             header?: never;
             path?: never;
