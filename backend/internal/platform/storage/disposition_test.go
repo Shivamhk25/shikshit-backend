@@ -13,6 +13,7 @@ func TestADocumentLinkPinsTheContentTypeAndTheDisposition(t *testing.T) {
 		t.Fatal(err)
 	}
 	var _ DispositionStore = s
+	var _ ObjectWriter = s
 	link, err := s.PresignGetAs(context.Background(), "t/abc/student_document/f1", "application/pdf", `attachment; filename="birth_certificate.pdf"`, 5*time.Minute)
 	if err != nil {
 		t.Fatal(err)

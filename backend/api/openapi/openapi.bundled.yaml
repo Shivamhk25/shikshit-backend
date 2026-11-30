@@ -6169,6 +6169,97 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+  /me/fee-receipts/{receiptId}/receipt.pdf:
+    parameters:
+      - name: receiptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMyFeeReceiptPdf
+      summary: The receipt of a fee paid for one of the signed-in parent's children, as a PDF
+      description: |
+        The same PDF as `/payments/{paymentId}/receipt.pdf`. 404 when the receipt is not for one of the account's
+        children (or, for a student account, for the student themself) and while the Fees module is off. Needs
+        `slf.fee_dues.view` (403 otherwise). Text the PDF fonts cannot draw is refused with 422
+        `pdf_unsupported_text`. The read is audited.
+      tags:
+        - fee
+      x-permission: slf.fee_dues.view
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: The PDF.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: '`attachment; filename="receipt-<number>.pdf"`'
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me/fee-receipts/{receiptId}/link:
+    parameters:
+      - name: receiptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMyFeeReceiptLink
+      summary: A 5-minute link to the receipt PDF that opens without the sign-in header
+      description: |
+        Same rules as getMyFeeReceiptPdf. The PDF is written to file storage and a signed link to it is returned, for
+        the phone to open in the browser; it lasts 5 minutes. 503 `storage_unavailable` when file storage is not
+        configured. The read is audited.
+      tags:
+        - fee
+      x-permission: slf.fee_dues.view
+      x-module: fee
+      x-parity: Both
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: File storage is not configured (code `storage_unavailable`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /payment-gateway-status:
     get:
       operationId: listGatewayPayments
@@ -18655,6 +18746,17 @@ components:
           minimum: 1
           maximum: 1000000000
           description: Paise.
+    PhotoLink:
+      type: object
+      required:
+        - url
+        - expiresAt
+      properties:
+        url:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
     GatewayPaymentPage:
       type: object
       required:
@@ -23196,17 +23298,6 @@ components:
           description: The live enrollment of the current academic year, else the latest live one; null when there is none.
           allOf:
             - $ref: '#/components/schemas/MyChildEnrollment'
-    PhotoLink:
-      type: object
-      required:
-        - url
-        - expiresAt
-      properties:
-        url:
-          type: string
-        expiresAt:
-          type: string
-          format: date-time
     MyAttendanceDay:
       type: object
       required:

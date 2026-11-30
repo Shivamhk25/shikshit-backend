@@ -6985,6 +6985,36 @@ export const startFeePaymentResponse = zod.object({
 
 
 /**
+ * The same PDF as `/payments/{paymentId}/receipt.pdf`. 404 when the receipt is not for one of the account's
+children (or, for a student account, for the student themself) and while the Fees module is off. Needs
+`slf.fee_dues.view` (403 otherwise). Text the PDF fonts cannot draw is refused with 422
+`pdf_unsupported_text`. The read is audited.
+
+ * @summary The receipt of a fee paid for one of the signed-in parent's children, as a PDF
+ */
+export const getMyFeeReceiptPdfParams = zod.object({
+  "receiptId": zod.string().uuid()
+})
+
+
+/**
+ * Same rules as getMyFeeReceiptPdf. The PDF is written to file storage and a signed link to it is returned, for
+the phone to open in the browser; it lasts 5 minutes. 503 `storage_unavailable` when file storage is not
+configured. The read is audited.
+
+ * @summary A 5-minute link to the receipt PDF that opens without the sign-in header
+ */
+export const getMyFeeReceiptLinkParams = zod.object({
+  "receiptId": zod.string().uuid()
+})
+
+export const getMyFeeReceiptLinkResponse = zod.object({
+  "url": zod.string(),
+  "expiresAt": zod.string().datetime({})
+})
+
+
+/**
  * Search by GW- reference or student. `needsReview` keeps paid payments that have no receipt.
 
  * @summary List online payments and their gateway status
