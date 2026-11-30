@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/authz"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
 )
 
@@ -43,6 +44,19 @@ func TestNarrowToScope(t *testing.T) {
 		}
 		if (c.limit != nil) != limited || len(got) != len(c.limit) {
 			t.Errorf("%s: limit = %v (%v), want %v", c.name, got, limited, c.limit)
+		}
+	}
+}
+
+// A screen offered to a class-section scope (NarrowScope) promises that the API narrows its records. That only happens
+// for resources listed in scopedResources with classSections; without the entry the records are served unfiltered.
+func TestEveryClassSectionScreenIsNarrowedByTheAPI(t *testing.T) {
+	for _, sc := range authz.Screens {
+		if sc.NarrowScope != "class_section" {
+			continue
+		}
+		if p := scopedResources[permissionResource(sc.Permission)]; p == nil || !p.classSections {
+			t.Errorf("screen %s (%s) is offered to class sections but %s is not narrowed in scopedResources", sc.ID, sc.Permission, permissionResource(sc.Permission))
 		}
 	}
 }
