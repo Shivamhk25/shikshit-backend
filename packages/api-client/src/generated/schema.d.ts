@@ -2002,6 +2002,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transport-vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transport vehicles */
+        get: operations["listTransportVehicles"];
+        put?: never;
+        /** Add a transport vehicle */
+        post: operations["createTransportVehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-vehicles/{vehicleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a transport vehicle */
+        get: operations["getTransportVehicle"];
+        /** Replace a transport vehicle's fields */
+        put: operations["updateTransportVehicle"];
+        post?: never;
+        /** Delete a transport vehicle (soft delete; its code can be reused) */
+        delete: operations["deleteTransportVehicle"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/registration-payments": {
         parameters: {
             query?: never;
@@ -7556,6 +7595,63 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        TransportVehicle: {
+            /** Format: uuid */
+            id: string;
+            /** @description The school's own fleet number, for example BUS-07. */
+            code: string;
+            /** @description The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens. */
+            registrationNumber: string;
+            /** @enum {string} */
+            vehicleType: "bus" | "mini_bus" | "van" | "auto" | "car" | "other";
+            make: string | null;
+            model: string | null;
+            color: string | null;
+            /** @description Seats for passengers, not counting the driver. */
+            seatingCapacity: number;
+            /** @enum {string|null} */
+            fuelType: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid" | null;
+            /** @description Owned by the school; false when hired or contracted. */
+            isOwned: boolean;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "under_maintenance" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportVehiclePage: {
+            items: components["schemas"]["TransportVehicle"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportVehicleInput: {
+            /** @description The school's own fleet number, for example BUS-07. */
+            code: string;
+            /** @description The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens. */
+            registrationNumber: string;
+            /** @enum {string} */
+            vehicleType: "bus" | "mini_bus" | "van" | "auto" | "car" | "other";
+            make?: string | null;
+            model?: string | null;
+            color?: string | null;
+            /** @description Seats for passengers, not counting the driver. */
+            seatingCapacity: number;
+            /** @enum {string|null} */
+            fuelType?: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid" | null;
+            /**
+             * @description Owned by the school; false when hired or contracted.
+             * @default true
+             */
+            isOwned: boolean;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "under_maintenance" | "inactive";
         };
         RegistrationPayment: {
             /** Format: uuid */
@@ -15397,6 +15493,146 @@ export interface operations {
             header?: never;
             path: {
                 routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportVehicles: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                vehicleType?: "bus" | "mini_bus" | "van" | "auto" | "car" | "other";
+                fuelType?: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid";
+                isOwned?: boolean;
+                status?: "active" | "under_maintenance" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehiclePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportVehicleInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehicle"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transport vehicle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehicle"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportVehicleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehicle"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
             };
             cookie?: never;
         };

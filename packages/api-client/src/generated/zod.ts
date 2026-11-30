@@ -6873,6 +6873,227 @@ export const deleteTransportRouteParams = zod.object({
 
 
 /**
+ * @summary List transport vehicles
+ */
+export const listTransportVehiclesQueryPageDefault = 1;
+
+export const listTransportVehiclesQueryPageSizeDefault = 50;
+export const listTransportVehiclesQueryPageSizeMax = 200;
+
+
+
+export const listTransportVehiclesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listTransportVehiclesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listTransportVehiclesQueryPageSizeMax).default(listTransportVehiclesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.'),
+  "q": zod.string().optional(),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']).optional(),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).optional(),
+  "isOwned": zod.boolean().optional(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).optional()
+})
+
+export const listTransportVehiclesResponseItemsItemCodeMax = 20;
+
+export const listTransportVehiclesResponseItemsItemRegistrationNumberMax = 15;
+
+export const listTransportVehiclesResponseItemsItemMakeMax = 50;
+
+export const listTransportVehiclesResponseItemsItemModelMax = 50;
+
+export const listTransportVehiclesResponseItemsItemColorMax = 30;
+
+export const listTransportVehiclesResponseItemsItemSeatingCapacityMax = 100;
+
+export const listTransportVehiclesResponseItemsItemDescriptionMax = 500;
+
+
+export const listTransportVehiclesResponsePageSizeMax = 200;
+
+export const listTransportVehiclesResponsePageTotalMin = 0;
+
+
+
+export const listTransportVehiclesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listTransportVehiclesResponseItemsItemCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(listTransportVehiclesResponseItemsItemRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(listTransportVehiclesResponseItemsItemMakeMax).nullable(),
+  "model": zod.string().max(listTransportVehiclesResponseItemsItemModelMax).nullable(),
+  "color": zod.string().max(listTransportVehiclesResponseItemsItemColorMax).nullable(),
+  "seatingCapacity": zod.number().min(1).max(listTransportVehiclesResponseItemsItemSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(listTransportVehiclesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listTransportVehiclesResponsePageSizeMax),
+  "total": zod.number().min(listTransportVehiclesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a transport vehicle
+ */
+export const createTransportVehicleBodyCodeMax = 20;
+
+export const createTransportVehicleBodyRegistrationNumberMax = 15;
+
+export const createTransportVehicleBodyMakeMax = 50;
+
+export const createTransportVehicleBodyModelMax = 50;
+
+export const createTransportVehicleBodyColorMax = 30;
+
+export const createTransportVehicleBodySeatingCapacityMax = 100;
+
+export const createTransportVehicleBodyIsOwnedDefault = true;export const createTransportVehicleBodyDescriptionMax = 500;
+
+export const createTransportVehicleBodyStatusDefault = "active";
+
+export const createTransportVehicleBody = zod.object({
+  "code": zod.string().max(createTransportVehicleBodyCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(createTransportVehicleBodyRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(createTransportVehicleBodyMakeMax).nullish(),
+  "model": zod.string().max(createTransportVehicleBodyModelMax).nullish(),
+  "color": zod.string().max(createTransportVehicleBodyColorMax).nullish(),
+  "seatingCapacity": zod.number().min(1).max(createTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).nullish(),
+  "isOwned": zod.boolean().default(createTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(createTransportVehicleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(createTransportVehicleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a transport vehicle
+ */
+export const getTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const getTransportVehicleResponseCodeMax = 20;
+
+export const getTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const getTransportVehicleResponseMakeMax = 50;
+
+export const getTransportVehicleResponseModelMax = 50;
+
+export const getTransportVehicleResponseColorMax = 30;
+
+export const getTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const getTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const getTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(getTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(getTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(getTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(getTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().min(1).max(getTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(getTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a transport vehicle's fields
+ */
+export const updateTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const updateTransportVehicleBodyCodeMax = 20;
+
+export const updateTransportVehicleBodyRegistrationNumberMax = 15;
+
+export const updateTransportVehicleBodyMakeMax = 50;
+
+export const updateTransportVehicleBodyModelMax = 50;
+
+export const updateTransportVehicleBodyColorMax = 30;
+
+export const updateTransportVehicleBodySeatingCapacityMax = 100;
+
+export const updateTransportVehicleBodyIsOwnedDefault = true;export const updateTransportVehicleBodyDescriptionMax = 500;
+
+export const updateTransportVehicleBodyStatusDefault = "active";
+
+export const updateTransportVehicleBody = zod.object({
+  "code": zod.string().max(updateTransportVehicleBodyCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(updateTransportVehicleBodyRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(updateTransportVehicleBodyMakeMax).nullish(),
+  "model": zod.string().max(updateTransportVehicleBodyModelMax).nullish(),
+  "color": zod.string().max(updateTransportVehicleBodyColorMax).nullish(),
+  "seatingCapacity": zod.number().min(1).max(updateTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).nullish(),
+  "isOwned": zod.boolean().default(updateTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(updateTransportVehicleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(updateTransportVehicleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportVehicleResponseCodeMax = 20;
+
+export const updateTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const updateTransportVehicleResponseMakeMax = 50;
+
+export const updateTransportVehicleResponseModelMax = 50;
+
+export const updateTransportVehicleResponseColorMax = 30;
+
+export const updateTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const updateTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const updateTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(updateTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(updateTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(updateTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(updateTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().min(1).max(updateTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(updateTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a transport vehicle (soft delete; its code can be reused)
+ */
+export const deleteTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+
+/**
  * @summary List registration payments
  */
 export const listRegistrationPaymentsQueryPageDefault = 1;

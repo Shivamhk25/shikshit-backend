@@ -1537,6 +1537,60 @@ const (
 	TransportStopInputStatusInactive TransportStopInputStatus = "inactive"
 )
 
+// Defines values for TransportVehicleFuelType.
+const (
+	TransportVehicleFuelTypeCng      TransportVehicleFuelType = "cng"
+	TransportVehicleFuelTypeDiesel   TransportVehicleFuelType = "diesel"
+	TransportVehicleFuelTypeElectric TransportVehicleFuelType = "electric"
+	TransportVehicleFuelTypeHybrid   TransportVehicleFuelType = "hybrid"
+	TransportVehicleFuelTypeLpg      TransportVehicleFuelType = "lpg"
+	TransportVehicleFuelTypePetrol   TransportVehicleFuelType = "petrol"
+)
+
+// Defines values for TransportVehicleStatus.
+const (
+	TransportVehicleStatusActive           TransportVehicleStatus = "active"
+	TransportVehicleStatusInactive         TransportVehicleStatus = "inactive"
+	TransportVehicleStatusUnderMaintenance TransportVehicleStatus = "under_maintenance"
+)
+
+// Defines values for TransportVehicleVehicleType.
+const (
+	TransportVehicleVehicleTypeAuto    TransportVehicleVehicleType = "auto"
+	TransportVehicleVehicleTypeBus     TransportVehicleVehicleType = "bus"
+	TransportVehicleVehicleTypeCar     TransportVehicleVehicleType = "car"
+	TransportVehicleVehicleTypeMiniBus TransportVehicleVehicleType = "mini_bus"
+	TransportVehicleVehicleTypeOther   TransportVehicleVehicleType = "other"
+	TransportVehicleVehicleTypeVan     TransportVehicleVehicleType = "van"
+)
+
+// Defines values for TransportVehicleInputFuelType.
+const (
+	TransportVehicleInputFuelTypeCng      TransportVehicleInputFuelType = "cng"
+	TransportVehicleInputFuelTypeDiesel   TransportVehicleInputFuelType = "diesel"
+	TransportVehicleInputFuelTypeElectric TransportVehicleInputFuelType = "electric"
+	TransportVehicleInputFuelTypeHybrid   TransportVehicleInputFuelType = "hybrid"
+	TransportVehicleInputFuelTypeLpg      TransportVehicleInputFuelType = "lpg"
+	TransportVehicleInputFuelTypePetrol   TransportVehicleInputFuelType = "petrol"
+)
+
+// Defines values for TransportVehicleInputStatus.
+const (
+	TransportVehicleInputStatusActive           TransportVehicleInputStatus = "active"
+	TransportVehicleInputStatusInactive         TransportVehicleInputStatus = "inactive"
+	TransportVehicleInputStatusUnderMaintenance TransportVehicleInputStatus = "under_maintenance"
+)
+
+// Defines values for TransportVehicleInputVehicleType.
+const (
+	TransportVehicleInputVehicleTypeAuto    TransportVehicleInputVehicleType = "auto"
+	TransportVehicleInputVehicleTypeBus     TransportVehicleInputVehicleType = "bus"
+	TransportVehicleInputVehicleTypeCar     TransportVehicleInputVehicleType = "car"
+	TransportVehicleInputVehicleTypeMiniBus TransportVehicleInputVehicleType = "mini_bus"
+	TransportVehicleInputVehicleTypeOther   TransportVehicleInputVehicleType = "other"
+	TransportVehicleInputVehicleTypeVan     TransportVehicleInputVehicleType = "van"
+)
+
 // Defines values for UserPersonType.
 const (
 	UserPersonTypeGuardian UserPersonType = "guardian"
@@ -2075,10 +2129,10 @@ const (
 
 // Defines values for ListTransportFeesParamsTransportType.
 const (
-	Auto  ListTransportFeesParamsTransportType = "auto"
-	Bus   ListTransportFeesParamsTransportType = "bus"
-	Other ListTransportFeesParamsTransportType = "other"
-	Van   ListTransportFeesParamsTransportType = "van"
+	ListTransportFeesParamsTransportTypeAuto  ListTransportFeesParamsTransportType = "auto"
+	ListTransportFeesParamsTransportTypeBus   ListTransportFeesParamsTransportType = "bus"
+	ListTransportFeesParamsTransportTypeOther ListTransportFeesParamsTransportType = "other"
+	ListTransportFeesParamsTransportTypeVan   ListTransportFeesParamsTransportType = "van"
 )
 
 // Defines values for ListTransportFeesParamsStatus.
@@ -2106,12 +2160,39 @@ const (
 	ListTransportStopsParamsStatusInactive ListTransportStopsParamsStatus = "inactive"
 )
 
+// Defines values for ListTransportVehiclesParamsVehicleType.
+const (
+	ListTransportVehiclesParamsVehicleTypeAuto    ListTransportVehiclesParamsVehicleType = "auto"
+	ListTransportVehiclesParamsVehicleTypeBus     ListTransportVehiclesParamsVehicleType = "bus"
+	ListTransportVehiclesParamsVehicleTypeCar     ListTransportVehiclesParamsVehicleType = "car"
+	ListTransportVehiclesParamsVehicleTypeMiniBus ListTransportVehiclesParamsVehicleType = "mini_bus"
+	ListTransportVehiclesParamsVehicleTypeOther   ListTransportVehiclesParamsVehicleType = "other"
+	ListTransportVehiclesParamsVehicleTypeVan     ListTransportVehiclesParamsVehicleType = "van"
+)
+
+// Defines values for ListTransportVehiclesParamsFuelType.
+const (
+	Cng      ListTransportVehiclesParamsFuelType = "cng"
+	Diesel   ListTransportVehiclesParamsFuelType = "diesel"
+	Electric ListTransportVehiclesParamsFuelType = "electric"
+	Hybrid   ListTransportVehiclesParamsFuelType = "hybrid"
+	Lpg      ListTransportVehiclesParamsFuelType = "lpg"
+	Petrol   ListTransportVehiclesParamsFuelType = "petrol"
+)
+
+// Defines values for ListTransportVehiclesParamsStatus.
+const (
+	ListTransportVehiclesParamsStatusActive           ListTransportVehiclesParamsStatus = "active"
+	ListTransportVehiclesParamsStatusInactive         ListTransportVehiclesParamsStatus = "inactive"
+	ListTransportVehiclesParamsStatusUnderMaintenance ListTransportVehiclesParamsStatus = "under_maintenance"
+)
+
 // Defines values for ListUsersParamsStatus.
 const (
-	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
-	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
-	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
-	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
+	Active   ListUsersParamsStatus = "active"
+	Disabled ListUsersParamsStatus = "disabled"
+	Invited  ListUsersParamsStatus = "invited"
+	Locked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -7416,6 +7497,79 @@ type TransportStopPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// TransportVehicle defines model for TransportVehicle.
+type TransportVehicle struct {
+	// Code The school's own fleet number, for example BUS-07.
+	Code        string                    `json:"code"`
+	Color       *string                   `json:"color"`
+	CreatedAt   time.Time                 `json:"createdAt"`
+	Description *string                   `json:"description"`
+	FuelType    *TransportVehicleFuelType `json:"fuelType"`
+	Id          openapi_types.UUID        `json:"id"`
+
+	// IsOwned Owned by the school; false when hired or contracted.
+	IsOwned bool    `json:"isOwned"`
+	Make    *string `json:"make"`
+	Model   *string `json:"model"`
+
+	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
+	RegistrationNumber string `json:"registrationNumber"`
+
+	// SeatingCapacity Seats for passengers, not counting the driver.
+	SeatingCapacity int                         `json:"seatingCapacity"`
+	Status          TransportVehicleStatus      `json:"status"`
+	UpdatedAt       time.Time                   `json:"updatedAt"`
+	VehicleType     TransportVehicleVehicleType `json:"vehicleType"`
+}
+
+// TransportVehicleFuelType defines model for TransportVehicle.FuelType.
+type TransportVehicleFuelType string
+
+// TransportVehicleStatus defines model for TransportVehicle.Status.
+type TransportVehicleStatus string
+
+// TransportVehicleVehicleType defines model for TransportVehicle.VehicleType.
+type TransportVehicleVehicleType string
+
+// TransportVehicleInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportVehicleInput struct {
+	// Code The school's own fleet number, for example BUS-07.
+	Code        string                         `json:"code"`
+	Color       *string                        `json:"color"`
+	Description *string                        `json:"description"`
+	FuelType    *TransportVehicleInputFuelType `json:"fuelType"`
+
+	// IsOwned Owned by the school; false when hired or contracted.
+	IsOwned *bool   `json:"isOwned,omitempty"`
+	Make    *string `json:"make"`
+	Model   *string `json:"model"`
+
+	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
+	RegistrationNumber string `json:"registrationNumber"`
+
+	// SeatingCapacity Seats for passengers, not counting the driver.
+	SeatingCapacity int                              `json:"seatingCapacity"`
+	Status          *TransportVehicleInputStatus     `json:"status,omitempty"`
+	VehicleType     TransportVehicleInputVehicleType `json:"vehicleType"`
+}
+
+// TransportVehicleInputFuelType defines model for TransportVehicleInput.FuelType.
+type TransportVehicleInputFuelType string
+
+// TransportVehicleInputStatus defines model for TransportVehicleInput.Status.
+type TransportVehicleInputStatus string
+
+// TransportVehicleInputVehicleType defines model for TransportVehicleInput.VehicleType.
+type TransportVehicleInputVehicleType string
+
+// TransportVehiclePage defines model for TransportVehiclePage.
+type TransportVehiclePage struct {
+	Items []TransportVehicle `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // User defines model for User.
 type User struct {
 	AccessVersion      int                 `json:"accessVersion"`
@@ -8833,6 +8987,29 @@ type ListTransportStopsParams struct {
 // ListTransportStopsParamsStatus defines parameters for ListTransportStops.
 type ListTransportStopsParamsStatus string
 
+// ListTransportVehiclesParams defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.
+	Sort        *string                                 `form:"sort,omitempty" json:"sort,omitempty"`
+	Q           *Search                                 `form:"q,omitempty" json:"q,omitempty"`
+	VehicleType *ListTransportVehiclesParamsVehicleType `form:"vehicleType,omitempty" json:"vehicleType,omitempty"`
+	FuelType    *ListTransportVehiclesParamsFuelType    `form:"fuelType,omitempty" json:"fuelType,omitempty"`
+	IsOwned     *bool                                   `form:"isOwned,omitempty" json:"isOwned,omitempty"`
+	Status      *ListTransportVehiclesParamsStatus      `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportVehiclesParamsVehicleType defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsVehicleType string
+
+// ListTransportVehiclesParamsFuelType defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsFuelType string
+
+// ListTransportVehiclesParamsStatus defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsStatus string
+
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9318,6 +9495,12 @@ type CreateTransportStopJSONRequestBody = TransportStopInput
 
 // UpdateTransportStopJSONRequestBody defines body for UpdateTransportStop for application/json ContentType.
 type UpdateTransportStopJSONRequestBody = TransportStopInput
+
+// CreateTransportVehicleJSONRequestBody defines body for CreateTransportVehicle for application/json ContentType.
+type CreateTransportVehicleJSONRequestBody = TransportVehicleInput
+
+// UpdateTransportVehicleJSONRequestBody defines body for UpdateTransportVehicle for application/json ContentType.
+type UpdateTransportVehicleJSONRequestBody = TransportVehicleInput
 
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = UserCreateInput
@@ -10446,6 +10629,21 @@ type ServerInterface interface {
 	// Replace a transport stop's fields
 	// (PUT /transport-stops/{stopId})
 	UpdateTransportStop(ctx echo.Context, stopId openapi_types.UUID) error
+	// List transport vehicles
+	// (GET /transport-vehicles)
+	ListTransportVehicles(ctx echo.Context, params ListTransportVehiclesParams) error
+	// Add a transport vehicle
+	// (POST /transport-vehicles)
+	CreateTransportVehicle(ctx echo.Context) error
+	// Delete a transport vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-vehicles/{vehicleId})
+	DeleteTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
+	// Get a transport vehicle
+	// (GET /transport-vehicles/{vehicleId})
+	GetTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
+	// Replace a transport vehicle's fields
+	// (PUT /transport-vehicles/{vehicleId})
+	UpdateTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
 	// List users
 	// (GET /users)
 	ListUsers(ctx echo.Context, params ListUsersParams) error
@@ -19228,6 +19426,140 @@ func (w *ServerInterfaceWrapper) UpdateTransportStop(ctx echo.Context) error {
 	return err
 }
 
+// ListTransportVehicles converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportVehicles(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportVehiclesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "vehicleType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "vehicleType", ctx.QueryParams(), &params.VehicleType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleType: %s", err))
+	}
+
+	// ------------- Optional query parameter "fuelType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "fuelType", ctx.QueryParams(), &params.FuelType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter fuelType: %s", err))
+	}
+
+	// ------------- Optional query parameter "isOwned" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "isOwned", ctx.QueryParams(), &params.IsOwned)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter isOwned: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportVehicles(ctx, params)
+	return err
+}
+
+// CreateTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportVehicle(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportVehicle(ctx)
+	return err
+}
+
+// DeleteTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportVehicle(ctx, vehicleId)
+	return err
+}
+
+// GetTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportVehicle(ctx, vehicleId)
+	return err
+}
+
+// UpdateTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportVehicle(ctx, vehicleId)
+	return err
+}
+
 // ListUsers converts echo context to params.
 func (w *ServerInterfaceWrapper) ListUsers(ctx echo.Context) error {
 	var err error
@@ -19986,6 +20318,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/transport-stops/:stopId", wrapper.DeleteTransportStop)
 	router.GET(baseURL+"/transport-stops/:stopId", wrapper.GetTransportStop)
 	router.PUT(baseURL+"/transport-stops/:stopId", wrapper.UpdateTransportStop)
+	router.GET(baseURL+"/transport-vehicles", wrapper.ListTransportVehicles)
+	router.POST(baseURL+"/transport-vehicles", wrapper.CreateTransportVehicle)
+	router.DELETE(baseURL+"/transport-vehicles/:vehicleId", wrapper.DeleteTransportVehicle)
+	router.GET(baseURL+"/transport-vehicles/:vehicleId", wrapper.GetTransportVehicle)
+	router.PUT(baseURL+"/transport-vehicles/:vehicleId", wrapper.UpdateTransportVehicle)
 	router.GET(baseURL+"/users", wrapper.ListUsers)
 	router.POST(baseURL+"/users", wrapper.CreateUser)
 	router.GET(baseURL+"/users/:userId", wrapper.GetUser)
@@ -40522,6 +40859,289 @@ func (response UpdateTransportStop404ApplicationProblemPlusJSONResponse) VisitUp
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTransportVehiclesRequestObject struct {
+	Params ListTransportVehiclesParams
+}
+
+type ListTransportVehiclesResponseObject interface {
+	VisitListTransportVehiclesResponse(w http.ResponseWriter) error
+}
+
+type ListTransportVehicles200JSONResponse TransportVehiclePage
+
+func (response ListTransportVehicles200JSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles400ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles401ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles403ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles404ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicleRequestObject struct {
+	Body *CreateTransportVehicleJSONRequestBody
+}
+
+type CreateTransportVehicleResponseObject interface {
+	VisitCreateTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportVehicle201JSONResponse TransportVehicle
+
+func (response CreateTransportVehicle201JSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle400ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle401ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle403ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle404ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+type DeleteTransportVehicleResponseObject interface {
+	VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportVehicle204Response struct {
+}
+
+func (response DeleteTransportVehicle204Response) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle401ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle403ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle404ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+type GetTransportVehicleResponseObject interface {
+	VisitGetTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type GetTransportVehicle200JSONResponse TransportVehicle
+
+func (response GetTransportVehicle200JSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle401ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle403ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle404ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+	Body      *UpdateTransportVehicleJSONRequestBody
+}
+
+type UpdateTransportVehicleResponseObject interface {
+	VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportVehicle200JSONResponse TransportVehicle
+
+func (response UpdateTransportVehicle200JSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle400ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle401ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle403ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle404ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListUsersRequestObject struct {
 	Params ListUsersParams
 }
@@ -42643,6 +43263,21 @@ type StrictServerInterface interface {
 	// Replace a transport stop's fields
 	// (PUT /transport-stops/{stopId})
 	UpdateTransportStop(ctx context.Context, request UpdateTransportStopRequestObject) (UpdateTransportStopResponseObject, error)
+	// List transport vehicles
+	// (GET /transport-vehicles)
+	ListTransportVehicles(ctx context.Context, request ListTransportVehiclesRequestObject) (ListTransportVehiclesResponseObject, error)
+	// Add a transport vehicle
+	// (POST /transport-vehicles)
+	CreateTransportVehicle(ctx context.Context, request CreateTransportVehicleRequestObject) (CreateTransportVehicleResponseObject, error)
+	// Delete a transport vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-vehicles/{vehicleId})
+	DeleteTransportVehicle(ctx context.Context, request DeleteTransportVehicleRequestObject) (DeleteTransportVehicleResponseObject, error)
+	// Get a transport vehicle
+	// (GET /transport-vehicles/{vehicleId})
+	GetTransportVehicle(ctx context.Context, request GetTransportVehicleRequestObject) (GetTransportVehicleResponseObject, error)
+	// Replace a transport vehicle's fields
+	// (PUT /transport-vehicles/{vehicleId})
+	UpdateTransportVehicle(ctx context.Context, request UpdateTransportVehicleRequestObject) (UpdateTransportVehicleResponseObject, error)
 	// List users
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -52640,6 +53275,141 @@ func (sh *strictHandler) UpdateTransportStop(ctx echo.Context, stopId openapi_ty
 		return err
 	} else if validResponse, ok := response.(UpdateTransportStopResponseObject); ok {
 		return validResponse.VisitUpdateTransportStopResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportVehicles operation middleware
+func (sh *strictHandler) ListTransportVehicles(ctx echo.Context, params ListTransportVehiclesParams) error {
+	var request ListTransportVehiclesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportVehicles(ctx.Request().Context(), request.(ListTransportVehiclesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportVehicles")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportVehiclesResponseObject); ok {
+		return validResponse.VisitListTransportVehiclesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportVehicle operation middleware
+func (sh *strictHandler) CreateTransportVehicle(ctx echo.Context) error {
+	var request CreateTransportVehicleRequestObject
+
+	var body CreateTransportVehicleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportVehicle(ctx.Request().Context(), request.(CreateTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportVehicleResponseObject); ok {
+		return validResponse.VisitCreateTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportVehicle operation middleware
+func (sh *strictHandler) DeleteTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request DeleteTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportVehicle(ctx.Request().Context(), request.(DeleteTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportVehicleResponseObject); ok {
+		return validResponse.VisitDeleteTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportVehicle operation middleware
+func (sh *strictHandler) GetTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request GetTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportVehicle(ctx.Request().Context(), request.(GetTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportVehicleResponseObject); ok {
+		return validResponse.VisitGetTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportVehicle operation middleware
+func (sh *strictHandler) UpdateTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request UpdateTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	var body UpdateTransportVehicleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportVehicle(ctx.Request().Context(), request.(UpdateTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportVehicleResponseObject); ok {
+		return validResponse.VisitUpdateTransportVehicleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
