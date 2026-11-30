@@ -6022,9 +6022,10 @@ paths:
       summary: What one of the signed-in parent's children owes, per fee schedule
       description: |
         Active schedules of the years the child is enrolled in, with what is owed today (late fees included). 404 for a child not linked to the account.
+        Needs `slf.fee_dues.view` (403 otherwise; linking an account to a guardian gives it the Parent role).
       tags:
         - fee
-      x-authenticated: true
+      x-permission: slf.fee_dues.view
       x-module: fee
       x-parity: Both
       parameters:
@@ -6043,15 +6044,18 @@ paths:
                 $ref: '#/components/schemas/MyFeeDues'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
   /me/fee-declarations:
     get:
       operationId: listMyFeeDeclarations
       summary: Declarations for the signed-in parent's children
+      description: Needs `slf.fee_dues.view` (403 otherwise).
       tags:
         - fee
-      x-authenticated: true
+      x-permission: slf.fee_dues.view
       x-module: fee
       x-parity: Both
       responses:
@@ -6063,15 +6067,17 @@ paths:
                 $ref: '#/components/schemas/FeeDeclarationList'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       operationId: declareFeePayment
       summary: Tell the school a fee was paid outside the counter
       description: |
         For a child linked to the account; at most what is owed today (`more_than_due`); one waiting declaration per
-        child and schedule (`already_waiting`). Numbered ACK-NNNNNN.
+        child and schedule (`already_waiting`). Numbered ACK-NNNNNN. Needs `slf.fee_dues.create` (403 otherwise).
       tags:
         - fee
-      x-authenticated: true
+      x-permission: slf.fee_dues.create
       x-module: fee
       x-parity: Both
       requestBody:
@@ -6091,6 +6097,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /payment-declarations:
     get:
       operationId: listPaymentDeclarations
@@ -6257,9 +6265,10 @@ paths:
     get:
       operationId: listMyFeePayments
       summary: Online payments for the signed-in parent's children
+      description: Needs `slf.fee_dues.view` (403 otherwise).
       tags:
         - fee
-      x-authenticated: true
+      x-permission: slf.fee_dues.view
       x-module: fee
       x-parity: Both
       responses:
@@ -6271,15 +6280,18 @@ paths:
                 $ref: '#/components/schemas/GatewayPaymentList'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       operationId: startFeePayment
       summary: Start an online fee payment
       description: |
         For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
-        request again returns the first payment (200); a different request, 409.
+        request again returns the first payment (200); a different request, 409. Needs `slf.fee_dues.create` (403
+        otherwise).
       tags:
         - fee
-      x-authenticated: true
+      x-permission: slf.fee_dues.create
       x-module: fee
       x-parity: Both
       parameters:
@@ -6307,6 +6319,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
   /payment-gateway-status:
@@ -11223,6 +11237,116 @@ paths:
                       $ref: '#/components/schemas/MyChild'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /me/children/{studentId}/profile:
+    get:
+      operationId: getMyChildProfile
+      summary: The profile of one of the signed-in parent's children, or of the signed-in student
+      description: |
+        Name, registration code, the account's relation, date of birth, admission date, status and the current
+        enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. A student account may ask
+        for its own studentId (relation is then null). Needs `slf.child_switcher.view` (403 otherwise). 404 for a
+        child not linked to the account and while the Self-service or Students module is off. The read is audited.
+      tags:
+        - slf
+      x-permission: slf.child_switcher.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyChildProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/children/{studentId}/photo:
+    get:
+      operationId: getMyChildPhoto
+      summary: A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+      description: |
+        Same child rule as the profile (a student account may ask for its own studentId). The link lasts 5 minutes,
+        made like getStudentPhoto; every view is audited. Needs `slf.child_switcher.view` (403 otherwise). 404 when
+        the student has no photo, for a child not linked to the account, and while the Self-service or Students
+        module is off.
+      tags:
+        - slf
+      x-permission: slf.child_switcher.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/attendance-calendar:
+    get:
+      operationId: getMyChildAttendanceCalendar
+      summary: One month of a child's attendance, for the signed-in parent or student
+      description: |
+        Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
+        day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
+        The office's note and the reporter of an absence report are not returned. A student account may ask for its
+        own studentId. Needs
+        `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
+        Self-service, Students or Attendance module is off. The read is audited.
+      tags:
+        - slf
+      x-permission: slf.attendance_calendar.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: month
+          in: query
+          required: true
+          description: The month, `YYYY-MM`.
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+      responses:
+        '200':
+          description: The month.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyAttendanceCalendar'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /institute/appearance:
     get:
       operationId: getInstituteAppearance
@@ -12871,6 +12995,19 @@ components:
           enum:
             - tenant
             - platform
+        personType:
+          type: string
+          nullable: true
+          enum:
+            - student
+            - guardian
+            - staff
+          description: The person record the account is linked to; null for an account with no link.
+        studentId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The account's own student record; set only when personType is student.
     AccessTenant:
       type: object
       description: The institute the session is bound to. Absent for platform-tier users who have not entered an institute.
@@ -23276,6 +23413,207 @@ components:
             - grandparent
             - sibling
             - other
+    MyChildEnrollment:
+      type: object
+      required:
+        - yearName
+        - className
+        - sectionName
+        - rollNumber
+      properties:
+        yearName:
+          type: string
+        className:
+          type: string
+        sectionName:
+          type: string
+        rollNumber:
+          type: string
+          nullable: true
+    MyChildProfile:
+      type: object
+      required:
+        - studentId
+        - name
+        - registrationCode
+        - relation
+        - gender
+        - dateOfBirth
+        - admissionDate
+        - status
+        - enrollment
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          description: First, middle and last name, single spaces.
+        registrationCode:
+          type: string
+        relation:
+          type: string
+          nullable: true
+          enum:
+            - father
+            - mother
+            - guardian
+            - grandparent
+            - sibling
+            - other
+          description: null when a student reads their own profile.
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+            - other
+        dateOfBirth:
+          type: string
+          format: date
+        admissionDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum:
+            - active
+            - paused
+            - transferred
+            - alumni
+        enrollment:
+          type: object
+          nullable: true
+          description: The live enrollment of the current academic year, else the latest live one; null when there is none.
+          allOf:
+            - $ref: '#/components/schemas/MyChildEnrollment'
+    PhotoLink:
+      type: object
+      required:
+        - url
+        - expiresAt
+      properties:
+        url:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    MyAttendanceDay:
+      type: object
+      required:
+        - date
+        - statusName
+        - shortName
+        - category
+        - color
+        - earlyCheckout
+        - note
+      properties:
+        date:
+          type: string
+          format: date
+        statusName:
+          type: string
+        shortName:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum:
+            - present
+            - absent
+            - late
+            - excused
+            - half_day
+            - holiday
+        color:
+          type: string
+          description: '#RRGGBB'
+        earlyCheckout:
+          type: boolean
+        note:
+          type: string
+          nullable: true
+          description: The teacher's note on the kept mark of that day; null when there is none.
+    MyAbsenceReport:
+      type: object
+      required:
+        - code
+        - reason
+        - firstDayAway
+        - lastDayAway
+        - stage
+      properties:
+        code:
+          type: string
+        reason:
+          type: string
+        firstDayAway:
+          type: string
+          format: date
+        lastDayAway:
+          type: string
+          format: date
+        stage:
+          type: string
+          enum:
+            - reported
+            - excused
+            - not_excused
+    MyAttendanceSummary:
+      type: object
+      required:
+        - marked
+        - present
+        - absent
+        - late
+        - excused
+        - halfDay
+        - holiday
+      properties:
+        marked:
+          type: integer
+          description: Number of days.
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        excused:
+          type: integer
+        halfDay:
+          type: integer
+        holiday:
+          type: integer
+    MyAttendanceCalendar:
+      type: object
+      required:
+        - studentId
+        - month
+        - days
+        - absences
+        - summary
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        month:
+          type: string
+          description: '`YYYY-MM`.'
+        days:
+          type: array
+          description: Ascending by date.
+          items:
+            $ref: '#/components/schemas/MyAttendanceDay'
+        absences:
+          type: array
+          description: Live reports overlapping the month, ascending by first day away.
+          items:
+            $ref: '#/components/schemas/MyAbsenceReport'
+        summary:
+          $ref: '#/components/schemas/MyAttendanceSummary'
     Appearance:
       type: object
       required:
@@ -24070,17 +24408,6 @@ components:
           description: Send exactly these headers with the PUT.
           additionalProperties:
             type: string
-        expiresAt:
-          type: string
-          format: date-time
-    PhotoLink:
-      type: object
-      required:
-        - url
-        - expiresAt
-      properties:
-        url:
-          type: string
         expiresAt:
           type: string
           format: date-time
