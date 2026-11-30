@@ -33,6 +33,7 @@ type Route struct {
 	Destination      string    `json:"destination"`
 	DistanceMeters   int       `json:"distanceMeters"`
 	EstimatedMinutes int       `json:"estimatedMinutes"`
+	Shift            *string   `json:"shift"`
 	Description      *string   `json:"description"`
 	Status           string    `json:"status"`
 	CreatedAt        time.Time `json:"createdAt"`
@@ -43,12 +44,12 @@ type Route struct {
 type Input struct {
 	Code, Name, Runs, Origin, Destination string
 	DistanceMeters, EstimatedMinutes      int
-	Description                           *string
+	Shift, Description                    *string
 	Status                                string
 }
 
 // Filter narrows a list.
-type Filter struct{ Runs, Status string }
+type Filter struct{ Runs, Shift, Status string }
 
 // SortKeys are the sort keys clients may use.
 var SortKeys = crud.Sorts{"code": "lower(code)", "name": "name", "runs": "runs", "distanceMeters": "distance_meters", "estimatedMinutes": "estimated_minutes", "createdAt": "created_at"}
@@ -56,11 +57,11 @@ var SortKeys = crud.Sorts{"code": "lower(code)", "name": "name", "runs": "runs",
 // DefaultSort lists by name.
 const DefaultSort = "name"
 
-const columns = `id::text, code, name, runs, origin, destination, distance_meters, estimated_minutes, description, status, created_at, updated_at`
+const columns = `id::text, code, name, runs, origin, destination, distance_meters, estimated_minutes, shift, description, status, created_at, updated_at`
 
 func scan(r resource.Scanner) (Route, error) {
 	var x Route
-	err := r.Scan(&x.ID, &x.Code, &x.Name, &x.Runs, &x.Origin, &x.Destination, &x.DistanceMeters, &x.EstimatedMinutes, &x.Description, &x.Status, &x.CreatedAt, &x.UpdatedAt)
+	err := r.Scan(&x.ID, &x.Code, &x.Name, &x.Runs, &x.Origin, &x.Destination, &x.DistanceMeters, &x.EstimatedMinutes, &x.Shift, &x.Description, &x.Status, &x.CreatedAt, &x.UpdatedAt)
 	return x, err
 }
 
@@ -69,6 +70,7 @@ func Normalise(in Input) (Input, error) {
 	var errs crud.FieldErrors
 	in.Code, in.Name = strings.TrimSpace(in.Code), strings.TrimSpace(in.Name)
 	in.Origin, in.Destination, in.Description = strings.TrimSpace(in.Origin), strings.TrimSpace(in.Destination), crud.TrimPtr(in.Description)
+	in.Shift = crud.TrimPtr(in.Shift)
 	if in.Status == "" {
 		in.Status = "active"
 	}
@@ -79,6 +81,7 @@ func Normalise(in Input) (Input, error) {
 	errs.Required("destination", "where the route ends", in.Destination, 200)
 	errs.Range("distanceMeters", "distance", in.DistanceMeters, 1, 500000)
 	errs.Range("estimatedMinutes", "estimated duration", in.EstimatedMinutes, 1, 600)
+	errs.Optional("shift", "shift", in.Shift, 30)
 	errs.Optional("description", "description", in.Description, 500)
 	errs.Choice("status", in.Status, "active", "inactive")
 	return in, errs.OrNil()
@@ -87,11 +90,11 @@ func Normalise(in Input) (Input, error) {
 var spec = resource.Spec[Route, Input]{
 	Table: "transport_routes", Action: "transport_routes", ResourceType: "transport_route",
 	Columns: columns, Scan: scan, ID: func(x Route) string { return x.ID },
-	WriteColumns: []string{"code", "name", "runs", "origin", "destination", "distance_meters", "estimated_minutes", "description", "status"},
+	WriteColumns: []string{"code", "name", "runs", "origin", "destination", "distance_meters", "estimated_minutes", "shift", "description", "status"},
 	Args: func(in Input) []any {
-		return []any{in.Code, in.Name, in.Runs, in.Origin, in.Destination, in.DistanceMeters, in.EstimatedMinutes, in.Description, in.Status}
+		return []any{in.Code, in.Name, in.Runs, in.Origin, in.Destination, in.DistanceMeters, in.EstimatedMinutes, in.Shift, in.Description, in.Status}
 	},
-	SearchColumns: []string{"code", "name", "origin", "destination"},
+	SearchColumns: []string{"code", "name", "origin", "destination", "shift"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
 	// Writers of a route's stops and vehicles lock the route row first, and the delete locks it for update, so this count
@@ -120,6 +123,9 @@ func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Pag
 		if c.v != "" {
 			conds = append(conds, resource.Cond{SQL: c.col + " = ?", Args: []any{c.v}})
 		}
+	}
+	if sh := strings.TrimSpace(f.Shift); sh != "" {
+		conds = append(conds, resource.Cond{SQL: "lower(shift) = lower(?)", Args: []any{sh}})
 	}
 	return s.store().List(ctx, q, conds...)
 }
