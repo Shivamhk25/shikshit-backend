@@ -419,3 +419,72 @@ func TestUsersUpdateAndPersonLink(t *testing.T) {
 	want(t, patch(`{"personType":"student","personId":"`+s.ids["admin"]+`"}`), http.StatusBadRequest, "validation_failed")
 	want(t, s.do(http.MethodPatch, alphaHost, "/users/"+s.ids["betaadmin"], admin, `{"displayName":"x"}`), http.StatusNotFound, "")
 }
+
+// TestUsersStaffType: a staff account may be marked teaching or non-teaching (ACA-19), the API returns it, an unknown
+// value or one on a student or guardian account is refused, and another institute's user is not reachable. An empty
+// value on update means "leave as is" like every other field, so a set staff type can be changed but not cleared.
+func TestUsersStaffType(t *testing.T) {
+	s := newUsersStack(t)
+	admin := s.signIn(t, alphaHost, "admin", password)
+	var student string
+	if err := s.adm.QueryRow(bg, `INSERT INTO students (tenant_id, registration_code, first_name, gender, date_of_birth)
+		VALUES ($1, 'S-1', 'Asha', 'female', DATE '2015-04-01') RETURNING id::text`, s.tenant["alpha"]).Scan(&student); err != nil {
+		t.Fatal(err)
+	}
+	var guardian string
+	if err := s.adm.QueryRow(bg, `INSERT INTO guardians (tenant_id, name, phone) VALUES ($1, 'Sunil', '9800000001') RETURNING id::text`, s.tenant["alpha"]).Scan(&guardian); err != nil {
+		t.Fatal(err)
+	}
+	type out struct {
+		ID        string  `json:"id"`
+		StaffType *string `json:"staffType"`
+	}
+	rec := s.do(http.MethodPost, alphaHost, "/users", admin, `{"username":"newteacher","displayName":"New Teacher","staffType":"teaching"}`)
+	want(t, rec, http.StatusCreated, "")
+	created := decode[out](t, rec)
+	if created.StaffType == nil || *created.StaffType != "teaching" {
+		t.Fatalf("created staffType = %v", created.StaffType)
+	}
+	rec = s.do(http.MethodPost, alphaHost, "/users", admin, `{"username":"newclerk","displayName":"New Clerk"}`)
+	want(t, rec, http.StatusCreated, "")
+	if decode[out](t, rec).StaffType != nil {
+		t.Errorf("staffType must be null until set")
+	}
+	want(t, s.do(http.MethodPost, alphaHost, "/users", admin, `{"username":"badtype","displayName":"X","staffType":"visiting"}`), http.StatusBadRequest, "validation_failed")
+	want(t, s.do(http.MethodPost, alphaHost, "/users", admin, `{"username":"stu1","displayName":"X","staffType":"teaching","personType":"student","personId":"`+student+`"}`), http.StatusBadRequest, "validation_failed")
+	want(t, s.do(http.MethodPost, alphaHost, "/users", admin, `{"username":"par1","displayName":"X","staffType":"non_teaching","personType":"guardian","personId":"`+guardian+`"}`), http.StatusBadRequest, "validation_failed")
+
+	patch := func(id, body string) *httptest.ResponseRecorder {
+		return s.do(http.MethodPatch, alphaHost, "/users/"+id, admin, body)
+	}
+	rec = patch(created.ID, `{"staffType":"non_teaching"}`)
+	want(t, rec, http.StatusOK, "")
+	if got := decode[out](t, rec).StaffType; got == nil || *got != "non_teaching" {
+		t.Errorf("updated staffType = %v", got)
+	}
+	want(t, patch(created.ID, `{"staffType":"visiting"}`), http.StatusBadRequest, "validation_failed")
+	if got := decode[out](t, patch(created.ID, `{"displayName":"Renamed"}`)).StaffType; got == nil || *got != "non_teaching" {
+		t.Errorf("an update that does not mention staffType changed it to %v", got)
+	}
+	// an account linked to a student or guardian never has a staff type, whether the link comes before or in the same request
+	linked := s.ids["plain"]
+	want(t, patch(linked, `{"personType":"student","personId":"`+student+`"}`), http.StatusOK, "")
+	want(t, patch(linked, `{"staffType":"teaching"}`), http.StatusBadRequest, "validation_failed")
+	want(t, patch(created.ID, `{"staffType":"teaching","personType":"student","personId":"`+student+`"}`), http.StatusBadRequest, "validation_failed")
+	// and a typed account cannot be linked to a student afterwards
+	want(t, patch(created.ID, `{"personType":"student","personId":"`+student+`"}`), http.StatusBadRequest, "validation_failed")
+	// another institute's user cannot be typed
+	want(t, s.do(http.MethodPatch, alphaHost, "/users/"+s.ids["betaadmin"], admin, `{"staffType":"teaching"}`), http.StatusNotFound, "")
+	var n int
+	if err := s.adm.QueryRow(bg, `SELECT count(*) FROM users WHERE id = $1 AND staff_type IS NOT NULL`, s.ids["betaadmin"]).Scan(&n); err != nil || n != 0 {
+		t.Errorf("another institute's user was typed (%d, %v)", n, err)
+	}
+	// the list and the single read carry the field
+	var list struct{ Items []out }
+	rec = s.do(http.MethodGet, alphaHost, "/users?q=newteacher", admin, "")
+	want(t, rec, http.StatusOK, "")
+	list = decode[struct{ Items []out }](t, rec)
+	if len(list.Items) != 1 || list.Items[0].StaffType == nil {
+		t.Errorf("list = %+v", list)
+	}
+}

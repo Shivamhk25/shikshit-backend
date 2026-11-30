@@ -9679,6 +9679,11 @@ export interface components {
             personType: "student" | "guardian" | "staff" | null;
             /** Format: uuid */
             personId: string | null;
+            /**
+             * @description Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+             * @enum {string|null}
+             */
+            staffType: "teaching" | "non_teaching" | null;
             mustChangePassword: boolean;
             mfaEnabled: boolean;
             failedLoginCount: number;
@@ -9708,6 +9713,11 @@ export interface components {
             personType?: "student" | "guardian" | null;
             /** Format: uuid */
             personId?: string | null;
+            /**
+             * @description Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+             * @enum {string|null}
+             */
+            staffType?: "teaching" | "non_teaching" | null;
         };
         UserWithInviteLink: components["schemas"]["User"] & {
             /** @description One-time invite link (valid 7 days). Only returned once. */
@@ -9727,6 +9737,11 @@ export interface components {
             personType?: "student" | "guardian" | null;
             /** Format: uuid */
             personId?: string | null;
+            /**
+             * @description Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+             * @enum {string|null}
+             */
+            staffType?: "teaching" | "non_teaching" | null;
         };
         UserWithResetLink: components["schemas"]["User"] & {
             /** @description One-time password reset link (valid 24 hours). Only returned once. */

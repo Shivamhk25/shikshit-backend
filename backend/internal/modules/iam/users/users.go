@@ -65,6 +65,9 @@ var Statuses = []string{"invited", "active", "locked", "disabled"}
 // PersonTypes are the person records a user can be linked to today. Staff arrives with staff records (HRP).
 var PersonTypes = []string{"student", "guardian"}
 
+// StaffTypes are the kinds of staff account (ACA-19 duty matching); nil means not set yet.
+var StaffTypes = []string{"teaching", "non_teaching"}
+
 // User is a user as the API shows it. It never contains the password hash or the MFA secret.
 type User struct {
 	ID                 string     `json:"id"`
@@ -75,6 +78,7 @@ type User struct {
 	Status             string     `json:"status"`
 	PersonType         *string    `json:"personType"`
 	PersonID           *string    `json:"personId"`
+	StaffType          *string    `json:"staffType"`
 	MustChangePassword bool       `json:"mustChangePassword"`
 	MFAEnabled         bool       `json:"mfaEnabled"`
 	FailedLoginCount   int        `json:"failedLoginCount"`
@@ -107,6 +111,7 @@ type CreateInput struct {
 	Phone       *string
 	PersonType  *string
 	PersonID    *string
+	StaffType   *string
 }
 
 // UpdateInput is what Update accepts. Nil means "leave as is"; the username cannot change.
@@ -116,6 +121,7 @@ type UpdateInput struct {
 	Phone       *string
 	PersonType  *string
 	PersonID    *string
+	StaffType   *string
 }
 
 // Filter narrows a list.
@@ -137,12 +143,12 @@ const DefaultSort = "username"
 
 const columns = `id::text, username::text, display_name, email::text, phone, status, person_type, person_id::text,
 	must_change_password, mfa_enabled, failed_login_count, locked_until, last_login_at, access_version,
-	created_at, updated_at`
+	created_at, updated_at, staff_type`
 
 func scanInto(r interface{ Scan(...any) error }, u *User, extra ...any) error {
 	dest := []any{&u.ID, &u.Username, &u.DisplayName, &u.Email, &u.Phone, &u.Status, &u.PersonType, &u.PersonID,
 		&u.MustChangePassword, &u.MFAEnabled, &u.FailedLoginCount, &u.LockedUntil, &u.LastLoginAt, &u.AccessVersion,
-		&u.CreatedAt, &u.UpdatedAt}
+		&u.CreatedAt, &u.UpdatedAt, &u.StaffType}
 	return r.Scan(append(dest, extra...)...)
 }
 
@@ -168,6 +174,19 @@ func checkPerson(errs *crud.FieldErrors, personType, personID *string) {
 	}
 }
 
+// checkStaffType refuses an unknown staff type, and any staff type on an account linked to a student or guardian
+// (personType): only a staff account has one.
+func checkStaffType(errs *crud.FieldErrors, staffType, personType *string) {
+	if staffType == nil {
+		return
+	}
+	if personType != nil && (*personType == "student" || *personType == "guardian") {
+		errs.Add("staffType", "not_staff", "Only a staff account has a staff type; this account is linked to a student or guardian.")
+		return
+	}
+	errs.Choice("staffType", *staffType, StaffTypes...)
+}
+
 // NormaliseCreate trims and validates create input.
 func NormaliseCreate(in CreateInput) (CreateInput, error) {
 	var errs crud.FieldErrors
@@ -191,6 +210,8 @@ func NormaliseCreate(in CreateInput) (CreateInput, error) {
 		errs.Add("phone", "invalid", "A phone number has 7 to 30 characters.")
 	}
 	checkPerson(&errs, in.PersonType, in.PersonID)
+	in.StaffType = crud.TrimPtr(in.StaffType)
+	checkStaffType(&errs, in.StaffType, in.PersonType)
 	return in, errs.OrNil()
 }
 
@@ -213,6 +234,8 @@ func NormaliseUpdate(in UpdateInput) (UpdateInput, error) {
 		errs.Add("phone", "invalid", "A phone number has 7 to 30 characters.")
 	}
 	checkPerson(&errs, in.PersonType, in.PersonID)
+	in.StaffType = crud.TrimPtr(in.StaffType)
+	checkStaffType(&errs, in.StaffType, in.PersonType)
 	return in, errs.OrNil()
 }
 
@@ -322,10 +345,10 @@ func (s Service) Create(ctx context.Context, a audit.Actor, in CreateInput) (Use
 		}
 		var id string
 		err := tx.QueryRow(ctx, `
-			INSERT INTO users (tenant_id, username, display_name, email, phone, status, person_type, person_id, must_change_password)
-			VALUES ($1, $2, $3, $4, $5, 'invited', $6, $7::uuid, true)
+			INSERT INTO users (tenant_id, username, display_name, email, phone, status, person_type, person_id, must_change_password, staff_type)
+			VALUES ($1, $2, $3, $4, $5, 'invited', $6, $7::uuid, true, $8)
 			RETURNING id::text`,
-			t.ID, in.Username, in.DisplayName, in.Email, in.Phone, in.PersonType, in.PersonID).Scan(&id)
+			t.ID, in.Username, in.DisplayName, in.Email, in.Phone, in.PersonType, in.PersonID, in.StaffType).Scan(&id)
 		if err != nil {
 			return uniqueError(err)
 		}
@@ -394,6 +417,22 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Update
 			set("person_id", *in.PersonID, "::uuid")
 			// The person link decides what a parent or student may see, so access must be recomputed.
 			sets = append(sets, "access_version = access_version + 1")
+		}
+		if in.StaffType != nil || in.PersonType != nil {
+			// a staff type and a student or guardian link never go together, whichever the request sets
+			staff, person, fe := in.StaffType, before.PersonType, crud.FieldErrors(nil)
+			if staff == nil {
+				staff = before.StaffType
+			}
+			if in.PersonType != nil {
+				person = in.PersonType
+			}
+			if checkStaffType(&fe, staff, person); fe != nil {
+				return fe
+			}
+		}
+		if in.StaffType != nil {
+			set("staff_type", *in.StaffType, "")
 		}
 		if len(sets) == 0 {
 			out = before

@@ -346,7 +346,7 @@ components:
   schemas:
     User:
       type: object
-      required: [id, username, displayName, status, personType, personId, mustChangePassword, mfaEnabled, failedLoginCount, lockedUntil, lastLoginAt, accessVersion, createdAt, updatedAt]
+      required: [id, username, displayName, status, personType, personId, staffType, mustChangePassword, mfaEnabled, failedLoginCount, lockedUntil, lastLoginAt, accessVersion, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         username: { type: string, minLength: 3, maxLength: 64 }
@@ -356,6 +356,7 @@ components:
         status: { type: string, enum: [invited, active, locked, disabled] }
         personType: { type: string, nullable: true, enum: [student, guardian, staff] }
         personId: { type: string, format: uuid, nullable: true }
+        staffType: { type: string, nullable: true, enum: [teaching, non_teaching], description: "Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one." }
         mustChangePassword: { type: boolean }
         mfaEnabled: { type: boolean }
         failedLoginCount: { type: integer }
@@ -374,6 +375,7 @@ components:
         phone: { type: string, nullable: true, maxLength: 30 }
         personType: { type: string, nullable: true, enum: [student, guardian], description: "Staff links arrive with staff records." }
         personId: { type: string, format: uuid, nullable: true }
+        staffType: { type: string, nullable: true, enum: [teaching, non_teaching], description: "Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is)." }
     UserUpdateInput:
       type: object
       description: Every field is optional; blank optional text is stored as null. Username cannot be changed.
@@ -383,6 +385,7 @@ components:
         phone: { type: string, nullable: true, maxLength: 30 }
         personType: { type: string, nullable: true, enum: [student, guardian], description: "Staff links arrive with staff records." }
         personId: { type: string, format: uuid, nullable: true }
+        staffType: { type: string, nullable: true, enum: [teaching, non_teaching], description: "Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is)." }
     UserWithInviteLink:
       allOf:
         - $ref: '#/components/schemas/User'

@@ -1596,6 +1596,12 @@ const (
 	UserPersonTypeStudent  UserPersonType = "student"
 )
 
+// Defines values for UserStaffType.
+const (
+	UserStaffTypeNonTeaching UserStaffType = "non_teaching"
+	UserStaffTypeTeaching    UserStaffType = "teaching"
+)
+
 // Defines values for UserStatus.
 const (
 	UserStatusActive   UserStatus = "active"
@@ -1610,10 +1616,22 @@ const (
 	UserCreateInputPersonTypeStudent  UserCreateInputPersonType = "student"
 )
 
+// Defines values for UserCreateInputStaffType.
+const (
+	UserCreateInputStaffTypeNonTeaching UserCreateInputStaffType = "non_teaching"
+	UserCreateInputStaffTypeTeaching    UserCreateInputStaffType = "teaching"
+)
+
 // Defines values for UserUpdateInputPersonType.
 const (
 	UserUpdateInputPersonTypeGuardian UserUpdateInputPersonType = "guardian"
 	UserUpdateInputPersonTypeStudent  UserUpdateInputPersonType = "student"
+)
+
+// Defines values for UserUpdateInputStaffType.
+const (
+	UserUpdateInputStaffTypeNonTeaching UserUpdateInputStaffType = "non_teaching"
+	UserUpdateInputStaffTypeTeaching    UserUpdateInputStaffType = "teaching"
 )
 
 // Defines values for UserWithInviteLinkPersonType.
@@ -1621,6 +1639,12 @@ const (
 	UserWithInviteLinkPersonTypeGuardian UserWithInviteLinkPersonType = "guardian"
 	UserWithInviteLinkPersonTypeStaff    UserWithInviteLinkPersonType = "staff"
 	UserWithInviteLinkPersonTypeStudent  UserWithInviteLinkPersonType = "student"
+)
+
+// Defines values for UserWithInviteLinkStaffType.
+const (
+	UserWithInviteLinkStaffTypeNonTeaching UserWithInviteLinkStaffType = "non_teaching"
+	UserWithInviteLinkStaffTypeTeaching    UserWithInviteLinkStaffType = "teaching"
 )
 
 // Defines values for UserWithInviteLinkStatus.
@@ -1636,6 +1660,12 @@ const (
 	UserWithResetLinkPersonTypeGuardian UserWithResetLinkPersonType = "guardian"
 	UserWithResetLinkPersonTypeStaff    UserWithResetLinkPersonType = "staff"
 	UserWithResetLinkPersonTypeStudent  UserWithResetLinkPersonType = "student"
+)
+
+// Defines values for UserWithResetLinkStaffType.
+const (
+	UserWithResetLinkStaffTypeNonTeaching UserWithResetLinkStaffType = "non_teaching"
+	UserWithResetLinkStaffTypeTeaching    UserWithResetLinkStaffType = "teaching"
 )
 
 // Defines values for UserWithResetLinkStatus.
@@ -1789,9 +1819,9 @@ const (
 
 // Defines values for ListDutyTypesParamsStaffType.
 const (
-	Any         ListDutyTypesParamsStaffType = "any"
-	NonTeaching ListDutyTypesParamsStaffType = "non_teaching"
-	Teaching    ListDutyTypesParamsStaffType = "teaching"
+	ListDutyTypesParamsStaffTypeAny         ListDutyTypesParamsStaffType = "any"
+	ListDutyTypesParamsStaffTypeNonTeaching ListDutyTypesParamsStaffType = "non_teaching"
+	ListDutyTypesParamsStaffTypeTeaching    ListDutyTypesParamsStaffType = "teaching"
 )
 
 // Defines values for ListDutyTypesParamsStatus.
@@ -7614,13 +7644,19 @@ type User struct {
 	PersonId           *openapi_types.UUID `json:"personId"`
 	PersonType         *UserPersonType     `json:"personType"`
 	Phone              *string             `json:"phone"`
-	Status             UserStatus          `json:"status"`
-	UpdatedAt          time.Time           `json:"updatedAt"`
-	Username           string              `json:"username"`
+
+	// StaffType Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+	StaffType *UserStaffType `json:"staffType"`
+	Status    UserStatus     `json:"status"`
+	UpdatedAt time.Time      `json:"updatedAt"`
+	Username  string         `json:"username"`
 }
 
 // UserPersonType defines model for User.PersonType.
 type UserPersonType string
+
+// UserStaffType Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+type UserStaffType string
 
 // UserStatus defines model for User.Status.
 type UserStatus string
@@ -7634,11 +7670,17 @@ type UserCreateInput struct {
 	// PersonType Staff links arrive with staff records.
 	PersonType *UserCreateInputPersonType `json:"personType"`
 	Phone      *string                    `json:"phone"`
-	Username   string                     `json:"username"`
+
+	// StaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+	StaffType *UserCreateInputStaffType `json:"staffType"`
+	Username  string                    `json:"username"`
 }
 
 // UserCreateInputPersonType Staff links arrive with staff records.
 type UserCreateInputPersonType string
+
+// UserCreateInputStaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+type UserCreateInputStaffType string
 
 // UserPage defines model for UserPage.
 type UserPage struct {
@@ -7657,10 +7699,16 @@ type UserUpdateInput struct {
 	// PersonType Staff links arrive with staff records.
 	PersonType *UserUpdateInputPersonType `json:"personType"`
 	Phone      *string                    `json:"phone"`
+
+	// StaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+	StaffType *UserUpdateInputStaffType `json:"staffType"`
 }
 
 // UserUpdateInputPersonType Staff links arrive with staff records.
 type UserUpdateInputPersonType string
+
+// UserUpdateInputStaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+type UserUpdateInputStaffType string
 
 // UserWithInviteLink defines model for UserWithInviteLink.
 type UserWithInviteLink struct {
@@ -7683,13 +7731,19 @@ type UserWithInviteLink struct {
 	PersonId           *openapi_types.UUID           `json:"personId"`
 	PersonType         *UserWithInviteLinkPersonType `json:"personType"`
 	Phone              *string                       `json:"phone"`
-	Status             UserWithInviteLinkStatus      `json:"status"`
-	UpdatedAt          time.Time                     `json:"updatedAt"`
-	Username           string                        `json:"username"`
+
+	// StaffType Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+	StaffType *UserWithInviteLinkStaffType `json:"staffType"`
+	Status    UserWithInviteLinkStatus     `json:"status"`
+	UpdatedAt time.Time                    `json:"updatedAt"`
+	Username  string                       `json:"username"`
 }
 
 // UserWithInviteLinkPersonType defines model for UserWithInviteLink.PersonType.
 type UserWithInviteLinkPersonType string
+
+// UserWithInviteLinkStaffType Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+type UserWithInviteLinkStaffType string
 
 // UserWithInviteLinkStatus defines model for UserWithInviteLink.Status.
 type UserWithInviteLinkStatus string
@@ -7714,14 +7768,20 @@ type UserWithResetLink struct {
 	Phone              *string                      `json:"phone"`
 
 	// ResetLink One-time password reset link (valid 24 hours). Only returned once.
-	ResetLink string                  `json:"resetLink"`
-	Status    UserWithResetLinkStatus `json:"status"`
-	UpdatedAt time.Time               `json:"updatedAt"`
-	Username  string                  `json:"username"`
+	ResetLink string `json:"resetLink"`
+
+	// StaffType Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+	StaffType *UserWithResetLinkStaffType `json:"staffType"`
+	Status    UserWithResetLinkStatus     `json:"status"`
+	UpdatedAt time.Time                   `json:"updatedAt"`
+	Username  string                      `json:"username"`
 }
 
 // UserWithResetLinkPersonType defines model for UserWithResetLink.PersonType.
 type UserWithResetLinkPersonType string
+
+// UserWithResetLinkStaffType Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+type UserWithResetLinkStaffType string
 
 // UserWithResetLinkStatus defines model for UserWithResetLink.Status.
 type UserWithResetLinkStatus string
