@@ -249,6 +249,22 @@ const (
 	ControlTowerStateChangeToReview ControlTowerStateChangeTo = "review"
 )
 
+// Defines values for DutyAssignmentStatus.
+const (
+	DutyAssignmentStatusCancelled DutyAssignmentStatus = "cancelled"
+	DutyAssignmentStatusDone      DutyAssignmentStatus = "done"
+	DutyAssignmentStatusMissed    DutyAssignmentStatus = "missed"
+	DutyAssignmentStatusScheduled DutyAssignmentStatus = "scheduled"
+)
+
+// Defines values for DutyAssignmentInputStatus.
+const (
+	DutyAssignmentInputStatusCancelled DutyAssignmentInputStatus = "cancelled"
+	DutyAssignmentInputStatusDone      DutyAssignmentInputStatus = "done"
+	DutyAssignmentInputStatusMissed    DutyAssignmentInputStatus = "missed"
+	DutyAssignmentInputStatusScheduled DutyAssignmentInputStatus = "scheduled"
+)
+
 // Defines values for DutyRosterRepeats.
 const (
 	DutyRosterRepeatsDaily   DutyRosterRepeats = "daily"
@@ -786,9 +802,9 @@ const (
 
 // Defines values for ImportPackStepState.
 const (
-	Done    ImportPackStepState = "done"
-	Todo    ImportPackStepState = "todo"
-	Waiting ImportPackStepState = "waiting"
+	ImportPackStepStateDone    ImportPackStepState = "done"
+	ImportPackStepStateTodo    ImportPackStepState = "todo"
+	ImportPackStepStateWaiting ImportPackStepState = "waiting"
 )
 
 // Defines values for ImportProblemSeverity.
@@ -1797,6 +1813,14 @@ const (
 const (
 	ListConcessionTypesParamsStatusActive   ListConcessionTypesParamsStatus = "active"
 	ListConcessionTypesParamsStatusInactive ListConcessionTypesParamsStatus = "inactive"
+)
+
+// Defines values for ListDutyAssignmentsParamsStatus.
+const (
+	ListDutyAssignmentsParamsStatusCancelled ListDutyAssignmentsParamsStatus = "cancelled"
+	ListDutyAssignmentsParamsStatusDone      ListDutyAssignmentsParamsStatus = "done"
+	ListDutyAssignmentsParamsStatusMissed    ListDutyAssignmentsParamsStatus = "missed"
+	ListDutyAssignmentsParamsStatusScheduled ListDutyAssignmentsParamsStatus = "scheduled"
 )
 
 // Defines values for ListDutyRostersParamsRepeats.
@@ -3297,6 +3321,69 @@ type ControlTowerStateChange struct {
 
 // ControlTowerStateChangeTo defines model for ControlTowerStateChange.To.
 type ControlTowerStateChangeTo string
+
+// DutyAssignment defines model for DutyAssignment.
+type DutyAssignment struct {
+	CreatedAt time.Time          `json:"createdAt"`
+	DutyDate  openapi_types.Date `json:"dutyDate"`
+
+	// DutyTypeId An active duty type.
+	DutyTypeId   openapi_types.UUID `json:"dutyTypeId"`
+	DutyTypeName string             `json:"dutyTypeName"`
+
+	// EndTime HH:MM, 24-hour; after startTime.
+	EndTime *string            `json:"endTime"`
+	Id      openapi_types.UUID `json:"id"`
+	Remarks *string            `json:"remarks"`
+
+	// StaffName The staff member's display name.
+	StaffName string `json:"staffName"`
+
+	// StaffUserId An active staff user of the institute (GET /colleagues).
+	StaffUserId openapi_types.UUID `json:"staffUserId"`
+
+	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
+	StartTime *string `json:"startTime"`
+
+	// Status Set by hand by the school.
+	Status    DutyAssignmentStatus `json:"status"`
+	UpdatedAt time.Time            `json:"updatedAt"`
+}
+
+// DutyAssignmentStatus Set by hand by the school.
+type DutyAssignmentStatus string
+
+// DutyAssignmentInput Every field is replaced on update. Blank optional text is stored as null.
+type DutyAssignmentInput struct {
+	DutyDate openapi_types.Date `json:"dutyDate"`
+
+	// DutyTypeId An active duty type.
+	DutyTypeId openapi_types.UUID `json:"dutyTypeId"`
+
+	// EndTime HH:MM, 24-hour; after startTime.
+	EndTime *string `json:"endTime"`
+	Remarks *string `json:"remarks"`
+
+	// StaffUserId An active staff user of the institute (GET /colleagues).
+	StaffUserId openapi_types.UUID `json:"staffUserId"`
+
+	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
+	StartTime *string `json:"startTime"`
+
+	// Status Set by hand by the school.
+	Status *DutyAssignmentInputStatus `json:"status,omitempty"`
+}
+
+// DutyAssignmentInputStatus Set by hand by the school.
+type DutyAssignmentInputStatus string
+
+// DutyAssignmentPage defines model for DutyAssignmentPage.
+type DutyAssignmentPage struct {
+	Items []DutyAssignment `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
 
 // DutyRoster defines model for DutyRoster.
 type DutyRoster struct {
@@ -8128,6 +8215,24 @@ type ListConcessionTypesParamsValueType string
 // ListConcessionTypesParamsStatus defines parameters for ListConcessionTypes.
 type ListConcessionTypesParamsStatus string
 
+// ListDutyAssignmentsParams defines parameters for ListDutyAssignments.
+type ListDutyAssignmentsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `dutyDate, startTime, dutyTypeName, staffName, status, createdAt`.
+	Sort        *string                          `form:"sort,omitempty" json:"sort,omitempty"`
+	Q           *Search                          `form:"q,omitempty" json:"q,omitempty"`
+	FromDate    *openapi_types.Date              `form:"fromDate,omitempty" json:"fromDate,omitempty"`
+	ToDate      *openapi_types.Date              `form:"toDate,omitempty" json:"toDate,omitempty"`
+	DutyTypeId  *openapi_types.UUID              `form:"dutyTypeId,omitempty" json:"dutyTypeId,omitempty"`
+	StaffUserId *openapi_types.UUID              `form:"staffUserId,omitempty" json:"staffUserId,omitempty"`
+	Status      *ListDutyAssignmentsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListDutyAssignmentsParamsStatus defines parameters for ListDutyAssignments.
+type ListDutyAssignmentsParamsStatus string
+
 // ListDutyRostersParams defines parameters for ListDutyRosters.
 type ListDutyRostersParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9233,6 +9338,12 @@ type CreateConcessionTypeJSONRequestBody = ConcessionTypeInput
 // UpdateConcessionTypeJSONRequestBody defines body for UpdateConcessionType for application/json ContentType.
 type UpdateConcessionTypeJSONRequestBody = ConcessionTypeInput
 
+// CreateDutyAssignmentJSONRequestBody defines body for CreateDutyAssignment for application/json ContentType.
+type CreateDutyAssignmentJSONRequestBody = DutyAssignmentInput
+
+// UpdateDutyAssignmentJSONRequestBody defines body for UpdateDutyAssignment for application/json ContentType.
+type UpdateDutyAssignmentJSONRequestBody = DutyAssignmentInput
+
 // CreateDutyRosterJSONRequestBody defines body for CreateDutyRoster for application/json ContentType.
 type CreateDutyRosterJSONRequestBody = DutyRosterInput
 
@@ -9826,6 +9937,21 @@ type ServerInterface interface {
 	// Replace a concession type's fields
 	// (PUT /concession-types/{concessionTypeId})
 	UpdateConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error
+	// List duty assignments
+	// (GET /duty-assignments)
+	ListDutyAssignments(ctx echo.Context, params ListDutyAssignmentsParams) error
+	// Add a duty assignment
+	// (POST /duty-assignments)
+	CreateDutyAssignment(ctx echo.Context) error
+	// Delete a duty assignment (soft delete; its code can be reused)
+	// (DELETE /duty-assignments/{dutyAssignmentId})
+	DeleteDutyAssignment(ctx echo.Context, dutyAssignmentId openapi_types.UUID) error
+	// Get a duty assignment
+	// (GET /duty-assignments/{dutyAssignmentId})
+	GetDutyAssignment(ctx echo.Context, dutyAssignmentId openapi_types.UUID) error
+	// Replace a duty assignment's fields
+	// (PUT /duty-assignments/{dutyAssignmentId})
+	UpdateDutyAssignment(ctx echo.Context, dutyAssignmentId openapi_types.UUID) error
 	// List duty rosters
 	// (GET /duty-rosters)
 	ListDutyRosters(ctx echo.Context, params ListDutyRostersParams) error
@@ -12615,6 +12741,147 @@ func (w *ServerInterfaceWrapper) UpdateConcessionType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateConcessionType(ctx, concessionTypeId)
+	return err
+}
+
+// ListDutyAssignments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListDutyAssignments(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDutyAssignmentsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "fromDate" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "fromDate", ctx.QueryParams(), &params.FromDate)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter fromDate: %s", err))
+	}
+
+	// ------------- Optional query parameter "toDate" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "toDate", ctx.QueryParams(), &params.ToDate)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter toDate: %s", err))
+	}
+
+	// ------------- Optional query parameter "dutyTypeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dutyTypeId", ctx.QueryParams(), &params.DutyTypeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyTypeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "staffUserId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "staffUserId", ctx.QueryParams(), &params.StaffUserId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter staffUserId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListDutyAssignments(ctx, params)
+	return err
+}
+
+// CreateDutyAssignment converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateDutyAssignment(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateDutyAssignment(ctx)
+	return err
+}
+
+// DeleteDutyAssignment converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteDutyAssignment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyAssignmentId" -------------
+	var dutyAssignmentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyAssignmentId", ctx.Param("dutyAssignmentId"), &dutyAssignmentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyAssignmentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteDutyAssignment(ctx, dutyAssignmentId)
+	return err
+}
+
+// GetDutyAssignment converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDutyAssignment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyAssignmentId" -------------
+	var dutyAssignmentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyAssignmentId", ctx.Param("dutyAssignmentId"), &dutyAssignmentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyAssignmentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDutyAssignment(ctx, dutyAssignmentId)
+	return err
+}
+
+// UpdateDutyAssignment converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateDutyAssignment(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyAssignmentId" -------------
+	var dutyAssignmentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyAssignmentId", ctx.Param("dutyAssignmentId"), &dutyAssignmentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyAssignmentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateDutyAssignment(ctx, dutyAssignmentId)
 	return err
 }
 
@@ -20031,6 +20298,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/concession-types/:concessionTypeId", wrapper.DeleteConcessionType)
 	router.GET(baseURL+"/concession-types/:concessionTypeId", wrapper.GetConcessionType)
 	router.PUT(baseURL+"/concession-types/:concessionTypeId", wrapper.UpdateConcessionType)
+	router.GET(baseURL+"/duty-assignments", wrapper.ListDutyAssignments)
+	router.POST(baseURL+"/duty-assignments", wrapper.CreateDutyAssignment)
+	router.DELETE(baseURL+"/duty-assignments/:dutyAssignmentId", wrapper.DeleteDutyAssignment)
+	router.GET(baseURL+"/duty-assignments/:dutyAssignmentId", wrapper.GetDutyAssignment)
+	router.PUT(baseURL+"/duty-assignments/:dutyAssignmentId", wrapper.UpdateDutyAssignment)
 	router.GET(baseURL+"/duty-rosters", wrapper.ListDutyRosters)
 	router.POST(baseURL+"/duty-rosters", wrapper.CreateDutyRoster)
 	router.DELETE(baseURL+"/duty-rosters/:dutyRosterId", wrapper.DeleteDutyRoster)
@@ -24502,6 +24774,289 @@ type UpdateConcessionType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateConcessionType404ApplicationProblemPlusJSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyAssignmentsRequestObject struct {
+	Params ListDutyAssignmentsParams
+}
+
+type ListDutyAssignmentsResponseObject interface {
+	VisitListDutyAssignmentsResponse(w http.ResponseWriter) error
+}
+
+type ListDutyAssignments200JSONResponse DutyAssignmentPage
+
+func (response ListDutyAssignments200JSONResponse) VisitListDutyAssignmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyAssignments400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyAssignments400ApplicationProblemPlusJSONResponse) VisitListDutyAssignmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyAssignments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyAssignments401ApplicationProblemPlusJSONResponse) VisitListDutyAssignmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyAssignments403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyAssignments403ApplicationProblemPlusJSONResponse) VisitListDutyAssignmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyAssignments404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyAssignments404ApplicationProblemPlusJSONResponse) VisitListDutyAssignmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyAssignmentRequestObject struct {
+	Body *CreateDutyAssignmentJSONRequestBody
+}
+
+type CreateDutyAssignmentResponseObject interface {
+	VisitCreateDutyAssignmentResponse(w http.ResponseWriter) error
+}
+
+type CreateDutyAssignment201JSONResponse DutyAssignment
+
+func (response CreateDutyAssignment201JSONResponse) VisitCreateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyAssignment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyAssignment400ApplicationProblemPlusJSONResponse) VisitCreateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyAssignment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyAssignment401ApplicationProblemPlusJSONResponse) VisitCreateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyAssignment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyAssignment403ApplicationProblemPlusJSONResponse) VisitCreateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyAssignment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyAssignment404ApplicationProblemPlusJSONResponse) VisitCreateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyAssignmentRequestObject struct {
+	DutyAssignmentId openapi_types.UUID `json:"dutyAssignmentId"`
+}
+
+type DeleteDutyAssignmentResponseObject interface {
+	VisitDeleteDutyAssignmentResponse(w http.ResponseWriter) error
+}
+
+type DeleteDutyAssignment204Response struct {
+}
+
+func (response DeleteDutyAssignment204Response) VisitDeleteDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteDutyAssignment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyAssignment401ApplicationProblemPlusJSONResponse) VisitDeleteDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyAssignment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyAssignment403ApplicationProblemPlusJSONResponse) VisitDeleteDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyAssignment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyAssignment404ApplicationProblemPlusJSONResponse) VisitDeleteDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyAssignmentRequestObject struct {
+	DutyAssignmentId openapi_types.UUID `json:"dutyAssignmentId"`
+}
+
+type GetDutyAssignmentResponseObject interface {
+	VisitGetDutyAssignmentResponse(w http.ResponseWriter) error
+}
+
+type GetDutyAssignment200JSONResponse DutyAssignment
+
+func (response GetDutyAssignment200JSONResponse) VisitGetDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyAssignment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyAssignment401ApplicationProblemPlusJSONResponse) VisitGetDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyAssignment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyAssignment403ApplicationProblemPlusJSONResponse) VisitGetDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyAssignment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyAssignment404ApplicationProblemPlusJSONResponse) VisitGetDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyAssignmentRequestObject struct {
+	DutyAssignmentId openapi_types.UUID `json:"dutyAssignmentId"`
+	Body             *UpdateDutyAssignmentJSONRequestBody
+}
+
+type UpdateDutyAssignmentResponseObject interface {
+	VisitUpdateDutyAssignmentResponse(w http.ResponseWriter) error
+}
+
+type UpdateDutyAssignment200JSONResponse DutyAssignment
+
+func (response UpdateDutyAssignment200JSONResponse) VisitUpdateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyAssignment400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyAssignment400ApplicationProblemPlusJSONResponse) VisitUpdateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyAssignment401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyAssignment401ApplicationProblemPlusJSONResponse) VisitUpdateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyAssignment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyAssignment403ApplicationProblemPlusJSONResponse) VisitUpdateDutyAssignmentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyAssignment404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyAssignment404ApplicationProblemPlusJSONResponse) VisitUpdateDutyAssignmentResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -42332,6 +42887,21 @@ type StrictServerInterface interface {
 	// Replace a concession type's fields
 	// (PUT /concession-types/{concessionTypeId})
 	UpdateConcessionType(ctx context.Context, request UpdateConcessionTypeRequestObject) (UpdateConcessionTypeResponseObject, error)
+	// List duty assignments
+	// (GET /duty-assignments)
+	ListDutyAssignments(ctx context.Context, request ListDutyAssignmentsRequestObject) (ListDutyAssignmentsResponseObject, error)
+	// Add a duty assignment
+	// (POST /duty-assignments)
+	CreateDutyAssignment(ctx context.Context, request CreateDutyAssignmentRequestObject) (CreateDutyAssignmentResponseObject, error)
+	// Delete a duty assignment (soft delete; its code can be reused)
+	// (DELETE /duty-assignments/{dutyAssignmentId})
+	DeleteDutyAssignment(ctx context.Context, request DeleteDutyAssignmentRequestObject) (DeleteDutyAssignmentResponseObject, error)
+	// Get a duty assignment
+	// (GET /duty-assignments/{dutyAssignmentId})
+	GetDutyAssignment(ctx context.Context, request GetDutyAssignmentRequestObject) (GetDutyAssignmentResponseObject, error)
+	// Replace a duty assignment's fields
+	// (PUT /duty-assignments/{dutyAssignmentId})
+	UpdateDutyAssignment(ctx context.Context, request UpdateDutyAssignmentRequestObject) (UpdateDutyAssignmentResponseObject, error)
 	// List duty rosters
 	// (GET /duty-rosters)
 	ListDutyRosters(ctx context.Context, request ListDutyRostersRequestObject) (ListDutyRostersResponseObject, error)
@@ -45349,6 +45919,141 @@ func (sh *strictHandler) UpdateConcessionType(ctx echo.Context, concessionTypeId
 		return err
 	} else if validResponse, ok := response.(UpdateConcessionTypeResponseObject); ok {
 		return validResponse.VisitUpdateConcessionTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListDutyAssignments operation middleware
+func (sh *strictHandler) ListDutyAssignments(ctx echo.Context, params ListDutyAssignmentsParams) error {
+	var request ListDutyAssignmentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListDutyAssignments(ctx.Request().Context(), request.(ListDutyAssignmentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDutyAssignments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListDutyAssignmentsResponseObject); ok {
+		return validResponse.VisitListDutyAssignmentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateDutyAssignment operation middleware
+func (sh *strictHandler) CreateDutyAssignment(ctx echo.Context) error {
+	var request CreateDutyAssignmentRequestObject
+
+	var body CreateDutyAssignmentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateDutyAssignment(ctx.Request().Context(), request.(CreateDutyAssignmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateDutyAssignment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateDutyAssignmentResponseObject); ok {
+		return validResponse.VisitCreateDutyAssignmentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteDutyAssignment operation middleware
+func (sh *strictHandler) DeleteDutyAssignment(ctx echo.Context, dutyAssignmentId openapi_types.UUID) error {
+	var request DeleteDutyAssignmentRequestObject
+
+	request.DutyAssignmentId = dutyAssignmentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteDutyAssignment(ctx.Request().Context(), request.(DeleteDutyAssignmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteDutyAssignment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteDutyAssignmentResponseObject); ok {
+		return validResponse.VisitDeleteDutyAssignmentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetDutyAssignment operation middleware
+func (sh *strictHandler) GetDutyAssignment(ctx echo.Context, dutyAssignmentId openapi_types.UUID) error {
+	var request GetDutyAssignmentRequestObject
+
+	request.DutyAssignmentId = dutyAssignmentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetDutyAssignment(ctx.Request().Context(), request.(GetDutyAssignmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDutyAssignment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetDutyAssignmentResponseObject); ok {
+		return validResponse.VisitGetDutyAssignmentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateDutyAssignment operation middleware
+func (sh *strictHandler) UpdateDutyAssignment(ctx echo.Context, dutyAssignmentId openapi_types.UUID) error {
+	var request UpdateDutyAssignmentRequestObject
+
+	request.DutyAssignmentId = dutyAssignmentId
+
+	var body UpdateDutyAssignmentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateDutyAssignment(ctx.Request().Context(), request.(UpdateDutyAssignmentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateDutyAssignment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateDutyAssignmentResponseObject); ok {
+		return validResponse.VisitUpdateDutyAssignmentResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

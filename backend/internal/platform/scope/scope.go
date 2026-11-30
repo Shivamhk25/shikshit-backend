@@ -21,3 +21,17 @@ func ClassSections(ctx context.Context) ([]string, bool) {
 	ids, ok := ctx.Value(classSectionsKey{}).([]string)
 	return ids, ok
 }
+
+type ownRecordsKey struct{}
+
+// WithOwnRecords limits reads to the records that name the caller (a teacher reading only their own duty
+// assignments). userID is the caller's user id.
+func WithOwnRecords(ctx context.Context, userID string) context.Context {
+	return context.WithValue(ctx, ownRecordsKey{}, userID)
+}
+
+// OwnRecords returns the user whose records the caller is limited to, and whether that limit applies.
+func OwnRecords(ctx context.Context) (string, bool) {
+	id, ok := ctx.Value(ownRecordsKey{}).(string)
+	return id, ok
+}

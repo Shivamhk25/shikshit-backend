@@ -1469,6 +1469,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/duty-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List duty assignments */
+        get: operations["listDutyAssignments"];
+        put?: never;
+        /** Add a duty assignment */
+        post: operations["createDutyAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-assignments/{dutyAssignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a duty assignment */
+        get: operations["getDutyAssignment"];
+        /** Replace a duty assignment's fields */
+        put: operations["updateDutyAssignment"];
+        post?: never;
+        /** Delete a duty assignment (soft delete; its code can be reused) */
+        delete: operations["deleteDutyAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students": {
         parameters: {
             query?: never;
@@ -7020,6 +7059,69 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        DutyAssignment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            dutyDate: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            dutyTypeName: string;
+            /**
+             * Format: uuid
+             * @description An active staff user of the institute (GET /colleagues).
+             */
+            staffUserId: string;
+            /** @description The staff member's display name. */
+            staffName: string;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime: string | null;
+            remarks: string | null;
+            /**
+             * @description Set by hand by the school.
+             * @enum {string}
+             */
+            status: "scheduled" | "done" | "missed" | "cancelled";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DutyAssignmentPage: {
+            items: components["schemas"]["DutyAssignment"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DutyAssignmentInput: {
+            /** Format: date */
+            dutyDate: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            /**
+             * Format: uuid
+             * @description An active staff user of the institute (GET /colleagues).
+             */
+            staffUserId: string;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime?: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime?: string | null;
+            remarks?: string | null;
+            /**
+             * @description Set by hand by the school.
+             * @default scheduled
+             * @enum {string}
+             */
+            status: "scheduled" | "done" | "missed" | "cancelled";
         };
         Student: {
             /** Format: uuid */
@@ -14193,6 +14295,147 @@ export interface operations {
             header?: never;
             path: {
                 dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDutyAssignments: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `dutyDate, startTime, dutyTypeName, staffName, status, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                fromDate?: string;
+                toDate?: string;
+                dutyTypeId?: string;
+                staffUserId?: string;
+                status?: "scheduled" | "done" | "missed" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignmentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The duty assignment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
             };
             cookie?: never;
         };

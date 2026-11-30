@@ -215,6 +215,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateDutyRoster":          {"aca.duty_rosters.create", "aca"},
 	"UpdateDutyRoster":          {"aca.duty_rosters.edit", "aca"},
 	"DeleteDutyRoster":          {"aca.duty_rosters.delete", "aca"},
+	"ListDutyAssignments":       {"aca.duty_assignments.view", "aca"},
+	"GetDutyAssignment":         {"aca.duty_assignments.view", "aca"},
+	"CreateDutyAssignment":      {"aca.duty_assignments.create", "aca"},
+	"UpdateDutyAssignment":      {"aca.duty_assignments.edit", "aca"},
+	"DeleteDutyAssignment":      {"aca.duty_assignments.delete", "aca"},
 	"ListStudents":              {"stu.students.view", "stu"},
 	"GetStudent":                {"stu.students.view", "stu"},
 	"CreateStudent":             {"stu.students.create", "stu"},
@@ -386,6 +391,9 @@ var scopedResources = map[string]*scopePolicy{
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
+	// duty assignments name a staff member: a teacher (class-section grant) reads only their own, never anyone else's
+	// (founder, 2026-11-30); school-wide grants (Principal, Registrar, HR manager) read all
+	"aca.duty_assignments":                {ownRecords: true},
 	"fee.student_concessions":             {},
 	"fee.fee_collection":                  {},
 	"fee.student_fee_elections":           {},
@@ -402,13 +410,23 @@ var scopedResources = map[string]*scopePolicy{
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those
 // sections (the service narrows them). classSectionWrites: also create, change and delete, which the service must check
 // against the same sections.
-type scopePolicy struct{ classSections, classSectionWrites bool }
+//
+// ownRecords: a caller without a school-wide grant may only read the records that name them (their own duty
+// assignments); every write is refused. It takes precedence over classSections.
+type scopePolicy struct{ classSections, classSectionWrites, ownRecords bool }
 
 // narrowToScope returns the context to serve the request with, or false to refuse it. scopes are the caller's scopes
 // for the resource ("tenant", "class_section:<mapping id>", ...).
 func narrowToScope(ctx context.Context, p *scopePolicy, scopes []string, permission string) (context.Context, bool) {
 	if contains(scopes, authz.ScopeTenant) {
 		return ctx, true
+	}
+	if p.ownRecords {
+		who, ok := PrincipalFrom(ctx)
+		if !ok || who.UserID == "" || !strings.HasSuffix(permission, ".view") {
+			return ctx, false
+		}
+		return scope.WithOwnRecords(ctx, who.UserID), true
 	}
 	if !p.classSections || (!strings.HasSuffix(permission, ".view") && !p.classSectionWrites) {
 		return ctx, false

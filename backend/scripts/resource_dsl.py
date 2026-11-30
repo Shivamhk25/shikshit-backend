@@ -91,8 +91,8 @@ def schemas(r):
     flt = []
     for x in r["filters"]:
         if isinstance(x, dict):
-            t = {"enum": "string", "bool": "boolean", "uuid": "string", "string": "string"}[x["k"]]
-            extra = "enum: [" + ", ".join(x["enum"]) + "]" if x["k"] == "enum" else ("format: uuid" if x["k"] == "uuid" else "")
+            t = {"enum": "string", "bool": "boolean", "uuid": "string", "string": "string", "date": "string"}[x["k"]]
+            extra = "enum: [" + ", ".join(x["enum"]) + "]" if x["k"] == "enum" else {"uuid": "format: uuid", "date": "format: date"}.get(x["k"], "")
             flt.append((x["n"], t, extra))
         else:
             flt.append(x)
@@ -157,6 +157,8 @@ def maps(r):
             cases.append(f"\tf.{fld} = p.{g}")
         elif k == "uuid":
             cases.append(f"\tif p.{g} != nil {{\n\t\tf.{fld} = p.{g}.String()\n\t}}")
+        elif k == "date":
+            cases.append(f"\tif p.{g} != nil {{\n\t\tf.{fld} = domainDate(*p.{g})\n\t}}")
         else:
             cases.append(f"\tif p.{g} != nil {{\n\t\tf.{fld} = *p.{g}\n\t}}")
     body = "\n".join(cases)
