@@ -7519,14 +7519,14 @@ type TransportRouteStopMapping struct {
 	// DistanceFromPreviousMeters Whole metres from the stop before (1.2 km = 1200).
 	DistanceFromPreviousMeters *int `json:"distanceFromPreviousMeters"`
 
-	// DropArrival HH:MM.
+	// DropArrival HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.
 	DropArrival *string `json:"dropArrival"`
 
 	// DropDeparture HH:MM; not before the arrival.
 	DropDeparture *string            `json:"dropDeparture"`
 	Id            openapi_types.UUID `json:"id"`
 
-	// PickupArrival HH:MM. On each run, times must not go back as the stop number rises.
+	// PickupArrival HH:MM. Pickup times must not go back as the stop number rises (active stops).
 	PickupArrival *string `json:"pickupArrival"`
 
 	// PickupDeparture HH:MM; not before the arrival.
@@ -7563,13 +7563,13 @@ type TransportRouteStopMappingInput struct {
 	// DistanceFromPreviousMeters Whole metres from the stop before (1.2 km = 1200).
 	DistanceFromPreviousMeters *int `json:"distanceFromPreviousMeters"`
 
-	// DropArrival HH:MM.
+	// DropArrival HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.
 	DropArrival *string `json:"dropArrival"`
 
 	// DropDeparture HH:MM; not before the arrival.
 	DropDeparture *string `json:"dropDeparture"`
 
-	// PickupArrival HH:MM. On each run, times must not go back as the stop number rises.
+	// PickupArrival HH:MM. Pickup times must not go back as the stop number rises (active stops).
 	PickupArrival *string `json:"pickupArrival"`
 
 	// PickupDeparture HH:MM; not before the arrival.

@@ -182,3 +182,36 @@ func TestRouteStopsKeepTheirOrder(t *testing.T) {
 		t.Errorf("audit rows = %d, want at least 10", n)
 	}
 }
+
+// TestDropRunMayGoEitherWay: the evening drop may visit the stops in reverse (founder answer A-36). Drop times may get
+// earlier as the stop number rises, but not change direction part way; phones can ask for the active stops only.
+func TestDropRunMayGoEitherWay(t *testing.T) {
+	s := newAccessStack(t)
+	tm := s.transportUser(t, "tman", "transport_manager")
+	route := s.transportRow(t, insertRoute, "R1")
+	a, b, c := s.transportRow(t, insertStop, "A"), s.transportRow(t, insertStop, "B"), s.transportRow(t, insertStop, "C")
+	add := func(stop, extra string) *httptest.ResponseRecorder {
+		return s.call("POST", "/transport-route-stop-mappings", tm, fmt.Sprintf(`{"routeId":"%s","stopId":"%s","stopNumber":0,"stopType":"both"%s}`, route, stop, extra))
+	}
+	if r := add(a, `,"pickupArrival":"07:00","dropArrival":"15:30"`); r.Code != http.StatusCreated {
+		t.Fatalf("add A = %d %s", r.Code, r.Body)
+	}
+	mb := add(b, `,"pickupArrival":"07:10","dropArrival":"15:20","dropDeparture":"15:21"`)
+	if mb.Code != http.StatusCreated {
+		t.Fatalf("reverse drop refused = %d %s", mb.Code, mb.Body)
+	}
+	r := add(c, `,"dropArrival":"15:25"`)
+	if r.Code != http.StatusBadRequest || fieldCode(t, r) != "dropArrival:out_of_order" || !strings.Contains(r.Body.String(), "stop 3 (C)") {
+		t.Errorf("drop changing direction = %d %s", r.Code, r.Body)
+	}
+	if r := add(c, `,"dropArrival":"15:10"`); r.Code != http.StatusCreated {
+		t.Errorf("reverse drop at stop 3 = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("PUT", "/transport-route-stop-mappings/"+decode[idBody](t, mb).ID, tm,
+		fmt.Sprintf(`{"routeId":"%s","stopId":"%s","stopNumber":2,"stopType":"both","status":"inactive"}`, route, b)); r.Code != http.StatusOK {
+		t.Fatalf("make B inactive = %d %s", r.Code, r.Body)
+	}
+	if n := s.listTotal(t, "/transport-route-stop-mappings?routeId="+route+"&status=active", tm); n != 2 {
+		t.Errorf("active stops listed = %d, want 2", n)
+	}
+}
