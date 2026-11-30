@@ -784,14 +784,27 @@ RESOURCES += [
             dict(n="includeClosedDays", k="bool", default=False, desc="The duty also runs on holidays and other days the school is closed."),
             dict(n="notes", k="string?", max=1000),
             STATUS,
+            dict(n="staffUserIds", k="raw", wo=True, yaml="type: array, minItems: 0, maxItems: 50, items: { type: string, format: uuid }",
+                 desc="The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days.",
+                 from_="optUUIDStrings(b.StaffUserIds)"),
+            dict(n="staff", k="raw", ro=True, yaml="type: array, items: { $ref: '#/components/schemas/DutyRosterStaff' }",
+                 desc="The staff in rotation order.", to="toGenDutyRosterStaff(d.Staff)"),
         ],
+        extra_schemas="""    DutyRosterStaff:
+      type: object
+      required: [userId, name, position]
+      properties:
+        userId: { type: string, format: uuid }
+        name: { type: string, description: "The staff member's display name." }
+        position: { type: integer, minimum: 1, maximum: 50, description: "1 is first in the rotation." }
+""",
     ),
     dict(
         stem="dutyassignments", nouns="duty assignments", module="aca", name="DutyAssignment", plural="DutyAssignments", path="/duty-assignments", idParam="dutyAssignmentId",
         perm="aca.duty_assignments", pkg="dutyassignments", domain="Assignment", field="dutyAssignments", noun="duty assignment", in_use=False,
         sort="dutyDate, startTime, dutyTypeName, staffName, status, createdAt",
         filters=[dict(n="fromDate", k="date"), dict(n="toDate", k="date"), dict(n="dutyTypeId", k="uuid"), dict(n="staffUserId", k="uuid"),
-                 dict(n="status", k="enum", enum=ASSIGNMENT_STATUSES)],
+                 dict(n="rosterId", k="uuid"), dict(n="status", k="enum", enum=ASSIGNMENT_STATUSES)],
         fields=[
             dict(n="dutyDate", k="date", req=True),
             dict(n="dutyTypeId", k="uuid", req=True, desc="An active duty type."),
@@ -801,6 +814,8 @@ RESOURCES += [
             *DUTY_TIMES,
             dict(n="remarks", k="string?", max=500),
             dict(n="status", k="enum", enum=ASSIGNMENT_STATUSES, default="scheduled", desc="Set by hand by the school."),
+            dict(n="rosterId", k="uuid?", ro=True, desc="The duty roster that generated this assignment; empty when entered by hand."),
+            dict(n="editedByHand", k="bool", ro=True, desc="A generated assignment that was changed through the API; saving its roster again leaves it alone."),
         ],
     ),
 ]
@@ -916,7 +931,7 @@ paths:
           items: {{ $ref: '#/components/schemas/{n}' }}
         page:
           $ref: '{common}/schemas/PageInfo'
-"""
+{r.get('extra_schemas', '')}"""
     return body
 
 

@@ -6885,6 +6885,14 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        DutyRosterStaff: {
+            /** Format: uuid */
+            userId: string;
+            /** @description The staff member's display name. */
+            name: string;
+            /** @description 1 is first in the rotation. */
+            position: number;
+        };
         DutyRoster: {
             /** Format: uuid */
             id: string;
@@ -6921,6 +6929,8 @@ export interface components {
             notes: string | null;
             /** @enum {string} */
             status: "active" | "inactive";
+            /** @description The staff in rotation order. */
+            staff: components["schemas"]["DutyRosterStaff"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -6970,6 +6980,8 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+            /** @description The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days. */
+            staffUserIds?: string[];
         };
         DutyAssignment: {
             /** Format: uuid */
@@ -6999,6 +7011,13 @@ export interface components {
              * @enum {string}
              */
             status: "scheduled" | "done" | "missed" | "cancelled";
+            /**
+             * Format: uuid
+             * @description The duty roster that generated this assignment; empty when entered by hand.
+             */
+            rosterId: string | null;
+            /** @description A generated assignment that was changed through the API; saving its roster again leaves it alone. */
+            editedByHand: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -14178,6 +14197,7 @@ export interface operations {
                 toDate?: string;
                 dutyTypeId?: string;
                 staffUserId?: string;
+                rosterId?: string;
                 status?: "scheduled" | "done" | "missed" | "cancelled";
             };
             header?: never;
