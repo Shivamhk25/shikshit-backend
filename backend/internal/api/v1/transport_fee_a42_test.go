@@ -3,12 +3,13 @@ package apiv1_test
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 )
 
 // TestTransportFeeRatesRefuseInactiveRoutesAndStops (A-42 c). An inactive route or stop is refused on create, and on
-// update when the rate moves to it or is saved as active; a rate already on a route made inactive later keeps it and
-// may be saved as inactive, but not as active again until the route is.
+// update when the rate moves to it or is switched from inactive to active; a rate already on a route made inactive
+// later keeps it and may still be edited, active or inactive, but not switched back to active until the route is.
 func TestTransportFeeRatesRefuseInactiveRoutesAndStops(t *testing.T) {
 	s := newAccessStack(t)
 	acct, tm := s.signIn(t, "acct").AccessToken, s.transportUser(t, "tman", "transport_manager")
@@ -84,8 +85,10 @@ func TestTransportFeeRatesRefuseInactiveRoutesAndStops(t *testing.T) {
 	if n := s.listTotal(t, "/transport-fees?unlinked=false&status=active", acct); n != 2 {
 		t.Errorf("active linked rates = %d, want 2", n)
 	}
-	// saved as active it is refused; saved as inactive it keeps the route; active again it is refused
-	refused("save as active on a route made inactive", "PUT", "/transport-fees/"+f1, rate("F1", "route", r1, "active"), "routeId")
+	// still active, it may be edited (a new amount) on its own inactive route; saved as inactive it keeps the route;
+	// switched back to active it is refused
+	edited := strings.Replace(rate("F1", "route", r1, "active"), `"amount":120000`, `"amount":130000`, 1)
+	ok("edit an active rate on a route made inactive", s.call("PUT", "/transport-fees/"+f1, acct, edited), http.StatusOK)
 	ok("save as inactive on its own inactive route", s.call("PUT", "/transport-fees/"+f1, acct, rate("F1", "route", r1, "inactive")), http.StatusOK)
 	refused("reactivate on an inactive route", "PUT", "/transport-fees/"+f1, rate("F1", "route", r1, "active"), "routeId")
 	// the route is active again: so may the rate be

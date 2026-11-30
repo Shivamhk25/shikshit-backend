@@ -262,9 +262,9 @@ func stopColumn(col string) string {
 // update and then counts the rates using it, cannot miss this one. Without the module the id is refused and the name
 // is required. rateID is empty on create.
 //
-// An inactive route or stop (A-42 c) is refused on create, and on update when the rate moves to it or is saved as
-// active; a rate already on it may still be saved as inactive, and a rate whose route or stop is made inactive later
-// keeps it (nothing here runs then).
+// An inactive route or stop (A-42 c) is refused on create, and on update when the rate moves to it or is switched from
+// inactive to active. A rate already on it keeps it and may still be edited (amount, notes) whether it is active or
+// inactive, so making a route or stop inactive never blocks the rates that use it.
 func checkPlace(ctx context.Context, tx pgx.Tx, rateID string, in Input) error {
 	field, id, table, column, noun := "routeId", in.RouteID, "transport_routes", "route_id", "route"
 	if in.AppliesTo == "stop" {
@@ -292,13 +292,14 @@ func checkPlace(ctx context.Context, tx pgx.Tx, rateID string, in Input) error {
 	if err != nil || status != "inactive" {
 		return err
 	}
-	if rateID != "" && in.Status != "active" {
+	if rateID != "" {
 		var before *string
-		if err := tx.QueryRow(ctx, `SELECT `+column+`::text FROM transport_fee_rates WHERE id::text = $1`, rateID).Scan(&before); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		var beforeStatus string
+		if err := tx.QueryRow(ctx, `SELECT `+column+`::text, status FROM transport_fee_rates WHERE id::text = $1`, rateID).Scan(&before, &beforeStatus); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
-		if before != nil && *before == *id {
-			return nil // the rate stays on its route or stop and is saved as inactive
+		if before != nil && *before == *id && (in.Status != "active" || beforeStatus == "active") {
+			return nil // the rate stays on its route or stop and is not being switched back to active
 		}
 	}
 	return crud.FieldErrors{{Field: field, Code: "inactive", Message: "This " + noun + " is inactive: choose an active " + noun + ", or save the rate as inactive."}}

@@ -18762,7 +18762,7 @@ components:
           type: string
           format: uuid
           nullable: true
-          description: A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a route made inactive later keeps it. A route a rate uses cannot be deleted.
+          description: A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a route made inactive later keeps it and can still be edited. A route a rate uses cannot be deleted.
         routeCode:
           type: string
           nullable: true
@@ -18773,7 +18773,7 @@ components:
           type: string
           format: uuid
           nullable: true
-          description: A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a stop made inactive later keeps it. A stop a rate uses cannot be deleted.
+          description: A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a stop made inactive later keeps it and can still be edited. A stop a rate uses cannot be deleted.
         stopCode:
           type: string
           nullable: true
@@ -18881,12 +18881,12 @@ components:
           type: string
           format: uuid
           nullable: true
-          description: A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a route made inactive later keeps it. A route a rate uses cannot be deleted.
+          description: A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a route made inactive later keeps it and can still be edited. A route a rate uses cannot be deleted.
         stopId:
           type: string
           format: uuid
           nullable: true
-          description: A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a stop made inactive later keeps it. A stop a rate uses cannot be deleted.
+          description: A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a stop made inactive later keeps it and can still be edited. A stop a rate uses cannot be deleted.
         studentCodes:
           type: string
           nullable: true

@@ -7394,13 +7394,13 @@ type TransportFee struct {
 	Remarks        *string             `json:"remarks"`
 	RouteCode      *string             `json:"routeCode"`
 
-	// RouteId A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a route made inactive later keeps it. A route a rate uses cannot be deleted.
+	// RouteId A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a route made inactive later keeps it and can still be edited. A route a rate uses cannot be deleted.
 	RouteId   *openapi_types.UUID `json:"routeId"`
 	RouteName *string             `json:"routeName"`
 	Status    TransportFeeStatus  `json:"status"`
 	StopCode  *string             `json:"stopCode"`
 
-	// StopId A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a stop made inactive later keeps it. A stop a rate uses cannot be deleted.
+	// StopId A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a stop made inactive later keeps it and can still be edited. A stop a rate uses cannot be deleted.
 	StopId   *openapi_types.UUID `json:"stopId"`
 	StopName *string             `json:"stopName"`
 
@@ -7446,11 +7446,11 @@ type TransportFeeInput struct {
 	EffectiveUntil *openapi_types.Date `json:"effectiveUntil"`
 	Remarks        *string             `json:"remarks"`
 
-	// RouteId A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a route made inactive later keeps it. A route a rate uses cannot be deleted.
+	// RouteId A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a route made inactive later keeps it and can still be edited. A route a rate uses cannot be deleted.
 	RouteId *openapi_types.UUID      `json:"routeId"`
 	Status  *TransportFeeInputStatus `json:"status,omitempty"`
 
-	// StopId A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a stop made inactive later keeps it. A stop a rate uses cannot be deleted.
+	// StopId A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a stop made inactive later keeps it and can still be edited. A stop a rate uses cannot be deleted.
 	StopId *openapi_types.UUID `json:"stopId"`
 
 	// StudentCodes Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.
