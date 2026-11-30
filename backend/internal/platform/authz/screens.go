@@ -87,6 +87,8 @@ var Screens = []Screen{
 	{ID: "attendance_registers", Label: "Attendance registers", Icon: "clipboard-list", Order: 51, Permission: "att.attendance_registers.view", Module: "att"},
 	{ID: "attendance_statuses", Label: "Attendance statuses", Icon: "list-checks", Order: 50, Permission: "att.attendance_statuses.view", Module: "att"},
 	{ID: "student_absences", Label: "Student absences", Icon: "user-x", Order: 52, Permission: "att.student_absences.view", Module: "att", TenantWide: true, NarrowScope: "class_section"},
+	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
+	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "scope_assignments", Label: "Class assignments", Icon: "user-check", Order: 60, Permission: "iam.scope_assignments.view", Module: "iam"},
 	{ID: "users", Label: "Users", Icon: "user-cog", Order: 61, Permission: "iam.users.view", Module: "iam"},
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},

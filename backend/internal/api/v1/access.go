@@ -321,6 +321,19 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"SetParentChildAccess":      {"iam.parent_links.edit", "iam"},
 	"GetInstituteAppearance":    {"iam.appearance.view", "iam"},
 	"SetInstituteAppearance":    {"iam.appearance.manage", "iam"},
+
+	// ASG-02 assignments and ASG-03 submissions
+	"ListAssignments":            {"asg.assignments.view", "asg"},
+	"GetAssignment":              {"asg.assignments.view", "asg"},
+	"CreateAssignment":           {"asg.assignments.create", "asg"},
+	"UpdateAssignment":           {"asg.assignments.edit", "asg"},
+	"DeleteAssignment":           {"asg.assignments.delete", "asg"},
+	"ListAssignmentSubmissions":  {"asg.assignment_submissions.view", "asg"},
+	"GetAssignmentSubmission":    {"asg.assignment_submissions.view", "asg"},
+	"CreateAssignmentSubmission": {"asg.assignment_submissions.create", "asg"},
+	"UpdateAssignmentSubmission": {"asg.assignment_submissions.edit", "asg"},
+	"DeleteAssignmentSubmission": {"asg.assignment_submissions.delete", "asg"},
+
 	// parent and student self-service (founder A-35): the role decides whether the screen is on; which student is
 	// decided by the service (stuscope.SelfOrChildOfAccount). The Student template grants slf.*.* with scope self,
 	// kept the same way. The Parent template grants slf.*.* with scope own_children, which Compute
@@ -328,6 +341,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
 	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
+	// SLF-05 homework: which student and assignment are decided by the homework service (SelfOrChildOfAccount and
+	// the child's current class section); it also needs the Students and Assignments modules (404 when off).
+	"ListMyAssignments":  {"slf.homework_and.view", "slf"},
+	"GetMyAssignment":    {"slf.homework_and.view", "slf"},
+	"SubmitMyAssignment": {"slf.homework_and.create", "slf"},
 	// a parent's own fee screens (founder A-35): the Parent role decides whether they are on; which child is decided
 	// by the fee services (ChildOfAccount). The module stays fee: with Fees off the screens do not exist (404).
 	"ListMyFeeDues":         {"slf.fee_dues.view", "fee"},
@@ -387,6 +405,12 @@ var scopedResources = map[string]*scopePolicy{
 	"fee.payment_declarations":            {},
 	"fee.payment_gateway_status":          {},
 	"adm.admissions":                      {},
+
+	// assignments and their submissions: a teacher works on the class sections they are assigned to, reads and writes
+	// alike; both services narrow reads to those sections and answer as if anything else did not exist. Parents and
+	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).
+	"asg.assignments":            {classSections: true, classSectionWrites: true},
+	"asg.assignment_submissions": {classSections: true, classSectionWrites: true},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those
