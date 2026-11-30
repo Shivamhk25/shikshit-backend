@@ -4287,6 +4287,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The leave requests of the signed-in parent's children, or of the signed-in student
+         * @description Newest first, at most 50. With `studentId`, only that child's (404 for a child not linked to the account);
+         *     without it, every child the account may see. Needs `slf.leave_and.view` (403 otherwise). 404 while the
+         *     Self-service, Students or Attendance module is off. The read is audited.
+         */
+        get: operations["listMyLeaveRequests"];
+        put?: never;
+        /**
+         * Ask the school to excuse a child for some days
+         * @description The first day away may be at most 7 calendar days before today in India (400, field error `too_far_back`),
+         *     any future day is fine; the last day may not be before the first (400, field error `before_first_day`). 409
+         *     `overlaps` when the days overlap a pending or approved request of the same child. Needs
+         *     `slf.leave_and.create` (403 otherwise); 404 for a child not linked to the account.
+         */
+        post: operations["createMyLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/leave-requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a leave request still waiting for a decision
+         * @description Only while pending (409 `not_pending` otherwise) and only by the account that asked (403 for another guardian
+         *     of the same child). The approval is cancelled and the absence report removed. Needs `slf.leave_and.create`
+         *     (403 otherwise); 404 for a request of a child not linked to the account.
+         */
+        post: operations["withdrawMyLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -5808,6 +5859,8 @@ export interface components {
             marked: boolean;
             earlyCheckout: boolean;
             note: string | null;
+            /** @description An approved leave request (SLF-08) covers the day. The mark is still the teacher's to give (founder A-38). */
+            onApprovedLeave: boolean;
         };
         CaptureAttendance: {
             /** @description The day is past its cut-off. */
@@ -9649,6 +9702,13 @@ export interface components {
             earlyCheckout: boolean;
             /** @description The teacher's note on the kept mark of that day; null when there is none. */
             note: string | null;
+            /**
+             * @description A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.
+             *     It does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list
+             *     gives their dates.
+             * @enum {string|null}
+             */
+            leave: "pending" | "approved" | null;
         };
         MyAbsenceReport: {
             code: string;
@@ -9680,6 +9740,43 @@ export interface components {
             /** @description Live reports overlapping the month, ascending by first day away. */
             absences: components["schemas"]["MyAbsenceReport"][];
             summary: components["schemas"]["MyAttendanceSummary"];
+        };
+        LeaveRequest: {
+            /** Format: uuid */
+            id: string;
+            /** @description The number of its absence report (ABS-000123), the number the school sees. */
+            code: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            reason: string;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected" | "withdrawn";
+            /** @description The approver's comment; null when none was given or not decided. */
+            decisionNote: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /**
+             * Format: date-time
+             * @description When it was approved, rejected or withdrawn.
+             */
+            decidedAt: string | null;
+        };
+        LeaveRequestList: {
+            items: components["schemas"]["LeaveRequest"][];
+        };
+        LeaveRequestInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            reason: string;
         };
         Appearance: {
             /** @example #1F3A5F */
@@ -19519,6 +19616,86 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listMyLeaveRequests: {
+        parameters: {
+            query?: {
+                studentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequestList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createMyLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveRequestInput"];
+            };
+        };
+        responses: {
+            /** @description The request, pending. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    withdrawMyLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The withdrawn request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getInstituteAppearance: {
