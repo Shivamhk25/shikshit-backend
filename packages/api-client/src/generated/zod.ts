@@ -6664,6 +6664,215 @@ export const deleteTransportStopParams = zod.object({
 
 
 /**
+ * @summary List transport routes
+ */
+export const listTransportRoutesQueryPageDefault = 1;
+
+export const listTransportRoutesQueryPageSizeDefault = 50;
+export const listTransportRoutesQueryPageSizeMax = 200;
+
+
+
+export const listTransportRoutesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listTransportRoutesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listTransportRoutesQueryPageSizeMax).default(listTransportRoutesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`.'),
+  "q": zod.string().optional(),
+  "runs": zod.enum(['pickup', 'drop', 'both']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRoutesResponseItemsItemCodeMax = 20;
+
+export const listTransportRoutesResponseItemsItemNameMax = 100;
+
+export const listTransportRoutesResponseItemsItemOriginMax = 200;
+
+export const listTransportRoutesResponseItemsItemDestinationMax = 200;
+
+export const listTransportRoutesResponseItemsItemDistanceMetersMax = 500000;
+
+export const listTransportRoutesResponseItemsItemEstimatedMinutesMax = 600;
+
+export const listTransportRoutesResponseItemsItemDescriptionMax = 500;
+
+
+export const listTransportRoutesResponsePageSizeMax = 200;
+
+export const listTransportRoutesResponsePageTotalMin = 0;
+
+
+
+export const listTransportRoutesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listTransportRoutesResponseItemsItemCodeMax),
+  "name": zod.string().max(listTransportRoutesResponseItemsItemNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(listTransportRoutesResponseItemsItemOriginMax),
+  "destination": zod.string().max(listTransportRoutesResponseItemsItemDestinationMax),
+  "distanceMeters": zod.number().min(1).max(listTransportRoutesResponseItemsItemDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().min(1).max(listTransportRoutesResponseItemsItemEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(listTransportRoutesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listTransportRoutesResponsePageSizeMax),
+  "total": zod.number().min(listTransportRoutesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a transport route
+ */
+export const createTransportRouteBodyCodeMax = 20;
+
+export const createTransportRouteBodyNameMax = 100;
+
+export const createTransportRouteBodyOriginMax = 200;
+
+export const createTransportRouteBodyDestinationMax = 200;
+
+export const createTransportRouteBodyDistanceMetersMax = 500000;
+
+export const createTransportRouteBodyEstimatedMinutesMax = 600;
+
+export const createTransportRouteBodyDescriptionMax = 500;
+
+export const createTransportRouteBodyStatusDefault = "active";
+
+export const createTransportRouteBody = zod.object({
+  "code": zod.string().max(createTransportRouteBodyCodeMax),
+  "name": zod.string().max(createTransportRouteBodyNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(createTransportRouteBodyOriginMax),
+  "destination": zod.string().max(createTransportRouteBodyDestinationMax),
+  "distanceMeters": zod.number().min(1).max(createTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().min(1).max(createTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(createTransportRouteBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a transport route
+ */
+export const getTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const getTransportRouteResponseCodeMax = 20;
+
+export const getTransportRouteResponseNameMax = 100;
+
+export const getTransportRouteResponseOriginMax = 200;
+
+export const getTransportRouteResponseDestinationMax = 200;
+
+export const getTransportRouteResponseDistanceMetersMax = 500000;
+
+export const getTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const getTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const getTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getTransportRouteResponseCodeMax),
+  "name": zod.string().max(getTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(getTransportRouteResponseOriginMax),
+  "destination": zod.string().max(getTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().min(1).max(getTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().min(1).max(getTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(getTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a transport route's fields
+ */
+export const updateTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const updateTransportRouteBodyCodeMax = 20;
+
+export const updateTransportRouteBodyNameMax = 100;
+
+export const updateTransportRouteBodyOriginMax = 200;
+
+export const updateTransportRouteBodyDestinationMax = 200;
+
+export const updateTransportRouteBodyDistanceMetersMax = 500000;
+
+export const updateTransportRouteBodyEstimatedMinutesMax = 600;
+
+export const updateTransportRouteBodyDescriptionMax = 500;
+
+export const updateTransportRouteBodyStatusDefault = "active";
+
+export const updateTransportRouteBody = zod.object({
+  "code": zod.string().max(updateTransportRouteBodyCodeMax),
+  "name": zod.string().max(updateTransportRouteBodyNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(updateTransportRouteBodyOriginMax),
+  "destination": zod.string().max(updateTransportRouteBodyDestinationMax),
+  "distanceMeters": zod.number().min(1).max(updateTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().min(1).max(updateTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(updateTransportRouteBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteResponseCodeMax = 20;
+
+export const updateTransportRouteResponseNameMax = 100;
+
+export const updateTransportRouteResponseOriginMax = 200;
+
+export const updateTransportRouteResponseDestinationMax = 200;
+
+export const updateTransportRouteResponseDistanceMetersMax = 500000;
+
+export const updateTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const updateTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const updateTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateTransportRouteResponseCodeMax),
+  "name": zod.string().max(updateTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(updateTransportRouteResponseOriginMax),
+  "destination": zod.string().max(updateTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().min(1).max(updateTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().min(1).max(updateTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(updateTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a transport route (soft delete; its code can be reused)
+ */
+export const deleteTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+
+/**
  * @summary List registration payments
  */
 export const listRegistrationPaymentsQueryPageDefault = 1;
