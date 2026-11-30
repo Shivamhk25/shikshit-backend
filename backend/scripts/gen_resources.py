@@ -546,6 +546,26 @@ RESOURCES += [
     ),
 ]
 
+RESOURCES += [
+    dict(
+        stem="entityconfigs", nouns="entity configs", module="ten", name="EntityConfig", plural="EntityConfigs", path="/entity-configs", idParam="configId",
+        perm="ten.entity_configs", pkg="entityconfigs", domain="Config", field="entityConfigs", noun="entity config", in_use=False,
+        sort="configType, code, name, sortOrder, createdAt",
+        filters=[
+            dict(n="configType", k="enum", enum=["house", "leave_reason", "visit_purpose", "document_kind", "complaint_type"]),
+            dict(n="status", k="enum", enum=["active", "inactive"]),
+        ],
+        fields=[
+            dict(n="configType", k="enum", enum=["house", "leave_reason", "visit_purpose", "document_kind", "complaint_type"], req=True, desc="Which list the entry belongs to."),
+            dict(n="code", k="string", req=True, max=30),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="description", k="string?", max=500),
+            dict(n="sortOrder", k="int", default=0, lo=0, hi=100000),
+            STATUS,
+        ],
+    ),
+]
+
 
 def lower_first(s):
     return s[0].lower() + s[1:]
