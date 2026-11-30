@@ -69,6 +69,9 @@ func TestFeeElectionScope(t *testing.T) {
 	if r := s.call("PUT", "/fee-settings", acct, `{"electionScope":"schedule"}`); r.Code != http.StatusForbidden {
 		t.Errorf("accountant sets the scope = %d, want 403", r.Code)
 	}
+	if r := s.call("PUT", "/fee-settings", s.signIn(t, "pria").AccessToken, `{"electionScope":"year"}`); r.Code != http.StatusOK {
+		t.Errorf("principal sets the scope = %d, want 200", r.Code)
+	}
 	if r := s.call("PUT", "/fee-settings", boss, `{"electionScope":"term"}`); r.Code != http.StatusBadRequest {
 		t.Errorf("an unknown scope = %d, want 400", r.Code)
 	}

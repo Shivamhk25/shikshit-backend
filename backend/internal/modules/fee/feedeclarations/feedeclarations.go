@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -42,6 +43,7 @@ type Declaration struct {
 	ID, AckNo, StudentID, StudentName, RegistrationCode, ScheduleID, ScheduleName string
 	PaidOn, Method, Reference, Status                                             string
 	Note, DeclaredBy, SentBy, DecidedBy, DecisionNote, ReceiptID, ReceiptNumber   *string
+	Proposed, ProposedReason                                                      *string
 	DecidedAt                                                                     *time.Time
 	Amount                                                                        int
 	CreatedAt                                                                     time.Time
@@ -76,7 +78,7 @@ const columns = `d.id::text, d.ack_no, d.student_id::text, btrim(st.first_name |
 	(SELECT u.display_name FROM users u WHERE u.tenant_id = d.tenant_id AND u.id = d.sent_by),
 	(SELECT u.display_name FROM users u WHERE u.tenant_id = d.tenant_id AND u.id = d.decided_by),
 	d.decision_note, d.receipt_id::text, (SELECT r.receipt_no FROM fee_receipts r WHERE r.tenant_id = d.tenant_id AND r.id = d.receipt_id),
-	d.decided_at, d.amount, d.created_at`
+	d.decided_at, d.amount, d.created_at, d.proposed, d.proposed_reason`
 
 const from = ` FROM fee_payment_declarations d
 	JOIN students st ON st.tenant_id = d.tenant_id AND st.id = d.student_id
@@ -85,7 +87,7 @@ const from = ` FROM fee_payment_declarations d
 func scan(row pgx.Row) (Declaration, error) {
 	var x Declaration
 	err := row.Scan(&x.ID, &x.AckNo, &x.StudentID, &x.StudentName, &x.RegistrationCode, &x.ScheduleID, &x.ScheduleName, &x.PaidOn, &x.Method, &x.Reference, &x.Status, &x.Note,
-		&x.DeclaredBy, &x.SentBy, &x.DecidedBy, &x.DecisionNote, &x.ReceiptID, &x.ReceiptNumber, &x.DecidedAt, &x.Amount, &x.CreatedAt)
+		&x.DeclaredBy, &x.SentBy, &x.DecidedBy, &x.DecisionNote, &x.ReceiptID, &x.ReceiptNumber, &x.DecidedAt, &x.Amount, &x.CreatedAt, &x.Proposed, &x.ProposedReason)
 	return x, err
 }
 
@@ -244,7 +246,7 @@ func (s Service) Mine(ctx context.Context, userID string) ([]Declaration, error)
 			if x.Status == "awaiting_approval" {
 				x.Status = "awaiting_review" // the school's second check is not the parent's concern
 			}
-			x.SentBy = nil
+			x.SentBy, x.Proposed, x.ProposedReason = nil, nil, nil
 			out = append(out, x)
 		}
 		return rows.Err()
@@ -330,9 +332,26 @@ func waiting(x Declaration) error {
 	return nil
 }
 
-// Accept sends a declaration for approval by a second person (founder: another Accountant; the engine never lets the
-// sender decide). The approver's yes posts the receipt (see Register); a no sends it back to awaiting_review.
+// Accept proposes accepting a declaration and sends it for approval by a second person (founder: another
+// Accountant; the engine never lets the sender decide). The approver's yes posts the receipt (see Register); a no sends
+// it back to awaiting_review.
 func (s Service) Accept(ctx context.Context, a audit.Actor, id string) (Declaration, error) {
+	return s.propose(ctx, a, id, "accept", "")
+}
+
+// Reject proposes rejecting a declaration with the reason the parent will read, and sends it for approval the same way.
+// The approver's yes rejects it and tells the parent.
+func (s Service) Reject(ctx context.Context, a audit.Actor, id, reason string) (Declaration, error) {
+	reason = strings.TrimSpace(reason)
+	var errs crud.FieldErrors
+	errs.Required("reason", "the reason", reason, 500)
+	if err := errs.OrNil(); err != nil {
+		return Declaration{}, err
+	}
+	return s.propose(ctx, a, id, "reject", reason)
+}
+
+func (s Service) propose(ctx context.Context, a audit.Actor, id, decision, reason string) (Declaration, error) {
 	x, err := s.Get(ctx, id)
 	if err != nil {
 		return x, err
@@ -348,16 +367,31 @@ func (s Service) Accept(ctx context.Context, a audit.Actor, id string) (Declarat
 		if err := waiting(Declaration{Status: status}); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'awaiting_approval', sent_by = $2::uuid, sent_at = now() WHERE id::text = $1`, id, a.UserID); err != nil {
+		var why *string
+		if reason != "" {
+			why = &reason
+		}
+		if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'awaiting_approval', proposed = $3, proposed_reason = $4, sent_by = $2::uuid, sent_at = now() WHERE id::text = $1`,
+			id, a.UserID, decision, why); err != nil {
 			return err
 		}
 		if err := audit.Record(ctx, tx, a, audit.Entry{Action: "payment_declarations.send_for_approval", ResourceType: "payment_declaration", ResourceID: id,
-			Before: map[string]any{"status": "awaiting_review"}, After: map[string]any{"status": "awaiting_approval"}}); err != nil {
+			Before: map[string]any{"status": "awaiting_review"}, After: map[string]any{"status": "awaiting_approval", "proposed": decision, "reason": reason}}); err != nil {
 			return err
 		}
 		rs := float64(x.Amount) / 100
-		_, err := s.Approvals.Submit(ctx, tx, a, approvals.SubmitInput{TypeKey: TypeKey, SubjectID: id, Amount: &rs,
-			Summary: "Accept " + x.AckNo + ": " + rupees(x.Amount) + " for " + x.StudentName + " (" + x.ScheduleName + "), " + strings.ReplaceAll(x.Method, "_", " ") + " " + x.Reference})
+		what := "Accept "
+		if decision == "reject" {
+			what = "Reject "
+		}
+		summary := what + x.AckNo + ": " + rupees(x.Amount) + " for " + x.StudentName + " (" + x.ScheduleName + "), " + strings.ReplaceAll(x.Method, "_", " ") + " " + x.Reference
+		if reason != "" {
+			summary += ". Reason: " + reason
+		}
+		if utf8.RuneCountInString(summary) > 300 {
+			summary = string([]rune(summary)[:299]) + "…"
+		}
+		_, err := s.Approvals.Submit(ctx, tx, a, approvals.SubmitInput{TypeKey: TypeKey, SubjectID: id, Amount: &rs, Summary: summary})
 		return err
 	})
 	if err != nil {
@@ -366,7 +400,7 @@ func (s Service) Accept(ctx context.Context, a audit.Actor, id string) (Declarat
 	return s.Get(ctx, id)
 }
 
-// TypeKey is the approval workflow of accepting a declaration.
+// TypeKey is the approval workflow of deciding a declaration (accepting or rejecting it).
 const TypeKey = "fee.payment_declaration"
 
 // ApprovePermission is what the approver needs: an Accountant (fee.*.*) or the Admin.
@@ -399,6 +433,19 @@ func approve(ctx context.Context, tx pgx.Tx, actor audit.Actor, r approvals.Requ
 	if err := tx.QueryRow(ctx, `SELECT declared_by::text FROM fee_payment_declarations WHERE id::text = $1`, x.ID).Scan(&declaredBy); err != nil {
 		return err
 	}
+	if x.Proposed != nil && *x.Proposed == "reject" {
+		reason := derefStr(x.ProposedReason)
+		if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'rejected', decision_note = $2, proposed = NULL, proposed_reason = NULL, decided_by = $3::uuid, decided_at = now() WHERE id::text = $1`,
+			x.ID, reason, actor.UserID); err != nil {
+			return err
+		}
+		if err := notify.Notify(ctx, tx, []string{declaredBy}, notify.Notification{Kind: "fee.declaration_rejected", Title: "Payment not accepted",
+			Body: "The school could not accept your payment of " + rupees(x.Amount) + " for " + x.StudentName + " (" + x.AckNo + "): " + reason, Link: "/fee-declarations"}); err != nil {
+			return err
+		}
+		return audit.Record(ctx, tx, actor, audit.Entry{Action: "payment_declarations.reject", ResourceType: "payment_declaration", ResourceID: x.ID,
+			Before: map[string]any{"status": "awaiting_approval"}, After: map[string]any{"status": "rejected", "reason": reason, "approvalRequestId": r.ID}})
+	}
 	ref := x.AckNo + " " + x.Reference
 	note := "Declared by the parent (" + x.AckNo + ")."
 	receiptID, number, err := fees.PostInTx(ctx, tx, actor, "declaration-"+x.ID, feecollection.PostInput{StudentID: x.StudentID, ScheduleID: x.ScheduleID, Method: x.Method,
@@ -410,7 +457,7 @@ func approve(ctx context.Context, tx pgx.Tx, actor audit.Actor, r approvals.Requ
 	if err != nil {
 		return err
 	}
-	if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'accepted', receipt_id = $2::uuid, decided_by = $3::uuid, decided_at = now() WHERE id::text = $1`, x.ID, receiptID, actor.UserID); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'accepted', receipt_id = $2::uuid, proposed = NULL, proposed_reason = NULL, decided_by = $3::uuid, decided_at = now() WHERE id::text = $1`, x.ID, receiptID, actor.UserID); err != nil {
 		return err
 	}
 	if err := notify.Notify(ctx, tx, []string{declaredBy}, notify.Notification{Kind: "fee.declaration_accepted", Title: "Payment accepted",
@@ -424,49 +471,13 @@ func approve(ctx context.Context, tx pgx.Tx, actor audit.Actor, r approvals.Requ
 // sendBack returns a declaration waiting for approval to awaiting_review, so staff can check it again or reject it.
 func sendBack(action string) approvals.Hook {
 	return func(ctx context.Context, tx pgx.Tx, actor audit.Actor, r approvals.Request) error {
-		tag, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'awaiting_review' WHERE id::text = $1 AND status = 'awaiting_approval'`, r.SubjectID)
+		tag, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'awaiting_review', proposed = NULL, proposed_reason = NULL WHERE id::text = $1 AND status = 'awaiting_approval'`, r.SubjectID)
 		if err != nil || tag.RowsAffected() == 0 {
 			return err
 		}
 		return audit.Record(ctx, tx, actor, audit.Entry{Action: action, ResourceType: "payment_declaration", ResourceID: r.SubjectID,
 			Before: map[string]any{"status": "awaiting_approval"}, After: map[string]any{"status": "awaiting_review", "approvalRequestId": r.ID}})
 	}
-}
-
-// Reject records why a declaration was not accepted and tells the parent.
-func (s Service) Reject(ctx context.Context, a audit.Actor, id, reason string) (Declaration, error) {
-	reason = strings.TrimSpace(reason)
-	var errs crud.FieldErrors
-	errs.Required("reason", "the reason", reason, 500)
-	if err := errs.OrNil(); err != nil {
-		return Declaration{}, err
-	}
-	x, err := s.Get(ctx, id)
-	if err != nil {
-		return x, err
-	}
-	err = tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
-		var status, declaredBy string
-		if err := tx.QueryRow(ctx, `SELECT status, declared_by::text FROM fee_payment_declarations WHERE id::text = $1 FOR UPDATE`, id).Scan(&status, &declaredBy); err != nil {
-			return err
-		}
-		if err := waiting(Declaration{Status: status}); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'rejected', decision_note = $2, decided_by = $3::uuid, decided_at = now() WHERE id::text = $1`, id, reason, a.UserID); err != nil {
-			return err
-		}
-		if err := notify.Notify(ctx, tx, []string{declaredBy}, notify.Notification{Kind: "fee.declaration_rejected", Title: "Payment not accepted",
-			Body: "The school could not accept your payment of " + rupees(x.Amount) + " for " + x.StudentName + " (" + x.AckNo + "): " + reason, Link: "/fee-declarations"}); err != nil {
-			return err
-		}
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "payment_declarations.reject", ResourceType: "payment_declaration", ResourceID: id,
-			Before: map[string]any{"status": "awaiting_review"}, After: map[string]any{"status": "rejected", "reason": reason}})
-	})
-	if err != nil {
-		return x, err
-	}
-	return s.Get(ctx, id)
 }
 
 // rupees writes paise as Rs 1,250.50 for messages.
@@ -489,4 +500,11 @@ func rupees(paise int) string {
 		s += "." + strconv.Itoa(100 + frac)[1:]
 	}
 	return "Rs " + s
+}
+
+func derefStr(v *string) string {
+	if v == nil {
+		return ""
+	}
+	return *v
 }

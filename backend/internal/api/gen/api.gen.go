@@ -349,6 +349,12 @@ const (
 	FeeDeclarationMethodUpi          FeeDeclarationMethod = "upi"
 )
 
+// Defines values for FeeDeclarationProposed.
+const (
+	Accept FeeDeclarationProposed = "accept"
+	Reject FeeDeclarationProposed = "reject"
+)
+
 // Defines values for FeeDeclarationStatus.
 const (
 	FeeDeclarationStatusAccepted         FeeDeclarationStatus = "accepted"
@@ -3122,24 +3128,30 @@ type FeeDashboard struct {
 // FeeDeclaration defines model for FeeDeclaration.
 type FeeDeclaration struct {
 	// AckNo ACK-NNNNNN
-	AckNo            string               `json:"ackNo"`
-	Amount           int                  `json:"amount"`
-	CreatedAt        time.Time            `json:"createdAt"`
-	Currency         string               `json:"currency"`
-	DecidedAt        *time.Time           `json:"decidedAt"`
-	DecidedBy        *string              `json:"decidedBy"`
-	DecisionNote     *string              `json:"decisionNote"`
-	DeclaredBy       *string              `json:"declaredBy"`
-	Id               openapi_types.UUID   `json:"id"`
-	Method           FeeDeclarationMethod `json:"method"`
-	Note             *string              `json:"note"`
-	PaidOn           openapi_types.Date   `json:"paidOn"`
-	ReceiptId        *openapi_types.UUID  `json:"receiptId"`
-	ReceiptNumber    *string              `json:"receiptNumber"`
-	Reference        string               `json:"reference"`
-	RegistrationCode string               `json:"registrationCode"`
-	ScheduleId       openapi_types.UUID   `json:"scheduleId"`
-	ScheduleName     string               `json:"scheduleName"`
+	AckNo        string               `json:"ackNo"`
+	Amount       int                  `json:"amount"`
+	CreatedAt    time.Time            `json:"createdAt"`
+	Currency     string               `json:"currency"`
+	DecidedAt    *time.Time           `json:"decidedAt"`
+	DecidedBy    *string              `json:"decidedBy"`
+	DecisionNote *string              `json:"decisionNote"`
+	DeclaredBy   *string              `json:"declaredBy"`
+	Id           openapi_types.UUID   `json:"id"`
+	Method       FeeDeclarationMethod `json:"method"`
+	Note         *string              `json:"note"`
+	PaidOn       openapi_types.Date   `json:"paidOn"`
+
+	// Proposed While awaiting_approval: what the approver is asked to do. Null for parents.
+	Proposed *FeeDeclarationProposed `json:"proposed"`
+
+	// ProposedReason The reason given with a proposed rejection.
+	ProposedReason   *string             `json:"proposedReason"`
+	ReceiptId        *openapi_types.UUID `json:"receiptId"`
+	ReceiptNumber    *string             `json:"receiptNumber"`
+	Reference        string              `json:"reference"`
+	RegistrationCode string              `json:"registrationCode"`
+	ScheduleId       openapi_types.UUID  `json:"scheduleId"`
+	ScheduleName     string              `json:"scheduleName"`
 
 	// SentBy Staff member who sent it for approval; null for parents.
 	SentBy      *string              `json:"sentBy"`
@@ -3150,6 +3162,9 @@ type FeeDeclaration struct {
 
 // FeeDeclarationMethod defines model for FeeDeclaration.Method.
 type FeeDeclarationMethod string
+
+// FeeDeclarationProposed While awaiting_approval: what the approver is asked to do. Null for parents.
+type FeeDeclarationProposed string
 
 // FeeDeclarationStatus defines model for FeeDeclaration.Status.
 type FeeDeclarationStatus string
@@ -9004,7 +9019,7 @@ type ServerInterface interface {
 	// Send a declaration for approval
 	// (POST /payment-declarations/{declarationId}/accept)
 	AcceptPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error
-	// Reject a declaration with a reason
+	// Send a declaration for approval to reject it, with the reason
 	// (POST /payment-declarations/{declarationId}/reject)
 	RejectPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error
 	// List online payments and their gateway status
@@ -38222,7 +38237,7 @@ type StrictServerInterface interface {
 	// Send a declaration for approval
 	// (POST /payment-declarations/{declarationId}/accept)
 	AcceptPaymentDeclaration(ctx context.Context, request AcceptPaymentDeclarationRequestObject) (AcceptPaymentDeclarationResponseObject, error)
-	// Reject a declaration with a reason
+	// Send a declaration for approval to reject it, with the reason
 	// (POST /payment-declarations/{declarationId}/reject)
 	RejectPaymentDeclaration(ctx context.Context, request RejectPaymentDeclarationRequestObject) (RejectPaymentDeclarationResponseObject, error)
 	// List online payments and their gateway status

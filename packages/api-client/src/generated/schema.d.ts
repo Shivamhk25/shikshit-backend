@@ -1909,7 +1909,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reject a declaration with a reason */
+        /**
+         * Send a declaration for approval to reject it, with the reason
+         * @description Like accepting, rejecting needs a second person: it moves the declaration to `awaiting_approval` with
+         *     `proposed: reject` and the reason. The approver's yes rejects it and tells the parent the reason; a no sends it
+         *     back to `awaiting_review`. One not awaiting review is refused (`decided`).
+         */
         post: operations["rejectPaymentDeclaration"];
         delete?: never;
         options?: never;
@@ -6947,6 +6952,13 @@ export interface components {
             declaredBy: string | null;
             /** @description Staff member who sent it for approval; null for parents. */
             sentBy: string | null;
+            /**
+             * @description While awaiting_approval: what the approver is asked to do. Null for parents.
+             * @enum {string|null}
+             */
+            proposed: "accept" | "reject" | null;
+            /** @description The reason given with a proposed rejection. */
+            proposedReason: string | null;
             decidedBy: string | null;
             /** Format: date-time */
             decidedAt: string | null;

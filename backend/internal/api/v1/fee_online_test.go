@@ -206,7 +206,8 @@ func TestRegistrationPayments(t *testing.T) {
 
 // TestPaymentDeclarations: a parent sees and declares only for their own child, at most what is owed, one waiting at
 // a time; accepting sends it for a second Accountant's approval, which posts one receipt and tells the parent (the
-// sender cannot approve it; a rejected approval sends it back for review); rejecting needs a reason; a decision is final.
+// sender cannot approve it; a rejected approval sends it back for review); rejecting needs a reason and the same
+// approval before the parent is told; a decision is final.
 func TestPaymentDeclarations(t *testing.T) {
 	f := newFeeOnlineFixture(t)
 	s := f.s
@@ -309,8 +310,24 @@ func TestPaymentDeclarations(t *testing.T) {
 	second := decode[decl](t, rec)
 	r = s.call("POST", "/payment-declarations/"+second.ID+"/reject", f.acct, `{"reason":""}`)
 	wantCode(t, "reject without reason", r, r.Body.String(), http.StatusBadRequest, "")
-	if r := s.call("POST", "/payment-declarations/"+second.ID+"/reject", f.acct, `{"reason":"No such UPI transaction"}`); r.Code != http.StatusOK || decode[decl](t, r).Status != "rejected" {
-		t.Errorf("reject = %d %s", r.Code, r.Body)
+	if r := s.call("POST", "/payment-declarations/"+second.ID+"/reject", f.acct, `{"reason":"No such UPI transaction"}`); r.Code != http.StatusOK || decode[decl](t, r).Status != "awaiting_approval" ||
+		!strings.Contains(r.Body.String(), `"proposed":"reject"`) || !strings.Contains(r.Body.String(), `"proposedReason":"No such UPI transaction"`) {
+		t.Errorf("propose a rejection = %d %s", r.Code, r.Body)
+	}
+	var toldEarly int
+	_ = s.adm.QueryRow(bg, `SELECT count(*) FROM notifications n JOIN users u ON u.id = n.user_id WHERE u.username = 'sunil' AND n.kind = 'fee.declaration_rejected'`).Scan(&toldEarly)
+	if toldEarly != 0 {
+		t.Error("the parent was told before the rejection was approved")
+	}
+	if r := s.call("GET", "/me/fee-declarations", f.parent, ""); strings.Contains(r.Body.String(), "No such UPI") || strings.Contains(r.Body.String(), `"proposed":"reject"`) {
+		t.Errorf("the parent sees the proposed rejection: %s", r.Body)
+	}
+	if code := s.decide(t, f.acct, second.ID, "approve"); code == http.StatusOK {
+		t.Error("the sender approved their own rejection")
+	}
+	s.approveAll(t, second.ID)
+	if r := s.call("GET", "/payment-declarations/"+second.ID, f.acct, ""); decode[decl](t, r).Status != "rejected" || !strings.Contains(r.Body.String(), `"decisionNote":"No such UPI transaction"`) || !strings.Contains(r.Body.String(), `"proposed":null`) {
+		t.Errorf("after the rejection is approved = %s", r.Body)
 	}
 	var told int
 	_ = s.adm.QueryRow(bg, `SELECT count(*) FROM notifications n JOIN users u ON u.id = n.user_id WHERE u.username = 'sunil' AND n.kind IN ('fee.declaration_accepted', 'fee.declaration_rejected')`).Scan(&told)
@@ -338,6 +355,13 @@ func TestPaymentDeclarations(t *testing.T) {
 	_ = s.adm.QueryRow(bg, `SELECT count(*) FROM fee_receipts WHERE method = 'upi'`).Scan(&receipts)
 	if r := s.call("GET", "/payment-declarations/"+third.ID, f.acct, ""); decode[decl](t, r).Status != "awaiting_approval" || receipts != 0 {
 		t.Errorf("after a refused approval = %s, %d upi receipts", r.Body, receipts)
+	}
+	// back to review, a declaration cannot be rejected without going through approval, even in the database
+	if code := s.decide(t, s.secondAccountant(t), third.ID, "reject"); code != http.StatusOK {
+		t.Fatalf("reject the third's approval = %d", code)
+	}
+	if _, err := s.adm.Exec(bg, `UPDATE fee_payment_declarations SET status = 'rejected', decision_note = 'x', decided_at = now() WHERE id = $1::uuid`, third.ID); err == nil {
+		t.Error("a declaration was rejected without approval")
 	}
 }
 

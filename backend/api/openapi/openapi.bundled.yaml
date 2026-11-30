@@ -5396,7 +5396,11 @@ paths:
           format: uuid
     post:
       operationId: rejectPaymentDeclaration
-      summary: Reject a declaration with a reason
+      summary: Send a declaration for approval to reject it, with the reason
+      description: |
+        Like accepting, rejecting needs a second person: it moves the declaration to `awaiting_approval` with
+        `proposed: reject` and the reason. The approver's yes rejects it and tells the parent the reason; a no sends it
+        back to `awaiting_review`. One not awaiting review is refused (`decided`).
       tags:
         - fee
       x-permission: fee.payment_declarations.edit
@@ -16766,6 +16770,8 @@ components:
         - status
         - declaredBy
         - sentBy
+        - proposed
+        - proposedReason
         - decidedBy
         - decidedAt
         - decisionNote
@@ -16823,6 +16829,17 @@ components:
           type: string
           nullable: true
           description: Staff member who sent it for approval; null for parents.
+        proposed:
+          type: string
+          enum:
+            - accept
+            - reject
+          nullable: true
+          description: 'While awaiting_approval: what the approver is asked to do. Null for parents.'
+        proposedReason:
+          type: string
+          nullable: true
+          description: The reason given with a proposed rejection.
         decidedBy:
           type: string
           nullable: true

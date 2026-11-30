@@ -6990,6 +6990,8 @@ export const ListMyFeeDeclarationsResponse = zod.object({
   "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
   "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
+  "proposed": zod.union([zod.literal('accept'),zod.literal('reject'),zod.literal(null)]).nullable().describe('While awaiting_approval: what the approver is asked to do. Null for parents.'),
+  "proposedReason": zod.string().nullable().describe('The reason given with a proposed rejection.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7042,6 +7044,8 @@ export const DeclareFeePaymentResponse = zod.object({
   "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
   "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
+  "proposed": zod.union([zod.literal('accept'),zod.literal('reject'),zod.literal(null)]).nullable().describe('While awaiting_approval: what the approver is asked to do. Null for parents.'),
+  "proposedReason": zod.string().nullable().describe('The reason given with a proposed rejection.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7101,6 +7105,8 @@ export const ListPaymentDeclarationsResponse = zod.object({
   "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
   "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
+  "proposed": zod.union([zod.literal('accept'),zod.literal('reject'),zod.literal(null)]).nullable().describe('While awaiting_approval: what the approver is asked to do. Null for parents.'),
+  "proposedReason": zod.string().nullable().describe('The reason given with a proposed rejection.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7140,6 +7146,8 @@ export const GetPaymentDeclarationResponse = zod.object({
   "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
   "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
+  "proposed": zod.union([zod.literal('accept'),zod.literal('reject'),zod.literal(null)]).nullable().describe('While awaiting_approval: what the approver is asked to do. Null for parents.'),
+  "proposedReason": zod.string().nullable().describe('The reason given with a proposed rejection.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7179,6 +7187,8 @@ export const AcceptPaymentDeclarationResponse = zod.object({
   "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
   "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
+  "proposed": zod.union([zod.literal('accept'),zod.literal('reject'),zod.literal(null)]).nullable().describe('While awaiting_approval: what the approver is asked to do. Null for parents.'),
+  "proposedReason": zod.string().nullable().describe('The reason given with a proposed rejection.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7189,7 +7199,10 @@ export const AcceptPaymentDeclarationResponse = zod.object({
 
 
 /**
- * @summary Reject a declaration with a reason
+ * Like accepting, rejecting needs a second person: it moves the declaration to `awaiting_approval` with
+ * `proposed: reject` and the reason. The approver's yes rejects it and tells the parent the reason; a no sends it
+ * back to `awaiting_review`. One not awaiting review is refused (`decided`).
+ * @summary Send a declaration for approval to reject it, with the reason
  */
 export const RejectPaymentDeclarationParams = zod.object({
   "declarationId": zod.string().uuid()
@@ -7221,6 +7234,8 @@ export const RejectPaymentDeclarationResponse = zod.object({
   "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
   "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
+  "proposed": zod.union([zod.literal('accept'),zod.literal('reject'),zod.literal(null)]).nullable().describe('While awaiting_approval: what the approver is asked to do. Null for parents.'),
+  "proposedReason": zod.string().nullable().describe('The reason given with a proposed rejection.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),

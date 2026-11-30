@@ -162,7 +162,11 @@ paths:
       - { name: declarationId, in: path, required: true, schema: { type: string, format: uuid } }
     post:
       operationId: rejectPaymentDeclaration
-      summary: Reject a declaration with a reason
+      summary: Send a declaration for approval to reject it, with the reason
+      description: |
+        Like accepting, rejecting needs a second person: it moves the declaration to `awaiting_approval` with
+        `proposed: reject` and the reason. The approver's yes rejects it and tells the parent the reason; a no sends it
+        back to `awaiting_review`. One not awaiting review is refused (`decided`).
       tags: [fee]
       x-permission: fee.payment_declarations.edit
       x-module: fee
@@ -221,7 +225,7 @@ components:
         note: { type: string, nullable: true, maxLength: 500 }
     FeeDeclaration:
       type: object
-      required: [id, ackNo, studentId, studentName, registrationCode, scheduleId, scheduleName, amount, currency, paidOn, method, reference, note, status, declaredBy, sentBy, decidedBy, decidedAt, decisionNote, receiptId, receiptNumber, createdAt]
+      required: [id, ackNo, studentId, studentName, registrationCode, scheduleId, scheduleName, amount, currency, paidOn, method, reference, note, status, declaredBy, sentBy, proposed, proposedReason, decidedBy, decidedAt, decisionNote, receiptId, receiptNumber, createdAt]
       properties:
         id: { type: string, format: uuid }
         ackNo: { type: string, description: "ACK-NNNNNN" }
@@ -239,6 +243,8 @@ components:
         status: { type: string, enum: [awaiting_review, awaiting_approval, accepted, rejected] }
         declaredBy: { type: string, nullable: true }
         sentBy: { type: string, nullable: true, description: "Staff member who sent it for approval; null for parents." }
+        proposed: { type: string, enum: [accept, reject], nullable: true, description: "While awaiting_approval: what the approver is asked to do. Null for parents." }
+        proposedReason: { type: string, nullable: true, description: "The reason given with a proposed rejection." }
         decidedBy: { type: string, nullable: true }
         decidedAt: { type: string, format: date-time, nullable: true }
         decisionNote: { type: string, nullable: true }
