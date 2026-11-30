@@ -9,7 +9,6 @@ import (
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/api/gen"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stf/workspace"
-	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/approvals"
 )
 
 // WorkspaceService reads the staff workspace (workspace.Service satisfies it).
@@ -64,8 +63,9 @@ func (h *Handler) GetMyWorkspace(ctx context.Context, _ gen.GetMyWorkspaceReques
 		}
 	}
 	if h.approvals != nil && on("wfl", "") {
-		// what /approvals/mine?status=pending counts: the caller's own requests still waiting for a decision
-		p, err := h.approvals.Mine(ctx, uid, approvals.StatusPending, 1, 1)
+		// what the /approvals inbox counts: others' requests the caller may decide now, by their own access (scope
+		// included) or through a delegation in force; the caller's own requests are not in it
+		p, err := h.approvals.Inbox(ctx, a, 1, 1)
 		if err != nil {
 			return nil, err
 		}

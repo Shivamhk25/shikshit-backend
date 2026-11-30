@@ -10,8 +10,9 @@ paths:
         `date` is today in India. Cards: `sections` (the caller's own class sections from their class assignments,
         IAM-03, for the current academic year, with the number of enrolled students and whether today's attendance
         has been marked; null while Attendance is off or without `att.capture_attendance.view`), `approvalsWaiting`
-        (the caller's own requests still pending, as /approvals/mine?status=pending counts; null while Workflow is
-        off), `absenceReports` (absence reports whose days away fall in this week, Monday to Sunday, for students of
+        (the requests waiting for the caller to decide, as the GET /approvals inbox counts: other people's pending
+        requests the caller's own access covers, scope included, or that a delegation in force lets them decide; the
+        caller's own requests are not counted; null while Workflow is off), `absenceReports` (absence reports whose days away fall in this week, Monday to Sunday, for students of
         the caller's own sections; null while Attendance is off or without `att.student_absences.view`), `notices`
         (the caller's unread notifications and the latest three).
       tags: [stf]

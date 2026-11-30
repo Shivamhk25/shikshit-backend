@@ -25,8 +25,8 @@ type workspaceOut struct {
 
 // workspaceFixture is feeOnlineFixture (Class 5 A with Asha and Ravi) plus Class 6 B with Meera, on Wednesday
 // 2026-04-08. Tina (Teacher) is assigned Class 5 A only, and Class 5 A's attendance is marked today. Absence reports:
-// Asha this week, Ravi last week, a deleted one for Ravi this week, Meera (not Tina's) this week. Tina has two
-// pending requests and one approved, and two notifications (one read).
+// Asha this week, Ravi last week, a deleted one for Ravi this week, Meera (not Tina's) this week. Approval requests
+// are listed below; Tina may decide one of them. Tina has two notifications (one read).
 type workspaceFixture struct {
 	feeOnlineFixture
 	tinaID, sec5A, sec6B string
@@ -75,9 +75,20 @@ func newWorkspaceFixture(t *testing.T) workspaceFixture {
 	absence(f.ravi, "2026-04-01", "2026-04-02", false)
 	absence(f.ravi, "2026-04-09", "2026-04-09", true)
 	absence(meera, "2026-04-08", "2026-04-08", false)
-	for i, status := range []string{"pending", "pending", "approved"} {
-		exec(`INSERT INTO approval_requests (tenant_id, type_key, subject_id, requester_id, status, current_step, step_count, decided_at)
-			VALUES ($1, 'test.thing', $2::text, $3::uuid, $4::text, 1, 1, CASE WHEN $4::text = 'pending' THEN NULL ELSE now() END)`, s.tenantID, fmt.Sprint("s", i), f.tinaID, status)
+	// approval requests, one step each: requester, status, the step's permission and the scope (empty = none)
+	for i, r := range []struct{ by, status, perm, scope string }{
+		{"boss", "pending", "att.attendance_registers.edit", f.sec5A},  // Tina may decide: counts
+		{"boss", "approved", "att.attendance_registers.edit", f.sec5A}, // decided: does not count
+		{"tina", "pending", "att.attendance_registers.edit", f.sec5A},  // her own: does not count
+		{"boss", "pending", "att.attendance_registers.edit", f.sec6B},  // outside her live sections: does not count
+		{"boss", "pending", "fee.fee_types.edit", ""},                  // only the Accountant may decide: counts once delegated
+	} {
+		exec(`WITH r AS (INSERT INTO approval_requests (tenant_id, type_key, subject_id, requester_id, status, current_step, step_count, decided_at, scope_type, scope_ref)
+				SELECT $1, 'test.thing', $2::text, u.id, $4::text, 1, 1, CASE WHEN $4::text = 'pending' THEN NULL ELSE now() END,
+					CASE WHEN $6 <> '' THEN 'class_section' END, NULLIF($6, '')
+				FROM users u WHERE u.username = $3 RETURNING tenant_id, id)
+			INSERT INTO approval_steps (tenant_id, request_id, step_no, name, permission) SELECT tenant_id, id, 1, 'Check', $5 FROM r`,
+			s.tenantID, fmt.Sprint("s", i), r.by, r.status, r.perm, r.scope)
 	}
 	exec(`INSERT INTO notifications (tenant_id, user_id, kind, title, body, read_at) VALUES ($1, $2::uuid, 'test', 'Read one', '', now()), ($1, $2::uuid, 'test', 'Staff meeting', '', NULL)`, s.tenantID, f.tinaID)
 	return f
@@ -93,7 +104,7 @@ func (f workspaceFixture) get(t *testing.T, token string) workspaceOut {
 }
 
 // STF-01: a teacher's workspace shows their own live class section only, with its students and today's attendance
-// state, this week's absence reports of their students, their pending requests (as /approvals/mine counts) and notices.
+// state, this week's absence reports of their students, the requests waiting for their decision (as the /approvals inbox counts) and notices.
 func TestMyWorkspace(t *testing.T) {
 	f := newWorkspaceFixture(t)
 	v := f.get(t, f.tina)
@@ -109,10 +120,31 @@ func TestMyWorkspace(t *testing.T) {
 	if v.AbsenceReports == nil || v.AbsenceReports.ThisWeek != 1 {
 		t.Errorf("absence reports = %+v, want 1 (Asha this week)", v.AbsenceReports)
 	}
-	mine := f.s.call("GET", "/approvals/mine?status=pending", f.tina, "")
-	total := decode[struct{ Page struct{ Total int } }](t, mine).Page.Total
-	if v.ApprovalsWaiting == nil || *v.ApprovalsWaiting != 2 || total != 2 {
-		t.Errorf("approvals waiting = %v, /approvals/mine pending = %d, want 2", v.ApprovalsWaiting, total)
+	inbox := func() int {
+		t.Helper()
+		r := f.s.call("GET", "/approvals", f.tina, "")
+		if r.Code != http.StatusOK {
+			t.Fatalf("GET /approvals = %d %s", r.Code, r.Body)
+		}
+		return decode[struct{ Page struct{ Total int } }](t, r).Page.Total
+	}
+	count := func(p *int) any {
+		if p == nil {
+			return nil
+		}
+		return *p
+	}
+	// someone else's request in Class 5 A counts; her own, a decided one, one in Class 6 B and the Accountant's do not
+	if n := inbox(); v.ApprovalsWaiting == nil || *v.ApprovalsWaiting != 1 || n != 1 {
+		t.Errorf("approvals waiting = %v, /approvals inbox = %d, want 1", count(v.ApprovalsWaiting), n)
+	}
+	// while the Accountant has handed their approvals to Tina, the fee request counts too
+	if _, err := f.s.adm.Exec(bg, `INSERT INTO approval_delegations (tenant_id, delegator_id, delegate_id, starts_at, ends_at)
+		SELECT $1, id, $2::uuid, now() - interval '1 hour', now() + interval '1 day' FROM users WHERE username = 'acct'`, f.s.tenantID, f.tinaID); err != nil {
+		t.Fatal(err)
+	}
+	if v, n := f.get(t, f.tina), inbox(); v.ApprovalsWaiting == nil || *v.ApprovalsWaiting != 2 || n != 2 {
+		t.Errorf("with the delegation: approvals waiting = %v, /approvals inbox = %d, want 2", count(v.ApprovalsWaiting), n)
 	}
 	if v.Notices == nil || v.Notices.Unread != 1 || len(v.Notices.Latest) != 2 {
 		t.Errorf("notices = %+v", v.Notices)
