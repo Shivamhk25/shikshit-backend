@@ -1,9 +1,11 @@
-// Package selfservice implements what a signed-in parent reads about one of their children: the profile behind the
-// child switcher (SLF-01) and the monthly attendance calendar (SLF-03).
+// Package selfservice implements what a signed-in parent reads about one of their children, or a student about
+// themselves: the profile behind the child switcher (SLF-01), the child's photo, and the monthly attendance calendar
+// (SLF-03).
 //
 // Rules enforced here (each has a test):
 //   - a parent reads only a child stuscope.ChildOfAccount allows (linked guardian, not "no access", nothing deleted,
-//     same institute); any other child, or a malformed id, is ErrNotFound, so ids cannot be probed;
+//     same institute), and a student account only its own student record (stuscope.SelfOrChildOfAccount, founder
+//     A-35); any other student, or a malformed id, is ErrNotFound, so ids cannot be probed;
 //   - nothing is returned while the Students module is off, and no calendar while Attendance is off (ErrNotFound);
 //   - contact details, the APAAR ID, remarks and the notes and reporter of absence reports are never read; the
 //     teacher's note on the kept mark of a day is returned (founder A-35);
@@ -35,21 +37,37 @@ type Enrollment struct {
 	RollNumber                       *string
 }
 
-// Profile is what a parent sees about one child (SLF-01).
+// Profile is what a parent sees about one child, or a student about themselves (SLF-01).
 type Profile struct {
-	StudentID, Name, RegistrationCode, Relation, Gender, Status string
-	DateOfBirth                                                 time.Time
-	AdmissionDate                                               *time.Time
-	Enrollment                                                  *Enrollment
+	StudentID, Name, RegistrationCode, Gender, Status string
+	Relation                                          *string // the parent account's relation; nil for the student's own account
+	DateOfBirth                                       time.Time
+	AdmissionDate                                     *time.Time
+	Enrollment                                        *Enrollment
 }
 
-// child reports whether the account may see the student while every given module is on. The student id must already
-// be a parsed uuid.
+// child reports whether the account may see the student (its child, or its own student record) while every given
+// module is on. The student id must already be a parsed uuid.
 func child(ctx context.Context, tx pgx.Tx, userID, studentID string, modules []string) (bool, error) {
 	var ok bool
 	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM students s WHERE s.id = $2::uuid AND s.deleted_at IS NULL
 		AND (SELECT count(DISTINCT tm.module_code) FROM tenant_modules tm WHERE tm.enabled AND tm.module_code = ANY($3::text[])) = cardinality($3::text[])
-		AND `+stuscope.ChildOfAccount("s.id", "$1")+`)`, userID, studentID, modules).Scan(&ok)
+		AND `+stuscope.SelfOrChildOfAccount("s.id", "$1")+`)`, userID, studentID, modules).Scan(&ok)
+	return ok, err
+}
+
+// MaySee reports whether the account may see the student in self-service while the Students module is on (the photo
+// operation checks this before the file service signs a link). A malformed id is false.
+func (s Service) MaySee(ctx context.Context, userID, studentID string) (bool, error) {
+	uid, sid, ok := ids(userID, studentID)
+	if !ok {
+		return false, nil
+	}
+	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		var err error
+		ok, err = child(ctx, tx, uid, sid, []string{"stu"})
+		return err
+	})
 	return ok, err
 }
 

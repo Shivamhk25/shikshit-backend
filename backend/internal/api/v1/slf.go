@@ -1,8 +1,9 @@
 package apiv1
 
-// Parent self-service (SLF-01 child profile, SLF-03 attendance calendar): written by hand. The middleware checks the
-// slf permission of each operation (operationAccess; 403 without it); which child an account may see is decided by
-// the service (stuscope.ChildOfAccount), and any other child answers 404.
+// Parent and student self-service (SLF-01 child profile and photo, SLF-03 attendance calendar): written by hand. The
+// middleware checks the slf permission of each operation (operationAccess; 403 without it); which student an account
+// may see is decided by the service (stuscope.SelfOrChildOfAccount: its own student record or a linked child), and
+// any other student answers 404.
 
 import (
 	"context"
@@ -15,12 +16,14 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/selfservice"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/files"
 )
 
 // SelfService is the subset of selfservice.Service used by the handler.
 type SelfService interface {
 	ChildProfile(ctx context.Context, a audit.Actor, userID, studentID string) (selfservice.Profile, error)
 	AttendanceCalendar(ctx context.Context, a audit.Actor, userID, studentID, month string) (selfservice.Calendar, error)
+	MaySee(ctx context.Context, userID, studentID string) (bool, error)
 }
 
 // WithSelfService enables GET /me/children/{studentId}/profile and GET /me/attendance-calendar. Without it they
@@ -52,8 +55,12 @@ func (h *Handler) GetMyChildProfile(ctx context.Context, req gen.GetMyChildProfi
 		return nil, err
 	}
 	out := gen.MyChildProfile{StudentId: mustUUID(p.StudentID), Name: p.Name, RegistrationCode: p.RegistrationCode,
-		Relation: gen.MyChildProfileRelation(p.Relation), Gender: gen.MyChildProfileGender(p.Gender),
+		Gender:      gen.MyChildProfileGender(p.Gender),
 		DateOfBirth: openapi_types.Date{Time: p.DateOfBirth}, Status: gen.MyChildProfileStatus(p.Status)}
+	if p.Relation != nil {
+		r := gen.MyChildProfileRelation(*p.Relation)
+		out.Relation = &r
+	}
 	if p.AdmissionDate != nil {
 		out.AdmissionDate = &openapi_types.Date{Time: *p.AdmissionDate}
 	}
@@ -61,6 +68,36 @@ func (h *Handler) GetMyChildProfile(ctx context.Context, req gen.GetMyChildProfi
 		out.Enrollment = &gen.MyChildEnrollment{YearName: e.YearName, ClassName: e.ClassName, SectionName: e.SectionName, RollNumber: e.RollNumber}
 	}
 	return gen.GetMyChildProfile200JSONResponse(out), nil
+}
+
+// GetMyChildPhoto implements GET /me/children/{studentId}/photo: the same child rule as the profile, then the link is
+// signed and the view audited by the file service, exactly as GetStudentPhoto does.
+func (h *Handler) GetMyChildPhoto(ctx context.Context, req gen.GetMyChildPhotoRequestObject) (gen.GetMyChildPhotoResponseObject, error) {
+	if h.selfService == nil {
+		return nil, errNotConfigured
+	}
+	if h.files == nil {
+		return nil, errStorageNotConfigured
+	}
+	uid, ok := signedIn(ctx)
+	if !ok {
+		return gen.GetMyChildPhoto401ApplicationProblemPlusJSONResponse{UnauthorizedApplicationProblemPlusJSONResponse: gen.UnauthorizedApplicationProblemPlusJSONResponse(slfUnauthenticated())}, nil
+	}
+	ok, err := h.selfService.MaySee(ctx, uid, req.StudentId)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return gen.GetMyChildPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: slfNotFound()}, nil
+	}
+	d, err := h.files.StudentPhoto(ctx, actorFrom(ctx), req.StudentId)
+	switch {
+	case errors.Is(err, files.ErrNotFound):
+		return gen.GetMyChildPhoto404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: slfNotFound()}, nil
+	case err != nil:
+		return nil, err
+	}
+	return gen.GetMyChildPhoto200JSONResponse{Url: d.URL, ExpiresAt: d.ExpiresAt}, nil
 }
 
 // GetMyChildAttendanceCalendar implements GET /me/attendance-calendar (SLF-03).

@@ -49,7 +49,9 @@ export const getMyAccessResponse = zod.object({
   "user": zod.object({
   "id": zod.string().uuid(),
   "name": zod.string(),
-  "tier": zod.enum(['tenant', 'platform'])
+  "tier": zod.enum(['tenant', 'platform']),
+  "personType": zod.enum(['student', 'guardian', 'staff']).nullish().describe('The person record the account is linked to; null for an account with no link.'),
+  "studentId": zod.string().uuid().nullish().describe('The account\'s own student record; set only when personType is student.')
 }),
   "tenant": zod.object({
   "id": zod.string().uuid(),
@@ -12505,11 +12507,11 @@ export const listMyChildrenResponse = zod.object({
 
 /**
  * Name, registration code, the account's relation, date of birth, admission date, status and the current
-enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. Needs
-`slf.child_switcher.view` (403 otherwise). 404 for a child not linked to the account and while the
-Self-service or Students module is off. The read is audited.
+enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. A student account may ask
+for its own studentId (relation is then null). Needs `slf.child_switcher.view` (403 otherwise). 404 for a
+child not linked to the account and while the Self-service or Students module is off. The read is audited.
 
- * @summary The profile of one of the signed-in parent's children
+ * @summary The profile of one of the signed-in parent's children, or of the signed-in student
  */
 export const getMyChildProfileParams = zod.object({
   "studentId": zod.string()
@@ -12519,7 +12521,7 @@ export const getMyChildProfileResponse = zod.object({
   "studentId": zod.string().uuid(),
   "name": zod.string().describe('First, middle and last name, single spaces.'),
   "registrationCode": zod.string(),
-  "relation": zod.enum(['father', 'mother', 'guardian', 'grandparent', 'sibling', 'other']),
+  "relation": zod.enum(['father', 'mother', 'guardian', 'grandparent', 'sibling', 'other']).nullable().describe('null when a student reads their own profile.'),
   "gender": zod.enum(['male', 'female', 'other']),
   "dateOfBirth": zod.string().date(),
   "admissionDate": zod.string().date().nullable(),
@@ -12534,13 +12536,32 @@ export const getMyChildProfileResponse = zod.object({
 
 
 /**
+ * Same child rule as the profile (a student account may ask for its own studentId). The link lasts 5 minutes,
+made like getStudentPhoto; every view is audited. Needs `slf.child_switcher.view` (403 otherwise). 404 when
+the student has no photo, for a child not linked to the account, and while the Self-service or Students
+module is off.
+
+ * @summary A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+ */
+export const getMyChildPhotoParams = zod.object({
+  "studentId": zod.string()
+})
+
+export const getMyChildPhotoResponse = zod.object({
+  "url": zod.string(),
+  "expiresAt": zod.string().datetime({})
+})
+
+
+/**
  * Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
 day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
-The office's note and the reporter of an absence report are not returned. Needs
+The office's note and the reporter of an absence report are not returned. A student account may ask for its
+own studentId. Needs
 `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
 Self-service, Students or Attendance module is off. The read is audited.
 
- * @summary One month of a child's attendance, for the signed-in parent
+ * @summary One month of a child's attendance, for the signed-in parent or student
  */
 export const getMyChildAttendanceCalendarQueryMonthRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])$');
 

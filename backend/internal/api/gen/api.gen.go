@@ -41,6 +41,13 @@ const (
 	AccessTenantBrandPresetModern   AccessTenantBrandPreset = "modern"
 )
 
+// Defines values for AccessUserPersonType.
+const (
+	AccessUserPersonTypeGuardian AccessUserPersonType = "guardian"
+	AccessUserPersonTypeStaff    AccessUserPersonType = "staff"
+	AccessUserPersonTypeStudent  AccessUserPersonType = "student"
+)
+
 // Defines values for AccessUserTier.
 const (
 	AccessUserTierPlatform AccessUserTier = "platform"
@@ -1825,10 +1832,10 @@ const (
 
 // Defines values for ListFeeTypesParamsApplicability.
 const (
-	ListFeeTypesParamsApplicabilityAll              ListFeeTypesParamsApplicability = "all"
-	ListFeeTypesParamsApplicabilityExistingStudents ListFeeTypesParamsApplicability = "existing_students"
-	ListFeeTypesParamsApplicabilityNewStudents      ListFeeTypesParamsApplicability = "new_students"
-	ListFeeTypesParamsApplicabilityOptional         ListFeeTypesParamsApplicability = "optional"
+	All              ListFeeTypesParamsApplicability = "all"
+	ExistingStudents ListFeeTypesParamsApplicability = "existing_students"
+	NewStudents      ListFeeTypesParamsApplicability = "new_students"
+	Optional         ListFeeTypesParamsApplicability = "optional"
 )
 
 // Defines values for ListFeeTypesParamsStatus.
@@ -2247,8 +2254,17 @@ type AccessTenantBrandPreset string
 type AccessUser struct {
 	Id   openapi_types.UUID `json:"id"`
 	Name string             `json:"name"`
-	Tier AccessUserTier     `json:"tier"`
+
+	// PersonType The person record the account is linked to; null for an account with no link.
+	PersonType *AccessUserPersonType `json:"personType"`
+
+	// StudentId The account's own student record; set only when personType is student.
+	StudentId *openapi_types.UUID `json:"studentId"`
+	Tier      AccessUserTier      `json:"tier"`
 }
+
+// AccessUserPersonType The person record the account is linked to; null for an account with no link.
+type AccessUserPersonType string
 
 // AccessUserTier defines model for AccessUser.Tier.
 type AccessUserTier string
@@ -4927,17 +4943,19 @@ type MyChildProfile struct {
 	Gender     MyChildProfileGender `json:"gender"`
 
 	// Name First, middle and last name, single spaces.
-	Name             string                 `json:"name"`
-	RegistrationCode string                 `json:"registrationCode"`
-	Relation         MyChildProfileRelation `json:"relation"`
-	Status           MyChildProfileStatus   `json:"status"`
-	StudentId        openapi_types.UUID     `json:"studentId"`
+	Name             string `json:"name"`
+	RegistrationCode string `json:"registrationCode"`
+
+	// Relation null when a student reads their own profile.
+	Relation  *MyChildProfileRelation `json:"relation"`
+	Status    MyChildProfileStatus    `json:"status"`
+	StudentId openapi_types.UUID      `json:"studentId"`
 }
 
 // MyChildProfileGender defines model for MyChildProfile.Gender.
 type MyChildProfileGender string
 
-// MyChildProfileRelation defines model for MyChildProfile.Relation.
+// MyChildProfileRelation null when a student reads their own profile.
 type MyChildProfileRelation string
 
 // MyChildProfileStatus defines model for MyChildProfile.Status.
@@ -9697,13 +9715,16 @@ type ServerInterface interface {
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx echo.Context, params GetMyAccessParams) error
-	// One month of a child's attendance, for the signed-in parent
+	// One month of a child's attendance, for the signed-in parent or student
 	// (GET /me/attendance-calendar)
 	GetMyChildAttendanceCalendar(ctx echo.Context, params GetMyChildAttendanceCalendarParams) error
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx echo.Context) error
-	// The profile of one of the signed-in parent's children
+	// A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+	// (GET /me/children/{studentId}/photo)
+	GetMyChildPhoto(ctx echo.Context, studentId string) error
+	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx echo.Context, studentId string) error
 	// Declarations for the signed-in parent's children
@@ -13968,6 +13989,24 @@ func (w *ServerInterfaceWrapper) ListMyChildren(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.ListMyChildren(ctx)
+	return err
+}
+
+// GetMyChildPhoto converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyChildPhoto(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "studentId" -------------
+	var studentId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "studentId", ctx.Param("studentId"), &studentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyChildPhoto(ctx, studentId)
 	return err
 }
 
@@ -19472,6 +19511,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
 	router.GET(baseURL+"/me/attendance-calendar", wrapper.GetMyChildAttendanceCalendar)
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
+	router.GET(baseURL+"/me/children/:studentId/photo", wrapper.GetMyChildPhoto)
 	router.GET(baseURL+"/me/children/:studentId/profile", wrapper.GetMyChildProfile)
 	router.GET(baseURL+"/me/fee-declarations", wrapper.ListMyFeeDeclarations)
 	router.POST(baseURL+"/me/fee-declarations", wrapper.DeclareFeePayment)
@@ -27810,6 +27850,56 @@ type ListMyChildren401ApplicationProblemPlusJSONResponse struct {
 func (response ListMyChildren401ApplicationProblemPlusJSONResponse) VisitListMyChildrenResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildPhotoRequestObject struct {
+	StudentId string `json:"studentId"`
+}
+
+type GetMyChildPhotoResponseObject interface {
+	VisitGetMyChildPhotoResponse(w http.ResponseWriter) error
+}
+
+type GetMyChildPhoto200JSONResponse PhotoLink
+
+func (response GetMyChildPhoto200JSONResponse) VisitGetMyChildPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildPhoto401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildPhoto401ApplicationProblemPlusJSONResponse) VisitGetMyChildPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildPhoto403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildPhoto403ApplicationProblemPlusJSONResponse) VisitGetMyChildPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildPhoto404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildPhoto404ApplicationProblemPlusJSONResponse) VisitGetMyChildPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -41267,13 +41357,16 @@ type StrictServerInterface interface {
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx context.Context, request GetMyAccessRequestObject) (GetMyAccessResponseObject, error)
-	// One month of a child's attendance, for the signed-in parent
+	// One month of a child's attendance, for the signed-in parent or student
 	// (GET /me/attendance-calendar)
 	GetMyChildAttendanceCalendar(ctx context.Context, request GetMyChildAttendanceCalendarRequestObject) (GetMyChildAttendanceCalendarResponseObject, error)
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx context.Context, request ListMyChildrenRequestObject) (ListMyChildrenResponseObject, error)
-	// The profile of one of the signed-in parent's children
+	// A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+	// (GET /me/children/{studentId}/photo)
+	GetMyChildPhoto(ctx context.Context, request GetMyChildPhotoRequestObject) (GetMyChildPhotoResponseObject, error)
+	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx context.Context, request GetMyChildProfileRequestObject) (GetMyChildProfileResponseObject, error)
 	// Declarations for the signed-in parent's children
@@ -45891,6 +45984,31 @@ func (sh *strictHandler) ListMyChildren(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(ListMyChildrenResponseObject); ok {
 		return validResponse.VisitListMyChildrenResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyChildPhoto operation middleware
+func (sh *strictHandler) GetMyChildPhoto(ctx echo.Context, studentId string) error {
+	var request GetMyChildPhotoRequestObject
+
+	request.StudentId = studentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyChildPhoto(ctx.Request().Context(), request.(GetMyChildPhotoRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyChildPhoto")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyChildPhotoResponseObject); ok {
+		return validResponse.VisitGetMyChildPhotoResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

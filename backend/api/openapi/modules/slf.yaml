@@ -1,18 +1,19 @@
-# SLF-01 child switcher and profile, SLF-03 attendance calendar: what a signed-in parent sees about one of their
-# children. Written by hand. The role must hold the operation's slf permission (403 otherwise; linking an account
-# gives it the Parent role, founder A-35). Which child follows stuscope.ChildOfAccount (decision 0016): a child not
-# linked to the account, behind a "no access" link, or a malformed id answers 404, never 403. Every successful read
-# is audited.
+# SLF-01 child switcher, profile and photo, SLF-03 attendance calendar: what a signed-in parent sees about one of
+# their children, and a student account about itself. Written by hand. The role must hold the operation's slf
+# permission (403 otherwise; linking an account gives it the Parent or Student role, founder A-35). Which student
+# follows stuscope.SelfOrChildOfAccount (decision 0016): the account's own student record, or a child linked to the
+# account; anyone else, a child behind a "no access" link, or a malformed id answers 404, never 403. Every successful
+# read is audited.
 paths:
   /me/children/{studentId}/profile:
     get:
       operationId: getMyChildProfile
-      summary: The profile of one of the signed-in parent's children
+      summary: The profile of one of the signed-in parent's children, or of the signed-in student
       description: |
         Name, registration code, the account's relation, date of birth, admission date, status and the current
-        enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. Needs
-        `slf.child_switcher.view` (403 otherwise). 404 for a child not linked to the account and while the
-        Self-service or Students module is off. The read is audited.
+        enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. A student account may ask
+        for its own studentId (relation is then null). Needs `slf.child_switcher.view` (403 otherwise). 404 for a
+        child not linked to the account and while the Self-service or Students module is off. The read is audited.
       tags: [slf]
       x-permission: slf.child_switcher.view
       x-module: slf
@@ -32,14 +33,43 @@ paths:
           $ref: '../components/common.yaml#/components/responses/Forbidden'
         '404':
           $ref: '../components/common.yaml#/components/responses/NotFound'
+  /me/children/{studentId}/photo:
+    get:
+      operationId: getMyChildPhoto
+      summary: A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+      description: |
+        Same child rule as the profile (a student account may ask for its own studentId). The link lasts 5 minutes,
+        made like getStudentPhoto; every view is audited. Needs `slf.child_switcher.view` (403 otherwise). 404 when
+        the student has no photo, for a child not linked to the account, and while the Self-service or Students
+        module is off.
+      tags: [slf]
+      x-permission: slf.child_switcher.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - { name: studentId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: './stu-photos.yaml#/components/schemas/PhotoLink'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
   /me/attendance-calendar:
     get:
       operationId: getMyChildAttendanceCalendar
-      summary: One month of a child's attendance, for the signed-in parent
+      summary: One month of a child's attendance, for the signed-in parent or student
       description: |
         Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
         day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
-        The office's note and the reporter of an absence report are not returned. Needs
+        The office's note and the reporter of an absence report are not returned. A student account may ask for its
+        own studentId. Needs
         `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
         Self-service, Students or Attendance module is off. The read is audited.
       tags: [slf]
@@ -85,7 +115,7 @@ components:
         studentId: { type: string, format: uuid }
         name: { type: string, description: 'First, middle and last name, single spaces.' }
         registrationCode: { type: string }
-        relation: { type: string, enum: [father, mother, guardian, grandparent, sibling, other] }
+        relation: { type: string, nullable: true, enum: [father, mother, guardian, grandparent, sibling, other], description: "null when a student reads their own profile." }
         gender: { type: string, enum: [male, female, other] }
         dateOfBirth: { type: string, format: date }
         admissionDate: { type: string, format: date, nullable: true }
