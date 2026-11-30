@@ -2235,6 +2235,353 @@ export const deleteExaminationTypeParams = zod.object({
 
 
 /**
+ * @summary List grade scales
+ */
+export const listGradeScalesQueryPageDefault = 1;
+
+export const listGradeScalesQueryPageSizeDefault = 50;
+export const listGradeScalesQueryPageSizeMax = 200;
+
+
+
+export const listGradeScalesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listGradeScalesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listGradeScalesQueryPageSizeMax).default(listGradeScalesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listGradeScalesResponseItemsItemCodeMax = 20;
+
+export const listGradeScalesResponseItemsItemNameMax = 100;
+
+export const listGradeScalesResponseItemsItemDescriptionMax = 500;
+
+
+export const listGradeScalesResponsePageSizeMax = 200;
+
+export const listGradeScalesResponsePageTotalMin = 0;
+
+
+
+export const listGradeScalesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listGradeScalesResponseItemsItemCodeMax),
+  "name": zod.string().max(listGradeScalesResponseItemsItemNameMax),
+  "description": zod.string().max(listGradeScalesResponseItemsItemDescriptionMax).nullable(),
+  "bandCount": zod.number().describe('How many bands the scale has (GET \/grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listGradeScalesResponsePageSizeMax),
+  "total": zod.number().min(listGradeScalesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale
+ */
+export const createGradeScaleBodyCodeMax = 20;
+
+export const createGradeScaleBodyNameMax = 100;
+
+export const createGradeScaleBodyDescriptionMax = 500;
+
+export const createGradeScaleBodyStatusDefault = "active";
+
+export const createGradeScaleBody = zod.object({
+  "code": zod.string().max(createGradeScaleBodyCodeMax),
+  "name": zod.string().max(createGradeScaleBodyNameMax),
+  "description": zod.string().max(createGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a grade scale
+ */
+export const getGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const getGradeScaleResponseCodeMax = 20;
+
+export const getGradeScaleResponseNameMax = 100;
+
+export const getGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const getGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getGradeScaleResponseCodeMax),
+  "name": zod.string().max(getGradeScaleResponseNameMax),
+  "description": zod.string().max(getGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().describe('How many bands the scale has (GET \/grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a grade scale's fields
+ */
+export const updateGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const updateGradeScaleBodyCodeMax = 20;
+
+export const updateGradeScaleBodyNameMax = 100;
+
+export const updateGradeScaleBodyDescriptionMax = 500;
+
+export const updateGradeScaleBodyStatusDefault = "active";
+
+export const updateGradeScaleBody = zod.object({
+  "code": zod.string().max(updateGradeScaleBodyCodeMax),
+  "name": zod.string().max(updateGradeScaleBodyNameMax),
+  "description": zod.string().max(updateGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleResponseCodeMax = 20;
+
+export const updateGradeScaleResponseNameMax = 100;
+
+export const updateGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const updateGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateGradeScaleResponseCodeMax),
+  "name": zod.string().max(updateGradeScaleResponseNameMax),
+  "description": zod.string().max(updateGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().describe('How many bands the scale has (GET \/grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a grade scale (soft delete; its code can be reused)
+ */
+export const deleteGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List grade scale bands
+ */
+export const listGradeScaleBandsQueryPageDefault = 1;
+
+export const listGradeScaleBandsQueryPageSizeDefault = 50;
+export const listGradeScaleBandsQueryPageSizeMax = 200;
+
+
+
+export const listGradeScaleBandsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listGradeScaleBandsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listGradeScaleBandsQueryPageSizeMax).default(listGradeScaleBandsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.'),
+  "q": zod.string().optional(),
+  "scaleId": zod.string().uuid().optional()
+})
+
+export const listGradeScaleBandsResponseItemsItemGradeMax = 20;
+
+export const listGradeScaleBandsResponseItemsItemMinPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMinPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemMaxPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMaxPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemGradePointMin = 0;
+export const listGradeScaleBandsResponseItemsItemGradePointMax = 100;
+
+export const listGradeScaleBandsResponseItemsItemColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const listGradeScaleBandsResponseItemsItemRemarksMax = 200;
+
+
+export const listGradeScaleBandsResponsePageSizeMax = 200;
+
+export const listGradeScaleBandsResponsePageTotalMin = 0;
+
+
+
+export const listGradeScaleBandsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(listGradeScaleBandsResponseItemsItemGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(listGradeScaleBandsResponseItemsItemMinPercentMin).max(listGradeScaleBandsResponseItemsItemMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(listGradeScaleBandsResponseItemsItemMaxPercentMin).max(listGradeScaleBandsResponseItemsItemMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(listGradeScaleBandsResponseItemsItemGradePointMin).max(listGradeScaleBandsResponseItemsItemGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(listGradeScaleBandsResponseItemsItemColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(listGradeScaleBandsResponseItemsItemRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listGradeScaleBandsResponsePageSizeMax),
+  "total": zod.number().min(listGradeScaleBandsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale band
+ */
+export const createGradeScaleBandBodyGradeMax = 20;
+
+export const createGradeScaleBandBodyMinPercentMin = 0;
+export const createGradeScaleBandBodyMinPercentMax = 10000;
+
+export const createGradeScaleBandBodyMaxPercentMin = 0;
+export const createGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const createGradeScaleBandBodyGradePointMin = 0;
+export const createGradeScaleBandBodyGradePointMax = 100;
+
+export const createGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const createGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(createGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(createGradeScaleBandBodyMinPercentMin).max(createGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(createGradeScaleBandBodyMaxPercentMin).max(createGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(createGradeScaleBandBodyGradePointMin).max(createGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(createGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(createGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a grade scale band
+ */
+export const getGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const getGradeScaleBandResponseGradeMax = 20;
+
+export const getGradeScaleBandResponseMinPercentMin = 0;
+export const getGradeScaleBandResponseMinPercentMax = 10000;
+
+export const getGradeScaleBandResponseMaxPercentMin = 0;
+export const getGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const getGradeScaleBandResponseGradePointMin = 0;
+export const getGradeScaleBandResponseGradePointMax = 100;
+
+export const getGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const getGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(getGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(getGradeScaleBandResponseMinPercentMin).max(getGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(getGradeScaleBandResponseMaxPercentMin).max(getGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(getGradeScaleBandResponseGradePointMin).max(getGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(getGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(getGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a grade scale band's fields
+ */
+export const updateGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const updateGradeScaleBandBodyGradeMax = 20;
+
+export const updateGradeScaleBandBodyMinPercentMin = 0;
+export const updateGradeScaleBandBodyMinPercentMax = 10000;
+
+export const updateGradeScaleBandBodyMaxPercentMin = 0;
+export const updateGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const updateGradeScaleBandBodyGradePointMin = 0;
+export const updateGradeScaleBandBodyGradePointMax = 100;
+
+export const updateGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const updateGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(updateGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(updateGradeScaleBandBodyMinPercentMin).max(updateGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(updateGradeScaleBandBodyMaxPercentMin).max(updateGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandBodyGradePointMin).max(updateGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleBandResponseGradeMax = 20;
+
+export const updateGradeScaleBandResponseMinPercentMin = 0;
+export const updateGradeScaleBandResponseMinPercentMax = 10000;
+
+export const updateGradeScaleBandResponseMaxPercentMin = 0;
+export const updateGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const updateGradeScaleBandResponseGradePointMin = 0;
+export const updateGradeScaleBandResponseGradePointMax = 100;
+
+export const updateGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const updateGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(updateGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(updateGradeScaleBandResponseMinPercentMin).max(updateGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(updateGradeScaleBandResponseMaxPercentMin).max(updateGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandResponseGradePointMin).max(updateGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a grade scale band (soft delete; its code can be reused)
+ */
+export const deleteGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;

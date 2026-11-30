@@ -47,6 +47,8 @@ type Handler struct {
 	attendanceRegisters AttendanceRegisterService
 	attendanceStatuses  AttendanceStatusService
 	examinationTypes    ExaminationTypeService
+	gradeScales         GradeScaleService
+	gradeScaleBands     GradeScaleBandService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
 	entityConfigs       EntityConfigService

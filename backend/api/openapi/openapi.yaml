@@ -87,6 +87,14 @@ paths:
     $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types'
   /examination-types/{examinationTypeId}:
     $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types~1{examinationTypeId}'
+  /grade-scales:
+    $ref: './modules/exm-gradescales.yaml#/paths/~1grade-scales'
+  /grade-scales/{scaleId}:
+    $ref: './modules/exm-gradescales.yaml#/paths/~1grade-scales~1{scaleId}'
+  /grade-scale-bands:
+    $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands'
+  /grade-scale-bands/{bandId}:
+    $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands~1{bandId}'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:
