@@ -4,7 +4,8 @@
 # take the same filters (`counted=true`, `dueFrom`, `dueTo`, `classSectionId`, `subjectId`, `yearId`), so a figure
 # equals what its drill-down list shows.
 #
-# Scope: a grant limited to class sections (a teacher) sees only those sections.
+# Scope: a grant limited to class sections (a teacher) sees only those sections, and no draft counts (founder answer
+# A-39 d: drafts per teacher are for school-wide callers).
 paths:
   /assignment-insights/dashboard:
     get:
@@ -87,6 +88,19 @@ components:
         id: { type: string, description: "The class section (mapping), teacher or subject id; YYYY-MM in the trend." }
         name: { type: string }
         figures: { $ref: '#/components/schemas/AssignmentFigures' }
+    AssignmentTeacherSlice:
+      type: object
+      required: [id, name, figures, drafts]
+      properties:
+        id: { type: string, description: "The teacher's user id." }
+        name: { type: string }
+        figures: { $ref: '#/components/schemas/AssignmentFigures' }
+        drafts:
+          type: integer
+          nullable: true
+          description: |
+            The teacher's active draft assignments for the same year and filters (due dates, class section, subject).
+            Shown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.
     AssignmentProgress:
       type: object
       required: [id, code, title, dueOn, lifecycle, className, sectionName, subjectName, teacherName, figures]
@@ -116,8 +130,10 @@ components:
           items: { $ref: '#/components/schemas/AssignmentSlice' }
         byTeacher:
           type: array
-          description: By name. The teacher is the one the assignment names.
-          items: { $ref: '#/components/schemas/AssignmentSlice' }
+          description: |
+            By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only
+            assignments are drafts is listed too, with zero figures and their drafts.
+          items: { $ref: '#/components/schemas/AssignmentTeacherSlice' }
         bySubject:
           type: array
           description: By name.

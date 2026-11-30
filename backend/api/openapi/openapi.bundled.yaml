@@ -19995,6 +19995,27 @@ components:
           type: string
         figures:
           $ref: '#/components/schemas/AssignmentFigures'
+    AssignmentTeacherSlice:
+      type: object
+      required:
+        - id
+        - name
+        - figures
+        - drafts
+      properties:
+        id:
+          type: string
+          description: The teacher's user id.
+        name:
+          type: string
+        figures:
+          $ref: '#/components/schemas/AssignmentFigures'
+        drafts:
+          type: integer
+          nullable: true
+          description: |
+            The teacher's active draft assignments for the same year and filters (due dates, class section, subject).
+            Shown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.
     AssignmentProgress:
       type: object
       required:
@@ -20069,9 +20090,11 @@ components:
             $ref: '#/components/schemas/AssignmentSlice'
         byTeacher:
           type: array
-          description: By name. The teacher is the one the assignment names.
+          description: |
+            By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only
+            assignments are drafts is listed too, with zero figures and their drafts.
           items:
-            $ref: '#/components/schemas/AssignmentSlice'
+            $ref: '#/components/schemas/AssignmentTeacherSlice'
         bySubject:
           type: array
           description: By name.

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -16,6 +17,7 @@ type asgFigures struct {
 type asgSlice struct {
 	ID, Name string
 	Figures  asgFigures
+	Drafts   *int
 }
 
 type asgDashboard struct {
@@ -296,5 +298,55 @@ func TestAssignmentInsightsFollowScope(t *testing.T) {
 	if r := s.call("GET", "/assignment-insights/dashboard?"+url.Values{"subjectId": {w.subject}}.Encode(), w.boss, ""); r.Code != http.StatusOK ||
 		decode[asgDashboard](t, r).YearID != w.year {
 		t.Errorf("current year = %d %s", r.Code, r.Body)
+	}
+}
+
+// TestDraftsPerTeacherAreForSchoolWideCallers (founder answer A-39 d): the Principal and the Admin see each teacher's
+// active drafts for the same filters, including a teacher whose only assignments are drafts (zero figures); a teacher
+// limited to their class sections gets drafts null on every slice and never sees the other teacher.
+func TestDraftsPerTeacherAreForSchoolWideCallers(t *testing.T) {
+	w := newAsgInsightsWorld(t) // Tina has one active draft, in section A (and an inactive published one in B)
+	s := w.s
+	var clerk string
+	if err := s.adm.QueryRow(bg, `SELECT id::text FROM users WHERE tenant_id = $1 AND username = 'clerk'`, s.tenantID).Scan(&clerk); err != nil {
+		t.Fatal(err)
+	}
+	draft := func(teacher, extra string) string {
+		return fmt.Sprintf(`{"classSectionId":%q,"subjectId":%q,"teacherId":%q,"title":"Plan","assignedOn":%q,"dueOn":%q,"lifecycle":"draft"%s}`,
+			w.mapB, w.science, teacher, w.day(1), w.day(4), extra)
+	}
+	// Clerk: two drafts in section B (science, due +4), and an inactive draft that does not count
+	w.create(t, w.boss, "/assignments", draft(clerk, ""))
+	w.create(t, w.boss, "/assignments", draft(clerk, ""))
+	w.create(t, w.boss, "/assignments", draft(clerk, `,"status":"inactive"`))
+
+	drafts := func(d asgDashboard) map[string]string {
+		out := map[string]string{}
+		for _, sl := range d.ByTeacher {
+			out[sl.ID] = bp(sl.Drafts) + "/" + fmt.Sprint(sl.Figures.Assignments)
+		}
+		return out
+	}
+	for name, tok := range map[string]string{"admin": w.boss, "principal": w.principal} {
+		got := drafts(w.dashboard(t, tok, ""))
+		if len(got) != 2 || got[w.teacherID] != "1/3" || got[clerk] != "2/0" {
+			t.Errorf("%s by teacher (drafts/assignments) = %v, want Tina 1/3, clerk 2/0", name, got)
+		}
+	}
+	for name, c := range map[string]struct{ query, tina, clerk string }{
+		"section A":   {"&classSectionId=" + w.mapA, "1/2", ""},
+		"science":     {"&subjectId=" + w.science, "0/1", "2/0"},
+		"due to -2":   {"&to=" + w.day(-2), "1/2", ""},
+		"due from +1": {"&from=" + w.day(1), "", "2/0"},
+	} {
+		got := drafts(w.dashboard(t, w.boss, c.query))
+		if got[w.teacherID] != c.tina || got[clerk] != c.clerk {
+			t.Errorf("%s: by teacher = %v, want Tina %q clerk %q", name, got, c.tina, c.clerk)
+		}
+	}
+	// the class-section teacher: no draft count anywhere, and the clerk's drafts in section B stay out of sight
+	r := s.call("GET", "/assignment-insights/dashboard?yearId="+w.year, w.teacher, "")
+	if got := drafts(decode[asgDashboard](t, r)); len(got) != 1 || got[w.teacherID] != "nil/2" || !strings.Contains(r.Body.String(), `"drafts":null`) {
+		t.Errorf("teacher by teacher = %v %s, want only themselves with drafts null", got, r.Body)
 	}
 }

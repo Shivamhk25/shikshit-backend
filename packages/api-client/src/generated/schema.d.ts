@@ -8148,6 +8148,17 @@ export interface components {
             name: string;
             figures: components["schemas"]["AssignmentFigures"];
         };
+        AssignmentTeacherSlice: {
+            /** @description The teacher's user id. */
+            id: string;
+            name: string;
+            figures: components["schemas"]["AssignmentFigures"];
+            /**
+             * @description The teacher's active draft assignments for the same year and filters (due dates, class section, subject).
+             *     Shown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.
+             */
+            drafts: number | null;
+        };
         AssignmentProgress: {
             /** Format: uuid */
             id: string;
@@ -8174,8 +8185,11 @@ export interface components {
             figures: components["schemas"]["AssignmentFigures"];
             /** @description In class order; name is the class and section names. */
             byClassSection: components["schemas"]["AssignmentSlice"][];
-            /** @description By name. The teacher is the one the assignment names. */
-            byTeacher: components["schemas"]["AssignmentSlice"][];
+            /**
+             * @description By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only
+             *     assignments are drafts is listed too, with zero figures and their drafts.
+             */
+            byTeacher: components["schemas"]["AssignmentTeacherSlice"][];
             /** @description By name. */
             bySubject: components["schemas"]["AssignmentSlice"][];
             recent: components["schemas"]["AssignmentProgress"][];

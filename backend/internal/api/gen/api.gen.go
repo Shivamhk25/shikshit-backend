@@ -2760,14 +2760,15 @@ type AssignmentDashboard struct {
 	// BySubject By name.
 	BySubject []AssignmentSlice `json:"bySubject"`
 
-	// ByTeacher By name. The teacher is the one the assignment names.
-	ByTeacher []AssignmentSlice    `json:"byTeacher"`
-	Figures   AssignmentFigures    `json:"figures"`
-	From      *openapi_types.Date  `json:"from"`
-	Recent    []AssignmentProgress `json:"recent"`
-	To        *openapi_types.Date  `json:"to"`
-	YearId    openapi_types.UUID   `json:"yearId"`
-	YearName  string               `json:"yearName"`
+	// ByTeacher By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only
+	// assignments are drafts is listed too, with zero figures and their drafts.
+	ByTeacher []AssignmentTeacherSlice `json:"byTeacher"`
+	Figures   AssignmentFigures        `json:"figures"`
+	From      *openapi_types.Date      `json:"from"`
+	Recent    []AssignmentProgress     `json:"recent"`
+	To        *openapi_types.Date      `json:"to"`
+	YearId    openapi_types.UUID       `json:"yearId"`
+	YearName  string                   `json:"yearName"`
 }
 
 // AssignmentFigures defines model for AssignmentFigures.
@@ -2945,6 +2946,18 @@ type AssignmentSubmissionPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// AssignmentTeacherSlice defines model for AssignmentTeacherSlice.
+type AssignmentTeacherSlice struct {
+	// Drafts The teacher's active draft assignments for the same year and filters (due dates, class section, subject).
+	// Shown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.
+	Drafts  *int              `json:"drafts"`
+	Figures AssignmentFigures `json:"figures"`
+
+	// Id The teacher's user id.
+	Id   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // AssignmentTrend defines model for AssignmentTrend.

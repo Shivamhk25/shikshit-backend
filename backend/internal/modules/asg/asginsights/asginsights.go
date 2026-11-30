@@ -10,6 +10,10 @@
 //   - scored: submissions with a score, counted only when the assignment has a maximum score; the average score is
 //     the mean of score / maximum over them.
 //
+// Drafts per teacher (founder answer A-39 d): a school-wide caller also sees, on each teacher's slice, how many active
+// draft assignments that teacher has for the same year and filters; a teacher with drafts only gets a slice with zero
+// figures. A caller limited to class sections gets no draft count (nil).
+//
 // The rates are basis points, truncated (5000 = 50%), and null when there is nothing to divide by. Every slice and the
 // totals are sums of the same per-assignment rows, so a class section's figures add up to the school's. Worked out on
 // each request (no cache yet).
@@ -71,10 +75,12 @@ func (f *Figures) add(o Figures) {
 	f.scoreSum += o.scoreSum
 }
 
-// Slice is the figures of one class section, teacher, subject or month.
+// Slice is the figures of one class section, teacher, subject or month. Drafts is set on teacher slices for school-wide
+// callers only, and nil otherwise.
 type Slice struct {
 	ID, Name string
 	Figures
+	Drafts *int
 }
 
 // Progress is one assignment and its figures.
@@ -172,23 +178,42 @@ GROUP BY a.id, a.tenant_id, a.code, a.title, a.due_on, a.lifecycle, a.class_sect
 	a.year_id, a.class_id, a.section_id, c.display_order, c.name, sc.name, s.name, u.display_name
 ORDER BY c.display_order, c.name, sc.name, a.due_on DESC, a.code DESC`
 
-// load returns the year and the per-assignment rows for the query.
-func (s Service) load(ctx context.Context, q Query) (string, string, []row, error) {
+// draftsPerTeacher counts the live, active drafts of the year per teacher, with the same filters as perAssignment ($1
+// year, $2 from, $3 to, $4 class section, $5 subject). Only run for school-wide callers.
+const draftsPerTeacher = `SELECT a.teacher_id::text, u.display_name, count(*)::int
+FROM assignments a
+JOIN class_section_mappings m ON m.tenant_id = a.tenant_id AND m.id = a.class_section_id
+JOIN users u ON u.tenant_id = a.tenant_id AND u.id = a.teacher_id
+WHERE a.deleted_at IS NULL AND a.lifecycle = 'draft' AND a.status = 'active' AND m.year_id::text = $1
+	AND ($2 = '' OR a.due_on >= $2::date) AND ($3 = '' OR a.due_on <= $3::date)
+	AND ($4 = '' OR a.class_section_id::text = $4) AND ($5 = '' OR a.subject_id::text = $5)
+GROUP BY a.teacher_id, u.display_name`
+
+// loaded is what load read: the year, the per-assignment rows and, when asked for a school-wide caller, the drafts per
+// teacher (nil for a caller limited to class sections).
+type loaded struct {
+	yearID, yearName string
+	rows             []row
+	drafts           []Slice
+}
+
+// load returns the year and the per-assignment rows for the query, and the drafts per teacher when withDrafts is set and
+// the caller is not limited to class sections.
+func (s Service) load(ctx context.Context, q Query, withDrafts bool) (loaded, error) {
+	var out loaded
 	if err := normalise(q); err != nil {
-		return "", "", nil, err
+		return out, err
 	}
 	ids, limited := scope.ClassSections(ctx)
 	if ids == nil {
 		ids = []string{}
 	}
-	var yearID, yearName string
-	var rows []row
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
 		var err error
-		if yearID, yearName, err = resolveYear(ctx, tx, q.YearID); err != nil {
+		if out.yearID, out.yearName, err = resolveYear(ctx, tx, q.YearID); err != nil {
 			return err
 		}
-		rs, err := tx.Query(ctx, perAssignment, yearID, q.From, q.To, q.ClassSectionID, q.SubjectID, limited, ids)
+		rs, err := tx.Query(ctx, perAssignment, out.yearID, q.From, q.To, q.ClassSectionID, q.SubjectID, limited, ids)
 		if err != nil {
 			return err
 		}
@@ -202,11 +227,50 @@ func (s Service) load(ctx context.Context, q Query) (string, string, []row, erro
 				return err
 			}
 			p.Assignments = 1
-			rows = append(rows, r)
+			out.rows = append(out.rows, r)
 		}
-		return rs.Err()
+		if err := rs.Err(); err != nil || !withDrafts || limited {
+			return err
+		}
+		rs.Close()
+		ds, err := tx.Query(ctx, draftsPerTeacher, out.yearID, q.From, q.To, q.ClassSectionID, q.SubjectID)
+		if err != nil {
+			return err
+		}
+		defer ds.Close()
+		out.drafts = []Slice{}
+		for ds.Next() {
+			var d Slice
+			d.Drafts = new(int)
+			if err := ds.Scan(&d.ID, &d.Name, d.Drafts); err != nil {
+				return err
+			}
+			out.drafts = append(out.drafts, d)
+		}
+		return ds.Err()
 	})
-	return yearID, yearName, rows, err
+	return out, err
+}
+
+// withDrafts sets each teacher slice's draft count (0 when none) and adds a slice for each teacher with drafts only.
+// drafts nil (a caller limited to class sections) leaves the slices without a count.
+func withDrafts(teachers, drafts []Slice) []Slice {
+	if drafts == nil {
+		return teachers
+	}
+	at := make(map[string]int, len(teachers))
+	for i := range teachers {
+		at[teachers[i].ID] = i
+		teachers[i].Drafts = new(int)
+	}
+	for _, d := range drafts {
+		if i, ok := at[d.ID]; ok {
+			*teachers[i].Drafts = *d.Drafts
+		} else {
+			teachers = append(teachers, d)
+		}
+	}
+	return teachers
 }
 
 // group sums rows into slices keyed by key, in the order keys first appear.
@@ -233,16 +297,17 @@ func byName(s []Slice) []Slice {
 
 // Dashboard returns the figures of a year (the current one when YearID is empty) for the filters.
 func (s Service) Dashboard(ctx context.Context, q Query) (Dashboard, error) {
-	yearID, yearName, rows, err := s.load(ctx, q)
+	l, err := s.load(ctx, q, true)
 	if err != nil {
 		return Dashboard{}, err
 	}
-	d := Dashboard{YearID: yearID, YearName: yearName, From: q.From, To: q.To, Recent: []Progress{}}
+	rows := l.rows
+	d := Dashboard{YearID: l.yearID, YearName: l.yearName, From: q.From, To: q.To, Recent: []Progress{}}
 	for _, r := range rows {
 		d.Figures.add(r.Figures)
 	}
 	d.ByClassSection = group(rows, func(r row) (string, string) { return r.sectionID, r.ClassName + " " + r.SectionName })
-	d.ByTeacher = byName(group(rows, func(r row) (string, string) { return r.teacherID, r.TeacherName }))
+	d.ByTeacher = byName(withDrafts(group(rows, func(r row) (string, string) { return r.teacherID, r.TeacherName }), l.drafts))
 	d.BySubject = byName(group(rows, func(r row) (string, string) { return r.subjectID, r.SubjectName }))
 	recent := append([]row{}, rows...)
 	sort.SliceStable(recent, func(i, j int) bool {
@@ -259,11 +324,11 @@ func (s Service) Dashboard(ctx context.Context, q Query) (Dashboard, error) {
 
 // Trend returns the figures by the month assignments were due.
 func (s Service) Trend(ctx context.Context, q Query) (Trend, error) {
-	yearID, yearName, rows, err := s.load(ctx, q)
+	l, err := s.load(ctx, q, false)
 	if err != nil {
 		return Trend{}, err
 	}
-	months := group(rows, func(r row) (string, string) { return r.month, r.month })
+	months := group(l.rows, func(r row) (string, string) { return r.month, r.month })
 	sort.SliceStable(months, func(i, j int) bool { return months[i].ID < months[j].ID })
-	return Trend{YearID: yearID, YearName: yearName, Months: months}, nil
+	return Trend{YearID: l.yearID, YearName: l.yearName, Months: months}, nil
 }

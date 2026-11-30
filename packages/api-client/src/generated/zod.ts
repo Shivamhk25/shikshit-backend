@@ -8174,7 +8174,7 @@ export const getAssignmentInsightsDashboardResponse = zod.object({
 })
 })).describe('In class order; name is the class and section names.'),
   "byTeacher": zod.array(zod.object({
-  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "id": zod.string().describe('The teacher\'s user id.'),
   "name": zod.string(),
   "figures": zod.object({
   "assignments": zod.number().describe('Counted assignments.'),
@@ -8185,8 +8185,9 @@ export const getAssignmentInsightsDashboardResponse = zod.object({
   "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
   "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
   "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
-})
-})).describe('By name. The teacher is the one the assignment names.'),
+}),
+  "drafts": zod.number().nullable().describe('The teacher\'s active draft assignments for the same year and filters (due dates, class section, subject).\nShown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.\n')
+})).describe('By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only\nassignments are drafts is listed too, with zero figures and their drafts.\n'),
   "bySubject": zod.array(zod.object({
   "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
   "name": zod.string(),

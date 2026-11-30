@@ -65,6 +65,14 @@ func genAsgSlices(in []asginsights.Slice) []gen.AssignmentSlice {
 	return out
 }
 
+func genAsgTeacherSlices(in []asginsights.Slice) []gen.AssignmentTeacherSlice {
+	out := make([]gen.AssignmentTeacherSlice, len(in))
+	for i, s := range in {
+		out[i] = gen.AssignmentTeacherSlice{Id: s.ID, Name: s.Name, Figures: genAsgFigures(s.Figures), Drafts: s.Drafts}
+	}
+	return out
+}
+
 func optDate(s string) *openapi_types.Date {
 	if s == "" {
 		return nil
@@ -94,7 +102,7 @@ func (h *Handler) GetAssignmentInsightsDashboard(ctx context.Context, req gen.Ge
 		return nil, err
 	}
 	out := gen.AssignmentDashboard{YearId: mustUUID(d.YearID), YearName: d.YearName, From: optDate(d.From), To: optDate(d.To), Figures: genAsgFigures(d.Figures),
-		ByClassSection: genAsgSlices(d.ByClassSection), ByTeacher: genAsgSlices(d.ByTeacher), BySubject: genAsgSlices(d.BySubject),
+		ByClassSection: genAsgSlices(d.ByClassSection), ByTeacher: genAsgTeacherSlices(d.ByTeacher), BySubject: genAsgSlices(d.BySubject),
 		Recent: make([]gen.AssignmentProgress, len(d.Recent))}
 	for i, r := range d.Recent {
 		out.Recent[i] = gen.AssignmentProgress{Id: mustUUID(r.ID), Code: r.Code, Title: r.Title, DueOn: apiDate(r.DueOn), Lifecycle: gen.AssignmentProgressLifecycle(r.Lifecycle),
