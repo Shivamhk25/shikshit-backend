@@ -215,6 +215,10 @@ paths:
     $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops'
   /transport-stops/{stopId}:
     $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops~1{stopId}'
+  /transport-routes:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes'
+  /transport-routes/{routeId}:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes~1{routeId}'
   /registration-payments:
     $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments'
   /registration-payments/{paymentId}:
