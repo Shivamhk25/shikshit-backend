@@ -745,6 +745,7 @@ DUTY_TIMES = [
     dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
 ]
 REPEATS = ["daily", "weekly", "monthly"]
+ASSIGNMENT_STATUSES = ["scheduled", "done", "missed", "cancelled"]
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 RESOURCES += [
     dict(
@@ -783,6 +784,23 @@ RESOURCES += [
             dict(n="includeClosedDays", k="bool", default=False, desc="The duty also runs on holidays and other days the school is closed."),
             dict(n="notes", k="string?", max=1000),
             STATUS,
+        ],
+    ),
+    dict(
+        stem="dutyassignments", nouns="duty assignments", module="aca", name="DutyAssignment", plural="DutyAssignments", path="/duty-assignments", idParam="dutyAssignmentId",
+        perm="aca.duty_assignments", pkg="dutyassignments", domain="Assignment", field="dutyAssignments", noun="duty assignment", in_use=False,
+        sort="dutyDate, startTime, dutyTypeName, staffName, status, createdAt",
+        filters=[dict(n="fromDate", k="date"), dict(n="toDate", k="date"), dict(n="dutyTypeId", k="uuid"), dict(n="staffUserId", k="uuid"),
+                 dict(n="status", k="enum", enum=ASSIGNMENT_STATUSES)],
+        fields=[
+            dict(n="dutyDate", k="date", req=True),
+            dict(n="dutyTypeId", k="uuid", req=True, desc="An active duty type."),
+            dict(n="dutyTypeName", k="string", ro=True),
+            dict(n="staffUserId", k="uuid", req=True, desc="An active staff user of the institute (GET /colleagues)."),
+            dict(n="staffName", k="string", ro=True, desc="The staff member's display name."),
+            *DUTY_TIMES,
+            dict(n="remarks", k="string?", max=500),
+            dict(n="status", k="enum", enum=ASSIGNMENT_STATUSES, default="scheduled", desc="Set by hand by the school."),
         ],
     ),
 ]

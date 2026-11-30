@@ -270,3 +270,110 @@ func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
 		t.Errorf("audit rows = %d, want at least 5", n)
 	}
 }
+
+// TestDutyAssignmentsFollowThePermissionMatrix: the Principal manages duty assignments (ACA-19); see dutyMatrix for
+// everyone else. The person on duty must be an active staff user of this institute (never a parent or another
+// school's user), the duty type must be usable, the entity names the person and the duty, the list filters by dates,
+// type and person, and a duty type with assignments cannot be deleted.
+func TestDutyAssignmentsFollowThePermissionMatrix(t *testing.T) {
+	s := newAccessStack(t)
+	pria := s.signIn(t, "pria").AccessToken
+	gate, lunch := s.dutyType(t, pria, "GATE"), s.dutyType(t, pria, "LUNCH")
+	tinaID, _ := s.dutyUser(t, "tina2", "teacher")
+	leftID, _ := s.dutyUser(t, "left", "teacher")
+	body := `{"dutyDate":"2026-06-01","dutyTypeId":"` + gate + `","staffUserId":"` + tinaID + `","startTime":"07:30","endTime":"08:15","remarks":"Main gate"}`
+	rec := s.call("POST", "/duty-assignments", pria, body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("principal create = %d %s", rec.Code, rec.Body)
+	}
+	got := decode[struct{ ID, Status, StaffName, DutyTypeName, DutyDate string }](t, rec)
+	if got.Status != "scheduled" || got.StaffName != "tina2" || got.DutyTypeName != "Duty GATE" || got.DutyDate != "2026-06-01" {
+		t.Errorf("created = %+v", got)
+	}
+	one := "/duty-assignments/" + got.ID
+	s.dutyMatrix(t, "/duty-assignments", one, body, "duty_assignments")
+
+	rival := s.dutyRival(t)
+	var rivalUser, rivalType, rivalAssignment, parent string
+	if err := s.adm.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status) VALUES ($1, 'ruser', 'Rival teacher', 'active') RETURNING id::text`, rival).Scan(&rivalUser); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO duty_types (tenant_id, code, name, staff_type) VALUES ($1, 'RT', 'Rival type', 'any') RETURNING id::text`, rival).Scan(&rivalType); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO duty_assignments (tenant_id, duty_date, duty_type_id, staff_user_id) VALUES ($1, '2026-06-01', $2, $3) RETURNING id::text`, rival, rivalType, rivalUser).Scan(&rivalAssignment); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status, person_type) VALUES ($1, 'mum', 'A parent', 'active', 'guardian') RETURNING id::text`, s.tenantID).Scan(&parent); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.adm.Exec(bg, `UPDATE users SET status = 'disabled' WHERE id = $1`, leftID); err != nil {
+		t.Fatal(err)
+	}
+	assign := func(date, typ, who string) string {
+		return `{"dutyDate":"` + date + `","dutyTypeId":"` + typ + `","staffUserId":"` + who + `"}`
+	}
+	for name, b := range map[string]string{
+		"a parent on duty":           assign("2026-06-02", gate, parent),
+		"another school's user":      assign("2026-06-02", gate, rivalUser),
+		"a disabled staff member":    assign("2026-06-02", gate, leftID),
+		"another school's duty type": assign("2026-06-02", rivalType, tinaID),
+		"ends before starts":         `{"dutyDate":"2026-06-02","dutyTypeId":"` + gate + `","staffUserId":"` + tinaID + `","startTime":"09:00","endTime":"08:00"}`,
+		"only an end time":           `{"dutyDate":"2026-06-02","dutyTypeId":"` + gate + `","staffUserId":"` + tinaID + `","endTime":"08:00"}`,
+		"an unknown status":          `{"dutyDate":"2026-06-02","dutyTypeId":"` + gate + `","staffUserId":"` + tinaID + `","status":"pending"}`,
+	} {
+		if r := s.call("POST", "/duty-assignments", pria, b); r.Code != http.StatusBadRequest {
+			t.Errorf("%s = %d %s", name, r.Code, r.Body)
+		}
+	}
+	s.dutyNotFoundElsewhere(t, "/duty-assignments/"+rivalAssignment, pria, body)
+	for _, b := range []string{assign("2026-06-05", lunch, tinaID), assign("2026-06-10", gate, s.dutyID(t, "pria"))} {
+		if r := s.call("POST", "/duty-assignments", pria, b); r.Code != http.StatusCreated {
+			t.Fatalf("add assignment = %d %s", r.Code, r.Body)
+		}
+	}
+	for q, want := range map[string]int{
+		"":                                       3,
+		"?fromDate=2026-06-02":                   2,
+		"?fromDate=2026-06-01&toDate=2026-06-05": 2,
+		"?toDate=2026-06-01":                     1,
+		"?dutyTypeId=" + gate:                    2,
+		"?staffUserId=" + tinaID:                 2,
+		"?staffUserId=" + tinaID + "&dutyTypeId=" + lunch: 1,
+		"?q=main":      1,
+		"?status=done": 0,
+	} {
+		if n := s.dutyTotal(t, "/duty-assignments"+q, pria); n != want {
+			t.Errorf("assignments%s = %d, want %d", q, n, want)
+		}
+	}
+	// a person who has left keeps their past assignments editable; only a newly named person must be active staff
+	if _, err := s.adm.Exec(bg, `UPDATE users SET status = 'disabled' WHERE id = $1`, tinaID); err != nil {
+		t.Fatal(err)
+	}
+	if r := s.call("PUT", one, pria, `{"dutyDate":"2026-06-01","dutyTypeId":"`+gate+`","staffUserId":"`+tinaID+`","status":"done"}`); r.Code != http.StatusOK {
+		t.Errorf("mark a past duty done = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("DELETE", "/duty-types/"+lunch, pria, ""); r.Code != http.StatusConflict {
+		t.Errorf("delete a duty type with assignments = %d, want 409", r.Code)
+	}
+	if r := s.call("DELETE", one, pria, ""); r.Code != http.StatusNoContent {
+		t.Errorf("delete = %d", r.Code)
+	}
+	if r := s.call("GET", one, pria, ""); r.Code != http.StatusNotFound {
+		t.Errorf("GET deleted = %d", r.Code)
+	}
+	if n := s.dutyAudit(t, "duty_assignment"); n < 5 {
+		t.Errorf("audit rows = %d, want at least 5", n)
+	}
+}
+
+// dutyID returns the id of a demo user.
+func (s accessStack) dutyID(t *testing.T, username string) string {
+	t.Helper()
+	var id string
+	if err := s.adm.QueryRow(bg, `SELECT id::text FROM users WHERE tenant_id = $1 AND username = $2`, s.tenantID, username).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
