@@ -1631,6 +1631,7 @@ const (
 // Defines values for UserUpdateInputStaffType.
 const (
 	UserUpdateInputStaffTypeNonTeaching UserUpdateInputStaffType = "non_teaching"
+	UserUpdateInputStaffTypeNotSet      UserUpdateInputStaffType = "not_set"
 	UserUpdateInputStaffTypeTeaching    UserUpdateInputStaffType = "teaching"
 )
 
@@ -7693,7 +7694,7 @@ type UserCreateInput struct {
 	PersonType *UserCreateInputPersonType `json:"personType"`
 	Phone      *string                    `json:"phone"`
 
-	// StaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+	// StaffType Refused on a student or guardian account. Clear it on update with `not_set`.
 	StaffType *UserCreateInputStaffType `json:"staffType"`
 	Username  string                    `json:"username"`
 }
@@ -7701,7 +7702,7 @@ type UserCreateInput struct {
 // UserCreateInputPersonType Staff links arrive with staff records.
 type UserCreateInputPersonType string
 
-// UserCreateInputStaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+// UserCreateInputStaffType Refused on a student or guardian account. Clear it on update with `not_set`.
 type UserCreateInputStaffType string
 
 // UserPage defines model for UserPage.
@@ -7722,14 +7723,14 @@ type UserUpdateInput struct {
 	PersonType *UserUpdateInputPersonType `json:"personType"`
 	Phone      *string                    `json:"phone"`
 
-	// StaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+	// StaffType Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.
 	StaffType *UserUpdateInputStaffType `json:"staffType"`
 }
 
 // UserUpdateInputPersonType Staff links arrive with staff records.
 type UserUpdateInputPersonType string
 
-// UserUpdateInputStaffType Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+// UserUpdateInputStaffType Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.
 type UserUpdateInputStaffType string
 
 // UserWithInviteLink defines model for UserWithInviteLink.

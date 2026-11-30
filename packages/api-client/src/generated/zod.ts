@@ -12282,7 +12282,7 @@ export const createUserBody = zod.object({
   "phone": zod.string().max(createUserBodyPhoneMax).nullish(),
   "personType": zod.enum(['student', 'guardian']).nullish().describe('Staff links arrive with staff records.'),
   "personId": zod.string().uuid().nullish(),
-  "staffType": zod.enum(['teaching', 'non_teaching']).nullish().describe('Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).')
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullish().describe('Refused on a student or guardian account. Clear it on update with `not_set`.')
 })
 
 
@@ -12349,7 +12349,7 @@ export const updateUserBody = zod.object({
   "phone": zod.string().max(updateUserBodyPhoneMax).nullish(),
   "personType": zod.enum(['student', 'guardian']).nullish().describe('Staff links arrive with staff records.'),
   "personId": zod.string().uuid().nullish(),
-  "staffType": zod.enum(['teaching', 'non_teaching']).nullish().describe('Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).')
+  "staffType": zod.enum(['teaching', 'non_teaching', 'not_set']).nullish().describe('Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.')
 }).describe('Every field is optional; blank optional text is stored as null. Username cannot be changed.')
 
 export const updateUserResponseUsernameMin = 3;

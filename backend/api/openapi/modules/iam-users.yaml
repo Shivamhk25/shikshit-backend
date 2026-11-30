@@ -375,7 +375,7 @@ components:
         phone: { type: string, nullable: true, maxLength: 30 }
         personType: { type: string, nullable: true, enum: [student, guardian], description: "Staff links arrive with staff records." }
         personId: { type: string, format: uuid, nullable: true }
-        staffType: { type: string, nullable: true, enum: [teaching, non_teaching], description: "Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is)." }
+        staffType: { type: string, nullable: true, enum: [teaching, non_teaching], description: "Refused on a student or guardian account. Clear it on update with `not_set`." }
     UserUpdateInput:
       type: object
       description: Every field is optional; blank optional text is stored as null. Username cannot be changed.
@@ -385,7 +385,7 @@ components:
         phone: { type: string, nullable: true, maxLength: 30 }
         personType: { type: string, nullable: true, enum: [student, guardian], description: "Staff links arrive with staff records." }
         personId: { type: string, format: uuid, nullable: true }
-        staffType: { type: string, nullable: true, enum: [teaching, non_teaching], description: "Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is)." }
+        staffType: { type: string, nullable: true, enum: [teaching, non_teaching, not_set], description: "Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is." }
     UserWithInviteLink:
       allOf:
         - $ref: '#/components/schemas/User'

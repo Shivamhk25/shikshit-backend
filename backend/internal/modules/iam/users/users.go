@@ -68,6 +68,10 @@ var PersonTypes = []string{"student", "guardian"}
 // StaffTypes are the kinds of staff account (ACA-19 duty matching); nil means not set yet.
 var StaffTypes = []string{"teaching", "non_teaching"}
 
+// StaffTypeNotSet is sent on update to clear a staff type back to "not set" (founder, 2026-11-30). An empty value
+// cannot do it: like every other field, empty means "leave as is". It is not stored and not accepted on create.
+const StaffTypeNotSet = "not_set"
+
 // User is a user as the API shows it. It never contains the password hash or the MFA secret.
 type User struct {
 	ID                 string     `json:"id"`
@@ -235,7 +239,9 @@ func NormaliseUpdate(in UpdateInput) (UpdateInput, error) {
 	}
 	checkPerson(&errs, in.PersonType, in.PersonID)
 	in.StaffType = crud.TrimPtr(in.StaffType)
-	checkStaffType(&errs, in.StaffType, in.PersonType)
+	if in.StaffType == nil || *in.StaffType != StaffTypeNotSet {
+		checkStaffType(&errs, in.StaffType, in.PersonType)
+	}
 	return in, errs.OrNil()
 }
 
@@ -423,6 +429,8 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Update
 			staff, person, fe := in.StaffType, before.PersonType, crud.FieldErrors(nil)
 			if staff == nil {
 				staff = before.StaffType
+			} else if *staff == StaffTypeNotSet {
+				staff = nil // clearing needs no check: an account with no staff type can have any link
 			}
 			if in.PersonType != nil {
 				person = in.PersonType
@@ -432,7 +440,11 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Update
 			}
 		}
 		if in.StaffType != nil {
-			set("staff_type", *in.StaffType, "")
+			if *in.StaffType == StaffTypeNotSet {
+				set("staff_type", nil, "")
+			} else {
+				set("staff_type", *in.StaffType, "")
+			}
 		}
 		if len(sets) == 0 {
 			out = before
