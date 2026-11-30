@@ -3624,7 +3624,7 @@ type EntranceExamRegistration struct {
 	ExamDate          openapi_types.Date `json:"examDate"`
 	Id                openapi_types.UUID `json:"id"`
 
-	// RollNumber Given by the database per exam, from 1; never reused.
+	// RollNumber Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.
 	RollNumber            int                            `json:"rollNumber"`
 	Status                EntranceExamRegistrationStatus `json:"status"`
 	StudentRegistrationId openapi_types.UUID             `json:"studentRegistrationId"`
@@ -3637,9 +3637,12 @@ type EntranceExamRegistrationBatch struct {
 	// AlreadyRegistered Applicants that were registered already and are returned unchanged.
 	AlreadyRegistered int `json:"alreadyRegistered"`
 
-	// Created Applicants registered by this call.
+	// Created Applicants registered for the first time by this call.
 	Created int                        `json:"created"`
 	Items   []EntranceExamRegistration `json:"items"`
+
+	// ReRegistered Withdrawn candidates registered again by this call, each keeping their roll number.
+	ReRegistered int `json:"reRegistered"`
 }
 
 // EntranceExamRegistrationCreate defines model for EntranceExamRegistrationCreate.

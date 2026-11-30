@@ -3184,7 +3184,7 @@ export const listEntranceExamRegistrationsResponse = zod.object({
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused.'),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),
@@ -3205,11 +3205,14 @@ export const listEntranceExamRegistrationsResponse = zod.object({
 
 /**
  * Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
-transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused. An
-applicant already registered for the exam is returned unchanged, so the call can be repeated. 400 names each
-refused applicant as `studentRegistrationIds[i]` with code `not_found`, `other_year` (applied for another
-academic year than the exam's), `class_not_mapped` (the exam is mapped to classes and the applicant's class is
-not one of them) or `withdrawn` (withdrawn from this exam earlier).
+transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
+reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
+candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
+roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
+with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
+or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
+is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
+candidates, not to those already registered.
 
  * @summary Register applicants for an entrance exam
  */
@@ -3229,7 +3232,7 @@ export const createEntranceExamRegistrationsResponse = zod.object({
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused.'),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),
@@ -3240,7 +3243,8 @@ export const createEntranceExamRegistrationsResponse = zod.object({
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })),
-  "created": zod.number().describe('Applicants registered by this call.'),
+  "created": zod.number().describe('Applicants registered for the first time by this call.'),
+  "reRegistered": zod.number().describe('Withdrawn candidates registered again by this call, each keeping their roll number.'),
   "alreadyRegistered": zod.number().describe('Applicants that were registered already and are returned unchanged.')
 })
 
@@ -3259,7 +3263,7 @@ export const getEntranceExamRegistrationResponse = zod.object({
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused.'),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),
@@ -3274,7 +3278,8 @@ export const getEntranceExamRegistrationResponse = zod.object({
 
 /**
  * Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
-given to anyone else. A withdrawn candidate cannot be changed or registered again (409 `withdrawn`).
+given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
+them again with `POST /entrance-exam-registrations` (same row, same roll number).
 
  * @summary Withdraw a candidate from the exam
  */
@@ -3288,7 +3293,7 @@ export const withdrawEntranceExamRegistrationResponse = zod.object({
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused.'),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),

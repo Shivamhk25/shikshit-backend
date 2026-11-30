@@ -15,8 +15,8 @@ type entranceReg struct {
 }
 
 type entranceRegBatch struct {
-	Items                      []entranceReg
-	Created, AlreadyRegistered int
+	Items                                    []entranceReg
+	Created, ReRegistered, AlreadyRegistered int
 }
 
 // addRoleUser signs up a user holding one of the default roles (parent, student, ...).
@@ -31,10 +31,11 @@ func (s accessStack) addRoleUser(t *testing.T, name, role string) string {
 }
 
 // TestEntranceExamRegistrationsFollowPermissionsAndRules: applicants of the exam's year and of a class it is mapped to
-// are registered in one all-or-none batch, each with the exam's next roll number; repeating a call changes nothing; a
-// withdrawn candidate keeps the number, cannot be withdrawn or registered again, and the number is not reused. The
-// Principal manages, the Registrar only reads, the Teacher (class-section grant), Accountant, Parent and Student are
-// refused; another institute's rows are out of reach; reads are audited without the search text or the name.
+// are registered in one all-or-none batch, each with the exam's next roll number; repeating a call changes nothing;
+// rejected and withdrawn applications are refused (A-35 b); a withdrawn candidate keeps the number, which is not reused,
+// and registering them again brings back the same row with the same number (A-35 c). The Principal and the Teacher
+// (school-wide, A-35 a) manage, the Registrar only reads, the Accountant, Parent and Student are refused; another
+// institute's rows are out of reach; reads are audited without the search text or the name.
 func TestEntranceExamRegistrationsFollowPermissionsAndRules(t *testing.T) {
 	s := newAccessStack(t)
 	boss, principal, registrar := s.signIn(t, "boss").AccessToken, s.signIn(t, "pria").AccessToken, s.signIn(t, "clerk").AccessToken
@@ -53,6 +54,10 @@ func TestEntranceExamRegistrationsFollowPermissionsAndRules(t *testing.T) {
 		return mk("/student-registrations", fmt.Sprintf(`{"appliedOn":"2026-05-01","firstName":%q,"lastName":"Rao","dateOfBirth":"2021-06-01","guardianName":"Meera Rao","guardianPhone":"9876543210","classId":%q,"yearId":%q}`, first, class, yr))
 	}
 	asha, bina, chetan, dev, esha := applicant("Asha", one, year), applicant("Bina", one, year), applicant("Chetan", two, year), applicant("Dev", one, other), applicant("Esha", one, year)
+	closed := func(first, status string) string {
+		return mk("/student-registrations", fmt.Sprintf(`{"appliedOn":"2026-05-01","firstName":%q,"lastName":"Rao","dateOfBirth":"2021-06-01","guardianName":"Meera Rao","guardianPhone":"9876543210","classId":%q,"yearId":%q,"status":%q}`, first, one, year, status))
+	}
+	farah, gita := closed("Farah", "rejected"), closed("Gita", "withdrawn")
 	mapped, open := mk("/entrance-exams", entranceExamBody(year, "")), mk("/entrance-exams", entranceExamBody(year, ""))
 	mk("/entrance-exam-mappings", fmt.Sprintf(`{"entranceExamId":%q,"classId":%q}`, mapped, one))
 	register := func(tok, exam string, ids ...string) (int, string) {
@@ -98,6 +103,8 @@ func TestEntranceExamRegistrationsFollowPermissionsAndRules(t *testing.T) {
 		"class not mapped":  {[]string{chetan}, "class_not_mapped"},
 		"another year":      {[]string{dev}, "other_year"},
 		"unknown applicant": {[]string{"00000000-0000-0000-0000-000000000009"}, "not_found"},
+		"rejected":          {[]string{farah}, "application_rejected"},
+		"withdrawn":         {[]string{esha, gita}, `"code":"application_withdrawn","field":"studentRegistrationIds[1]"`},
 		"all or none":       {[]string{esha, dev}, "studentRegistrationIds[1]"},
 	} {
 		if code, body := register(principal, mapped, c.ids...); code != http.StatusBadRequest || !strings.Contains(body, c.code) {
@@ -114,20 +121,31 @@ func TestEntranceExamRegistrationsFollowPermissionsAndRules(t *testing.T) {
 		t.Errorf("candidates after refused batches = %d, want 2", n)
 	}
 
-	// withdrawing keeps the roll number; a withdrawn row is final and its number is not given again
-	wd := s.call("POST", "/entrance-exam-registrations/"+binaReg.ID+"/withdraw", principal, "")
-	if w := decode[entranceReg](t, wd); wd.Code != http.StatusOK || w.Status != "withdrawn" || w.RollNumber != 2 {
-		t.Errorf("withdraw = %d %s", wd.Code, wd.Body)
+	// withdrawing keeps the roll number, and the number is not given to anyone else
+	withdraw := func(tok, id string) {
+		t.Helper()
+		wd := s.call("POST", "/entrance-exam-registrations/"+id+"/withdraw", tok, "")
+		if w := decode[entranceReg](t, wd); wd.Code != http.StatusOK || w.Status != "withdrawn" {
+			t.Fatalf("withdraw = %d %s", wd.Code, wd.Body)
+		}
 	}
+	withdraw(principal, binaReg.ID)
 	if r := s.call("POST", "/entrance-exam-registrations/"+binaReg.ID+"/withdraw", principal, ""); r.Code != http.StatusConflict {
 		t.Errorf("withdraw twice = %d, want 409", r.Code)
-	}
-	if code, body := register(principal, mapped, bina); code != http.StatusBadRequest || !strings.Contains(body, "withdrawn") {
-		t.Errorf("register withdrawn = %d %s", code, body)
 	}
 	if e := batch(mapped, esha); e.Items[0].RollNumber != 3 {
 		t.Errorf("roll after a withdrawal = %d, want 3", e.Items[0].RollNumber)
 	}
+	// registering a withdrawn candidate again brings back the same row with the same roll number (A-35 c)
+	if re := batch(mapped, bina, asha); re.Created != 0 || re.ReRegistered != 1 || re.AlreadyRegistered != 1 || len(re.Items) != 2 {
+		t.Errorf("register again = %+v", re)
+	} else if back := re.Items[1]; back.ID != binaReg.ID || back.RollNumber != 2 || back.Status != "registered" {
+		t.Errorf("registered again = %+v, want row %s roll 2 registered", back, binaReg.ID)
+	}
+	if n := list(registrar, "?entranceExamId="+mapped).Page.Total; n != 3 {
+		t.Errorf("candidates after registering again = %d, want 3 (one row per applicant)", n)
+	}
+	withdraw(principal, binaReg.ID)
 
 	// filters, search, sort and paging
 	for q, want := range map[string]int{"?status=withdrawn": 1, "?status=registered&entranceExamId=" + mapped: 2, "?q=" + ashaReg.ApplicationNumber: 1, "?q=chetan": 1, "": 4} {
@@ -152,14 +170,37 @@ func TestEntranceExamRegistrationsFollowPermissionsAndRules(t *testing.T) {
 		}
 	}
 
-	// the Registrar reads only; the Teacher's class-section grant does not reach applicants; others have no access
+	// the Teacher manages candidates for the whole school with no class section assigned (A-35 a)
+	tina := s.signIn(t, "tina").AccessToken
+	hari := applicant("Hari", two, year)
+	if code, body := register(tina, open, hari); code != http.StatusOK || !strings.Contains(body, `"rollNumber":2`) {
+		t.Errorf("teacher register = %d %s", code, body)
+	}
+	if p := list(tina, "?entranceExamId="+open+"&sort=rollNumber"); p.Page.Total != 2 || p.Items[1].ApplicantName != "Hari Rao" {
+		t.Errorf("teacher list = %+v", p)
+	}
+	hariReg := list(tina, "?q=hari").Items[0].ID
+	withdraw(tina, hariReg)
+	if code, body := register(tina, open, hari); code != http.StatusOK || !strings.Contains(body, `"reRegistered":1`) || !strings.Contains(body, `"rollNumber":2`) {
+		t.Errorf("teacher register again = %d %s", code, body)
+	}
+	// the grant widens no other exm resource: those stay limited to the teacher's class sections (the examinations
+	// test checks a teacher cannot read another section's examination)
+	tAccess, _ := s.access(t, "tina")
+	for res, scopes := range tAccess.Scopes {
+		if strings.HasPrefix(res, "exm.") && (res == "exm.entrance_exam_registrations") != contains(scopes, "tenant") {
+			t.Errorf("teacher scopes for %s = %v", res, scopes)
+		}
+	}
+
+	// the Registrar reads only; others have no access
 	if code, _ := register(registrar, mapped, esha); code != http.StatusForbidden {
 		t.Errorf("registrar register = %d, want 403", code)
 	}
 	if r := s.call("POST", "/entrance-exam-registrations/"+ashaReg.ID+"/withdraw", registrar, ""); r.Code != http.StatusForbidden {
 		t.Errorf("registrar withdraw = %d, want 403", r.Code)
 	}
-	refused := map[string]string{"teacher": s.signIn(t, "tina").AccessToken, "accountant": s.signIn(t, "acct").AccessToken,
+	refused := map[string]string{"accountant": s.signIn(t, "acct").AccessToken,
 		"parent": s.addRoleUser(t, "papa", "parent"), "student": s.addRoleUser(t, "kid", "student")}
 	for who, tok := range refused {
 		for _, path := range []string{"/entrance-exam-registrations", "/entrance-exam-registrations/" + ashaReg.ID} {
@@ -211,13 +252,14 @@ func TestEntranceExamRegistrationsFollowPermissionsAndRules(t *testing.T) {
 	// reads are audited; no audit row carries the search text or an applicant's name
 	var reads, writes, leaks int
 	if err := s.adm.QueryRow(bg, `SELECT count(*) FILTER (WHERE action IN ('entrance_exam_registrations.list', 'entrance_exam_registrations.view')),
-		count(*) FILTER (WHERE action IN ('entrance_exam_registrations.create', 'entrance_exam_registrations.withdraw')),
+		count(*) FILTER (WHERE action IN ('entrance_exam_registrations.create', 'entrance_exam_registrations.withdraw', 'entrance_exam_registrations.reregister')),
 		count(*) FILTER (WHERE coalesce(after::text, '') || coalesce(before::text, '') ~* 'chetan|asha|rao')
 		FROM audit_log WHERE resource_type = 'entrance_exam_registration'`).Scan(&reads, &writes, &leaks); err != nil {
 		t.Fatal(err)
 	}
-	if reads < 7 || writes != 5 || leaks != 0 {
-		t.Errorf("audit: reads %d (want >= 7), writes %d (want 5), rows with personal data %d", reads, writes, leaks)
+	// writes: 5 created, 3 withdrawn, 2 registered again
+	if reads < 10 || writes != 10 || leaks != 0 {
+		t.Errorf("audit: reads %d (want >= 10), writes %d (want 10), rows with personal data %d", reads, writes, leaks)
 	}
 }
 

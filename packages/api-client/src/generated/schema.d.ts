@@ -873,11 +873,14 @@ export interface paths {
         /**
          * Register applicants for an entrance exam
          * @description Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
-         *     transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused. An
-         *     applicant already registered for the exam is returned unchanged, so the call can be repeated. 400 names each
-         *     refused applicant as `studentRegistrationIds[i]` with code `not_found`, `other_year` (applied for another
-         *     academic year than the exam's), `class_not_mapped` (the exam is mapped to classes and the applicant's class is
-         *     not one of them) or `withdrawn` (withdrawn from this exam earlier).
+         *     transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
+         *     reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
+         *     candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
+         *     roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
+         *     with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
+         *     or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
+         *     is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
+         *     candidates, not to those already registered.
          */
         post: operations["createEntranceExamRegistrations"];
         delete?: never;
@@ -922,7 +925,8 @@ export interface paths {
         /**
          * Withdraw a candidate from the exam
          * @description Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
-         *     given to anyone else. A withdrawn candidate cannot be changed or registered again (409 `withdrawn`).
+         *     given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
+         *     them again with `POST /entrance-exam-registrations` (same row, same roll number).
          */
         post: operations["withdrawEntranceExamRegistration"];
         delete?: never;
@@ -6566,7 +6570,7 @@ export interface components {
             entranceExamTitle: string;
             /** Format: date */
             examDate: string;
-            /** @description Given by the database per exam, from 1; never reused. */
+            /** @description Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again. */
             rollNumber: number;
             /** Format: uuid */
             studentRegistrationId: string;
@@ -6598,8 +6602,10 @@ export interface components {
         };
         EntranceExamRegistrationBatch: {
             items: components["schemas"]["EntranceExamRegistration"][];
-            /** @description Applicants registered by this call. */
+            /** @description Applicants registered for the first time by this call. */
             created: number;
+            /** @description Withdrawn candidates registered again by this call, each keeping their roll number. */
+            reRegistered: number;
             /** @description Applicants that were registered already and are returned unchanged. */
             alreadyRegistered: number;
         };
@@ -13162,7 +13168,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The registrations of every requested applicant, and how many were new. */
+            /** @description The registrations of every requested applicant, and how many were new, registered again or already registered. */
             200: {
                 headers: {
                     [name: string]: unknown;

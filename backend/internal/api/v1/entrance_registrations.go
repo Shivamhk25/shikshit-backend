@@ -129,7 +129,7 @@ func (h *Handler) CreateEntranceExamRegistrations(ctx context.Context, req gen.C
 	if err != nil {
 		return nil, err
 	}
-	out := gen.EntranceExamRegistrationBatch{Items: make([]gen.EntranceExamRegistration, len(res.Items)), Created: res.Created, AlreadyRegistered: res.Existing}
+	out := gen.EntranceExamRegistrationBatch{Items: make([]gen.EntranceExamRegistration, len(res.Items)), Created: res.Created, ReRegistered: res.Reregistered, AlreadyRegistered: res.Existing}
 	for i, it := range res.Items {
 		out.Items[i] = toGenEntranceReg(it)
 	}

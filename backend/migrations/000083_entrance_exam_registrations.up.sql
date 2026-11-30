@@ -3,10 +3,13 @@
 -- admission registration, never copied here, so the row holds no personal data of its own; the API still treats the
 -- list as personal data (tenant-wide grants only, audited reads), because it shows the applicant's name.
 -- Roll numbers are given by the database per exam (1, 2, 3 ...), taken inside the creating transaction from a counter
--- row like EEX- numbers (000075), and never reused: a withdrawn candidate keeps the number.
--- A candidate is registered or withdrawn; one live row per exam and applicant. Attendance (ATT-02), marks and the
+-- row like EEX- numbers (000075), and never reused or reassigned: a withdrawn candidate keeps the number.
+-- A candidate is registered or withdrawn; one live row per exam and applicant. A withdrawn candidate may be registered
+-- again (founder, A-35 c): the same row goes back to registered and keeps its roll number. Applications that are
+-- rejected or withdrawn (ADM-06) cannot be registered (A-35 b, checked by the API). Attendance (ATT-02), marks and the
 -- result (EXM-04) are added by those items.
--- Permissions exm.entrance_exam_registrations.* already exist (000007).
+-- Permissions exm.entrance_exam_registrations.* already exist (000007). Teachers manage candidates for the whole school
+-- (A-35 a): the grants at the end of this file.
 
 CREATE TABLE entrance_exam_roll_counters (
     tenant_id        uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -40,7 +43,7 @@ CREATE TABLE entrance_exam_registrations (
 COMMENT ON TABLE entrance_exam_registrations IS 'An applicant registered for an entrance exam, with a roll number given by the database (EXM-09).';
 -- roll numbers are never reused, so this index covers deleted rows too
 CREATE UNIQUE INDEX entrance_exam_registrations_roll_uq ON entrance_exam_registrations (tenant_id, entrance_exam_id, roll_number);
--- an applicant is a candidate for an exam at most once (a withdrawn row still counts)
+-- an applicant is a candidate for an exam at most once (a withdrawn row still counts; registering again reuses it)
 CREATE UNIQUE INDEX entrance_exam_registrations_applicant_uq ON entrance_exam_registrations (tenant_id, entrance_exam_id, student_registration_id) WHERE deleted_at IS NULL;
 CREATE INDEX entrance_exam_registrations_applicant_idx ON entrance_exam_registrations (tenant_id, student_registration_id) WHERE deleted_at IS NULL;
 
@@ -49,7 +52,7 @@ DECLARE
     n integer;
 BEGIN
     IF TG_OP = 'UPDATE' THEN
-        -- the exam, the applicant and the roll number never change
+        -- the exam, the applicant and the roll number never change, also when a withdrawn candidate is registered again
         NEW.roll_number := OLD.roll_number;
         NEW.entrance_exam_id := OLD.entrance_exam_id;
         NEW.student_registration_id := OLD.student_registration_id;
@@ -67,3 +70,22 @@ CREATE TRIGGER entrance_exam_registrations_assign_roll BEFORE INSERT OR UPDATE O
 CREATE TRIGGER entrance_exam_registrations_updated_at BEFORE UPDATE ON entrance_exam_registrations FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ALTER TABLE entrance_exam_registrations ENABLE ROW LEVEL SECURITY;
 CREATE POLICY entrance_exam_registrations_tenant ON entrance_exam_registrations USING (tenant_id = app_current_tenant()) WITH CHECK (tenant_id = app_current_tenant());
+
+-- Teachers register and withdraw entrance exam candidates for the whole school (founder, A-35 a). Applicants have no
+-- class section, so the teacher's exm.*.* class-section grant cannot reach them; these tenant-wide grants cover this
+-- resource only and widen no other exm resource. Reads stay audited. Templates (new institutes) and the unedited copies
+-- of the teacher role in existing institutes.
+INSERT INTO role_template_permissions (template_code, permission_code, scope) VALUES
+    ('teacher', 'exm.entrance_exam_registrations.view',   'tenant'),
+    ('teacher', 'exm.entrance_exam_registrations.create', 'tenant'),
+    ('teacher', 'exm.entrance_exam_registrations.edit',   'tenant')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO role_permissions (tenant_id, role_id, permission_code, scope)
+SELECT r.tenant_id, r.id, tp.permission_code, tp.scope
+FROM roles r
+JOIN role_template_permissions tp ON tp.template_code = r.template_code
+ AND tp.permission_code IN ('exm.entrance_exam_registrations.view', 'exm.entrance_exam_registrations.create', 'exm.entrance_exam_registrations.edit')
+ AND tp.scope = 'tenant'
+WHERE r.template_code = 'teacher' AND r.deleted_at IS NULL AND NOT r.is_system
+ON CONFLICT DO NOTHING;

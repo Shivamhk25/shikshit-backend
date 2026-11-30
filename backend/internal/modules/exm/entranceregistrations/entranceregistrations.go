@@ -27,7 +27,8 @@ var ErrNotFound = resource.ErrNotFound
 // MaxBatch is the most applicants one request may register.
 const MaxBatch = 200
 
-// Statuses: a candidate is registered until withdrawn; a withdrawn candidate keeps the roll number.
+// Statuses: a candidate is registered until withdrawn; a withdrawn candidate keeps the roll number and may be registered
+// again (founder, A-35 c), with the same row and the same number.
 const (
 	StatusRegistered = "registered"
 	StatusWithdrawn  = "withdrawn"
@@ -129,16 +130,24 @@ func (s Service) View(ctx context.Context, a audit.Actor, id string) (Registrati
 	return s.store().View(ctx, a, id)
 }
 
-// Result is what Register answers: every requested applicant's registration, and how many were new.
+// Result is what Register answers: every requested applicant's registration, how many were new, how many were
+// withdrawn and are registered again, and how many were registered already.
 type Result struct {
-	Items             []Registration
-	Created, Existing int
+	Items                           []Registration
+	Created, Reregistered, Existing int
+}
+
+// closedApplications are the admission registration statuses (ADM-06) that cannot be registered for an exam (A-35 b).
+var closedApplications = map[string]crud.FieldError{
+	"rejected":  {Code: "application_rejected", Message: "This application was rejected and cannot be registered for an exam."},
+	"withdrawn": {Code: "application_withdrawn", Message: "This application was withdrawn and cannot be registered for an exam."},
 }
 
 // Register makes applicants candidates for one exam, in one transaction: all of them or none. An applicant already
-// registered is returned as is (the call can be repeated safely); a withdrawn one is refused. Each applicant's
-// admission registration must be for the exam's academic year and, when the exam is mapped to classes (EXM-08), for
-// one of those classes.
+// registered is returned as is (the call can be repeated safely). A withdrawn candidate is registered again on the
+// same row and keeps the roll number (A-35 c). A new or returning candidate's admission registration must not be
+// rejected or withdrawn (A-35 b), must be for the exam's academic year and, when the exam is mapped to classes
+// (EXM-08), for one of those classes.
 func (s Service) Register(ctx context.Context, a audit.Actor, examID string, applicantIDs []string) (Result, error) {
 	var fe crud.FieldErrors
 	refs.Require(&fe, "entranceExamId", "an entrance exam", examID)
@@ -181,48 +190,71 @@ func (s Service) Register(ctx context.Context, a audit.Actor, examID string, app
 			return err
 		}
 		var bad crud.FieldErrors
-		var fresh []string
+		// writes in request order: a new row (regID empty) or a withdrawn row to register again
+		type write struct{ applicantID, regID string }
+		var writes []write
 		for _, p := range ids {
 			id, field := p.id, "studentRegistrationIds["+strconv.Itoa(p.at)+"]"
 			if !refs.IsUUID(id) {
 				bad.Add(field, "invalid", "This is not an applicant id.")
 				continue
 			}
-			var appYear string
+			var appYear, appStatus string
 			var inClass bool
 			var existing, status *string
-			err := tx.QueryRow(ctx, `SELECT g.year_id::text,
+			err := tx.QueryRow(ctx, `SELECT g.year_id::text, g.status,
 					EXISTS (SELECT 1 FROM entrance_exam_classes m WHERE m.entrance_exam_id = $2::uuid AND m.class_id = g.class_id AND m.deleted_at IS NULL),
 					x.id::text, x.status
 				FROM student_registrations g
 				LEFT JOIN entrance_exam_registrations x ON x.student_registration_id = g.id AND x.entrance_exam_id = $2::uuid AND x.deleted_at IS NULL
-				WHERE g.id = $1::uuid AND g.deleted_at IS NULL`, id, examID).Scan(&appYear, &inClass, &existing, &status)
+				WHERE g.id = $1::uuid AND g.deleted_at IS NULL`, id, examID).Scan(&appYear, &appStatus, &inClass, &existing, &status)
 			switch {
 			case errors.Is(err, pgx.ErrNoRows):
 				bad.Add(field, "not_found", "This applicant was not found.")
 			case err != nil:
 				return err
-			case existing != nil && *status == StatusWithdrawn:
-				bad.Add(field, "withdrawn", "This applicant was withdrawn from this exam and cannot be registered again.")
-			case existing != nil:
+			case existing != nil && *status == StatusRegistered:
 				x, err := s.store().GetIn(ctx, tx, *existing)
 				if err != nil {
 					return err
 				}
 				out.Items = append(out.Items, x)
 				out.Existing++
+			case closedApplications[appStatus].Code != "":
+				bad.Add(field, closedApplications[appStatus].Code, closedApplications[appStatus].Message)
 			case appYear != yearID:
 				bad.Add(field, "other_year", "This applicant applied for another academic year than the exam's.")
 			case mapped && !inClass:
 				bad.Add(field, "class_not_mapped", "This applicant applied for a class the exam is not for.")
+			case existing != nil:
+				writes = append(writes, write{id, *existing})
 			default:
-				fresh = append(fresh, id)
+				writes = append(writes, write{applicantID: id})
 			}
 		}
 		if len(bad) > 0 {
 			return bad
 		}
-		for _, id := range fresh {
+		for _, w := range writes {
+			if w.regID != "" {
+				// the trigger keeps the roll number: a number is never reassigned
+				if _, err := tx.Exec(ctx, `UPDATE entrance_exam_registrations SET status = 'registered', withdrawn_at = NULL, updated_by = NULLIF($2, '')::uuid
+					WHERE id::text = $1`, w.regID, a.UserID); err != nil {
+					return err
+				}
+				x, err := s.store().GetIn(ctx, tx, w.regID)
+				if err != nil {
+					return err
+				}
+				if err := audit.Record(ctx, tx, a, audit.Entry{Action: spec.Action + ".reregister", ResourceType: spec.ResourceType, ResourceID: w.regID,
+					Before: map[string]any{"status": StatusWithdrawn}, After: map[string]any{"status": x.Status, "rollNumber": x.RollNumber}}); err != nil {
+					return err
+				}
+				out.Items = append(out.Items, x)
+				out.Reregistered++
+				continue
+			}
+			id := w.applicantID
 			var newID string
 			if err := tx.QueryRow(ctx, `INSERT INTO entrance_exam_registrations (tenant_id, entrance_exam_id, student_registration_id, created_by, updated_by)
 				VALUES ($1, $2::uuid, $3::uuid, NULLIF($4, '')::uuid, NULLIF($4, '')::uuid) RETURNING id::text`, t.ID, examID, id, a.UserID).Scan(&newID); err != nil {
@@ -252,7 +284,8 @@ func (s Service) Register(ctx context.Context, a audit.Actor, examID string, app
 	return out, nil
 }
 
-// Withdraw takes a candidate out of the exam. The roll number stays with the row and is not given to anyone else.
+// Withdraw takes a candidate out of the exam. The roll number stays with the row and is not given to anyone else; a
+// later Register for the same exam brings the candidate back with it.
 func (s Service) Withdraw(ctx context.Context, a audit.Actor, id string) (Registration, error) {
 	var out Registration
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {

@@ -394,7 +394,8 @@ var scopedResources = map[string]*scopePolicy{
 	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
 	"exm.examinations": {classSections: true, classSectionWrites: true},
 	// entrance exam candidates are applicants (a child's name, the class applied for) with no class section yet: tenant-wide
-	// grants only, like the admission registrations they come from (EXM-09). A teacher's class-section grant is refused.
+	// grants only, like the admission registrations they come from (EXM-09). A class-section grant is refused; the default
+	// Teacher role holds a separate tenant-wide grant for this resource only (founder, A-35 a; migration 000083).
 	"exm.entrance_exam_registrations": {},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
