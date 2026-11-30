@@ -4645,6 +4645,217 @@ export const deleteTextbookChapterParams = zod.object({
 
 
 /**
+ * @summary List duty types
+ */
+export const listDutyTypesQueryPageDefault = 1;
+
+export const listDutyTypesQueryPageSizeDefault = 50;
+export const listDutyTypesQueryPageSizeMax = 200;
+
+
+
+export const listDutyTypesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listDutyTypesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listDutyTypesQueryPageSizeMax).default(listDutyTypesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, staffType, startTime, displayOrder, createdAt`.'),
+  "q": zod.string().optional(),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listDutyTypesResponseItemsItemCodeMax = 20;
+
+export const listDutyTypesResponseItemsItemNameMax = 100;
+
+export const listDutyTypesResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyTypesResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyTypesResponseItemsItemStaffNeededMax = 100;
+
+export const listDutyTypesResponseItemsItemDisplayOrderMin = 0;
+export const listDutyTypesResponseItemsItemDisplayOrderMax = 100000;
+
+export const listDutyTypesResponseItemsItemDescriptionMax = 500;
+
+
+export const listDutyTypesResponsePageSizeMax = 200;
+
+export const listDutyTypesResponsePageTotalMin = 0;
+
+
+
+export const listDutyTypesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listDutyTypesResponseItemsItemCodeMax),
+  "name": zod.string().max(listDutyTypesResponseItemsItemNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(listDutyTypesResponseItemsItemStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(listDutyTypesResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(listDutyTypesResponseItemsItemStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(listDutyTypesResponseItemsItemDisplayOrderMin).max(listDutyTypesResponseItemsItemDisplayOrderMax),
+  "description": zod.string().max(listDutyTypesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listDutyTypesResponsePageSizeMax),
+  "total": zod.number().min(listDutyTypesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a duty type
+ */
+export const createDutyTypeBodyCodeMax = 20;
+
+export const createDutyTypeBodyNameMax = 100;
+
+export const createDutyTypeBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyTypeBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyTypeBodyStaffNeededMax = 100;
+
+export const createDutyTypeBodyNeedsFreePeriodDefault = false;export const createDutyTypeBodyDisplayOrderDefault = 0;
+export const createDutyTypeBodyDisplayOrderMin = 0;
+export const createDutyTypeBodyDisplayOrderMax = 100000;
+
+export const createDutyTypeBodyDescriptionMax = 500;
+
+export const createDutyTypeBodyStatusDefault = "active";
+
+export const createDutyTypeBody = zod.object({
+  "code": zod.string().max(createDutyTypeBodyCodeMax),
+  "name": zod.string().max(createDutyTypeBodyNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(createDutyTypeBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyTypeBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(createDutyTypeBodyStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().optional().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(createDutyTypeBodyDisplayOrderMin).max(createDutyTypeBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(createDutyTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createDutyTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a duty type
+ */
+export const getDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+export const getDutyTypeResponseCodeMax = 20;
+
+export const getDutyTypeResponseNameMax = 100;
+
+export const getDutyTypeResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyTypeResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyTypeResponseStaffNeededMax = 100;
+
+export const getDutyTypeResponseDisplayOrderMin = 0;
+export const getDutyTypeResponseDisplayOrderMax = 100000;
+
+export const getDutyTypeResponseDescriptionMax = 500;
+
+
+
+export const getDutyTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getDutyTypeResponseCodeMax),
+  "name": zod.string().max(getDutyTypeResponseNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(getDutyTypeResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(getDutyTypeResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(getDutyTypeResponseStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(getDutyTypeResponseDisplayOrderMin).max(getDutyTypeResponseDisplayOrderMax),
+  "description": zod.string().max(getDutyTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a duty type's fields
+ */
+export const updateDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+export const updateDutyTypeBodyCodeMax = 20;
+
+export const updateDutyTypeBodyNameMax = 100;
+
+export const updateDutyTypeBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeBodyStaffNeededMax = 100;
+
+export const updateDutyTypeBodyNeedsFreePeriodDefault = false;export const updateDutyTypeBodyDisplayOrderDefault = 0;
+export const updateDutyTypeBodyDisplayOrderMin = 0;
+export const updateDutyTypeBodyDisplayOrderMax = 100000;
+
+export const updateDutyTypeBodyDescriptionMax = 500;
+
+export const updateDutyTypeBodyStatusDefault = "active";
+
+export const updateDutyTypeBody = zod.object({
+  "code": zod.string().max(updateDutyTypeBodyCodeMax),
+  "name": zod.string().max(updateDutyTypeBodyNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(updateDutyTypeBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyTypeBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(updateDutyTypeBodyStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().optional().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(updateDutyTypeBodyDisplayOrderMin).max(updateDutyTypeBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(updateDutyTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateDutyTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateDutyTypeResponseCodeMax = 20;
+
+export const updateDutyTypeResponseNameMax = 100;
+
+export const updateDutyTypeResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeResponseStaffNeededMax = 100;
+
+export const updateDutyTypeResponseDisplayOrderMin = 0;
+export const updateDutyTypeResponseDisplayOrderMax = 100000;
+
+export const updateDutyTypeResponseDescriptionMax = 500;
+
+
+
+export const updateDutyTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateDutyTypeResponseCodeMax),
+  "name": zod.string().max(updateDutyTypeResponseNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(updateDutyTypeResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyTypeResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(updateDutyTypeResponseStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(updateDutyTypeResponseDisplayOrderMin).max(updateDutyTypeResponseDisplayOrderMax),
+  "description": zod.string().max(updateDutyTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a duty type (soft delete; its code can be reused)
+ */
+export const deleteDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+
+/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;
