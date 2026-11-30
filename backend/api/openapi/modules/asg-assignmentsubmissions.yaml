@@ -34,6 +34,18 @@ paths:
         - name: late
           in: query
           schema: { type: boolean }
+        - name: subjectId
+          in: query
+          schema: { type: string, format: uuid, description: "The assignment's subject." }
+        - name: dueFrom
+          in: query
+          schema: { type: string, format: date, description: "The assignment is due on or after this day." }
+        - name: dueTo
+          in: query
+          schema: { type: string, format: date, description: "The assignment is due on or before this day." }
+        - name: counted
+          in: query
+          schema: { type: boolean, description: "true: only assignments published or closed and active, the ones assignment insights count; false: the others." }
       responses:
         '200':
           description: One page.

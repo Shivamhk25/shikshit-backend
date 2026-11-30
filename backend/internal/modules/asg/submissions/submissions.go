@@ -61,10 +61,12 @@ type Input struct {
 	Remarks       *string
 }
 
-// Filter narrows a list.
+// Filter narrows a list. SubjectID, DueFrom, DueTo and Counted apply to the submission's assignment, as in the
+// assignments list, so a drill-down from assignment insights lists exactly what a figure counts.
 type Filter struct {
 	AssignmentID, StudentID, YearID, ClassSectionID, Stage string
-	Late                                                   *bool
+	SubjectID, DueFrom, DueTo                              string
+	Late, Counted                                          *bool
 }
 
 const t = "assignment_submissions"
@@ -268,6 +270,12 @@ func filterConds(f Filter) []resource.Cond {
 	eq(f.ClassSectionID, `EXISTS (SELECT 1 FROM assignments a WHERE a.tenant_id = assignment_submissions.tenant_id AND a.id = assignment_submissions.assignment_id AND a.class_section_id::text = ?)`)
 	eq(f.YearID, `EXISTS (SELECT 1 FROM assignments a `+yearJoin+` WHERE a.tenant_id = assignment_submissions.tenant_id AND a.id = assignment_submissions.assignment_id AND m.year_id::text = ?)`)
 	eq(f.Stage, "stage = ?")
+	eq(f.SubjectID, asg("a.subject_id::text", "")+" = ?")
+	eq(f.DueFrom, asg("a.due_on", "")+" >= ?::date")
+	eq(f.DueTo, asg("a.due_on", "")+" <= ?::date")
+	if f.Counted != nil {
+		conds = append(conds, resource.Cond{SQL: asg(assignments.CountedSQL("a"), "") + " = ?", Args: []any{*f.Counted}})
+	}
 	if f.Late != nil {
 		conds = append(conds, resource.Cond{SQL: lateExpr + " = ?", Args: []any{*f.Late}})
 	}
@@ -277,7 +285,7 @@ func filterConds(f Filter) []resource.Cond {
 // ListAudited returns one page. The read is audited with the paging and filters, never the search text (a child's name).
 func (s Service) ListAudited(ctx context.Context, a audit.Actor, q crud.ListQuery, f Filter) (crud.Page[Submission], error) {
 	meta := map[string]any{"page": q.Page, "size": q.Size, "searched": q.Search != "", "assignmentId": f.AssignmentID, "studentId": f.StudentID,
-		"classSectionId": f.ClassSectionID, "yearId": f.YearID, "stage": f.Stage}
+		"classSectionId": f.ClassSectionID, "yearId": f.YearID, "stage": f.Stage, "subjectId": f.SubjectID, "dueFrom": f.DueFrom, "dueTo": f.DueTo}
 	return s.store().ListAudited(ctx, a, meta, q, filterConds(f)...)
 }
 

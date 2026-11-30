@@ -263,6 +263,10 @@ paths:
     $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions'
   /assignment-submissions/{submissionId}:
     $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions~1{submissionId}'
+  /assignment-insights/dashboard:
+    $ref: './modules/asg-insights.yaml#/paths/~1assignment-insights~1dashboard'
+  /assignment-insights/trend:
+    $ref: './modules/asg-insights.yaml#/paths/~1assignment-insights~1trend'
   /student-absences:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:

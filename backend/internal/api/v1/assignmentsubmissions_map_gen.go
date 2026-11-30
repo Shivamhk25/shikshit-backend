@@ -63,5 +63,15 @@ func assignmentSubmissionFilter(p gen.ListAssignmentSubmissionsParams) (submissi
 	f.Stage = str(p.Stage)
 	oneOf(&errs, "stage", f.Stage, "submitted", "reviewed", "returned")
 	f.Late = p.Late
+	if p.SubjectId != nil {
+		f.SubjectID = p.SubjectId.String()
+	}
+	if p.DueFrom != nil {
+		f.DueFrom = domainDate(*p.DueFrom)
+	}
+	if p.DueTo != nil {
+		f.DueTo = domainDate(*p.DueTo)
+	}
+	f.Counted = p.Counted
 	return f, errs
 }
