@@ -738,6 +738,33 @@ RESOURCES += [
 ]
 
 
+# Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
+HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+DUTY_TIMES = [
+    dict(n="startTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour. Set together with endTime or leave both empty."),
+    dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
+]
+RESOURCES += [
+    dict(
+        stem="dutytypes", nouns="duty types", module="aca", name="DutyType", plural="DutyTypes", path="/duty-types", idParam="dutyTypeId",
+        perm="aca.duty_types", pkg="dutytypes", domain="DutyType", field="dutyTypes", noun="duty type", in_use=True,
+        sort="code, name, staffType, startTime, displayOrder, createdAt",
+        filters=[dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"], req=True, desc="Who may take this duty: teaching staff, non-teaching staff or anyone."),
+            *DUTY_TIMES,
+            dict(n="staffNeeded", k="int", req=True, lo=1, hi=100, desc="How many people the duty needs at a time."),
+            dict(n="needsFreePeriod", k="bool", default=False, desc="The person on duty must have no class at that time."),
+            dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 

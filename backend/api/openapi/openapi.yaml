@@ -159,6 +159,10 @@ paths:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters'
   /textbook-chapters/{chapterId}:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters~1{chapterId}'
+  /duty-types:
+    $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types'
+  /duty-types/{dutyTypeId}:
+    $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types~1{dutyTypeId}'
   /students:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:
