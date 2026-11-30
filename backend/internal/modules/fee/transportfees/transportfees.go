@@ -8,6 +8,7 @@ package transportfees
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -188,9 +189,9 @@ var spec = resource.Spec[Rate, Input]{
 	Args: func(in Input) []any {
 		return []any{in.Code, in.ChargeType, in.TransportType, in.Amount, in.BillingFrequency, in.AppliesTo, in.AppliesToRef, in.RouteID, in.StopID, in.EffectiveFrom, in.EffectiveUntil, in.Remarks, in.Status}
 	},
-	Check: func(ctx context.Context, tx pgx.Tx, _ string, in Input) error {
+	Check: func(ctx context.Context, tx pgx.Tx, id string, in Input) error {
 		if in.AppliesTo == "route" || in.AppliesTo == "stop" {
-			return checkPlace(ctx, tx, in)
+			return checkPlace(ctx, tx, id, in)
 		}
 		// every chosen code must be a student of the school
 		list := codes(in.StudentCodes)
@@ -259,11 +260,15 @@ func stopColumn(col string) string {
 // checkPlace applies A-32 (f) to a route or stop rate. With the transport module the rate must point at a live route
 // or stop of the school by id; the row is locked for share so that a delete of that route or stop, which locks it for
 // update and then counts the rates using it, cannot miss this one. Without the module the id is refused and the name
-// is required.
-func checkPlace(ctx context.Context, tx pgx.Tx, in Input) error {
-	field, id, table, noun := "routeId", in.RouteID, "transport_routes", "route"
+// is required. rateID is empty on create.
+//
+// An inactive route or stop (A-42 c) is refused on create, and on update when the rate moves to it or is saved as
+// active; a rate already on it may still be saved as inactive, and a rate whose route or stop is made inactive later
+// keeps it (nothing here runs then).
+func checkPlace(ctx context.Context, tx pgx.Tx, rateID string, in Input) error {
+	field, id, table, column, noun := "routeId", in.RouteID, "transport_routes", "route_id", "route"
 	if in.AppliesTo == "stop" {
-		field, id, table, noun = "stopId", in.StopID, "transport_stops", "stop"
+		field, id, table, column, noun = "stopId", in.StopID, "transport_stops", "stop_id", "stop"
 	}
 	var on bool
 	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM tenant_modules WHERE module_code = 'trn' AND enabled)`).Scan(&on); err != nil {
@@ -279,12 +284,71 @@ func checkPlace(ctx context.Context, tx pgx.Tx, in Input) error {
 	case id == nil:
 		return crud.FieldErrors{{Field: field, Code: "required", Message: "Choose the " + noun + "."}}
 	}
-	var one int
-	err := tx.QueryRow(ctx, `SELECT 1 FROM `+table+` WHERE id = $1::uuid AND deleted_at IS NULL FOR SHARE`, *id).Scan(&one)
+	var status string
+	err := tx.QueryRow(ctx, `SELECT status FROM `+table+` WHERE id = $1::uuid AND deleted_at IS NULL FOR SHARE`, *id).Scan(&status)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return crud.FieldErrors{{Field: field, Code: "not_found", Message: "This " + noun + " does not exist."}}
 	}
-	return err
+	if err != nil || status != "inactive" {
+		return err
+	}
+	if rateID != "" && in.Status != "active" {
+		var before *string
+		if err := tx.QueryRow(ctx, `SELECT `+column+`::text FROM transport_fee_rates WHERE id::text = $1`, rateID).Scan(&before); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		if before != nil && *before == *id {
+			return nil // the rate stays on its route or stop and is saved as inactive
+		}
+	}
+	return crud.FieldErrors{{Field: field, Code: "inactive", Message: "This " + noun + " is inactive: choose an active " + noun + ", or save the rate as inactive."}}
+}
+
+// Linked is a rate LinkNamedRates pointed at a route or stop.
+type Linked struct{ ID, Code, AppliesTo, Ref, TargetID string }
+
+// linkSQL is the A-32 matching of migration 000094, for routes or stops: only in an institute with the transport
+// module, only live rates that name their route (stop) in text; the text is a route's code (codes are unique,
+// ignoring case) or else the name of exactly one route. Anything else keeps its text. The route or stop is locked for
+// share, as on a write, so that a delete running at the same time cannot miss the rate.
+const linkSQL = `WITH cand AS (
+	SELECT f.id AS rate_id, f.code, f.applies_to_ref AS ref, x.id AS target, lower(x.code) = lower(btrim(f.applies_to_ref)) AS by_code
+	FROM transport_fee_rates f
+	JOIN tenant_modules m ON m.tenant_id = f.tenant_id AND m.module_code = 'trn' AND m.enabled
+	JOIN %[1]s x ON x.tenant_id = f.tenant_id AND x.deleted_at IS NULL
+		AND (lower(x.code) = lower(btrim(f.applies_to_ref)) OR lower(x.name) = lower(btrim(f.applies_to_ref)))
+	WHERE f.applies_to = '%[2]s' AND f.deleted_at IS NULL AND f.applies_to_ref IS NOT NULL
+	FOR SHARE OF x
+), pick AS (
+	SELECT rate_id, code, ref, COALESCE((array_agg(target) FILTER (WHERE by_code))[1],
+		CASE WHEN count(*) FILTER (WHERE NOT by_code) = 1 THEN (array_agg(target) FILTER (WHERE NOT by_code))[1] END) AS target
+	FROM cand GROUP BY rate_id, code, ref
+)
+UPDATE transport_fee_rates f SET %[3]s = p.target, applies_to_ref = NULL FROM pick p WHERE f.id = p.rate_id AND p.target IS NOT NULL
+RETURNING f.id::text, p.code, p.ref, p.target::text`
+
+// LinkNamedRates points the route and stop rates of the institute bound to tx (tenant tier) that name their route or
+// stop in text at the route or stop, with the matching of the A-32 backfill (migration 000094). It runs when an
+// institute gains the transport module (A-42 d); without the module it changes nothing. Rates it cannot match keep
+// their text and stay listed by unlinked=true. It returns the rates it linked.
+func LinkNamedRates(ctx context.Context, tx pgx.Tx) ([]Linked, error) {
+	var out []Linked
+	for _, k := range [][3]string{{"transport_routes", "route", "route_id"}, {"transport_stops", "stop", "stop_id"}} {
+		rows, err := tx.Query(ctx, fmt.Sprintf(linkSQL, k[0], k[1], k[2]))
+		if err != nil {
+			return nil, err
+		}
+		got, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (Linked, error) {
+			l := Linked{AppliesTo: k[1]}
+			return l, r.Scan(&l.ID, &l.Code, &l.Ref, &l.TargetID)
+		})
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, got...)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Code < out[j].Code })
+	return out, nil
 }
 
 // Service reads and writes transport fee rates.
@@ -309,7 +373,7 @@ func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Pag
 }
 
 // unlinkedSQL is true for a route or stop rate that names its route or stop in text only: one the A-32 backfill
-// (migration 000094) could not match, or any created while the transport module was off.
+// (migration 000094) or LinkNamedRates (the module turned on) could not match, or any written while the module was off.
 const unlinkedSQL = `(applies_to IN ('route', 'stop') AND route_id IS NULL AND stop_id IS NULL)`
 
 // Get returns one rate.
