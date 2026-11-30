@@ -7770,7 +7770,7 @@ type TransportVehicle struct {
 	CreatedAt   time.Time `json:"createdAt"`
 	Description *string   `json:"description"`
 
-	// DocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day.
+	// DocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.
 	DocumentStatus *TransportVehicleDocumentStatus `json:"documentStatus"`
 
 	// FitnessExpiresOn Last valid day of the fitness certificate.
@@ -7802,7 +7802,7 @@ type TransportVehicle struct {
 	VehicleType     TransportVehicleVehicleType `json:"vehicleType"`
 }
 
-// TransportVehicleDocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day.
+// TransportVehicleDocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.
 type TransportVehicleDocumentStatus string
 
 // TransportVehicleFuelType defines model for TransportVehicle.FuelType.

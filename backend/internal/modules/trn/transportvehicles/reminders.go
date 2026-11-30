@@ -41,17 +41,26 @@ SELECT v.code, v.registration_number, s.document, s.expires_on::text, s.expires_
 FROM sent s JOIN transport_vehicles v ON v.id = s.vehicle_id
 ORDER BY v.code, s.document`
 
-// managersSQL finds the institute's active users who hold a Transport manager role today.
-const managersSQL = `SELECT DISTINCT u.id::text FROM users u
+// recipientsSQL finds who hears about the institute's vehicle documents today: its active users who hold a Transport
+// manager role, or, when it has none, its active Principals (A-42 a). Reminders sent to a Principal are recorded like
+// any other, so a Transport manager added later gets only the stages not yet sent.
+const recipientsSQL = `WITH holders AS (
+	SELECT DISTINCT u.id::text AS id, r.template_code FROM users u
 	JOIN user_roles ur ON ur.tenant_id = u.tenant_id AND ur.user_id = u.id AND ur.starts_at <= now() AND (ur.ends_at IS NULL OR ur.ends_at > now())
-	JOIN roles r ON r.tenant_id = ur.tenant_id AND r.id = ur.role_id AND r.deleted_at IS NULL AND r.template_code = 'transport_manager'
-	WHERE u.status = 'active' AND u.deleted_at IS NULL`
+	JOIN roles r ON r.tenant_id = ur.tenant_id AND r.id = ur.role_id AND r.deleted_at IS NULL AND r.template_code IN ('transport_manager', 'principal')
+	WHERE u.status = 'active' AND u.deleted_at IS NULL
+)
+SELECT DISTINCT id FROM holders
+WHERE template_code = 'transport_manager'
+	OR NOT EXISTS (SELECT 1 FROM holders WHERE template_code = 'transport_manager')
+ORDER BY id`
 
 // SendExpiryReminders reminds the Transport managers of every institute with the transport module about vehicle
-// documents that expire in 30 days, in 7 days or today (India time, from now), once each. An institute without a
-// Transport manager gets none and nothing is marked sent, so a manager added later still gets the current stage. It
-// returns how many reminders were sent. It runs from the hourly maintenance pass and is safe to run often or on
-// several servers at once: a reminder is recorded and announced in one transaction, and recorded once.
+// documents that expire in 30 days, in 7 days or today (India time, from now), once each. An institute without an
+// active Transport manager reminds its active Principals instead (A-42 a); one with neither gets none and nothing is
+// marked sent, so someone added later still gets the current stage. It returns how many reminders were sent. It runs
+// from the hourly maintenance pass and is safe to run often or on several servers at once: a reminder is recorded and
+// announced in one transaction, and recorded once.
 func SendExpiryReminders(ctx context.Context, db tenancy.Beginner, now time.Time) (int, error) {
 	loc, err := time.LoadLocation("Asia/Kolkata")
 	if err != nil {
@@ -87,7 +96,7 @@ func SendExpiryReminders(ctx context.Context, db tenancy.Beginner, now time.Time
 func remindInstitute(ctx context.Context, db tenancy.Beginner, tenantID, today string) (int, error) {
 	sent := 0
 	err := tenancy.WithTx(ctx, db, tenantID, tenancy.TierTenant, func(ctx context.Context, tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, managersSQL)
+		rows, err := tx.Query(ctx, recipientsSQL)
 		if err != nil {
 			return err
 		}
