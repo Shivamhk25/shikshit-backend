@@ -810,7 +810,7 @@ RESOURCES += [
             dict(n="insuranceExpiresOn", k="date?", desc="Last valid day of the insurance."),
             dict(n="pucExpiresOn", k="date?", desc="Last valid day of the pollution-under-control (PUC) certificate."),
             dict(n="documentStatus", k="enum?", enum=DOCUMENT_STATUSES, ro=True,
-                 desc="From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day."),
+                 desc="From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day."),
             dict(n="description", k="string?", max=500),
             dict(n="status", k="enum", enum=VEHICLE_STATUSES, default="active"),
         ],
