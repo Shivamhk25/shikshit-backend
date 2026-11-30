@@ -495,8 +495,15 @@ func TestTeacherGetsAttendancePermissionsScopedToAssignedClasses(t *testing.T) {
 	if strings.Join(scoped, ",") != "class_section:12,class_section:14" {
 		t.Errorf("attendance scopes = %v", got.Scopes)
 	}
-	if hasPrefix(got.Permissions, "fee.") || hasPrefix(got.Permissions, "iam.") {
-		t.Errorf("teacher must not hold fee or iam permissions: %v", got.Permissions)
+	// the only fee permission is the insights of their own sections (founder, FEE-07 follow-up)
+	fee := []string{}
+	for _, p := range got.Permissions {
+		if strings.HasPrefix(p, "fee.") && p != "fee.fee_insights.view" {
+			fee = append(fee, p)
+		}
+	}
+	if len(fee) > 0 || hasPrefix(got.Permissions, "iam.") {
+		t.Errorf("teacher must not hold fee (beyond insights) or iam permissions: %v", got.Permissions)
 	}
 }
 
