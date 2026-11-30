@@ -3,6 +3,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -33,6 +34,13 @@ type Store interface {
 type DispositionStore interface {
 	// PresignGetAs is PresignGet with the response Content-Disposition pinned too (for example `attachment; filename="a.pdf"`).
 	PresignGetAs(ctx context.Context, key, contentType, disposition string, ttl time.Duration) (string, error)
+}
+
+// ObjectWriter is implemented by stores the server can write to itself, for files it makes (a fee receipt PDF). It is
+// separate from Store so that a store without it keeps working for uploads; generated links refuse such a store.
+type ObjectWriter interface {
+	// Put writes the object, replacing one with the same key.
+	Put(ctx context.Context, key, contentType string, body []byte) error
 }
 
 // Config describes the bucket. Region must be set so signing needs no network round trip.
@@ -118,6 +126,12 @@ func (m *MinIO) Head(ctx context.Context, key string, n int64) (int64, []byte, e
 		return 0, nil, fmt.Errorf("storage: read head: %w", err)
 	}
 	return info.Size, head, nil
+}
+
+// Put implements ObjectWriter.
+func (m *MinIO) Put(ctx context.Context, key, contentType string, body []byte) error {
+	_, err := m.client.PutObject(ctx, m.bucket, key, bytes.NewReader(body), int64(len(body)), minio.PutObjectOptions{ContentType: contentType})
+	return err
 }
 
 // Remove implements Store. Removing an object that is already gone is not an error.

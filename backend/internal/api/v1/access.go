@@ -335,6 +335,9 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"ListMyFeePayments":     {"slf.fee_dues.view", "fee"},
 	"DeclareFeePayment":     {"slf.fee_dues.create", "fee"},
 	"StartFeePayment":       {"slf.fee_dues.create", "fee"},
+	// SLF-07: the receipt of one of those payments, as a PDF or a short link (which receipt: AccountReceipt)
+	"GetMyFeeReceiptPdf":  {"slf.fee_dues.view", "fee"},
+	"GetMyFeeReceiptLink": {"slf.fee_dues.view", "fee"},
 }
 
 // scopedResources lists resources whose records are personal data of children. A caller whose scope for the resource

@@ -36,6 +36,8 @@ type FeeCollectionService interface {
 	Dues(ctx context.Context, scheduleID, studentID, paidOn string) (feecollection.Dues, error)
 	Post(ctx context.Context, a audit.Actor, key string, in feecollection.PostInput) (feecollection.Receipt, bool, error)
 	Receipt(ctx context.Context, id string) (feecollection.Receipt, error)
+	// AccountReceipt is a receipt of the signed-in account's child or of the student themself, audited (SLF-07).
+	AccountReceipt(ctx context.Context, a audit.Actor, userID, receiptID string) (feecollection.Receipt, error)
 }
 
 // WithStudentConcessions enables the /student-concessions operations.
@@ -351,6 +353,11 @@ func (h *Handler) receiptPDF(ctx context.Context, receiptID string) ([]byte, str
 	if err != nil {
 		return nil, "", nil, err
 	}
+	return renderReceipt(r)
+}
+
+// renderReceipt draws a receipt as a PDF and names the file; text the fonts cannot draw is a 422 problem.
+func renderReceipt(r feecollection.Receipt) ([]byte, string, *feeFail, error) {
 	rows := []pdf.Row{{Label: "Student", Value: r.StudentName}, {Label: "Registration code", Value: r.RegistrationCode},
 		{Label: "Class", Value: strings.TrimSpace(r.ClassName + " " + r.SectionName)}, {Label: "Fee schedule", Value: r.ScheduleName + " (" + r.YearName + ")"}}
 	for _, l := range r.Lines {

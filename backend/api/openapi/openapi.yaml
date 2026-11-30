@@ -231,6 +231,10 @@ paths:
     $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}~1reject'
   /me/fee-payments:
     $ref: './modules/fee-gateway.yaml#/paths/~1me~1fee-payments'
+  /me/fee-receipts/{receiptId}/receipt.pdf:
+    $ref: './modules/slf-receipts.yaml#/paths/~1me~1fee-receipts~1{receiptId}~1receipt.pdf'
+  /me/fee-receipts/{receiptId}/link:
+    $ref: './modules/slf-receipts.yaml#/paths/~1me~1fee-receipts~1{receiptId}~1link'
   /payment-gateway-status:
     $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status'
   /payment-gateway-status/{paymentRef}:
