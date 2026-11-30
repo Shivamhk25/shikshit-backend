@@ -12500,6 +12500,35 @@ export const listMyChildrenResponse = zod.object({
 
 
 /**
+ * Name, registration code, the account's relation, date of birth, admission date, status and the current
+enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. 404 for a child not linked
+to the account and while the Students module is off. The read is audited.
+
+ * @summary The profile of one of the signed-in parent's children
+ */
+export const getMyChildProfileParams = zod.object({
+  "studentId": zod.string()
+})
+
+export const getMyChildProfileResponse = zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string().describe('First, middle and last name, single spaces.'),
+  "registrationCode": zod.string(),
+  "relation": zod.enum(['father', 'mother', 'guardian', 'grandparent', 'sibling', 'other']),
+  "gender": zod.enum(['male', 'female', 'other']),
+  "dateOfBirth": zod.string().date(),
+  "admissionDate": zod.string().date().nullable(),
+  "status": zod.enum(['active', 'paused', 'transferred', 'alumni']),
+  "enrollment": zod.object({
+  "yearName": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "rollNumber": zod.string().nullable()
+}).nullable().describe('The live enrollment of the current academic year, else the latest live one; null when there is none.')
+})
+
+
+/**
  * Defaults (navy, classic) when the institute has not chosen. Everyone also gets these in `/me/access` under `tenant.brand`.
  * @summary The institute's accent colour and design preset
  */

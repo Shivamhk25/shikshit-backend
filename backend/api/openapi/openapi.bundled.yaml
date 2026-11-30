@@ -11069,6 +11069,36 @@ paths:
                       $ref: '#/components/schemas/MyChild'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /me/children/{studentId}/profile:
+    get:
+      operationId: getMyChildProfile
+      summary: The profile of one of the signed-in parent's children
+      description: |
+        Name, registration code, the account's relation, date of birth, admission date, status and the current
+        enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. 404 for a child not linked
+        to the account and while the Students module is off. The read is audited.
+      tags:
+        - slf
+      x-authenticated: true
+      x-module: stu
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyChildProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /institute/appearance:
     get:
       operationId: getInstituteAppearance
@@ -22984,6 +23014,79 @@ components:
             - grandparent
             - sibling
             - other
+    MyChildEnrollment:
+      type: object
+      required:
+        - yearName
+        - className
+        - sectionName
+        - rollNumber
+      properties:
+        yearName:
+          type: string
+        className:
+          type: string
+        sectionName:
+          type: string
+        rollNumber:
+          type: string
+          nullable: true
+    MyChildProfile:
+      type: object
+      required:
+        - studentId
+        - name
+        - registrationCode
+        - relation
+        - gender
+        - dateOfBirth
+        - admissionDate
+        - status
+        - enrollment
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          description: First, middle and last name, single spaces.
+        registrationCode:
+          type: string
+        relation:
+          type: string
+          enum:
+            - father
+            - mother
+            - guardian
+            - grandparent
+            - sibling
+            - other
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+            - other
+        dateOfBirth:
+          type: string
+          format: date
+        admissionDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum:
+            - active
+            - paused
+            - transferred
+            - alumni
+        enrollment:
+          type: object
+          nullable: true
+          description: The live enrollment of the current academic year, else the latest live one; null when there is none.
+          allOf:
+            - $ref: '#/components/schemas/MyChildEnrollment'
     Appearance:
       type: object
       required:

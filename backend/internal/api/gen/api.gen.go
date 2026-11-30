@@ -790,6 +790,31 @@ const (
 	MyChildRelationSibling     MyChildRelation = "sibling"
 )
 
+// Defines values for MyChildProfileGender.
+const (
+	MyChildProfileGenderFemale MyChildProfileGender = "female"
+	MyChildProfileGenderMale   MyChildProfileGender = "male"
+	MyChildProfileGenderOther  MyChildProfileGender = "other"
+)
+
+// Defines values for MyChildProfileRelation.
+const (
+	MyChildProfileRelationFather      MyChildProfileRelation = "father"
+	MyChildProfileRelationGrandparent MyChildProfileRelation = "grandparent"
+	MyChildProfileRelationGuardian    MyChildProfileRelation = "guardian"
+	MyChildProfileRelationMother      MyChildProfileRelation = "mother"
+	MyChildProfileRelationOther       MyChildProfileRelation = "other"
+	MyChildProfileRelationSibling     MyChildProfileRelation = "sibling"
+)
+
+// Defines values for MyChildProfileStatus.
+const (
+	MyChildProfileStatusActive      MyChildProfileStatus = "active"
+	MyChildProfileStatusAlumni      MyChildProfileStatus = "alumni"
+	MyChildProfileStatusPaused      MyChildProfileStatus = "paused"
+	MyChildProfileStatusTransferred MyChildProfileStatus = "transferred"
+)
+
 // Defines values for ParentAccountStatus.
 const (
 	ParentAccountStatusActive   ParentAccountStatus = "active"
@@ -1920,8 +1945,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListRoomsParamsStatus.
@@ -4809,6 +4834,40 @@ type MyChild struct {
 
 // MyChildRelation defines model for MyChild.Relation.
 type MyChildRelation string
+
+// MyChildEnrollment defines model for MyChildEnrollment.
+type MyChildEnrollment struct {
+	ClassName   string  `json:"className"`
+	RollNumber  *string `json:"rollNumber"`
+	SectionName string  `json:"sectionName"`
+	YearName    string  `json:"yearName"`
+}
+
+// MyChildProfile defines model for MyChildProfile.
+type MyChildProfile struct {
+	AdmissionDate *openapi_types.Date `json:"admissionDate"`
+	DateOfBirth   openapi_types.Date  `json:"dateOfBirth"`
+
+	// Enrollment The live enrollment of the current academic year, else the latest live one; null when there is none.
+	Enrollment *MyChildEnrollment   `json:"enrollment"`
+	Gender     MyChildProfileGender `json:"gender"`
+
+	// Name First, middle and last name, single spaces.
+	Name             string                 `json:"name"`
+	RegistrationCode string                 `json:"registrationCode"`
+	Relation         MyChildProfileRelation `json:"relation"`
+	Status           MyChildProfileStatus   `json:"status"`
+	StudentId        openapi_types.UUID     `json:"studentId"`
+}
+
+// MyChildProfileGender defines model for MyChildProfile.Gender.
+type MyChildProfileGender string
+
+// MyChildProfileRelation defines model for MyChildProfile.Relation.
+type MyChildProfileRelation string
+
+// MyChildProfileStatus defines model for MyChildProfile.Status.
+type MyChildProfileStatus string
 
 // MyFeeDue defines model for MyFeeDue.
 type MyFeeDue struct {
@@ -9559,6 +9618,9 @@ type ServerInterface interface {
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx echo.Context) error
+	// The profile of one of the signed-in parent's children
+	// (GET /me/children/{studentId}/profile)
+	GetMyChildProfile(ctx echo.Context, studentId string) error
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx echo.Context) error
@@ -13794,6 +13856,24 @@ func (w *ServerInterfaceWrapper) ListMyChildren(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.ListMyChildren(ctx)
+	return err
+}
+
+// GetMyChildProfile converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyChildProfile(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "studentId" -------------
+	var studentId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "studentId", ctx.Param("studentId"), &studentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyChildProfile(ctx, studentId)
 	return err
 }
 
@@ -19279,6 +19359,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/late-fee-rules/:ruleId", wrapper.UpdateLateFeeRule)
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
+	router.GET(baseURL+"/me/children/:studentId/profile", wrapper.GetMyChildProfile)
 	router.GET(baseURL+"/me/fee-declarations", wrapper.ListMyFeeDeclarations)
 	router.POST(baseURL+"/me/fee-declarations", wrapper.DeclareFeePayment)
 	router.GET(baseURL+"/me/fee-dues", wrapper.ListMyFeeDues)
@@ -27555,6 +27636,45 @@ type ListMyChildren401ApplicationProblemPlusJSONResponse struct {
 func (response ListMyChildren401ApplicationProblemPlusJSONResponse) VisitListMyChildrenResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfileRequestObject struct {
+	StudentId string `json:"studentId"`
+}
+
+type GetMyChildProfileResponseObject interface {
+	VisitGetMyChildProfileResponse(w http.ResponseWriter) error
+}
+
+type GetMyChildProfile200JSONResponse MyChildProfile
+
+func (response GetMyChildProfile200JSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfile401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildProfile401ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfile404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildProfile404ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -40910,6 +41030,9 @@ type StrictServerInterface interface {
 	// The children the signed-in parent may see
 	// (GET /me/children)
 	ListMyChildren(ctx context.Context, request ListMyChildrenRequestObject) (ListMyChildrenResponseObject, error)
+	// The profile of one of the signed-in parent's children
+	// (GET /me/children/{studentId}/profile)
+	GetMyChildProfile(ctx context.Context, request GetMyChildProfileRequestObject) (GetMyChildProfileResponseObject, error)
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx context.Context, request ListMyFeeDeclarationsRequestObject) (ListMyFeeDeclarationsResponseObject, error)
@@ -45500,6 +45623,31 @@ func (sh *strictHandler) ListMyChildren(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(ListMyChildrenResponseObject); ok {
 		return validResponse.VisitListMyChildrenResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyChildProfile operation middleware
+func (sh *strictHandler) GetMyChildProfile(ctx echo.Context, studentId string) error {
+	var request GetMyChildProfileRequestObject
+
+	request.StudentId = studentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyChildProfile(ctx.Request().Context(), request.(GetMyChildProfileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyChildProfile")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyChildProfileResponseObject); ok {
+		return validResponse.VisitGetMyChildProfileResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
