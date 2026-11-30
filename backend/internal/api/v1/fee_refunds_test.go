@@ -201,4 +201,37 @@ func TestFeeRefunds(t *testing.T) {
 	if changed != 0 {
 		t.Error("a refund could be changed")
 	}
+
+	// a cancelled late payment: the late fee it paid is owed again, along with the fees
+	mk(acct, "/late-fee-rules", fmt.Sprintf(`{"code":"LF","daysAfterDue":10,"valueType":"fixed","value":5000,"feeTypeIds":[%q]}`, tf))
+	meera := enrol("3", "Meera")
+	type lateDues struct {
+		TotalDue int
+		LateFees []struct{ Amount, Paid, Due int }
+	}
+	duesOn := func(kid, on string) lateDues {
+		t.Helper()
+		r := s.call("GET", fmt.Sprintf("/fee-collection/dues?scheduleId=%s&studentId=%s&paidOn=%s", schedule, kid, on), acct, "")
+		if r.Code != http.StatusOK {
+			t.Fatalf("dues = %d %s", r.Code, r.Body)
+		}
+		return decode[lateDues](t, r)
+	}
+	if d := duesOn(meera, "2026-04-25"); d.TotalDue != 355000 || len(d.LateFees) != 1 || d.LateFees[0].Due != 5000 {
+		t.Fatalf("Meera before = %+v, want 350000 plus a 5000 late fee", d)
+	}
+	r = s.postKeyed("/fee-collection/payments", acct, "key-meera-0001", fmt.Sprintf(`{"studentId":%q,"scheduleId":%q,"method":"cash","amount":355000,"paidOn":"2026-04-25"}`, meera, schedule))
+	if r.Code != http.StatusCreated {
+		t.Fatalf("late payment = %d %s", r.Code, r.Body)
+	}
+	latePaid := decode[idBody](t, r).ID
+	if d := duesOn(meera, "2026-04-26"); d.TotalDue != 0 || len(d.LateFees) != 1 || d.LateFees[0].Paid != 5000 {
+		t.Fatalf("Meera after paying = %+v", d)
+	}
+	if rec := s.postKeyed("/payment-refunds", acct, "key-cancel-meera", refund(latePaid, "cancellation", "cash", "null", "2026-04-26", "null")); rec.Code != http.StatusCreated || decode[refundBody](t, rec).Amount != 355000 {
+		t.Fatalf("cancel the late payment = %d %s, want 355000 voided", rec.Code, rec.Body)
+	}
+	if d := duesOn(meera, "2026-04-26"); d.TotalDue != 355000 || len(d.LateFees) != 1 || d.LateFees[0].Paid != 0 || d.LateFees[0].Due != 5000 {
+		t.Errorf("Meera after the cancellation = %+v, want the fees and the late fee owed again", d)
+	}
 }
