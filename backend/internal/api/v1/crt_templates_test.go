@@ -56,6 +56,17 @@ func TestCertificateTemplatesFollowThePermissionMatrix(t *testing.T) {
 	if len(ph.Items) < 10 || ph.Items[0].Name != "student.name" || ph.Items[0].Example == "" {
 		t.Errorf("placeholders = %+v", ph.Items)
 	}
+	// A-37 (e): the APAAR ID is listed and accepted; phones and emails are not
+	apaar := false
+	for _, p := range ph.Items {
+		apaar = apaar || (p.Name == "student.apaarId" && p.Label == "APAAR ID")
+	}
+	if !apaar {
+		t.Errorf("placeholders miss student.apaarId: %+v", ph.Items)
+	}
+	if r := s.call("POST", "/certificate-templates", clerk, `{"code":"APR","title":"T","body":"{{student.name}}, APAAR ID {{student.apaarId}}"}`); r.Code != http.StatusCreated {
+		t.Errorf("APAAR ID body = %d %s", r.Code, r.Body)
+	}
 
 	for name, c := range map[string]struct{ body, field, code string }{
 		"unknown placeholder": {`{"code":"X1","title":"T","body":"Dear {{student.religion}}"}`, "body", "unknown_placeholder"},
@@ -96,7 +107,8 @@ func TestCertificateTemplatesFollowThePermissionMatrix(t *testing.T) {
 	}
 }
 
-// TestPrintTemplatesKeepOneDefaultPerDocumentKind: the Registrar manages print templates and the Teacher reads them.
+// TestPrintTemplatesKeepOneDefaultPerDocumentKind: the Registrar and the Accountant manage print templates and the
+// Teacher reads them.
 // At most one active template per document kind is the default (the database enforces it), notes may only use the
 // tokens of their kind, and the field rules hold.
 func TestPrintTemplatesKeepOneDefaultPerDocumentKind(t *testing.T) {
@@ -164,7 +176,7 @@ func TestPrintTemplatesKeepOneDefaultPerDocumentKind(t *testing.T) {
 		}
 	}
 
-	// tokens per kind; an unknown kind is 404; the Accountant holds no crt permission by default
+	// tokens per kind; an unknown kind is 404
 	tok := decode[struct {
 		DocumentKind string
 		Items        []struct{ Name string }
@@ -175,9 +187,19 @@ func TestPrintTemplatesKeepOneDefaultPerDocumentKind(t *testing.T) {
 	if r := s.call("GET", "/print-templates/tokens/fee_due_slip", clerk, ""); r.Code != http.StatusNotFound {
 		t.Errorf("unknown kind = %d", r.Code)
 	}
-	for _, o := range [][3]string{{"GET", "/print-templates", ""}, {"GET", "/print-templates/tokens/fee_receipt", ""}, {"POST", "/print-templates", tc}} {
-		if r := s.call(o[0], o[1], acct, o[2]); r.Code != http.StatusForbidden {
-			t.Errorf("accountant %s %s = %d, want 403", o[0], o[1], r.Code)
+	// A-37 (a): the Accountant manages print templates of every kind (and still no certificate template, see above)
+	acctTC := strings.NewReplacer(`"TC1"`, `"TC9"`, `"isDefault":true`, `"isDefault":false`).Replace(tc)
+	made := s.call("POST", "/print-templates", acct, acctTC)
+	if made.Code != http.StatusCreated {
+		t.Fatalf("accountant create transfer certificate template = %d %s", made.Code, made.Body)
+	}
+	mine := "/print-templates/" + decode[idBody](t, made).ID
+	for _, o := range [][4]string{
+		{"GET", "/print-templates", "", "200"}, {"GET", "/print-templates/tokens/fee_receipt", "", "200"}, {"GET", mine, "", "200"},
+		{"PUT", mine, strings.Replace(acctTC, "Transfer Certificate", "TC", 1), "200"}, {"DELETE", mine, "", "204"},
+	} {
+		if r := s.call(o[0], o[1], acct, o[2]); r.Code != map[string]int{"200": http.StatusOK, "204": http.StatusNoContent}[o[3]] {
+			t.Errorf("accountant %s %s = %d %s, want %s", o[0], o[1], r.Code, r.Body, o[3])
 		}
 	}
 	if r := s.call("POST", "/print-templates", tina, tc); r.Code != http.StatusForbidden {
