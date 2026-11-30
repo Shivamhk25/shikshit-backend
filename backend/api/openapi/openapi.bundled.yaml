@@ -6992,6 +6992,360 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /certificate-templates:
+    get:
+      operationId: listCertificateTemplates
+      summary: List certificate templates
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createCertificateTemplate
+      summary: Add a certificate template
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates/placeholders:
+    get:
+      operationId: listCertificatePlaceholders
+      summary: Placeholders a certificate body may use
+      description: Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every supported placeholder, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePlaceholderList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getCertificateTemplate
+      summary: Get a certificate template
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The certificate template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateCertificateTemplate
+      summary: Replace a certificate template's fields
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteCertificateTemplate
+      summary: Delete a certificate template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates:
+    get:
+      operationId: listPrintTemplates
+      summary: List print templates
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: documentKind
+          in: query
+          schema:
+            type: string
+            enum:
+              - fee_receipt
+              - transfer_certificate
+        - name: isDefault
+          in: query
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createPrintTemplate
+      summary: Add a print template
+      tags:
+        - crt
+      x-permission: crt.print_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates/tokens/{kind}:
+    parameters:
+      - name: kind
+        in: path
+        required: true
+        description: A document kind; any other value is 404.
+        schema:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+    get:
+      operationId: listPrintTemplateTokens
+      summary: Tokens the note and footer of a print template may use, for one document kind
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every token of the kind, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplateTokens'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPrintTemplate
+      summary: Get a print template
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The print template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updatePrintTemplate
+      summary: Replace a print template's fields
+      tags:
+        - crt
+      x-permission: crt.print_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deletePrintTemplate
+      summary: Delete a print template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.print_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /student-enrollments:
     get:
       operationId: listStudentEnrollments
@@ -19224,6 +19578,310 @@ components:
           type: string
           nullable: true
           maxLength: 1000
+    CertificateTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - signedBy
+        - printQr
+        - salutation
+        - description
+        - body
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Bonafide Certificate.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Principal.
+        printQr:
+          type: boolean
+          description: Print a QR code on the certificate.
+        salutation:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: For example To whom it may concern. Plain text; may use the placeholders.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 10000
+          description: Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CertificateTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CertificateTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    CertificateTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - title
+        - body
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Bonafide Certificate.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Principal.
+        printQr:
+          type: boolean
+          default: false
+          description: Print a QR code on the certificate.
+        salutation:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: For example To whom it may concern. Plain text; may use the placeholders.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 10000
+          description: Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    TemplatePlaceholder:
+      type: object
+      required:
+        - name
+        - label
+        - example
+      properties:
+        name:
+          type: string
+          description: Written in the text as {{name}}.
+        label:
+          type: string
+        example:
+          type: string
+          description: A sample value, for previews.
+    TemplatePlaceholderList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePlaceholder'
+    PrintTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - documentKind
+        - title
+        - note
+        - noteOnlyWhenApplies
+        - signedBy
+        - perPage
+        - footerNote
+        - description
+        - isDefault
+        - printQr
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+          description: The printed document this template is for.
+        title:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+        noteOnlyWhenApplies:
+          type: boolean
+          description: Print the note only when every token it uses has a value on that document. Needs a note.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Cashier.
+        perPage:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text; may use the tokens of the document kind.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        isDefault:
+          type: boolean
+          description: Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+        printQr:
+          type: boolean
+          description: Print a QR code on the document.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PrintTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrintTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    PrintTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - documentKind
+        - title
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+          description: The printed document this template is for.
+        title:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+        noteOnlyWhenApplies:
+          type: boolean
+          default: false
+          description: Print the note only when every token it uses has a value on that document. Needs a note.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Cashier.
+        perPage:
+          type: integer
+          minimum: 1
+          maximum: 4
+          default: 1
+          description: Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text; may use the tokens of the document kind.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        isDefault:
+          type: boolean
+          default: false
+          description: Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+        printQr:
+          type: boolean
+          default: false
+          description: Print a QR code on the document.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    PrintTemplateTokens:
+      type: object
+      required:
+        - documentKind
+        - items
+      properties:
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePlaceholder'
     StudentEnrollment:
       type: object
       required:

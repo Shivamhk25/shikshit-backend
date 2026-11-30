@@ -7881,6 +7881,456 @@ export const deleteStudentAbsenceParams = zod.object({
 
 
 /**
+ * @summary List certificate templates
+ */
+export const listCertificateTemplatesQueryPageDefault = 1;
+
+export const listCertificateTemplatesQueryPageSizeDefault = 50;
+export const listCertificateTemplatesQueryPageSizeMax = 200;
+
+
+
+export const listCertificateTemplatesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listCertificateTemplatesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listCertificateTemplatesQueryPageSizeMax).default(listCertificateTemplatesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listCertificateTemplatesResponseItemsItemCodeMax = 20;
+
+export const listCertificateTemplatesResponseItemsItemTitleMax = 150;
+
+export const listCertificateTemplatesResponseItemsItemSignedByMax = 100;
+
+export const listCertificateTemplatesResponseItemsItemSalutationMax = 200;
+
+export const listCertificateTemplatesResponseItemsItemDescriptionMax = 500;
+
+export const listCertificateTemplatesResponseItemsItemBodyMax = 10000;
+
+
+export const listCertificateTemplatesResponsePageSizeMax = 200;
+
+export const listCertificateTemplatesResponsePageTotalMin = 0;
+
+
+
+export const listCertificateTemplatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listCertificateTemplatesResponseItemsItemCodeMax),
+  "title": zod.string().max(listCertificateTemplatesResponseItemsItemTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(listCertificateTemplatesResponseItemsItemSignedByMax).nullable().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(listCertificateTemplatesResponseItemsItemSalutationMax).nullable().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(listCertificateTemplatesResponseItemsItemDescriptionMax).nullable(),
+  "body": zod.string().max(listCertificateTemplatesResponseItemsItemBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listCertificateTemplatesResponsePageSizeMax),
+  "total": zod.number().min(listCertificateTemplatesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a certificate template
+ */
+export const createCertificateTemplateBodyCodeMax = 20;
+
+export const createCertificateTemplateBodyTitleMax = 150;
+
+export const createCertificateTemplateBodySignedByMax = 100;
+
+export const createCertificateTemplateBodyPrintQrDefault = false;export const createCertificateTemplateBodySalutationMax = 200;
+
+export const createCertificateTemplateBodyDescriptionMax = 500;
+
+export const createCertificateTemplateBodyBodyMax = 10000;
+
+export const createCertificateTemplateBodyStatusDefault = "active";
+
+export const createCertificateTemplateBody = zod.object({
+  "code": zod.string().max(createCertificateTemplateBodyCodeMax),
+  "title": zod.string().max(createCertificateTemplateBodyTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(createCertificateTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(createCertificateTemplateBodySalutationMax).nullish().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(createCertificateTemplateBodyDescriptionMax).nullish(),
+  "body": zod.string().max(createCertificateTemplateBodyBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']).default(createCertificateTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+ * @summary Placeholders a certificate body may use
+ */
+export const listCertificatePlaceholdersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "name": zod.string().describe('Written in the text as {{name}}.'),
+  "label": zod.string(),
+  "example": zod.string().describe('A sample value, for previews.')
+}))
+})
+
+
+/**
+ * @summary Get a certificate template
+ */
+export const getCertificateTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const getCertificateTemplateResponseCodeMax = 20;
+
+export const getCertificateTemplateResponseTitleMax = 150;
+
+export const getCertificateTemplateResponseSignedByMax = 100;
+
+export const getCertificateTemplateResponseSalutationMax = 200;
+
+export const getCertificateTemplateResponseDescriptionMax = 500;
+
+export const getCertificateTemplateResponseBodyMax = 10000;
+
+
+
+export const getCertificateTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getCertificateTemplateResponseCodeMax),
+  "title": zod.string().max(getCertificateTemplateResponseTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(getCertificateTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(getCertificateTemplateResponseSalutationMax).nullable().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(getCertificateTemplateResponseDescriptionMax).nullable(),
+  "body": zod.string().max(getCertificateTemplateResponseBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a certificate template's fields
+ */
+export const updateCertificateTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const updateCertificateTemplateBodyCodeMax = 20;
+
+export const updateCertificateTemplateBodyTitleMax = 150;
+
+export const updateCertificateTemplateBodySignedByMax = 100;
+
+export const updateCertificateTemplateBodyPrintQrDefault = false;export const updateCertificateTemplateBodySalutationMax = 200;
+
+export const updateCertificateTemplateBodyDescriptionMax = 500;
+
+export const updateCertificateTemplateBodyBodyMax = 10000;
+
+export const updateCertificateTemplateBodyStatusDefault = "active";
+
+export const updateCertificateTemplateBody = zod.object({
+  "code": zod.string().max(updateCertificateTemplateBodyCodeMax),
+  "title": zod.string().max(updateCertificateTemplateBodyTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(updateCertificateTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(updateCertificateTemplateBodySalutationMax).nullish().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(updateCertificateTemplateBodyDescriptionMax).nullish(),
+  "body": zod.string().max(updateCertificateTemplateBodyBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']).default(updateCertificateTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateCertificateTemplateResponseCodeMax = 20;
+
+export const updateCertificateTemplateResponseTitleMax = 150;
+
+export const updateCertificateTemplateResponseSignedByMax = 100;
+
+export const updateCertificateTemplateResponseSalutationMax = 200;
+
+export const updateCertificateTemplateResponseDescriptionMax = 500;
+
+export const updateCertificateTemplateResponseBodyMax = 10000;
+
+
+
+export const updateCertificateTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateCertificateTemplateResponseCodeMax),
+  "title": zod.string().max(updateCertificateTemplateResponseTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(updateCertificateTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(updateCertificateTemplateResponseSalutationMax).nullable().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(updateCertificateTemplateResponseDescriptionMax).nullable(),
+  "body": zod.string().max(updateCertificateTemplateResponseBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a certificate template (soft delete; its code can be reused)
+ */
+export const deleteCertificateTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List print templates
+ */
+export const listPrintTemplatesQueryPageDefault = 1;
+
+export const listPrintTemplatesQueryPageSizeDefault = 50;
+export const listPrintTemplatesQueryPageSizeMax = 200;
+
+
+
+export const listPrintTemplatesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listPrintTemplatesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listPrintTemplatesQueryPageSizeMax).default(listPrintTemplatesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`.'),
+  "q": zod.string().optional(),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).optional(),
+  "isDefault": zod.boolean().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listPrintTemplatesResponseItemsItemCodeMax = 20;
+
+export const listPrintTemplatesResponseItemsItemTitleMax = 150;
+
+export const listPrintTemplatesResponseItemsItemNoteMax = 1000;
+
+export const listPrintTemplatesResponseItemsItemSignedByMax = 100;
+
+export const listPrintTemplatesResponseItemsItemPerPageMax = 4;
+
+export const listPrintTemplatesResponseItemsItemFooterNoteMax = 500;
+
+export const listPrintTemplatesResponseItemsItemDescriptionMax = 500;
+
+
+export const listPrintTemplatesResponsePageSizeMax = 200;
+
+export const listPrintTemplatesResponsePageTotalMin = 0;
+
+
+
+export const listPrintTemplatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listPrintTemplatesResponseItemsItemCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(listPrintTemplatesResponseItemsItemTitleMax),
+  "note": zod.string().max(listPrintTemplatesResponseItemsItemNoteMax).nullable().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(listPrintTemplatesResponseItemsItemSignedByMax).nullable().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(listPrintTemplatesResponseItemsItemPerPageMax).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(listPrintTemplatesResponseItemsItemFooterNoteMax).nullable().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(listPrintTemplatesResponseItemsItemDescriptionMax).nullable(),
+  "isDefault": zod.boolean().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listPrintTemplatesResponsePageSizeMax),
+  "total": zod.number().min(listPrintTemplatesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a print template
+ */
+export const createPrintTemplateBodyCodeMax = 20;
+
+export const createPrintTemplateBodyTitleMax = 150;
+
+export const createPrintTemplateBodyNoteMax = 1000;
+
+export const createPrintTemplateBodyNoteOnlyWhenAppliesDefault = false;export const createPrintTemplateBodySignedByMax = 100;
+
+export const createPrintTemplateBodyPerPageDefault = 1;
+export const createPrintTemplateBodyPerPageMax = 4;
+
+export const createPrintTemplateBodyFooterNoteMax = 500;
+
+export const createPrintTemplateBodyDescriptionMax = 500;
+
+export const createPrintTemplateBodyIsDefaultDefault = false;export const createPrintTemplateBodyPrintQrDefault = false;export const createPrintTemplateBodyStatusDefault = "active";
+
+export const createPrintTemplateBody = zod.object({
+  "code": zod.string().max(createPrintTemplateBodyCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(createPrintTemplateBodyTitleMax),
+  "note": zod.string().max(createPrintTemplateBodyNoteMax).nullish().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().optional().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(createPrintTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(createPrintTemplateBodyPerPageMax).default(createPrintTemplateBodyPerPageDefault).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(createPrintTemplateBodyFooterNoteMax).nullish().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(createPrintTemplateBodyDescriptionMax).nullish(),
+  "isDefault": zod.boolean().optional().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']).default(createPrintTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Tokens the note and footer of a print template may use, for one document kind
+ */
+export const listPrintTemplateTokensParams = zod.object({
+  "kind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('A document kind; any other value is 404.')
+})
+
+export const listPrintTemplateTokensResponse = zod.object({
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']),
+  "items": zod.array(zod.object({
+  "name": zod.string().describe('Written in the text as {{name}}.'),
+  "label": zod.string(),
+  "example": zod.string().describe('A sample value, for previews.')
+}))
+})
+
+
+/**
+ * @summary Get a print template
+ */
+export const getPrintTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const getPrintTemplateResponseCodeMax = 20;
+
+export const getPrintTemplateResponseTitleMax = 150;
+
+export const getPrintTemplateResponseNoteMax = 1000;
+
+export const getPrintTemplateResponseSignedByMax = 100;
+
+export const getPrintTemplateResponsePerPageMax = 4;
+
+export const getPrintTemplateResponseFooterNoteMax = 500;
+
+export const getPrintTemplateResponseDescriptionMax = 500;
+
+
+
+export const getPrintTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getPrintTemplateResponseCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(getPrintTemplateResponseTitleMax),
+  "note": zod.string().max(getPrintTemplateResponseNoteMax).nullable().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(getPrintTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(getPrintTemplateResponsePerPageMax).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(getPrintTemplateResponseFooterNoteMax).nullable().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(getPrintTemplateResponseDescriptionMax).nullable(),
+  "isDefault": zod.boolean().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a print template's fields
+ */
+export const updatePrintTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const updatePrintTemplateBodyCodeMax = 20;
+
+export const updatePrintTemplateBodyTitleMax = 150;
+
+export const updatePrintTemplateBodyNoteMax = 1000;
+
+export const updatePrintTemplateBodyNoteOnlyWhenAppliesDefault = false;export const updatePrintTemplateBodySignedByMax = 100;
+
+export const updatePrintTemplateBodyPerPageDefault = 1;
+export const updatePrintTemplateBodyPerPageMax = 4;
+
+export const updatePrintTemplateBodyFooterNoteMax = 500;
+
+export const updatePrintTemplateBodyDescriptionMax = 500;
+
+export const updatePrintTemplateBodyIsDefaultDefault = false;export const updatePrintTemplateBodyPrintQrDefault = false;export const updatePrintTemplateBodyStatusDefault = "active";
+
+export const updatePrintTemplateBody = zod.object({
+  "code": zod.string().max(updatePrintTemplateBodyCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(updatePrintTemplateBodyTitleMax),
+  "note": zod.string().max(updatePrintTemplateBodyNoteMax).nullish().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().optional().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(updatePrintTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(updatePrintTemplateBodyPerPageMax).default(updatePrintTemplateBodyPerPageDefault).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(updatePrintTemplateBodyFooterNoteMax).nullish().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(updatePrintTemplateBodyDescriptionMax).nullish(),
+  "isDefault": zod.boolean().optional().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']).default(updatePrintTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updatePrintTemplateResponseCodeMax = 20;
+
+export const updatePrintTemplateResponseTitleMax = 150;
+
+export const updatePrintTemplateResponseNoteMax = 1000;
+
+export const updatePrintTemplateResponseSignedByMax = 100;
+
+export const updatePrintTemplateResponsePerPageMax = 4;
+
+export const updatePrintTemplateResponseFooterNoteMax = 500;
+
+export const updatePrintTemplateResponseDescriptionMax = 500;
+
+
+
+export const updatePrintTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updatePrintTemplateResponseCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(updatePrintTemplateResponseTitleMax),
+  "note": zod.string().max(updatePrintTemplateResponseNoteMax).nullable().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(updatePrintTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(updatePrintTemplateResponsePerPageMax).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(updatePrintTemplateResponseFooterNoteMax).nullable().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(updatePrintTemplateResponseDescriptionMax).nullable(),
+  "isDefault": zod.boolean().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a print template (soft delete; its code can be reused)
+ */
+export const deletePrintTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+
+/**
  * @summary List student enrollments
  */
 export const listStudentEnrollmentsQueryPageDefault = 1;
