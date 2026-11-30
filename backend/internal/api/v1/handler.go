@@ -100,6 +100,7 @@ type Handler struct {
 	transportFees          TransportFeeService
 	transportStops         TransportStopService
 	transportRoutes        TransportRouteService
+	transportVehicles      TransportVehicleService
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService
