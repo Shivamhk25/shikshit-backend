@@ -12529,6 +12529,52 @@ export const getMyChildProfileResponse = zod.object({
 
 
 /**
+ * Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
+day), the absence reports overlapping the month, and counts by category. Teachers' notes are not returned.
+404 for a child not linked to the account and while the Students or Attendance module is off. The read is
+audited.
+
+ * @summary One month of a child's attendance, for the signed-in parent
+ */
+export const getMyChildAttendanceCalendarQueryMonthRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])$');
+
+
+export const getMyChildAttendanceCalendarQueryParams = zod.object({
+  "studentId": zod.string(),
+  "month": zod.string().regex(getMyChildAttendanceCalendarQueryMonthRegExp).describe('The month, `YYYY-MM`.')
+})
+
+export const getMyChildAttendanceCalendarResponse = zod.object({
+  "studentId": zod.string().uuid(),
+  "month": zod.string().describe('`YYYY-MM`.'),
+  "days": zod.array(zod.object({
+  "date": zod.string().date(),
+  "statusName": zod.string(),
+  "shortName": zod.string().nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']),
+  "color": zod.string().describe('#RRGGBB'),
+  "earlyCheckout": zod.boolean()
+})).describe('Ascending by date.'),
+  "absences": zod.array(zod.object({
+  "code": zod.string(),
+  "reason": zod.string(),
+  "firstDayAway": zod.string().date(),
+  "lastDayAway": zod.string().date(),
+  "stage": zod.enum(['reported', 'excused', 'not_excused'])
+})).describe('Live reports overlapping the month, ascending by first day away.'),
+  "summary": zod.object({
+  "marked": zod.number().describe('Number of days.'),
+  "present": zod.number(),
+  "absent": zod.number(),
+  "late": zod.number(),
+  "excused": zod.number(),
+  "halfDay": zod.number(),
+  "holiday": zod.number()
+})
+})
+
+
+/**
  * Defaults (navy, classic) when the institute has not chosen. Everyone also gets these in `/me/access` under `tenant.brand`.
  * @summary The institute's accent colour and design preset
  */

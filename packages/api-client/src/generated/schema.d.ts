@@ -4230,6 +4230,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/attendance-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One month of a child's attendance, for the signed-in parent
+         * @description Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
+         *     day), the absence reports overlapping the month, and counts by category. Teachers' notes are not returned.
+         *     404 for a child not linked to the account and while the Students or Attendance module is off. The read is
+         *     audited.
+         */
+        get: operations["getMyChildAttendanceCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -9561,6 +9584,48 @@ export interface components {
             status: "active" | "paused" | "transferred" | "alumni";
             /** @description The live enrollment of the current academic year, else the latest live one; null when there is none. */
             enrollment: components["schemas"]["MyChildEnrollment"] | null;
+        };
+        MyAttendanceDay: {
+            /** Format: date */
+            date: string;
+            statusName: string;
+            shortName: string | null;
+            /** @enum {string} */
+            category: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
+            /** @description #RRGGBB */
+            color: string;
+            earlyCheckout: boolean;
+        };
+        MyAbsenceReport: {
+            code: string;
+            reason: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            /** @enum {string} */
+            stage: "reported" | "excused" | "not_excused";
+        };
+        MyAttendanceSummary: {
+            /** @description Number of days. */
+            marked: number;
+            present: number;
+            absent: number;
+            late: number;
+            excused: number;
+            halfDay: number;
+            holiday: number;
+        };
+        MyAttendanceCalendar: {
+            /** Format: uuid */
+            studentId: string;
+            /** @description `YYYY-MM`. */
+            month: string;
+            /** @description Ascending by date. */
+            days: components["schemas"]["MyAttendanceDay"][];
+            /** @description Live reports overlapping the month, ascending by first day away. */
+            absences: components["schemas"]["MyAbsenceReport"][];
+            summary: components["schemas"]["MyAttendanceSummary"];
         };
         Appearance: {
             /** @example #1F3A5F */
@@ -19344,6 +19409,33 @@ export interface operations {
                     "application/json": components["schemas"]["MyChildProfile"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyChildAttendanceCalendar: {
+        parameters: {
+            query: {
+                studentId: string;
+                /** @description The month, `YYYY-MM`. */
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The month. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAttendanceCalendar"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
         };

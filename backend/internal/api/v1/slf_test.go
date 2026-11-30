@@ -125,7 +125,21 @@ type myChildProfileOut struct {
 	}
 }
 
+type myCalendarOut struct {
+	StudentID, Month string
+	Days             []struct {
+		Date, StatusName, Category, Color string
+		ShortName                         *string
+		EarlyCheckout                     bool
+	}
+	Absences []struct{ Code, Reason, FirstDayAway, LastDayAway, Stage string }
+	Summary  struct{ Marked, Present, Absent, Late, Excused, HalfDay, Holiday int }
+}
+
 func profilePath(id string) string { return "/me/children/" + id + "/profile" }
+func calendarPath(id, month string) string {
+	return "/me/attendance-calendar?studentId=" + id + "&month=" + month
+}
 
 func (s usersStack) audits(t *testing.T, action, user, student string) int {
 	t.Helper()
@@ -208,5 +222,86 @@ func TestAParentReadsTheProfileOfTheirOwnChildOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), parent, ""), http.StatusNotFound, "not_found")
+	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), parent, ""), http.StatusNotFound, "not_found")
 	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), "", ""), http.StatusUnauthorized, "")
+}
+
+func TestAParentSeesOneMonthOfTheirChildsAttendance(t *testing.T) {
+	s := newUsersStack(t)
+	f := s.slfFixture(t)
+	parent := s.signIn(t, alphaHost, "parent1", password)
+
+	rec := s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), parent, "")
+	want(t, rec, http.StatusOK, "")
+	c := decode[myCalendarOut](t, rec)
+	if c.StudentID != f.student["asha"] || c.Month != "2025-06" {
+		t.Fatalf("calendar = %+v", c)
+	}
+	var days []string
+	for _, d := range c.Days {
+		days = append(days, d.Date+":"+d.Category)
+	}
+	if got := strings.Join(days, " "); got != "2025-06-02:present 2025-06-03:absent 2025-06-04:late 2025-06-30:holiday" {
+		t.Fatalf("days = %s (outside the month, deleted registers and the older mark of a day must not appear)", got)
+	}
+	if d := c.Days[2]; d.StatusName != "Late" || d.ShortName == nil || *d.ShortName != "L" || d.Color != "#F9A825" || d.EarlyCheckout {
+		t.Errorf("late day = %+v", d)
+	}
+	if d := c.Days[3]; d.ShortName != nil || !d.EarlyCheckout {
+		t.Errorf("holiday day = %+v", d)
+	}
+	if sm := c.Summary; sm.Marked != 4 || sm.Present != 1 || sm.Absent != 1 || sm.Late != 1 || sm.Holiday != 1 || sm.Excused != 0 || sm.HalfDay != 0 {
+		t.Errorf("summary = %+v", sm)
+	}
+	var reports []string
+	for _, a := range c.Absences {
+		if !strings.HasPrefix(a.Code, "ABS-") {
+			t.Errorf("absence code = %q", a.Code)
+		}
+		reports = append(reports, a.Reason+":"+a.FirstDayAway+".."+a.LastDayAway+":"+a.Stage)
+	}
+	if got := strings.Join(reports, " "); got != "Fever:2025-05-28..2025-06-02:excused Wedding:2025-06-20..2025-06-21:reported Trip:2025-06-30..2025-07-03:not_excused" {
+		t.Fatalf("absences = %s", got)
+	}
+	for _, leak := range []string{"note", "teacher secret", "reportedBy", "Grandma", "private office"} {
+		if strings.Contains(rec.Body.String(), leak) {
+			t.Errorf("calendar carries %q: %s", leak, rec.Body)
+		}
+	}
+	if n := s.audits(t, "slf.attendance_calendar.read", "parent1", f.student["asha"]); n != 1 {
+		t.Errorf("audit rows = %d, want 1", n)
+	}
+
+	// an empty month is a 200 with nothing in it
+	rec = s.do(http.MethodGet, alphaHost, calendarPath(f.student["tara"], "2025-06"), parent, "")
+	want(t, rec, http.StatusOK, "")
+	if !strings.Contains(rec.Body.String(), `"days":[]`) || !strings.Contains(rec.Body.String(), `"absences":[]`) {
+		t.Errorf("empty month = %s", rec.Body)
+	}
+
+	for _, m := range []string{"2025-13", "2025-6", "2025-00", "0000-01", "June", "2025-06-01", ""} {
+		want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], m), parent, ""), http.StatusBadRequest, "")
+	}
+	want(t, s.do(http.MethodGet, alphaHost, "/me/attendance-calendar?studentId="+f.student["asha"], parent, ""), http.StatusBadRequest, "")
+
+	for _, id := range []string{f.student["meera"], f.student["bina"], "6f1c1d1e-0000-4000-8000-000000000000", "not-a-uuid"} {
+		want(t, s.do(http.MethodGet, alphaHost, calendarPath(id, "2025-06"), parent, ""), http.StatusNotFound, "not_found")
+	}
+	if n := s.audits(t, "slf.attendance_calendar.read", "parent1", f.student["meera"]); n != 0 {
+		t.Errorf("a refused read was audited %d times", n)
+	}
+	for _, u := range []string{"admin", "plain"} {
+		want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), s.signIn(t, alphaHost, u, password), ""), http.StatusNotFound, "not_found")
+	}
+	if _, err := s.adm.Exec(bg, `UPDATE student_guardians SET no_access = true WHERE id = $1::uuid`, f.link["sunil-ravi"]); err != nil {
+		t.Fatal(err)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["ravi"], "2025-06"), parent, ""), http.StatusNotFound, "not_found")
+
+	// Attendance off: no calendar, the profile still answers
+	if _, err := s.adm.Exec(bg, `UPDATE tenant_modules SET enabled = false WHERE tenant_id = $1 AND module_code = 'att'`, s.tenant["alpha"]); err != nil {
+		t.Fatal(err)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), parent, ""), http.StatusNotFound, "not_found")
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), parent, ""), http.StatusOK, "")
 }
