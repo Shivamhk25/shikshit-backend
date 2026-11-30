@@ -1391,6 +1391,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/daily-diary-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List daily diary entries */
+        get: operations["listDailyDiaryEntries"];
+        put?: never;
+        /** Add a daily diary entry */
+        post: operations["createDailyDiaryEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/daily-diary-entries/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a daily diary entry */
+        get: operations["getDailyDiaryEntry"];
+        /** Replace a daily diary entry's fields */
+        put: operations["updateDailyDiaryEntry"];
+        post?: never;
+        /** Delete a daily diary entry (soft delete; its code can be reused) */
+        delete: operations["deleteDailyDiaryEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students": {
         parameters: {
             query?: never;
@@ -6796,6 +6835,74 @@ export interface components {
              */
             isOptional: boolean;
             summary?: string | null;
+        };
+        DailyDiaryEntry: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description A class-section mapping. A teacher may only use the class sections assigned to them.
+             */
+            classSectionId: string;
+            /** @description Class and section, for example 'Class 5 A'. */
+            className: string;
+            /**
+             * Format: date
+             * @description The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+             */
+            date: string;
+            /** Format: uuid */
+            subjectId: string | null;
+            subjectName: string | null;
+            /** @description The period of the day; null means the whole day. */
+            period: number | null;
+            /** @description What was taught. */
+            taught: string | null;
+            homework: string;
+            /**
+             * Format: date
+             * @description Not before the entry's date.
+             */
+            homeworkDue: string | null;
+            /** @description A note for parents and students. */
+            familyNote: string | null;
+            /** @description Who wrote the entry. */
+            teacherName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DailyDiaryEntryPage: {
+            items: components["schemas"]["DailyDiaryEntry"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DailyDiaryEntryInput: {
+            /**
+             * Format: uuid
+             * @description A class-section mapping. A teacher may only use the class sections assigned to them.
+             */
+            classSectionId: string;
+            /**
+             * Format: date
+             * @description The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+             */
+            date: string;
+            /** Format: uuid */
+            subjectId?: string | null;
+            /** @description The period of the day; null means the whole day. */
+            period?: number | null;
+            /** @description What was taught. */
+            taught?: string | null;
+            homework: string;
+            /**
+             * Format: date
+             * @description Not before the entry's date.
+             */
+            homeworkDue?: string | null;
+            /** @description A note for parents and students. */
+            familyNote?: string | null;
         };
         Student: {
             /** Format: uuid */
@@ -13706,6 +13813,148 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listDailyDiaryEntries: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `date, period, className, subjectName, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                classSectionId?: string;
+                date?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDiaryEntryPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDailyDiaryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyDiaryEntryInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDiaryEntry"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDailyDiaryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The daily diary entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDiaryEntry"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDailyDiaryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyDiaryEntryInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyDiaryEntry"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteDailyDiaryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listStudents: {

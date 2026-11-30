@@ -48,6 +48,8 @@ var Screens = []Screen{
 	{ID: "subject_class_mappings", Label: "Class subjects", Icon: "list-checks", Order: 32, Permission: "aca.subject_class_mappings.view", Module: "aca"},
 	{ID: "textbooks", Label: "Textbooks", Icon: "book", Order: 33, Permission: "aca.textbooks.view", Module: "aca"},
 	{ID: "textbook_chapters", Label: "Textbook chapters", Icon: "list", Order: 34, Permission: "aca.textbook_chapters.view", Module: "aca"},
+	// a teacher sees the diary of their own class sections (the API narrows it), so the screen is offered to them too
+	{ID: "daily_diary", Label: "Daily diary", Icon: "notebook-pen", Order: 34, Permission: "aca.daily_diary.view", Module: "aca", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "enquiries", Label: "Enquiries", Icon: "inbox", Order: 35, Permission: "adm.enquiry.view", Module: "adm", TenantWide: true},
 	{ID: "enquiry_discussions", Label: "Enquiry discussions", Icon: "message-square", Order: 36, Permission: "adm.enquiry_discussions.view", Module: "adm", TenantWide: true},
 	{ID: "registrations", Label: "Registrations", Icon: "file-user", Order: 37, Permission: "adm.student_registrations.view", Module: "adm", TenantWide: true},
