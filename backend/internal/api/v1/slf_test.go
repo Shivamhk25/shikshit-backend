@@ -8,7 +8,8 @@ import (
 
 // slfFixture builds on parentFixture: parent1 is the account of guardian Sunil (asha and ravi), plus "tara", also
 // Sunil's, with no enrollment. Asha has middle and last names, an enrollment in the current year and one in a later,
-// non-current year; ravi only in a past year (plus a withdrawn and a deleted one in the current year). Attendance is on.
+// non-current year; ravi only in a past year (plus a withdrawn and a deleted one in the current year). Attendance and
+// Self-service are on. Both parents are linked through POST /parent-links, so they hold the Parent role (A-35).
 type slfFixture struct {
 	parentFixture
 	year map[string]string
@@ -32,15 +33,16 @@ func (s usersStack) slfFixture(t *testing.T) slfFixture {
 			t.Fatalf("%s: %v", sql, err)
 		}
 	}
-	exec(`INSERT INTO tenant_modules (tenant_id, module_code) VALUES ($1, 'att')`, alpha)
+	exec(`INSERT INTO tenant_modules (tenant_id, module_code) VALUES ($1, 'att'), ($1, 'slf')`, alpha)
 	exec(`UPDATE students SET middle_name = ' Devi ', last_name = 'Rao' WHERE id = $1::uuid`, f.student["asha"])
 	exec(`UPDATE students SET admission_date = DATE '2023-04-03', status = 'paused' WHERE id = $1::uuid`, f.student["ravi"])
 	f.student["tara"] = one(`INSERT INTO students (tenant_id, registration_code, first_name, gender, date_of_birth)
 		VALUES ($1, 'A-4', 'tara', 'male', DATE '2016-01-31') RETURNING id::text`, alpha)
 	exec(`INSERT INTO student_guardians (tenant_id, student_id, guardian_id, relation) VALUES ($1, $2::uuid, $3::uuid, 'mother')`,
 		alpha, f.student["tara"], f.guardian["sunil"])
-	exec(`UPDATE users SET person_type = 'guardian', person_id = $2::uuid WHERE id = $1::uuid`, s.ids["parent1"], f.guardian["sunil"])
-	exec(`UPDATE users SET person_type = 'guardian', person_id = $2::uuid WHERE id = $1::uuid`, s.ids["parent2"], f.guardian["kavya"])
+	admin := s.signIn(t, alphaHost, "admin", password)
+	want(t, s.do(http.MethodPost, alphaHost, "/parent-links", admin, linkBody(s.ids["parent1"], f.guardian["sunil"])), http.StatusOK, "")
+	want(t, s.do(http.MethodPost, alphaHost, "/parent-links", admin, linkBody(s.ids["parent2"], f.guardian["kavya"])), http.StatusOK, "")
 
 	for _, y := range []struct {
 		code, start, end string
@@ -213,10 +215,9 @@ func TestAParentReadsTheProfileOfTheirOwnChildOnly(t *testing.T) {
 	}
 	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["ravi"]), parent, ""), http.StatusNotFound, "not_found")
 
-	// staff who are not parents have no children: the Admin and a user with no role get 404 too
-	for _, u := range []string{"admin", "plain"} {
-		want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), s.signIn(t, alphaHost, u, password), ""), http.StatusNotFound, "not_found")
-	}
+	// staff who are not parents have no children: the Admin gets 404; a user with no role lacks the permission (403)
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), s.signIn(t, alphaHost, "admin", password), ""), http.StatusNotFound, "not_found")
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), s.signIn(t, alphaHost, "plain", password), ""), http.StatusForbidden, "permission_denied")
 	// the other parent sees their own child
 	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["meera"]), s.signIn(t, alphaHost, "parent2", password), ""), http.StatusOK, "")
 
@@ -313,9 +314,8 @@ func TestAParentSeesOneMonthOfTheirChildsAttendance(t *testing.T) {
 	if n := s.audits(t, "slf.attendance_calendar.read", "parent1", f.student["meera"]); n != 0 {
 		t.Errorf("a refused read was audited %d times", n)
 	}
-	for _, u := range []string{"admin", "plain"} {
-		want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), s.signIn(t, alphaHost, u, password), ""), http.StatusNotFound, "not_found")
-	}
+	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), s.signIn(t, alphaHost, "admin", password), ""), http.StatusNotFound, "not_found")
+	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), s.signIn(t, alphaHost, "plain", password), ""), http.StatusForbidden, "permission_denied")
 	if _, err := s.adm.Exec(bg, `UPDATE student_guardians SET no_access = true WHERE id = $1::uuid`, f.link["sunil-ravi"]); err != nil {
 		t.Fatal(err)
 	}
@@ -327,4 +327,48 @@ func TestAParentSeesOneMonthOfTheirChildsAttendance(t *testing.T) {
 	}
 	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), parent, ""), http.StatusNotFound, "not_found")
 	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), parent, ""), http.StatusOK, "")
+}
+
+// Founder A-35: self-service is switched per role. A school that takes the calendar permission off the Parent role
+// stops the calendar (403, which names no child) and keeps the profile; another family's child is still 404.
+func TestASchoolTurnsTheAttendanceCalendarOffForParents(t *testing.T) {
+	s := newUsersStack(t)
+	f := s.slfFixture(t)
+	parent := s.signIn(t, alphaHost, "parent1", password)
+	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), parent, ""), http.StatusOK, "")
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), parent, ""), http.StatusOK, "")
+
+	// the role edit: slf.*.* becomes the child switcher only (as the roles screen would save it)
+	if _, err := s.adm.Exec(bg, `WITH r AS (SELECT id, tenant_id FROM roles WHERE tenant_id = $1 AND code = 'parent'),
+		d AS (DELETE FROM role_permissions rp USING r WHERE rp.role_id = r.id AND rp.permission_code = 'slf.*.*')
+		INSERT INTO role_permissions (tenant_id, role_id, permission_code, scope) SELECT tenant_id, id, 'slf.child_switcher.*', 'own_children' FROM r`,
+		s.tenant["alpha"]); err != nil {
+		t.Fatal(err)
+	}
+	before := s.audits(t, "slf.attendance_calendar.read", "parent1", f.student["asha"])
+	rec := s.do(http.MethodGet, alphaHost, calendarPath(f.student["asha"], "2025-06"), parent, "")
+	want(t, rec, http.StatusForbidden, "permission_denied")
+	if strings.Contains(rec.Body.String(), f.student["asha"]) {
+		t.Errorf("the 403 names the child: %s", rec.Body)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, calendarPath(f.student["meera"], "2025-06"), parent, ""), http.StatusForbidden, "permission_denied")
+	if n := s.audits(t, "slf.attendance_calendar.read", "parent1", f.student["asha"]); n != before {
+		t.Errorf("a refused read was audited (%d -> %d)", before, n)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), parent, ""), http.StatusOK, "")
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["meera"]), parent, ""), http.StatusNotFound, "not_found")
+
+	// one parent's override can do the same for the profile
+	if _, err := s.adm.Exec(bg, `INSERT INTO user_permission_overrides (tenant_id, user_id, permission_code, effect, reason) VALUES ($1, $2::uuid, 'slf.child_switcher.view', 'deny', 'test')`,
+		s.tenant["alpha"], s.ids["parent1"]); err != nil {
+		t.Fatal(err)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["asha"]), parent, ""), http.StatusForbidden, "permission_denied")
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["meera"]), s.signIn(t, alphaHost, "parent2", password), ""), http.StatusOK, "")
+
+	// Self-service switched off for the institute: the operations do not exist for it (404)
+	if _, err := s.adm.Exec(bg, `UPDATE tenant_modules SET enabled = false WHERE tenant_id = $1 AND module_code = 'slf'`, s.tenant["alpha"]); err != nil {
+		t.Fatal(err)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, profilePath(f.student["meera"]), s.signIn(t, alphaHost, "parent2", password), ""), http.StatusNotFound, "not_found")
 }

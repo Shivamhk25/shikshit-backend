@@ -4218,8 +4218,9 @@ export interface paths {
         /**
          * The profile of one of the signed-in parent's children
          * @description Name, registration code, the account's relation, date of birth, admission date, status and the current
-         *     enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. 404 for a child not linked
-         *     to the account and while the Students module is off. The read is audited.
+         *     enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. Needs
+         *     `slf.child_switcher.view` (403 otherwise). 404 for a child not linked to the account and while the
+         *     Self-service or Students module is off. The read is audited.
          */
         get: operations["getMyChildProfile"];
         put?: never;
@@ -4241,9 +4242,9 @@ export interface paths {
          * One month of a child's attendance, for the signed-in parent
          * @description Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
          *     day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
-         *     The office's note and the reporter of an absence report are not returned.
-         *     404 for a child not linked to the account and while the Students or Attendance module is off. The read is
-         *     audited.
+         *     The office's note and the reporter of an absence report are not returned. Needs
+         *     `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
+         *     Self-service, Students or Attendance module is off. The read is audited.
          */
         get: operations["getMyChildAttendanceCalendar"];
         put?: never;
@@ -19413,6 +19414,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
@@ -19440,6 +19442,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };

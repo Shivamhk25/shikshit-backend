@@ -1,8 +1,8 @@
 package apiv1
 
-// Parent self-service (SLF-01 child profile, SLF-03 attendance calendar): written by hand. Both operations are
-// x-authenticated; which child an account may see is decided by the service (stuscope.ChildOfAccount), and any other
-// child answers 404.
+// Parent self-service (SLF-01 child profile, SLF-03 attendance calendar): written by hand. The middleware checks the
+// slf permission of each operation (operationAccess; 403 without it); which child an account may see is decided by
+// the service (stuscope.ChildOfAccount), and any other child answers 404.
 
 import (
 	"context"

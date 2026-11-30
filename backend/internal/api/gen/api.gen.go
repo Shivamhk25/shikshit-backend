@@ -27763,6 +27763,17 @@ func (response GetMyChildAttendanceCalendar401ApplicationProblemPlusJSONResponse
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetMyChildAttendanceCalendar403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildAttendanceCalendar403ApplicationProblemPlusJSONResponse) VisitGetMyChildAttendanceCalendarResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetMyChildAttendanceCalendar404ApplicationProblemPlusJSONResponse struct {
 	NotFoundApplicationProblemPlusJSONResponse
 }
@@ -27827,6 +27838,17 @@ type GetMyChildProfile401ApplicationProblemPlusJSONResponse struct {
 func (response GetMyChildProfile401ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyChildProfile403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyChildProfile403ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
