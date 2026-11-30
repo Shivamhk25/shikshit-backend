@@ -74,6 +74,7 @@ type Handler struct {
 	notifications          NotificationService
 	approvals              ApprovalService
 	colleagues             ColleagueService
+	staffProfiles          StaffProfileService
 	yearRollover           YearRolloverService
 	controlTower           ControlTowerService
 	goLive                 GoLiveService
