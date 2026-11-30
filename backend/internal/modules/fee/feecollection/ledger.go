@@ -62,7 +62,7 @@ ledger AS (
 	LEFT JOIN LATERAL (
 		SELECT sum(l.amount) AS paid FROM fee_receipt_lines l JOIN fee_receipts r ON r.tenant_id = l.tenant_id AND r.id = l.receipt_id
 		WHERE r.tenant_id = b.tenant_id AND r.student_id = b.student_id AND r.schedule_id = b.schedule_id AND l.kind = 'fee' AND l.fee_type_id = b.fee_type_id
-		AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation')
+		AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation' AND f.status = 'approved')
 	) p ON TRUE
 )`
 
@@ -99,7 +99,7 @@ func lateCTE(n int) string {
 	LEFT JOIN LATERAL (
 		SELECT sum(rl.amount) AS paid FROM fee_receipt_lines rl JOIN fee_receipts rc ON rc.tenant_id = rl.tenant_id AND rc.id = rl.receipt_id
 		WHERE rc.student_id = lr.student_id AND rc.schedule_id = lr.schedule_id AND rl.kind = 'late_fee' AND rl.late_fee_rule_id = lr.rule_id
-		AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = rc.tenant_id AND f.receipt_id = rc.id AND f.kind = 'cancellation')
+		AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = rc.tenant_id AND f.receipt_id = rc.id AND f.kind = 'cancellation' AND f.status = 'approved')
 	) pd ON TRUE
 	WHERE lr.base > 0 AND (lr.owed > 0 OR COALESCE(pd.paid, 0) > 0)
 	GROUP BY lr.student_id, lr.class_id, lr.section_id, lr.schedule_id

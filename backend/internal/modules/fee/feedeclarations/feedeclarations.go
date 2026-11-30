@@ -1,6 +1,6 @@
 // Package feedeclarations implements FEE-06 Payment Declarations: a parent says they paid a fee outside the counter
-// (bank transfer, UPI, cheque) with the reference; fee staff accept it, which posts a normal receipt for the declared
-// amount and day, or reject it with a reason. The parent is told either way, in the app.
+// (bank transfer, UPI, cheque) with the reference; fee staff accept it, which a second person approves before a normal
+// receipt is posted for the declared amount and day, or reject it with a reason. The parent is told either way.
 package feedeclarations
 
 import (
@@ -15,6 +15,7 @@ import (
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feecollection"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/stuscope"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/approvals"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/notify"
@@ -40,7 +41,7 @@ type Input struct {
 type Declaration struct {
 	ID, AckNo, StudentID, StudentName, RegistrationCode, ScheduleID, ScheduleName string
 	PaidOn, Method, Reference, Status                                             string
-	Note, DeclaredBy, DecidedBy, DecisionNote, ReceiptID, ReceiptNumber           *string
+	Note, DeclaredBy, SentBy, DecidedBy, DecisionNote, ReceiptID, ReceiptNumber   *string
 	DecidedAt                                                                     *time.Time
 	Amount                                                                        int
 	CreatedAt                                                                     time.Time
@@ -61,15 +62,18 @@ type DueSchedule struct {
 	TotalDue                                    int
 }
 
-// Service reads and writes declarations. Fees posts the receipt when one is accepted.
+// Service reads and writes declarations. Approvals files the request when staff accept one; the receipt is posted
+// when it is approved (Register).
 type Service struct {
-	DB   tenancy.Beginner
-	Fees feecollection.Service
+	DB        tenancy.Beginner
+	Fees      feecollection.Service
+	Approvals approvals.Service
 }
 
 const columns = `d.id::text, d.ack_no, d.student_id::text, btrim(st.first_name || ' ' || COALESCE(st.last_name, '')) AS student_name, st.registration_code,
 	d.schedule_id::text, fs.name, d.paid_on::text, d.method, d.reference, d.status, d.note,
 	(SELECT u.display_name FROM users u WHERE u.tenant_id = d.tenant_id AND u.id = d.declared_by),
+	(SELECT u.display_name FROM users u WHERE u.tenant_id = d.tenant_id AND u.id = d.sent_by),
 	(SELECT u.display_name FROM users u WHERE u.tenant_id = d.tenant_id AND u.id = d.decided_by),
 	d.decision_note, d.receipt_id::text, (SELECT r.receipt_no FROM fee_receipts r WHERE r.tenant_id = d.tenant_id AND r.id = d.receipt_id),
 	d.decided_at, d.amount, d.created_at`
@@ -81,7 +85,7 @@ const from = ` FROM fee_payment_declarations d
 func scan(row pgx.Row) (Declaration, error) {
 	var x Declaration
 	err := row.Scan(&x.ID, &x.AckNo, &x.StudentID, &x.StudentName, &x.RegistrationCode, &x.ScheduleID, &x.ScheduleName, &x.PaidOn, &x.Method, &x.Reference, &x.Status, &x.Note,
-		&x.DeclaredBy, &x.DecidedBy, &x.DecisionNote, &x.ReceiptID, &x.ReceiptNumber, &x.DecidedAt, &x.Amount, &x.CreatedAt)
+		&x.DeclaredBy, &x.SentBy, &x.DecidedBy, &x.DecisionNote, &x.ReceiptID, &x.ReceiptNumber, &x.DecidedAt, &x.Amount, &x.CreatedAt)
 	return x, err
 }
 
@@ -237,6 +241,10 @@ func (s Service) Mine(ctx context.Context, userID string) ([]Declaration, error)
 			if err != nil {
 				return err
 			}
+			if x.Status == "awaiting_approval" {
+				x.Status = "awaiting_review" // the school's second check is not the parent's concern
+			}
+			x.SentBy = nil
 			out = append(out, x)
 		}
 		return rows.Err()
@@ -254,7 +262,7 @@ func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Pag
 	}
 	if f.Status != "" {
 		var errs crud.FieldErrors
-		errs.Choice("status", f.Status, "awaiting_review", "accepted", "rejected")
+		errs.Choice("status", f.Status, "awaiting_review", "awaiting_approval", "accepted", "rejected")
 		if err := errs.OrNil(); err != nil {
 			return out, err
 		}
@@ -322,9 +330,8 @@ func waiting(x Declaration) error {
 	return nil
 }
 
-// Accept posts a receipt for the declared amount and day, then marks the declaration accepted and tells the parent.
-// The receipt's Idempotency-Key comes from the declaration, so accepting twice (or two people at once) posts one
-// receipt. More than is owed now (paid meanwhile at the counter) is refused: reject the declaration instead.
+// Accept sends a declaration for approval by a second person (founder: another Accountant; the engine never lets the
+// sender decide). The approver's yes posts the receipt (see Register); a no sends it back to awaiting_review.
 func (s Service) Accept(ctx context.Context, a audit.Actor, id string) (Declaration, error) {
 	x, err := s.Get(ctx, id)
 	if err != nil {
@@ -333,39 +340,97 @@ func (s Service) Accept(ctx context.Context, a audit.Actor, id string) (Declarat
 	if err := waiting(x); err != nil {
 		return x, err
 	}
-	ref := x.AckNo + " " + x.Reference
-	note := "Declared by the parent (" + x.AckNo + ")."
-	r, _, err := s.Fees.PostInternal(ctx, a, "declaration-"+x.ID, feecollection.PostInput{StudentID: x.StudentID, ScheduleID: x.ScheduleID, Method: x.Method,
-		Amount: x.Amount, PaidOn: x.PaidOn, Reference: &ref, Note: &note})
-	if err != nil {
-		return x, err
-	}
 	err = tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
 		var status string
-		var declaredBy string
-		if err := tx.QueryRow(ctx, `SELECT status, declared_by::text FROM fee_payment_declarations WHERE id::text = $1 FOR UPDATE`, id).Scan(&status, &declaredBy); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT status FROM fee_payment_declarations WHERE id::text = $1 FOR UPDATE`, id).Scan(&status); err != nil {
 			return err
 		}
-		if status == "accepted" {
-			return nil // someone else finished the same acceptance
-		}
-		if status != "awaiting_review" {
-			return crud.FieldErrors{{Field: "status", Code: "decided", Message: "This declaration was already " + status + "."}}
-		}
-		if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'accepted', receipt_id = $2::uuid, decided_by = $3::uuid, decided_at = now() WHERE id::text = $1`, id, r.ID, a.UserID); err != nil {
+		if err := waiting(Declaration{Status: status}); err != nil {
 			return err
 		}
-		if err := notify.Notify(ctx, tx, []string{declaredBy}, notify.Notification{Kind: "fee.declaration_accepted", Title: "Payment accepted",
-			Body: "The school accepted your payment of " + rupees(x.Amount) + " for " + x.StudentName + " (" + x.ScheduleName + "). Receipt " + r.Number + ".", Link: "/fee-declarations"}); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'awaiting_approval', sent_by = $2::uuid, sent_at = now() WHERE id::text = $1`, id, a.UserID); err != nil {
 			return err
 		}
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "payment_declarations.accept", ResourceType: "payment_declaration", ResourceID: id,
-			Before: map[string]any{"status": "awaiting_review"}, After: map[string]any{"status": "accepted", "receiptId": r.ID}})
+		if err := audit.Record(ctx, tx, a, audit.Entry{Action: "payment_declarations.send_for_approval", ResourceType: "payment_declaration", ResourceID: id,
+			Before: map[string]any{"status": "awaiting_review"}, After: map[string]any{"status": "awaiting_approval"}}); err != nil {
+			return err
+		}
+		rs := float64(x.Amount) / 100
+		_, err := s.Approvals.Submit(ctx, tx, a, approvals.SubmitInput{TypeKey: TypeKey, SubjectID: id, Amount: &rs,
+			Summary: "Accept " + x.AckNo + ": " + rupees(x.Amount) + " for " + x.StudentName + " (" + x.ScheduleName + "), " + strings.ReplaceAll(x.Method, "_", " ") + " " + x.Reference})
+		return err
 	})
 	if err != nil {
 		return x, err
 	}
 	return s.Get(ctx, id)
+}
+
+// TypeKey is the approval workflow of accepting a declaration.
+const TypeKey = "fee.payment_declaration"
+
+// ApprovePermission is what the approver needs: an Accountant (fee.*.*) or the Admin.
+const ApprovePermission = "fee.payment_declarations.edit"
+
+// Register adds the declaration workflow to the registry. fees posts the receipt inside the approving transaction, with
+// the declaration's own Idempotency-Key, so the receipt and the decision commit together. Posting more than is owed
+// now (paid meanwhile at the counter) refuses the approval with a message; the approver then rejects it.
+func Register(reg *approvals.Registry, fees feecollection.Service) error {
+	return reg.Register(approvals.Type{
+		Key: TypeKey, Title: "Payment declaration",
+		Steps: []approvals.Step{{Name: "Approval", Permission: ApprovePermission}},
+		Scope: func(_ context.Context, _ pgx.Tx, subjectID string) (string, string, error) {
+			return "payment_declaration", subjectID, nil
+		},
+		OnApproved: func(ctx context.Context, tx pgx.Tx, actor audit.Actor, r approvals.Request) error {
+			return approve(ctx, tx, actor, r, fees)
+		},
+		OnRejected:  sendBack("payment_declarations.approval_rejected"),
+		OnCancelled: sendBack("payment_declarations.approval_withdrawn"),
+	})
+}
+
+func approve(ctx context.Context, tx pgx.Tx, actor audit.Actor, r approvals.Request, fees feecollection.Service) error {
+	x, err := scan(tx.QueryRow(ctx, `SELECT `+columns+from+` WHERE d.id::text = $1 FOR UPDATE OF d`, r.SubjectID))
+	if err != nil || x.Status != "awaiting_approval" {
+		return err
+	}
+	var declaredBy string
+	if err := tx.QueryRow(ctx, `SELECT declared_by::text FROM fee_payment_declarations WHERE id::text = $1`, x.ID).Scan(&declaredBy); err != nil {
+		return err
+	}
+	ref := x.AckNo + " " + x.Reference
+	note := "Declared by the parent (" + x.AckNo + ")."
+	receiptID, number, err := fees.PostInTx(ctx, tx, actor, "declaration-"+x.ID, feecollection.PostInput{StudentID: x.StudentID, ScheduleID: x.ScheduleID, Method: x.Method,
+		Amount: x.Amount, PaidOn: x.PaidOn, Reference: &ref, Note: &note})
+	var fe crud.FieldErrors
+	if errors.As(err, &fe) && len(fe) > 0 {
+		return approvals.ConflictError{Message: "The receipt cannot be posted: " + fe[0].Message + " Reject this request instead."}
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'accepted', receipt_id = $2::uuid, decided_by = $3::uuid, decided_at = now() WHERE id::text = $1`, x.ID, receiptID, actor.UserID); err != nil {
+		return err
+	}
+	if err := notify.Notify(ctx, tx, []string{declaredBy}, notify.Notification{Kind: "fee.declaration_accepted", Title: "Payment accepted",
+		Body: "The school accepted your payment of " + rupees(x.Amount) + " for " + x.StudentName + " (" + x.ScheduleName + "). Receipt " + number + ".", Link: "/fee-declarations"}); err != nil {
+		return err
+	}
+	return audit.Record(ctx, tx, actor, audit.Entry{Action: "payment_declarations.accept", ResourceType: "payment_declaration", ResourceID: x.ID,
+		Before: map[string]any{"status": "awaiting_approval"}, After: map[string]any{"status": "accepted", "receiptId": receiptID, "approvalRequestId": r.ID}})
+}
+
+// sendBack returns a declaration waiting for approval to awaiting_review, so staff can check it again or reject it.
+func sendBack(action string) approvals.Hook {
+	return func(ctx context.Context, tx pgx.Tx, actor audit.Actor, r approvals.Request) error {
+		tag, err := tx.Exec(ctx, `UPDATE fee_payment_declarations SET status = 'awaiting_review' WHERE id::text = $1 AND status = 'awaiting_approval'`, r.SubjectID)
+		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		return audit.Record(ctx, tx, actor, audit.Entry{Action: action, ResourceType: "payment_declaration", ResourceID: r.SubjectID,
+			Before: map[string]any{"status": "awaiting_approval"}, After: map[string]any{"status": "awaiting_review", "approvalRequestId": r.ID}})
+	}
 }
 
 // Reject records why a declaration was not accepted and tells the parent.

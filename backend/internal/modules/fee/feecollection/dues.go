@@ -21,6 +21,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/approvals"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
@@ -86,7 +87,7 @@ func compute(ctx context.Context, tx pgx.Tx, s schedule, studentID, paidOn strin
 	rows, err := tx.Query(ctx, `SELECT ft.id::text, ft.code, ft.name, c.name, ft.applicability, fs.amount,
 			COALESCE((SELECT sum(l.amount) FROM fee_receipt_lines l JOIN fee_receipts r ON r.tenant_id = l.tenant_id AND r.id = l.receipt_id
 				WHERE r.student_id::text = $3 AND r.schedule_id = x.schedule_id AND l.kind = 'fee' AND l.fee_type_id = ft.id
-				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation')), 0),
+				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation' AND f.status = 'approved')), 0),
 			EXISTS (SELECT 1 FROM student_fee_elections el WHERE el.tenant_id = ft.tenant_id AND el.student_id::text = $3 AND el.fee_type_id = ft.id
 				AND el.year_id::text = $2 AND el.status = 'active' AND el.deleted_at IS NULL)
 		FROM fee_schedule_fee_types x
@@ -156,7 +157,7 @@ func compute(ctx context.Context, tx pgx.Tx, s schedule, studentID, paidOn strin
 	lrows, err := tx.Query(ctx, `SELECT r.id::text, r.code, r.days_after_due, r.value_type, r.value, r.max_cap, array_agg(x.fee_type_id::text),
 			COALESCE((SELECT sum(l.amount) FROM fee_receipt_lines l JOIN fee_receipts rc ON rc.tenant_id = l.tenant_id AND rc.id = l.receipt_id
 				WHERE rc.student_id::text = $2 AND rc.schedule_id::text = $1 AND l.kind = 'late_fee' AND l.late_fee_rule_id = r.id
-				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = rc.tenant_id AND f.receipt_id = rc.id AND f.kind = 'cancellation')), 0)
+				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = rc.tenant_id AND f.receipt_id = rc.id AND f.kind = 'cancellation' AND f.status = 'approved')), 0)
 		FROM late_fee_rules r JOIN late_fee_rule_fee_types x ON x.tenant_id = r.tenant_id AND x.rule_id = r.id
 		WHERE r.status = 'active' AND r.deleted_at IS NULL
 		AND x.fee_type_id IN (SELECT fee_type_id FROM fee_schedule_fee_types WHERE schedule_id::text = $1)
@@ -221,7 +222,11 @@ func dayOr(v string) (string, error) {
 }
 
 // Service reads dues and posts payments.
-type Service struct{ DB tenancy.Beginner }
+type Service struct {
+	DB tenancy.Beginner
+	// Approvals files the approval request of every refund and cancellation; its registry must hold RegisterRefunds.
+	Approvals approvals.Service
+}
 
 // Dues returns what a student owes for a schedule as of paidOn (today in India when empty).
 func (s Service) Dues(ctx context.Context, scheduleID, studentID, paidOn string) (Dues, error) {

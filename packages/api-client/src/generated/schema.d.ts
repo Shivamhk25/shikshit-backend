@@ -1618,19 +1618,23 @@ export interface paths {
         };
         /**
          * List refunds and cancellations
-         * @description Newest first by default. `totalAmount` sums every match (not only this page), in paise.
+         * @description Newest first by default. `totalAmount` sums every approved match (not only this page), in paise.
          */
         get: operations["listPaymentRefunds"];
         put?: never;
         /**
-         * Give money back against a payment
-         * @description Needs `fee.payment_refunds.create` and an `Idempotency-Key`. Two kinds:
+         * Ask to give money back against a payment
+         * @description Needs `fee.payment_refunds.create` and an `Idempotency-Key`. The refund is created `requested` with an approval
+         *     request (type `fee.payment_refund`); a second person holding `fee.payment_refunds.edit` (another Accountant or
+         *     the Admin, never the requester) approves it in the approvals inbox, and only then does it change money. A requested
+         *     one already counts against what may be refunded and blocks a cancellation; a rejected or withdrawn one frees it.
+         *     Two kinds:
          *     - `cancellation` voids the whole payment (entered by mistake, cheque bounced). What it paid is owed again. Not
          *       allowed once part of the payment was refunded (`has_refunds`). Leave `lines` out.
          *     - `refund` gives back money on refundable fee types only (`not_refundable`), at most what the payment paid on each
          *       less earlier refunds (`more_than_paid`). The fee stays settled. Late fees are never refunded.
          *     A cancelled payment takes nothing more (`cancelled`). The refund date is between the payment date and today.
-         *     Numbered `RFD-<year>-NNNNNN` per academic year and cannot be changed. Repeating the key with the same request
+         *     Numbered `RFD-<year>-NNNNNN` per academic year; what was asked cannot be changed, only decided once. Repeating the key with the same request
          *     returns the first refund with 200; with a different one, 409 `idempotency_key_reused`.
          */
         post: operations["postPaymentRefund"];
@@ -1855,9 +1859,13 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Accept a declaration and post its receipt
-         * @description Posts a receipt for the declared amount and day (method as declared). Accepting twice posts one receipt. More
-         *     than is owed now (paid meanwhile at the counter) is refused (`more_than_due`): reject it instead. A decided one is refused (`decided`).
+         * Send a declaration for approval
+         * @description Moves it to `awaiting_approval` with an approval request (type `fee.payment_declaration`). A second person holding
+         *     `fee.payment_declarations.edit` (another Accountant or the Admin, never the sender) approves it in the approvals
+         *     inbox: that posts a receipt for the declared amount and day (method as declared) and tells the parent. If more
+         *     than is owed by then (paid meanwhile at the counter), the approval is refused with 409: reject it instead, which
+         *     sends the declaration back to `awaiting_review`. One not awaiting review is refused (`decided`). The parent sees
+         *     `awaiting_review` until it is decided.
          */
         post: operations["acceptPaymentDeclaration"];
         delete?: never;
@@ -6639,10 +6647,10 @@ export interface components {
             receiptId: string;
             number: string;
             amount: number;
-            /** @description Already given back by refunds. */
+            /** @description Given back or waiting for approval, by refunds. */
             refunded: number;
             cancelled: boolean;
-            /** @description Not cancelled and nothing refunded yet. */
+            /** @description No cancellation and no refund given or waiting for approval. */
             cancellable: boolean;
             lines: components["schemas"]["FeeRefundOptionLine"][];
         };
@@ -6668,6 +6676,11 @@ export interface components {
             yearName: string;
             /** @enum {string} */
             kind: "refund" | "cancellation";
+            /**
+             * @description requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect.
+             * @enum {string}
+             */
+            status: "requested" | "approved" | "rejected" | "cancelled";
             /** @description Paise. */
             amount: number;
             currency: string;
@@ -6677,8 +6690,10 @@ export interface components {
             method: "cash" | "upi" | "card" | "cheque" | "bank_transfer";
             reference: string | null;
             reason: string;
-            /** @description Name of the user who gave it. */
+            /** @description Name of the user who asked for it. */
             refundedBy: string | null;
+            /** @description Name of the user who approved or rejected it. */
+            decidedBy: string | null;
             /** @description Empty for a list row and for a cancellation. */
             lines: components["schemas"]["FeeRefundLine"][];
             /** Format: date-time */
@@ -6687,7 +6702,7 @@ export interface components {
         FeeRefundPage: {
             items: components["schemas"]["FeeRefund"][];
             page: components["schemas"]["PageInfo"];
-            /** @description Sum of every matching refund, in paise. */
+            /** @description Sum of every approved matching refund, in paise. */
             totalAmount: number;
             currency: string;
         };
@@ -6869,8 +6884,10 @@ export interface components {
             reference: string;
             note: string | null;
             /** @enum {string} */
-            status: "awaiting_review" | "accepted" | "rejected";
+            status: "awaiting_review" | "awaiting_approval" | "accepted" | "rejected";
             declaredBy: string | null;
+            /** @description Staff member who sent it for approval; null for parents. */
+            sentBy: string | null;
             decidedBy: string | null;
             /** Format: date-time */
             decidedAt: string | null;
@@ -13454,6 +13471,7 @@ export interface operations {
                 studentId?: string;
                 receiptId?: string;
                 kind?: "refund" | "cancellation";
+                status?: "requested" | "approved" | "rejected" | "cancelled";
                 /** @description Refunded on or after this day. */
                 from?: string;
                 /** @description Refunded on or before this day; not before `from`. */
@@ -13896,7 +13914,7 @@ export interface operations {
                 /** @description Comma-separated keys, `-` prefix for descending. Allowed `createdAt, paidOn, amount, studentName`. */
                 sort?: string;
                 q?: components["parameters"]["Search"];
-                status?: "awaiting_review" | "accepted" | "rejected";
+                status?: "awaiting_review" | "awaiting_approval" | "accepted" | "rejected";
                 studentId?: string;
                 scheduleId?: string;
             };
@@ -13957,7 +13975,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Accepted. */
+            /** @description Sent for approval. */
             200: {
                 headers: {
                     [name: string]: unknown;

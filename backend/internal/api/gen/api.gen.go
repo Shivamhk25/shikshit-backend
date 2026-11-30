@@ -351,9 +351,10 @@ const (
 
 // Defines values for FeeDeclarationStatus.
 const (
-	FeeDeclarationStatusAccepted       FeeDeclarationStatus = "accepted"
-	FeeDeclarationStatusAwaitingReview FeeDeclarationStatus = "awaiting_review"
-	FeeDeclarationStatusRejected       FeeDeclarationStatus = "rejected"
+	FeeDeclarationStatusAccepted         FeeDeclarationStatus = "accepted"
+	FeeDeclarationStatusAwaitingApproval FeeDeclarationStatus = "awaiting_approval"
+	FeeDeclarationStatusAwaitingReview   FeeDeclarationStatus = "awaiting_review"
+	FeeDeclarationStatusRejected         FeeDeclarationStatus = "rejected"
 )
 
 // Defines values for FeeDeclarationInputMethod.
@@ -412,6 +413,14 @@ const (
 	FeeRefundMethodCash         FeeRefundMethod = "cash"
 	FeeRefundMethodCheque       FeeRefundMethod = "cheque"
 	FeeRefundMethodUpi          FeeRefundMethod = "upi"
+)
+
+// Defines values for FeeRefundStatus.
+const (
+	FeeRefundStatusApproved  FeeRefundStatus = "approved"
+	FeeRefundStatusCancelled FeeRefundStatus = "cancelled"
+	FeeRefundStatusRejected  FeeRefundStatus = "rejected"
+	FeeRefundStatusRequested FeeRefundStatus = "requested"
 )
 
 // Defines values for FeeRefundInputKind.
@@ -613,8 +622,8 @@ const (
 
 // Defines values for ImportProblemSeverity.
 const (
-	ImportProblemSeverityError   ImportProblemSeverity = "error"
-	ImportProblemSeverityWarning ImportProblemSeverity = "warning"
+	Error   ImportProblemSeverity = "error"
+	Warning ImportProblemSeverity = "warning"
 )
 
 // Defines values for ImportRowAction.
@@ -1692,9 +1701,10 @@ const (
 
 // Defines values for ListPaymentDeclarationsParamsStatus.
 const (
-	ListPaymentDeclarationsParamsStatusAccepted       ListPaymentDeclarationsParamsStatus = "accepted"
-	ListPaymentDeclarationsParamsStatusAwaitingReview ListPaymentDeclarationsParamsStatus = "awaiting_review"
-	ListPaymentDeclarationsParamsStatusRejected       ListPaymentDeclarationsParamsStatus = "rejected"
+	ListPaymentDeclarationsParamsStatusAccepted         ListPaymentDeclarationsParamsStatus = "accepted"
+	ListPaymentDeclarationsParamsStatusAwaitingApproval ListPaymentDeclarationsParamsStatus = "awaiting_approval"
+	ListPaymentDeclarationsParamsStatusAwaitingReview   ListPaymentDeclarationsParamsStatus = "awaiting_review"
+	ListPaymentDeclarationsParamsStatusRejected         ListPaymentDeclarationsParamsStatus = "rejected"
 )
 
 // Defines values for ListGatewayPaymentsParamsStatus.
@@ -1708,6 +1718,14 @@ const (
 const (
 	Cancellation ListPaymentRefundsParamsKind = "cancellation"
 	Refund       ListPaymentRefundsParamsKind = "refund"
+)
+
+// Defines values for ListPaymentRefundsParamsStatus.
+const (
+	ListPaymentRefundsParamsStatusApproved  ListPaymentRefundsParamsStatus = "approved"
+	ListPaymentRefundsParamsStatusCancelled ListPaymentRefundsParamsStatus = "cancelled"
+	ListPaymentRefundsParamsStatusRejected  ListPaymentRefundsParamsStatus = "rejected"
+	ListPaymentRefundsParamsStatusRequested ListPaymentRefundsParamsStatus = "requested"
 )
 
 // Defines values for ListPaymentsParamsMethod.
@@ -1759,8 +1777,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	Paid      ListRegistrationPaymentsParamsStatus = "paid"
+	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListRoomsParamsStatus.
@@ -3102,9 +3120,12 @@ type FeeDeclaration struct {
 	RegistrationCode string               `json:"registrationCode"`
 	ScheduleId       openapi_types.UUID   `json:"scheduleId"`
 	ScheduleName     string               `json:"scheduleName"`
-	Status           FeeDeclarationStatus `json:"status"`
-	StudentId        openapi_types.UUID   `json:"studentId"`
-	StudentName      string               `json:"studentName"`
+
+	// SentBy Staff member who sent it for approval; null for parents.
+	SentBy      *string              `json:"sentBy"`
+	Status      FeeDeclarationStatus `json:"status"`
+	StudentId   openapi_types.UUID   `json:"studentId"`
+	StudentName string               `json:"studentName"`
 }
 
 // FeeDeclarationMethod defines model for FeeDeclaration.Method.
@@ -3303,9 +3324,12 @@ type FeeReceiptLineKind string
 // FeeRefund defines model for FeeRefund.
 type FeeRefund struct {
 	// Amount Paise.
-	Amount    int                `json:"amount"`
-	CreatedAt time.Time          `json:"createdAt"`
-	Currency  string             `json:"currency"`
+	Amount    int       `json:"amount"`
+	CreatedAt time.Time `json:"createdAt"`
+	Currency  string    `json:"currency"`
+
+	// DecidedBy Name of the user who approved or rejected it.
+	DecidedBy *string            `json:"decidedBy"`
 	Id        openapi_types.UUID `json:"id"`
 	Kind      FeeRefundKind      `json:"kind"`
 
@@ -3320,13 +3344,16 @@ type FeeRefund struct {
 	ReceiptNumber string             `json:"receiptNumber"`
 	Reference     *string            `json:"reference"`
 
-	// RefundedBy Name of the user who gave it.
+	// RefundedBy Name of the user who asked for it.
 	RefundedBy       *string            `json:"refundedBy"`
 	RefundedOn       openapi_types.Date `json:"refundedOn"`
 	RegistrationCode string             `json:"registrationCode"`
-	StudentId        openapi_types.UUID `json:"studentId"`
-	StudentName      string             `json:"studentName"`
-	YearName         string             `json:"yearName"`
+
+	// Status requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect.
+	Status      FeeRefundStatus    `json:"status"`
+	StudentId   openapi_types.UUID `json:"studentId"`
+	StudentName string             `json:"studentName"`
+	YearName    string             `json:"yearName"`
 }
 
 // FeeRefundKind defines model for FeeRefund.Kind.
@@ -3334,6 +3361,9 @@ type FeeRefundKind string
 
 // FeeRefundMethod defines model for FeeRefund.Method.
 type FeeRefundMethod string
+
+// FeeRefundStatus requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect.
+type FeeRefundStatus string
 
 // FeeRefundInput defines model for FeeRefundInput.
 type FeeRefundInput struct {
@@ -3388,14 +3418,14 @@ type FeeRefundOptionLine struct {
 type FeeRefundOptions struct {
 	Amount int `json:"amount"`
 
-	// Cancellable Not cancelled and nothing refunded yet.
+	// Cancellable No cancellation and no refund given or waiting for approval.
 	Cancellable bool                  `json:"cancellable"`
 	Cancelled   bool                  `json:"cancelled"`
 	Lines       []FeeRefundOptionLine `json:"lines"`
 	Number      string                `json:"number"`
 	ReceiptId   openapi_types.UUID    `json:"receiptId"`
 
-	// Refunded Already given back by refunds.
+	// Refunded Given back or waiting for approval, by refunds.
 	Refunded int `json:"refunded"`
 }
 
@@ -3407,7 +3437,7 @@ type FeeRefundPage struct {
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
 
-	// TotalAmount Sum of every matching refund, in paise.
+	// TotalAmount Sum of every approved matching refund, in paise.
 	TotalAmount int `json:"totalAmount"`
 }
 
@@ -7421,11 +7451,12 @@ type ListPaymentRefundsParams struct {
 	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 
 	// Sort Comma-separated keys, `-` prefix for descending. Allowed `number, refundedOn, amount, studentName, createdAt`.
-	Sort      *string                       `form:"sort,omitempty" json:"sort,omitempty"`
-	Q         *Search                       `form:"q,omitempty" json:"q,omitempty"`
-	StudentId *openapi_types.UUID           `form:"studentId,omitempty" json:"studentId,omitempty"`
-	ReceiptId *openapi_types.UUID           `form:"receiptId,omitempty" json:"receiptId,omitempty"`
-	Kind      *ListPaymentRefundsParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+	Sort      *string                         `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                         `form:"q,omitempty" json:"q,omitempty"`
+	StudentId *openapi_types.UUID             `form:"studentId,omitempty" json:"studentId,omitempty"`
+	ReceiptId *openapi_types.UUID             `form:"receiptId,omitempty" json:"receiptId,omitempty"`
+	Kind      *ListPaymentRefundsParamsKind   `form:"kind,omitempty" json:"kind,omitempty"`
+	Status    *ListPaymentRefundsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 
 	// From Refunded on or after this day.
 	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
@@ -7436,6 +7467,9 @@ type ListPaymentRefundsParams struct {
 
 // ListPaymentRefundsParamsKind defines parameters for ListPaymentRefunds.
 type ListPaymentRefundsParamsKind string
+
+// ListPaymentRefundsParamsStatus defines parameters for ListPaymentRefunds.
+type ListPaymentRefundsParamsStatus string
 
 // PostPaymentRefundParams defines parameters for PostPaymentRefund.
 type PostPaymentRefundParams struct {
@@ -8895,7 +8929,7 @@ type ServerInterface interface {
 	// A payment declaration
 	// (GET /payment-declarations/{declarationId})
 	GetPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error
-	// Accept a declaration and post its receipt
+	// Send a declaration for approval
 	// (POST /payment-declarations/{declarationId}/accept)
 	AcceptPaymentDeclaration(ctx echo.Context, declarationId openapi_types.UUID) error
 	// Reject a declaration with a reason
@@ -8916,7 +8950,7 @@ type ServerInterface interface {
 	// List refunds and cancellations
 	// (GET /payment-refunds)
 	ListPaymentRefunds(ctx echo.Context, params ListPaymentRefundsParams) error
-	// Give money back against a payment
+	// Ask to give money back against a payment
 	// (POST /payment-refunds)
 	PostPaymentRefund(ctx echo.Context, params PostPaymentRefundParams) error
 	// A refund with the fee heads it gave back
@@ -13420,6 +13454,13 @@ func (w *ServerInterfaceWrapper) ListPaymentRefunds(ctx echo.Context) error {
 	err = runtime.BindQueryParameter("form", true, false, "kind", ctx.QueryParams(), &params.Kind)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter kind: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
 	}
 
 	// ------------- Optional query parameter "from" -------------
@@ -37981,7 +38022,7 @@ type StrictServerInterface interface {
 	// A payment declaration
 	// (GET /payment-declarations/{declarationId})
 	GetPaymentDeclaration(ctx context.Context, request GetPaymentDeclarationRequestObject) (GetPaymentDeclarationResponseObject, error)
-	// Accept a declaration and post its receipt
+	// Send a declaration for approval
 	// (POST /payment-declarations/{declarationId}/accept)
 	AcceptPaymentDeclaration(ctx context.Context, request AcceptPaymentDeclarationRequestObject) (AcceptPaymentDeclarationResponseObject, error)
 	// Reject a declaration with a reason
@@ -38002,7 +38043,7 @@ type StrictServerInterface interface {
 	// List refunds and cancellations
 	// (GET /payment-refunds)
 	ListPaymentRefunds(ctx context.Context, request ListPaymentRefundsRequestObject) (ListPaymentRefundsResponseObject, error)
-	// Give money back against a payment
+	// Ask to give money back against a payment
 	// (POST /payment-refunds)
 	PostPaymentRefund(ctx context.Context, request PostPaymentRefundRequestObject) (PostPaymentRefundResponseObject, error)
 	// A refund with the fee heads it gave back

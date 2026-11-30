@@ -61,12 +61,24 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 	pay(asha, "key-asha-0001", 300000, "2026-04-08")
 	raviPaid := pay(ravi, "key-ravi-0001", 310000, "2026-04-20") // 305000 of fees plus the 5000 late fee
 	kabirPaid := pay(kabir, "key-kabir-001", 100000, "2026-04-08")
-	if r := s.postKeyed("/payment-refunds", acct, "key-cancel-kabir", fmt.Sprintf(`{"receiptId":%q,"kind":"cancellation","method":"cash","refundedOn":"2026-04-09","reason":"Entered twice"}`, kabirPaid)); r.Code != http.StatusCreated {
+	r := s.postKeyed("/payment-refunds", acct, "key-cancel-kabir", fmt.Sprintf(`{"receiptId":%q,"kind":"cancellation","method":"cash","refundedOn":"2026-04-09","reason":"Entered twice"}`, kabirPaid))
+	if r.Code != http.StatusCreated {
 		t.Fatalf("cancel = %d %s", r.Code, r.Body)
 	}
-	if r := s.postKeyed("/payment-refunds", acct, "key-refund-ravi", fmt.Sprintf(`{"receiptId":%q,"kind":"refund","method":"cash","refundedOn":"2026-04-25","reason":"Bus stopped","lines":[{"feeTypeId":%q,"amount":20000}]}`, raviPaid, bus)); r.Code != http.StatusCreated {
+	cancelled := decode[idBody](t, r).ID
+	r = s.postKeyed("/payment-refunds", acct, "key-refund-ravi", fmt.Sprintf(`{"receiptId":%q,"kind":"refund","method":"cash","refundedOn":"2026-04-25","reason":"Bus stopped","lines":[{"feeTypeId":%q,"amount":20000}]}`, raviPaid, bus))
+	if r.Code != http.StatusCreated {
 		t.Fatalf("refund = %d %s", r.Code, r.Body)
 	}
+	refunded := decode[idBody](t, r).ID
+	// waiting for approval: the register and the insights still count Kabir's payment and no refund
+	if r := s.call("GET", "/fee-collection-register?asOf=2026-04-09&q=Kabir&scheduleId="+schedule, acct, ""); !strings.Contains(r.Body.String(), `"paid":100000`) {
+		t.Errorf("Kabir while the cancellation waits = %s, want 100000 paid", r.Body)
+	}
+	if r := s.call("GET", "/fee-insights/dashboard?asOf=2026-04-09", pria, ""); decode[struct{ Refunded int }](t, r).Refunded != 0 {
+		t.Errorf("refunded while the refund waits = %s, want 0", r.Body)
+	}
+	s.approveAll(t, cancelled, refunded)
 
 	type row struct {
 		StudentID                                   string `json:"studentId"`
@@ -165,7 +177,7 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 			Figures figures
 		}
 	}
-	r := s.call("GET", "/fee-insights/dashboard?asOf=2026-04-09", pria, "")
+	r = s.call("GET", "/fee-insights/dashboard?asOf=2026-04-09", pria, "")
 	if r.Code != http.StatusOK {
 		t.Fatalf("dashboard = %d %s", r.Code, r.Body)
 	}

@@ -217,7 +217,7 @@ func toGenDeclaration(x feedeclarations.Declaration) gen.FeeDeclaration {
 	return gen.FeeDeclaration{Id: mustUUID(x.ID), AckNo: x.AckNo, StudentId: mustUUID(x.StudentID), StudentName: x.StudentName, RegistrationCode: x.RegistrationCode,
 		ScheduleId: mustUUID(x.ScheduleID), ScheduleName: x.ScheduleName, Amount: x.Amount, Currency: "INR", PaidOn: apiDate(x.PaidOn),
 		Method: gen.FeeDeclarationMethod(x.Method), Reference: x.Reference, Note: x.Note, Status: gen.FeeDeclarationStatus(x.Status), DeclaredBy: x.DeclaredBy,
-		DecidedBy: x.DecidedBy, DecidedAt: x.DecidedAt, DecisionNote: x.DecisionNote, ReceiptId: uuidPtr(x.ReceiptID), ReceiptNumber: x.ReceiptNumber, CreatedAt: x.CreatedAt}
+		SentBy: x.SentBy, DecidedBy: x.DecidedBy, DecidedAt: x.DecidedAt, DecisionNote: x.DecisionNote, ReceiptId: uuidPtr(x.ReceiptID), ReceiptNumber: x.ReceiptNumber, CreatedAt: x.CreatedAt}
 }
 
 // ListMyFeeDues implements GET /me/fee-dues.

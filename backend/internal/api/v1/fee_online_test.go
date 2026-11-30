@@ -173,7 +173,8 @@ func TestRegistrationPayments(t *testing.T) {
 }
 
 // TestPaymentDeclarations: a parent sees and declares only for their own child, at most what is owed, one waiting at
-// a time; accepting posts one receipt and tells the parent; rejecting needs a reason; a decision is final.
+// a time; accepting sends it for a second Accountant's approval, which posts one receipt and tells the parent (the
+// sender cannot approve it; a rejected approval sends it back for review); rejecting needs a reason; a decision is final.
 func TestPaymentDeclarations(t *testing.T) {
 	f := newFeeOnlineFixture(t)
 	s := f.s
@@ -224,10 +225,43 @@ func TestPaymentDeclarations(t *testing.T) {
 	if r := s.call("GET", "/payment-declarations", f.parent, ""); r.Code != http.StatusForbidden {
 		t.Errorf("parent reads the staff list = %d, want 403", r.Code)
 	}
+	send := func() {
+		t.Helper()
+		r := s.call("POST", "/payment-declarations/"+first.ID+"/accept", f.acct, "")
+		if sent := decode[decl](t, r); r.Code != http.StatusOK || sent.Status != "awaiting_approval" || sent.ReceiptNumber != nil {
+			t.Fatalf("send for approval = %d %s", r.Code, r.Body)
+		}
+	}
+	send()
 	r = s.call("POST", "/payment-declarations/"+first.ID+"/accept", f.acct, "")
+	wantCode(t, "send twice", r, r.Body.String(), http.StatusBadRequest, "decided")
+	if r := s.call("POST", "/payment-declarations/"+first.ID+"/reject", f.acct, `{"reason":"changed my mind"}`); r.Code != http.StatusBadRequest {
+		t.Errorf("reject while it waits for approval = %d, want 400", r.Code)
+	}
+	if got := f.due(t, f.asha); got != 250000 {
+		t.Errorf("dues while it waits for approval = %d, want 250000", got)
+	}
+	if r := s.call("GET", "/me/fee-declarations", f.parent, ""); !strings.Contains(r.Body.String(), `"status":"awaiting_review"`) || strings.Contains(r.Body.String(), "awaiting_approval") {
+		t.Errorf("the parent sees %s, want awaiting_review", r.Body)
+	}
+	for who, tok := range map[string]string{"the sender": f.acct, "the principal": f.pria} {
+		if code := s.decide(t, tok, first.ID, "approve"); code == http.StatusOK {
+			t.Errorf("%s approved the declaration", who)
+		}
+	}
+	// the approver says no: back to review, then sent again and approved
+	if code := s.decide(t, s.secondAccountant(t), first.ID, "reject"); code != http.StatusOK {
+		t.Fatalf("reject the approval = %d", code)
+	}
+	if r := s.call("GET", "/payment-declarations/"+first.ID, f.acct, ""); decode[decl](t, r).Status != "awaiting_review" {
+		t.Errorf("after a rejected approval = %s, want awaiting_review", r.Body)
+	}
+	send()
+	s.approveAll(t, first.ID)
+	r = s.call("GET", "/payment-declarations/"+first.ID, f.acct, "")
 	acc := decode[decl](t, r)
 	if r.Code != http.StatusOK || acc.Status != "accepted" || acc.ReceiptNumber == nil || *acc.ReceiptNumber != "RCT-2026-000001" {
-		t.Fatalf("accept = %d %s", r.Code, r.Body)
+		t.Fatalf("after approval = %d %s", r.Code, r.Body)
 	}
 	r = s.call("POST", "/payment-declarations/"+first.ID+"/accept", f.acct, "")
 	wantCode(t, "accept twice", r, r.Body.String(), http.StatusBadRequest, "decided")
@@ -256,6 +290,22 @@ func TestPaymentDeclarations(t *testing.T) {
 	}
 	if _, err := s.adm.Exec(bg, `UPDATE fee_payment_declarations SET status = 'awaiting_review', decided_at = NULL, decision_note = NULL WHERE id = $1::uuid`, second.ID); err == nil {
 		t.Error("a decided declaration was reopened")
+	}
+	// paid in full at the counter while it waited: the approval is refused, nothing is posted, and it can be rejected
+	rec = s.call("POST", "/me/fee-declarations", f.parent, fmt.Sprintf(`{"studentId":%q,"scheduleId":%q,"amount":150000,"paidOn":"2026-04-07","method":"upi","reference":"UPI-10"}`, f.asha, f.schedule))
+	third := decode[decl](t, rec)
+	if r := s.call("POST", "/payment-declarations/"+third.ID+"/accept", f.acct, ""); r.Code != http.StatusOK {
+		t.Fatalf("send the third = %d %s", r.Code, r.Body)
+	}
+	if r := s.postKeyed("/fee-collection/payments", f.acct, "key-counter-01", fmt.Sprintf(`{"studentId":%q,"scheduleId":%q,"method":"cash","amount":150000,"paidOn":"2026-04-08"}`, f.asha, f.schedule)); r.Code != http.StatusCreated {
+		t.Fatalf("counter = %d %s", r.Code, r.Body)
+	}
+	if code := s.decide(t, s.secondAccountant(t), third.ID, "approve"); code != http.StatusConflict {
+		t.Errorf("approve after the counter took it = %d, want 409", code)
+	}
+	_ = s.adm.QueryRow(bg, `SELECT count(*) FROM fee_receipts WHERE method = 'upi'`).Scan(&receipts)
+	if r := s.call("GET", "/payment-declarations/"+third.ID, f.acct, ""); decode[decl](t, r).Status != "awaiting_approval" || receipts != 0 {
+		t.Errorf("after a refused approval = %s, %d upi receipts", r.Body, receipts)
 	}
 }
 

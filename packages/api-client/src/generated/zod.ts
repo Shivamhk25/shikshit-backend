@@ -6278,9 +6278,9 @@ export const GetPaymentRefundOptionsResponse = zod.object({
   "receiptId": zod.string().uuid(),
   "number": zod.string(),
   "amount": zod.number().int(),
-  "refunded": zod.number().int().describe('Already given back by refunds.'),
+  "refunded": zod.number().int().describe('Given back or waiting for approval, by refunds.'),
   "cancelled": zod.boolean(),
-  "cancellable": zod.boolean().describe('Not cancelled and nothing refunded yet.'),
+  "cancellable": zod.boolean().describe('No cancellation and no refund given or waiting for approval.'),
   "lines": zod.array(zod.object({
   "feeTypeId": zod.string().uuid(),
   "name": zod.string(),
@@ -6293,7 +6293,7 @@ export const GetPaymentRefundOptionsResponse = zod.object({
 
 
 /**
- * Newest first by default. `totalAmount` sums every match (not only this page), in paise.
+ * Newest first by default. `totalAmount` sums every approved match (not only this page), in paise.
  * @summary List refunds and cancellations
  */
 export const listPaymentRefundsQueryPageDefault = 1;
@@ -6313,6 +6313,7 @@ export const ListPaymentRefundsQueryParams = zod.object({
   "studentId": zod.string().uuid().optional(),
   "receiptId": zod.string().uuid().optional(),
   "kind": zod.enum(['refund', 'cancellation']).optional(),
+  "status": zod.enum(['requested', 'approved', 'rejected', 'cancelled']).optional(),
   "from": zod.string().date().optional().describe('Refunded on or after this day.'),
   "to": zod.string().date().optional().describe('Refunded on or before this day; not before `from`.')
 })
@@ -6337,13 +6338,15 @@ export const ListPaymentRefundsResponse = zod.object({
   "registrationCode": zod.string(),
   "yearName": zod.string(),
   "kind": zod.enum(['refund', 'cancellation']),
+  "status": zod.enum(['requested', 'approved', 'rejected', 'cancelled']).describe('requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect.'),
   "amount": zod.number().int().describe('Paise.'),
   "currency": zod.string(),
   "refundedOn": zod.string().date(),
   "method": zod.enum(['cash', 'upi', 'card', 'cheque', 'bank_transfer']),
   "reference": zod.string().nullable(),
   "reason": zod.string(),
-  "refundedBy": zod.string().nullable().describe('Name of the user who gave it.'),
+  "refundedBy": zod.string().nullable().describe('Name of the user who asked for it.'),
+  "decidedBy": zod.string().nullable().describe('Name of the user who approved or rejected it.'),
   "lines": zod.array(zod.object({
   "feeTypeId": zod.string().uuid(),
   "name": zod.string(),
@@ -6356,21 +6359,25 @@ export const ListPaymentRefundsResponse = zod.object({
   "size": zod.number().int().min(listPaymentRefundsResponsePageSizeMin).max(listPaymentRefundsResponsePageSizeMax),
   "total": zod.number().int().min(listPaymentRefundsResponsePageTotalMin)
 }).describe('Pagination metadata returned by every list endpoint.'),
-  "totalAmount": zod.number().int().describe('Sum of every matching refund, in paise.'),
+  "totalAmount": zod.number().int().describe('Sum of every approved matching refund, in paise.'),
   "currency": zod.string()
 })
 
 
 /**
- * Needs `fee.payment_refunds.create` and an `Idempotency-Key`. Two kinds:
+ * Needs `fee.payment_refunds.create` and an `Idempotency-Key`. The refund is created `requested` with an approval
+ * request (type `fee.payment_refund`); a second person holding `fee.payment_refunds.edit` (another Accountant or
+ * the Admin, never the requester) approves it in the approvals inbox, and only then does it change money. A requested
+ * one already counts against what may be refunded and blocks a cancellation; a rejected or withdrawn one frees it.
+ * Two kinds:
  * - `cancellation` voids the whole payment (entered by mistake, cheque bounced). What it paid is owed again. Not
  *   allowed once part of the payment was refunded (`has_refunds`). Leave `lines` out.
  * - `refund` gives back money on refundable fee types only (`not_refundable`), at most what the payment paid on each
  *   less earlier refunds (`more_than_paid`). The fee stays settled. Late fees are never refunded.
  * A cancelled payment takes nothing more (`cancelled`). The refund date is between the payment date and today.
- * Numbered `RFD-<year>-NNNNNN` per academic year and cannot be changed. Repeating the key with the same request
+ * Numbered `RFD-<year>-NNNNNN` per academic year; what was asked cannot be changed, only decided once. Repeating the key with the same request
  * returns the first refund with 200; with a different one, 409 `idempotency_key_reused`.
- * @summary Give money back against a payment
+ * @summary Ask to give money back against a payment
  */
 export const postPaymentRefundHeaderIdempotencyKeyMin = 8;
 export const postPaymentRefundHeaderIdempotencyKeyMax = 128;
@@ -6415,13 +6422,15 @@ export const PostPaymentRefundResponse = zod.object({
   "registrationCode": zod.string(),
   "yearName": zod.string(),
   "kind": zod.enum(['refund', 'cancellation']),
+  "status": zod.enum(['requested', 'approved', 'rejected', 'cancelled']).describe('requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect.'),
   "amount": zod.number().int().describe('Paise.'),
   "currency": zod.string(),
   "refundedOn": zod.string().date(),
   "method": zod.enum(['cash', 'upi', 'card', 'cheque', 'bank_transfer']),
   "reference": zod.string().nullable(),
   "reason": zod.string(),
-  "refundedBy": zod.string().nullable().describe('Name of the user who gave it.'),
+  "refundedBy": zod.string().nullable().describe('Name of the user who asked for it.'),
+  "decidedBy": zod.string().nullable().describe('Name of the user who approved or rejected it.'),
   "lines": zod.array(zod.object({
   "feeTypeId": zod.string().uuid(),
   "name": zod.string(),
@@ -6448,13 +6457,15 @@ export const GetPaymentRefundResponse = zod.object({
   "registrationCode": zod.string(),
   "yearName": zod.string(),
   "kind": zod.enum(['refund', 'cancellation']),
+  "status": zod.enum(['requested', 'approved', 'rejected', 'cancelled']).describe('requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect.'),
   "amount": zod.number().int().describe('Paise.'),
   "currency": zod.string(),
   "refundedOn": zod.string().date(),
   "method": zod.enum(['cash', 'upi', 'card', 'cheque', 'bank_transfer']),
   "reference": zod.string().nullable(),
   "reason": zod.string(),
-  "refundedBy": zod.string().nullable().describe('Name of the user who gave it.'),
+  "refundedBy": zod.string().nullable().describe('Name of the user who asked for it.'),
+  "decidedBy": zod.string().nullable().describe('Name of the user who approved or rejected it.'),
   "lines": zod.array(zod.object({
   "feeTypeId": zod.string().uuid(),
   "name": zod.string(),
@@ -6905,8 +6916,9 @@ export const ListMyFeeDeclarationsResponse = zod.object({
   "method": zod.enum(['bank_transfer', 'upi', 'cheque']),
   "reference": zod.string(),
   "note": zod.string().nullable(),
-  "status": zod.enum(['awaiting_review', 'accepted', 'rejected']),
+  "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
+  "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -6956,8 +6968,9 @@ export const DeclareFeePaymentResponse = zod.object({
   "method": zod.enum(['bank_transfer', 'upi', 'cheque']),
   "reference": zod.string(),
   "note": zod.string().nullable(),
-  "status": zod.enum(['awaiting_review', 'accepted', 'rejected']),
+  "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
+  "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -6985,7 +6998,7 @@ export const ListPaymentDeclarationsQueryParams = zod.object({
   "pageSize": zod.number().int().min(listPaymentDeclarationsQueryPageSizeMin).max(listPaymentDeclarationsQueryPageSizeMax).default(listPaymentDeclarationsQueryPageSizeDefault),
   "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `createdAt, paidOn, amount, studentName`.'),
   "q": zod.string().optional(),
-  "status": zod.enum(['awaiting_review', 'accepted', 'rejected']).optional(),
+  "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']).optional(),
   "studentId": zod.string().uuid().optional(),
   "scheduleId": zod.string().uuid().optional()
 })
@@ -7014,8 +7027,9 @@ export const ListPaymentDeclarationsResponse = zod.object({
   "method": zod.enum(['bank_transfer', 'upi', 'cheque']),
   "reference": zod.string(),
   "note": zod.string().nullable(),
-  "status": zod.enum(['awaiting_review', 'accepted', 'rejected']),
+  "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
+  "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7052,8 +7066,9 @@ export const GetPaymentDeclarationResponse = zod.object({
   "method": zod.enum(['bank_transfer', 'upi', 'cheque']),
   "reference": zod.string(),
   "note": zod.string().nullable(),
-  "status": zod.enum(['awaiting_review', 'accepted', 'rejected']),
+  "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
+  "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7064,9 +7079,13 @@ export const GetPaymentDeclarationResponse = zod.object({
 
 
 /**
- * Posts a receipt for the declared amount and day (method as declared). Accepting twice posts one receipt. More
- * than is owed now (paid meanwhile at the counter) is refused (`more_than_due`): reject it instead. A decided one is refused (`decided`).
- * @summary Accept a declaration and post its receipt
+ * Moves it to `awaiting_approval` with an approval request (type `fee.payment_declaration`). A second person holding
+ * `fee.payment_declarations.edit` (another Accountant or the Admin, never the sender) approves it in the approvals
+ * inbox: that posts a receipt for the declared amount and day (method as declared) and tells the parent. If more
+ * than is owed by then (paid meanwhile at the counter), the approval is refused with 409: reject it instead, which
+ * sends the declaration back to `awaiting_review`. One not awaiting review is refused (`decided`). The parent sees
+ * `awaiting_review` until it is decided.
+ * @summary Send a declaration for approval
  */
 export const AcceptPaymentDeclarationParams = zod.object({
   "declarationId": zod.string().uuid()
@@ -7086,8 +7105,9 @@ export const AcceptPaymentDeclarationResponse = zod.object({
   "method": zod.enum(['bank_transfer', 'upi', 'cheque']),
   "reference": zod.string(),
   "note": zod.string().nullable(),
-  "status": zod.enum(['awaiting_review', 'accepted', 'rejected']),
+  "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
+  "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),
@@ -7127,8 +7147,9 @@ export const RejectPaymentDeclarationResponse = zod.object({
   "method": zod.enum(['bank_transfer', 'upi', 'cheque']),
   "reference": zod.string(),
   "note": zod.string().nullable(),
-  "status": zod.enum(['awaiting_review', 'accepted', 'rejected']),
+  "status": zod.enum(['awaiting_review', 'awaiting_approval', 'accepted', 'rejected']),
   "declaredBy": zod.string().nullable(),
+  "sentBy": zod.string().nullable().describe('Staff member who sent it for approval; null for parents.'),
   "decidedBy": zod.string().nullable(),
   "decidedAt": zod.string().datetime({"offset":true}).nullable(),
   "decisionNote": zod.string().nullable(),

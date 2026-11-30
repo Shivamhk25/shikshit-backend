@@ -110,6 +110,25 @@ func (s Service) post(ctx context.Context, a audit.Actor, key string, in PostInp
 	var id string
 	replayed := false
 	err = tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		var err error
+		id, replayed, err = postTx(ctx, tx, a, key, in, hash)
+		return err
+	})
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) && pg.ConstraintName == "fee_receipts_key_uq" {
+		// a concurrent post with the same key won: answer with its receipt
+		return s.replay(ctx, key, hash)
+	}
+	if err != nil {
+		return Receipt{}, false, err
+	}
+	r, err := s.Receipt(ctx, id)
+	return r, replayed, err
+}
+
+// postTx posts one receipt inside tx with the student locked. It returns the receipt id and whether the key was seen.
+func postTx(ctx context.Context, tx pgx.Tx, a audit.Actor, key string, in PostInput, hash string) (id string, replayed bool, err error) {
+	err = func() error {
 		if _, err := tx.Exec(ctx, `SELECT 1 FROM students WHERE id::text = $1 FOR UPDATE`, in.StudentID); err != nil {
 			return err
 		}
@@ -147,7 +166,7 @@ func (s Service) post(ctx context.Context, a audit.Actor, key string, in PostInp
 			return tenancy.ErrNoTenant
 		}
 		if err := tx.QueryRow(ctx, `INSERT INTO fee_receipts (tenant_id, year_id, schedule_id, student_id, receipt_no, method, reference, paid_on, amount, note, collected_by, idempotency_key, request_hash)
-			VALUES ($1, $2::uuid, $3::uuid, $4::uuid, '', $5, $6, $7::date, $8, $9, $10::uuid, $11, $12) RETURNING id::text`,
+				VALUES ($1, $2::uuid, $3::uuid, $4::uuid, '', $5, $6, $7::date, $8, $9, $10::uuid, $11, $12) RETURNING id::text`,
 			tn.ID, sc.yearID, sc.id, in.StudentID, in.Method, in.Reference, in.PaidOn, in.Amount, in.Note, a.UserID, key, hash).Scan(&id); err != nil {
 			return err
 		}
@@ -169,17 +188,24 @@ func (s Service) post(ctx context.Context, a audit.Actor, key string, in PostInp
 		}
 		return audit.Record(ctx, tx, a, audit.Entry{Action: "fee_receipts.create", ResourceType: "fee_receipt", ResourceID: id,
 			After: map[string]any{"number": number, "studentId": in.StudentID, "scheduleId": in.ScheduleID, "amount": in.Amount, "method": in.Method, "paidOn": in.PaidOn}})
-	})
-	var pg *pgconn.PgError
-	if errors.As(err, &pg) && pg.ConstraintName == "fee_receipts_key_uq" {
-		// a concurrent post with the same key won: answer with its receipt
-		return s.replay(ctx, key, hash)
-	}
+	}()
+	return id, replayed, err
+}
+
+// PostInTx posts a receipt inside a transaction the caller already holds (an approval's decision), with the internal
+// methods. The key makes it safe to run again. It returns the receipt id and number.
+func (s Service) PostInTx(ctx context.Context, tx pgx.Tx, a audit.Actor, key string, in PostInput) (string, string, error) {
+	in, err := normalisePost(in, Today(time.Now()), InternalMethods)
 	if err != nil {
-		return Receipt{}, false, err
+		return "", "", err
 	}
-	r, err := s.Receipt(ctx, id)
-	return r, replayed, err
+	id, _, err := postTx(ctx, tx, a, key, in, hashOf(in))
+	if err != nil {
+		return "", "", err
+	}
+	var number string
+	err = tx.QueryRow(ctx, `SELECT receipt_no FROM fee_receipts WHERE id::text = $1`, id).Scan(&number)
+	return id, number, err
 }
 
 func (s Service) replay(ctx context.Context, key, hash string) (Receipt, bool, error) {

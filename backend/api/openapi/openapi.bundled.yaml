@@ -4646,7 +4646,7 @@ paths:
     get:
       operationId: listPaymentRefunds
       summary: List refunds and cancellations
-      description: Newest first by default. `totalAmount` sums every match (not only this page), in paise.
+      description: Newest first by default. `totalAmount` sums every approved match (not only this page), in paise.
       tags:
         - fee
       x-permission: fee.payment_refunds.view
@@ -4678,6 +4678,15 @@ paths:
             enum:
               - refund
               - cancellation
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - requested
+              - approved
+              - rejected
+              - cancelled
         - name: from
           in: query
           description: Refunded on or after this day.
@@ -4707,15 +4716,19 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       operationId: postPaymentRefund
-      summary: Give money back against a payment
+      summary: Ask to give money back against a payment
       description: |
-        Needs `fee.payment_refunds.create` and an `Idempotency-Key`. Two kinds:
+        Needs `fee.payment_refunds.create` and an `Idempotency-Key`. The refund is created `requested` with an approval
+        request (type `fee.payment_refund`); a second person holding `fee.payment_refunds.edit` (another Accountant or
+        the Admin, never the requester) approves it in the approvals inbox, and only then does it change money. A requested
+        one already counts against what may be refunded and blocks a cancellation; a rejected or withdrawn one frees it.
+        Two kinds:
         - `cancellation` voids the whole payment (entered by mistake, cheque bounced). What it paid is owed again. Not
           allowed once part of the payment was refunded (`has_refunds`). Leave `lines` out.
         - `refund` gives back money on refundable fee types only (`not_refundable`), at most what the payment paid on each
           less earlier refunds (`more_than_paid`). The fee stays settled. Late fees are never refunded.
         A cancelled payment takes nothing more (`cancelled`). The refund date is between the payment date and today.
-        Numbered `RFD-<year>-NNNNNN` per academic year and cannot be changed. Repeating the key with the same request
+        Numbered `RFD-<year>-NNNNNN` per academic year; what was asked cannot be changed, only decided once. Repeating the key with the same request
         returns the first refund with 200; with a different one, 409 `idempotency_key_reused`.
       tags:
         - fee
@@ -5224,6 +5237,7 @@ paths:
             type: string
             enum:
               - awaiting_review
+              - awaiting_approval
               - accepted
               - rejected
         - name: studentId
@@ -5290,10 +5304,14 @@ paths:
           format: uuid
     post:
       operationId: acceptPaymentDeclaration
-      summary: Accept a declaration and post its receipt
+      summary: Send a declaration for approval
       description: |
-        Posts a receipt for the declared amount and day (method as declared). Accepting twice posts one receipt. More
-        than is owed now (paid meanwhile at the counter) is refused (`more_than_due`): reject it instead. A decided one is refused (`decided`).
+        Moves it to `awaiting_approval` with an approval request (type `fee.payment_declaration`). A second person holding
+        `fee.payment_declarations.edit` (another Accountant or the Admin, never the sender) approves it in the approvals
+        inbox: that posts a receipt for the declared amount and day (method as declared) and tells the parent. If more
+        than is owed by then (paid meanwhile at the counter), the approval is refused with 409: reject it instead, which
+        sends the declaration back to `awaiting_review`. One not awaiting review is refused (`decided`). The parent sees
+        `awaiting_review` until it is decided.
       tags:
         - fee
       x-permission: fee.payment_declarations.edit
@@ -5301,7 +5319,7 @@ paths:
       x-parity: Web-only
       responses:
         '200':
-          description: Accepted.
+          description: Sent for approval.
           content:
             application/json:
               schema:
@@ -16078,12 +16096,12 @@ components:
           type: integer
         refunded:
           type: integer
-          description: Already given back by refunds.
+          description: Given back or waiting for approval, by refunds.
         cancelled:
           type: boolean
         cancellable:
           type: boolean
-          description: Not cancelled and nothing refunded yet.
+          description: No cancellation and no refund given or waiting for approval.
         lines:
           type: array
           items:
@@ -16115,6 +16133,7 @@ components:
         - registrationCode
         - yearName
         - kind
+        - status
         - amount
         - currency
         - refundedOn
@@ -16122,6 +16141,7 @@ components:
         - reference
         - reason
         - refundedBy
+        - decidedBy
         - lines
         - createdAt
       properties:
@@ -16150,6 +16170,14 @@ components:
           enum:
             - refund
             - cancellation
+        status:
+          type: string
+          enum:
+            - requested
+            - approved
+            - rejected
+            - cancelled
+          description: 'requested: waiting for approval; approved: money given back; rejected or cancelled (withdrawn): no effect.'
         amount:
           type: integer
           description: Paise.
@@ -16174,7 +16202,11 @@ components:
         refundedBy:
           type: string
           nullable: true
-          description: Name of the user who gave it.
+          description: Name of the user who asked for it.
+        decidedBy:
+          type: string
+          nullable: true
+          description: Name of the user who approved or rejected it.
         lines:
           type: array
           description: Empty for a list row and for a cancellation.
@@ -16199,7 +16231,7 @@ components:
           $ref: '#/components/schemas/PageInfo'
         totalAmount:
           type: integer
-          description: Sum of every matching refund, in paise.
+          description: Sum of every approved matching refund, in paise.
         currency:
           type: string
     FeeRefundLineInput:
@@ -16608,6 +16640,7 @@ components:
         - note
         - status
         - declaredBy
+        - sentBy
         - decidedBy
         - decidedAt
         - decisionNote
@@ -16655,11 +16688,16 @@ components:
           type: string
           enum:
             - awaiting_review
+            - awaiting_approval
             - accepted
             - rejected
         declaredBy:
           type: string
           nullable: true
+        sentBy:
+          type: string
+          nullable: true
+          description: Staff member who sent it for approval; null for parents.
         decidedBy:
           type: string
           nullable: true

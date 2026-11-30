@@ -10,6 +10,8 @@ import (
 // TestFeeRefunds: a refund gives back money on refundable fees only, at most what the payment paid less earlier refunds,
 // and the fee stays settled; a cancellation voids the whole payment so its fees are owed again, once, and not after a
 // refund; refunds are numbered, idempotent and need a reason; the payments list shows the status and what was kept.
+// Every refund and cancellation waits for a second Accountant's approval: a requested one changes no money but holds
+// its amount back, the requester and the Principal cannot approve it, and a rejected one frees the amount again.
 // The Principal reads refunds but cannot give one; a Teacher is refused.
 func TestFeeRefunds(t *testing.T) {
 	s := newAccessStack(t)
@@ -103,11 +105,11 @@ func TestFeeRefunds(t *testing.T) {
 	body := refund(full, "refund", "bank_transfer", `"NEFT-1"`, "2026-04-20", line(dep, 40000))
 	rec := s.postKeyed("/payment-refunds", acct, "key-refund-0001", body)
 	type refundBody struct {
-		ID, Number string
-		Amount     int
+		ID, Number, Status string
+		Amount             int
 	}
 	first := decode[refundBody](t, rec)
-	if rec.Code != http.StatusCreated || first.Number != "RFD-2026-000001" || first.Amount != 40000 {
+	if rec.Code != http.StatusCreated || first.Number != "RFD-2026-000001" || first.Amount != 40000 || first.Status != "requested" {
 		t.Fatalf("refund = %d %s", rec.Code, rec.Body)
 	}
 	if rec := s.postKeyed("/payment-refunds", acct, "key-refund-0001", body); rec.Code != http.StatusOK || decode[refundBody](t, rec).ID != first.ID {
@@ -122,6 +124,24 @@ func TestFeeRefunds(t *testing.T) {
 	if got := due(asha); got != 0 {
 		t.Errorf("Asha's dues after a refund = %d, want 0 (the deposit stays settled)", got)
 	}
+	// waiting for approval: no money has moved yet; neither the requester nor the Principal may approve it
+	kept := func() int {
+		t.Helper()
+		r := s.call("GET", "/payments", acct, "")
+		return decode[struct{ TotalAmount int }](t, r).TotalAmount
+	}
+	if got := kept(); got != 450000 {
+		t.Errorf("payments kept before approval = %d, want 450000", got)
+	}
+	for who, tok := range map[string]string{"the requester": acct, "the principal": pria} {
+		if code := s.decide(t, tok, first.ID, "approve"); code == http.StatusOK {
+			t.Errorf("%s approved the refund", who)
+		}
+	}
+	s.approveAll(t, first.ID)
+	if got := kept(); got != 410000 {
+		t.Errorf("payments kept after approval = %d, want 410000", got)
+	}
 	if rec := s.postKeyed("/payment-refunds", acct, "key-cancel-asha", refund(full, "cancellation", "cash", "null", "2026-04-20", "null")); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "has_refunds") {
 		t.Errorf("cancel after a refund = %d %s, want 400 has_refunds", rec.Code, rec.Body)
 	}
@@ -131,8 +151,22 @@ func TestFeeRefunds(t *testing.T) {
 		t.Fatalf("Ravi before = %d", got)
 	}
 	rec = s.postKeyed("/payment-refunds", acct, "key-cancel-ravi", refund(part, "cancellation", "cash", "null", "2026-04-21", "null"))
-	if rec.Code != http.StatusCreated || decode[refundBody](t, rec).Amount != 100000 {
+	cancel := decode[refundBody](t, rec)
+	if rec.Code != http.StatusCreated || cancel.Amount != 100000 {
 		t.Fatalf("cancel = %d %s", rec.Code, rec.Body)
+	}
+	if got := due(ravi); got != 250000 {
+		t.Errorf("Ravi while the cancellation waits = %d, want 250000 (nothing owed again yet)", got)
+	}
+	if got := kept(); got != 410000 {
+		t.Errorf("payments kept while the cancellation waits = %d, want 410000", got)
+	}
+	if code := s.decide(t, s.sectionApprover(t, "fee.payment_refunds.edit"), cancel.ID, "approve"); code == http.StatusOK {
+		t.Error("a class-section grant approved a refund")
+	}
+	s.approveAll(t, cancel.ID)
+	if got := kept(); got != 310000 {
+		t.Errorf("payments kept after the cancellation = %d, want 310000", got)
 	}
 	if got := due(ravi); got != 350000 {
 		t.Errorf("Ravi after the cancellation = %d, want 350000", got)
@@ -163,7 +197,7 @@ func TestFeeRefunds(t *testing.T) {
 		}
 		return decode[page](t, r)
 	}
-	if p := list(pria, "/payment-refunds"); p.Page.Total != 2 || p.TotalAmount != 140000 || p.Items[0].Kind != "cancellation" {
+	if p := list(pria, "/payment-refunds"); p.Page.Total != 2 || p.TotalAmount != 140000 || p.Items[0].Kind != "cancellation" || p.Items[0].Status != "approved" {
 		t.Errorf("refunds = %+v", p)
 	}
 	if p := list(acct, "/payment-refunds?kind=refund&q=RFD-2026-000001"); p.Page.Total != 1 || p.Items[0].ID != first.ID {
@@ -228,10 +262,35 @@ func TestFeeRefunds(t *testing.T) {
 	if d := duesOn(meera, "2026-04-26"); d.TotalDue != 0 || len(d.LateFees) != 1 || d.LateFees[0].Paid != 5000 {
 		t.Fatalf("Meera after paying = %+v", d)
 	}
-	if rec := s.postKeyed("/payment-refunds", acct, "key-cancel-meera", refund(latePaid, "cancellation", "cash", "null", "2026-04-26", "null")); rec.Code != http.StatusCreated || decode[refundBody](t, rec).Amount != 355000 {
+	rec = s.postKeyed("/payment-refunds", acct, "key-cancel-meera", refund(latePaid, "cancellation", "cash", "null", "2026-04-26", "null"))
+	if rec.Code != http.StatusCreated || decode[refundBody](t, rec).Amount != 355000 {
 		t.Fatalf("cancel the late payment = %d %s, want 355000 voided", rec.Code, rec.Body)
 	}
+	s.approveAll(t, decode[refundBody](t, rec).ID)
 	if d := duesOn(meera, "2026-04-26"); d.TotalDue != 355000 || len(d.LateFees) != 1 || d.LateFees[0].Paid != 0 || d.LateFees[0].Due != 5000 {
 		t.Errorf("Meera after the cancellation = %+v, want the fees and the late fee owed again", d)
+	}
+
+	// a rejected request frees what it held back: 60000 of the deposit is left, 50000 is asked and rejected, then
+	// 60000 can be asked again
+	rec = s.postKeyed("/payment-refunds", acct, "key-refund-0003", refund(full, "refund", "cash", "null", "2026-04-22", line(dep, 50000)))
+	held := decode[refundBody](t, rec)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("second refund = %d %s", rec.Code, rec.Body)
+	}
+	if r := s.postKeyed("/payment-refunds", acct, "key-refund-0004", refund(full, "refund", "cash", "null", "2026-04-22", line(dep, 10001))); r.Code != http.StatusBadRequest {
+		t.Errorf("more than is left while one waits = %d, want 400", r.Code)
+	}
+	if code := s.decide(t, s.secondAccountant(t), held.ID, "reject"); code != http.StatusOK {
+		t.Fatalf("reject = %d", code)
+	}
+	if r := s.call("GET", "/payment-refunds/"+held.ID, acct, ""); decode[refundBody](t, r).Status != "rejected" {
+		t.Errorf("rejected refund = %s", r.Body)
+	}
+	if r := s.postKeyed("/payment-refunds", acct, "key-refund-0005", refund(full, "refund", "cash", "null", "2026-04-22", line(dep, 60000))); r.Code != http.StatusCreated {
+		t.Errorf("the freed amount = %d %s, want 201", r.Code, r.Body)
+	}
+	if p := list(acct, "/payment-refunds?status=rejected"); p.Page.Total != 1 || p.TotalAmount != 0 {
+		t.Errorf("rejected list = %+v, want one, counting no money", p)
 	}
 }

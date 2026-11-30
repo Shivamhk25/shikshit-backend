@@ -121,9 +121,9 @@ func (s Service) FeeDashboard(ctx context.Context, yearID, classID, asOf string)
 		return tx.QueryRow(ctx, `SELECT
 			COALESCE((SELECT sum(l.amount) FROM fee_receipt_lines l JOIN fee_receipts r ON r.tenant_id = l.tenant_id AND r.id = l.receipt_id
 				WHERE r.year_id::text = $1 AND l.kind = 'late_fee' AND `+receiptInClass+`
-				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation')), 0),
+				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation' AND f.status = 'approved')), 0),
 			COALESCE((SELECT sum(f.amount) FROM fee_refunds f JOIN fee_receipts r ON r.tenant_id = f.tenant_id AND r.id = f.receipt_id
-				WHERE f.year_id::text = $1 AND f.kind = 'refund' AND `+receiptInClass+`), 0)`, d.YearID, classID, limited, ids).Scan(&d.Penalty, &d.Refunded)
+				WHERE f.year_id::text = $1 AND f.kind = 'refund' AND f.status = 'approved' AND `+receiptInClass+`), 0)`, d.YearID, classID, limited, ids).Scan(&d.Penalty, &d.Refunded)
 	})
 	return d, err
 }
@@ -165,10 +165,10 @@ func (s Service) FeeTrend(ctx context.Context, yearID, classID string) (string, 
 		rows, err := tx.Query(ctx, `WITH m AS (
 				SELECT to_char(r.paid_on, 'YYYY-MM') AS month, r.amount AS collected, 0::bigint AS refunded FROM fee_receipts r
 				WHERE r.year_id::text = $1 AND `+receiptInClass+`
-				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation')
+				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation' AND f.status = 'approved')
 				UNION ALL
 				SELECT to_char(f.refunded_on, 'YYYY-MM'), 0, f.amount FROM fee_refunds f JOIN fee_receipts r ON r.tenant_id = f.tenant_id AND r.id = f.receipt_id
-				WHERE f.year_id::text = $1 AND f.kind = 'refund' AND `+receiptInClass+`
+				WHERE f.year_id::text = $1 AND f.kind = 'refund' AND f.status = 'approved' AND `+receiptInClass+`
 			)
 			SELECT month, sum(collected), sum(refunded) FROM m GROUP BY month ORDER BY month`, id, classID, limited, ids)
 		if err != nil {

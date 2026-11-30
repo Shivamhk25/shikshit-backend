@@ -57,6 +57,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/promotions"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/students"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/ten/rollover"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/approvals"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/authz"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/importer"
@@ -167,11 +168,19 @@ func newAccessStack(t *testing.T) accessStack {
 		Resolver: tenantsByCode{"demo": demo},
 	}))
 	gatewayProvider := payments.NewSandbox()
-	apiv1.Register(e, apiv1.New("test", apiv1.WithAuth(svc), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}), apiv1.WithRooms(rooms.Service{DB: pool}),
+	feeApprovals := approvals.NewRegistry()
+	if err := feecollection.RegisterRefunds(feeApprovals); err != nil {
+		t.Fatal(err)
+	}
+	if err := feedeclarations.Register(feeApprovals, feecollection.Service{DB: pool}); err != nil {
+		t.Fatal(err)
+	}
+	apprSvc := approvals.Service{DB: pool, Reg: feeApprovals, Access: authz.Service{DB: pool}}
+	apiv1.Register(e, apiv1.New("test", apiv1.WithAuth(svc), apiv1.WithApprovals(apprSvc), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}), apiv1.WithRooms(rooms.Service{DB: pool}),
 		apiv1.WithYearRollover(rollover.Service{DB: pool}), apiv1.WithControlTower(controltower.Service{DB: pool}), apiv1.WithGoLive(controltower.Service{DB: pool}),
 		apiv1.WithAcademicYears(years.Service{DB: pool}), apiv1.WithAcademicTerms(terms.Service{DB: pool}), apiv1.WithSchoolClasses(classes.Service{DB: pool}),
 		apiv1.WithSections(sections.Service{DB: pool}), apiv1.WithSubjects(subjects.Service{DB: pool}),
-		apiv1.WithSchoolDivisions(divisions.Service{DB: pool}), apiv1.WithFeeCategories(feecategories.Service{DB: pool}), apiv1.WithFeeTypes(feetypes.Service{DB: pool}), apiv1.WithConcessionTypes(concessiontypes.Service{DB: pool}), apiv1.WithFeeSchedules(feeschedules.Service{DB: pool}), apiv1.WithLateFeeRules(latefeerules.Service{DB: pool}), apiv1.WithFeeStructures(feestructures.Service{DB: pool}), apiv1.WithStudentConcessions(studentconcessions.Service{DB: pool}), apiv1.WithFeeCollection(feecollection.Service{DB: pool}), apiv1.WithStudentFeeElections(studentfeeelections.Service{DB: pool}), apiv1.WithPayments(feecollection.Service{DB: pool}), apiv1.WithFeeReports(feecollection.Service{DB: pool}), apiv1.WithTransportFees(transportfees.Service{DB: pool}), apiv1.WithRegistrationPayments(regpayments.Service{DB: pool}), apiv1.WithDeclarations(feedeclarations.Service{DB: pool, Fees: feecollection.Service{DB: pool}}), apiv1.WithGateway(feegateway.Service{DB: pool, Fees: feecollection.Service{DB: pool}, Provider: gatewayProvider}), apiv1.WithCampuses(campuses.Service{DB: pool}), apiv1.WithHolidays(holidays.Service{DB: pool}),
+		apiv1.WithSchoolDivisions(divisions.Service{DB: pool}), apiv1.WithFeeCategories(feecategories.Service{DB: pool}), apiv1.WithFeeTypes(feetypes.Service{DB: pool}), apiv1.WithConcessionTypes(concessiontypes.Service{DB: pool}), apiv1.WithFeeSchedules(feeschedules.Service{DB: pool}), apiv1.WithLateFeeRules(latefeerules.Service{DB: pool}), apiv1.WithFeeStructures(feestructures.Service{DB: pool}), apiv1.WithStudentConcessions(studentconcessions.Service{DB: pool}), apiv1.WithFeeCollection(feecollection.Service{DB: pool}), apiv1.WithStudentFeeElections(studentfeeelections.Service{DB: pool}), apiv1.WithPayments(feecollection.Service{DB: pool, Approvals: apprSvc}), apiv1.WithFeeReports(feecollection.Service{DB: pool}), apiv1.WithTransportFees(transportfees.Service{DB: pool}), apiv1.WithRegistrationPayments(regpayments.Service{DB: pool}), apiv1.WithDeclarations(feedeclarations.Service{DB: pool, Fees: feecollection.Service{DB: pool}, Approvals: apprSvc}), apiv1.WithGateway(feegateway.Service{DB: pool, Fees: feecollection.Service{DB: pool}, Provider: gatewayProvider}), apiv1.WithCampuses(campuses.Service{DB: pool}), apiv1.WithHolidays(holidays.Service{DB: pool}),
 		apiv1.WithCalendarEvents(events.Service{DB: pool}), apiv1.WithElectiveGroups(electives.Service{DB: pool}),
 		apiv1.WithClassSectionMappings(classsections.Service{DB: pool}), apiv1.WithAdmissions(admissions.Service{DB: pool}), apiv1.WithPromotions(promotions.Service{DB: pool}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithTextbooks(textbooks.Service{DB: pool}), apiv1.WithTextbookChapters(chapters.Service{DB: pool}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentEnrollments(enrollments.Service{DB: pool}), apiv1.WithGuardians(guardians.Service{DB: pool}), apiv1.WithStudentGuardians(links.Service{DB: pool}), apiv1.WithStudentAddresses(addresses.Service{DB: pool}), apiv1.WithEnquiries(enquiries.Service{DB: pool}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: pool}), apiv1.WithScopeAssignments(scopes.Service{DB: pool}), apiv1.WithStudentRegistrations(registrations.Service{DB: pool}), apiv1.WithAdmissionInsights(insights.Service{DB: pool}),
 		apiv1.WithImports(importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}, importreg.Registry(pool))))

@@ -98,7 +98,7 @@ func failRefund(err error) (feeFail, bool) {
 
 func toGenFeeRefund(f feecollection.Refund) gen.FeeRefund {
 	out := gen.FeeRefund{Id: mustUUID(f.ID), Number: f.Number, ReceiptId: mustUUID(f.ReceiptID), ReceiptNumber: f.ReceiptNumber, StudentId: mustUUID(f.StudentID),
-		StudentName: f.StudentName, RegistrationCode: f.RegistrationCode, YearName: f.YearName, Kind: gen.FeeRefundKind(f.Kind), Amount: f.Amount, Currency: "INR",
+		StudentName: f.StudentName, RegistrationCode: f.RegistrationCode, YearName: f.YearName, Kind: gen.FeeRefundKind(f.Kind), Status: gen.FeeRefundStatus(f.Status), DecidedBy: f.DecidedBy, Amount: f.Amount, Currency: "INR",
 		RefundedOn: apiDate(f.RefundedOn), Method: gen.FeeRefundMethod(f.Method), Reference: f.Reference, Reason: f.Reason, RefundedBy: f.RefundedBy,
 		Lines: make([]gen.FeeRefundLine, len(f.Lines)), CreatedAt: f.CreatedAt}
 	for i, l := range f.Lines {
@@ -137,7 +137,7 @@ func (h *Handler) ListPaymentRefunds(ctx context.Context, req gen.ListPaymentRef
 	if qerr != nil {
 		return feeFail(validationProblem(qerr)), nil
 	}
-	f := feecollection.RefundFilter{StudentID: derefString(uuidStrPtr(p.StudentId)), ReceiptID: derefString(uuidStrPtr(p.ReceiptId)), Kind: strOf(p.Kind), From: dateParam(p.From), To: dateParam(p.To)}
+	f := feecollection.RefundFilter{StudentID: derefString(uuidStrPtr(p.StudentId)), ReceiptID: derefString(uuidStrPtr(p.ReceiptId)), Kind: strOf(p.Kind), From: dateParam(p.From), To: dateParam(p.To), Status: strOf(p.Status)}
 	page, err := h.payments.Refunds(ctx, q, f)
 	if fail, ok := failFee(err); ok {
 		return fail, nil

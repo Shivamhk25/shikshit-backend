@@ -84,7 +84,7 @@ paths:
         - $ref: '../components/common.yaml#/components/parameters/PageSize'
         - { name: sort, in: query, description: "Comma-separated keys, `-` prefix for descending. Allowed `createdAt, paidOn, amount, studentName`.", schema: { type: string } }
         - $ref: '../components/common.yaml#/components/parameters/Search'
-        - { name: status, in: query, schema: { type: string, enum: [awaiting_review, accepted, rejected] } }
+        - { name: status, in: query, schema: { type: string, enum: [awaiting_review, awaiting_approval, accepted, rejected] } }
         - { name: studentId, in: query, schema: { type: string, format: uuid } }
         - { name: scheduleId, in: query, schema: { type: string, format: uuid } }
       responses:
@@ -130,17 +130,21 @@ paths:
       - { name: declarationId, in: path, required: true, schema: { type: string, format: uuid } }
     post:
       operationId: acceptPaymentDeclaration
-      summary: Accept a declaration and post its receipt
+      summary: Send a declaration for approval
       description: |
-        Posts a receipt for the declared amount and day (method as declared). Accepting twice posts one receipt. More
-        than is owed now (paid meanwhile at the counter) is refused (`more_than_due`): reject it instead. A decided one is refused (`decided`).
+        Moves it to `awaiting_approval` with an approval request (type `fee.payment_declaration`). A second person holding
+        `fee.payment_declarations.edit` (another Accountant or the Admin, never the sender) approves it in the approvals
+        inbox: that posts a receipt for the declared amount and day (method as declared) and tells the parent. If more
+        than is owed by then (paid meanwhile at the counter), the approval is refused with 409: reject it instead, which
+        sends the declaration back to `awaiting_review`. One not awaiting review is refused (`decided`). The parent sees
+        `awaiting_review` until it is decided.
       tags: [fee]
       x-permission: fee.payment_declarations.edit
       x-module: fee
       x-parity: Web-only
       responses:
         '200':
-          description: Accepted.
+          description: Sent for approval.
           content:
             application/json:
               schema:
@@ -217,7 +221,7 @@ components:
         note: { type: string, nullable: true, maxLength: 500 }
     FeeDeclaration:
       type: object
-      required: [id, ackNo, studentId, studentName, registrationCode, scheduleId, scheduleName, amount, currency, paidOn, method, reference, note, status, declaredBy, decidedBy, decidedAt, decisionNote, receiptId, receiptNumber, createdAt]
+      required: [id, ackNo, studentId, studentName, registrationCode, scheduleId, scheduleName, amount, currency, paidOn, method, reference, note, status, declaredBy, sentBy, decidedBy, decidedAt, decisionNote, receiptId, receiptNumber, createdAt]
       properties:
         id: { type: string, format: uuid }
         ackNo: { type: string, description: "ACK-NNNNNN" }
@@ -232,8 +236,9 @@ components:
         method: { type: string, enum: [bank_transfer, upi, cheque] }
         reference: { type: string }
         note: { type: string, nullable: true }
-        status: { type: string, enum: [awaiting_review, accepted, rejected] }
+        status: { type: string, enum: [awaiting_review, awaiting_approval, accepted, rejected] }
         declaredBy: { type: string, nullable: true }
+        sentBy: { type: string, nullable: true, description: "Staff member who sent it for approval; null for parents." }
         decidedBy: { type: string, nullable: true }
         decidedAt: { type: string, format: date-time, nullable: true }
         decisionNote: { type: string, nullable: true }

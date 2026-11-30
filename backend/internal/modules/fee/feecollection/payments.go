@@ -38,8 +38,8 @@ type PaymentPage struct {
 }
 
 const (
-	cancelled = `EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation')`
-	refunded  = `COALESCE((SELECT sum(f.amount) FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'refund'), 0)`
+	cancelled = `EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation' AND f.status = 'approved')`
+	refunded  = `COALESCE((SELECT sum(f.amount) FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'refund' AND f.status = 'approved'), 0)`
 )
 
 // PaymentSortKeys are the sort keys clients may use.
