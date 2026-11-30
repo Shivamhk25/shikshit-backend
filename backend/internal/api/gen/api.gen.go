@@ -27891,6 +27891,17 @@ func (response ListMyFeeDeclarations401ApplicationProblemPlusJSONResponse) Visit
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListMyFeeDeclarations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyFeeDeclarations403ApplicationProblemPlusJSONResponse) VisitListMyFeeDeclarationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type DeclareFeePaymentRequestObject struct {
 	Body *DeclareFeePaymentJSONRequestBody
 }
@@ -27930,6 +27941,17 @@ func (response DeclareFeePayment401ApplicationProblemPlusJSONResponse) VisitDecl
 	return json.NewEncoder(w).Encode(response)
 }
 
+type DeclareFeePayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeclareFeePayment403ApplicationProblemPlusJSONResponse) VisitDeclareFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListMyFeeDuesRequestObject struct {
 	Params ListMyFeeDuesParams
 }
@@ -27954,6 +27976,17 @@ type ListMyFeeDues401ApplicationProblemPlusJSONResponse struct {
 func (response ListMyFeeDues401ApplicationProblemPlusJSONResponse) VisitListMyFeeDuesResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeeDues403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyFeeDues403ApplicationProblemPlusJSONResponse) VisitListMyFeeDuesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -27992,6 +28025,17 @@ type ListMyFeePayments401ApplicationProblemPlusJSONResponse struct {
 func (response ListMyFeePayments401ApplicationProblemPlusJSONResponse) VisitListMyFeePaymentsResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyFeePayments403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyFeePayments403ApplicationProblemPlusJSONResponse) VisitListMyFeePaymentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -28041,6 +28085,17 @@ type StartFeePayment401ApplicationProblemPlusJSONResponse struct {
 func (response StartFeePayment401ApplicationProblemPlusJSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type StartFeePayment403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response StartFeePayment403ApplicationProblemPlusJSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
