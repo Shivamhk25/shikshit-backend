@@ -7717,7 +7717,7 @@ export interface components {
              */
             pucExpiresOn: string | null;
             /**
-             * @description From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day.
+             * @description From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.
              * @enum {string|null}
              */
             documentStatus: "valid" | "expiring_soon" | "expired" | null;

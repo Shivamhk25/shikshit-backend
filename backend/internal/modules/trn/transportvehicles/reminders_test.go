@@ -113,35 +113,13 @@ func TestExpiryRemindersReachTheTransportManagersOnceEach(t *testing.T) {
 	}
 	provision(t, f, f.Alpha.ID, f.Bravo.ID)
 	exec(`INSERT INTO tenant_modules (tenant_id, module_code) VALUES ($1, 'trn')`, f.Alpha.ID) // bravo has no transport module
-	person := func(tenant, name, role string, status string) string {
-		t.Helper()
-		var id string
-		if err := f.Admin.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status) VALUES ($1, $2::text, $2::text, $3) RETURNING id::text`, tenant, name, status).Scan(&id); err != nil {
-			t.Fatal(err)
-		}
-		exec(`INSERT INTO user_roles (tenant_id, user_id, role_id) SELECT $1, $2, id FROM roles WHERE tenant_id = $1 AND template_code = $3`, tenant, id, role)
-		return id
-	}
-	tm := person(f.Alpha.ID, "tman", "transport_manager", "active")
-	away := person(f.Alpha.ID, "tman2", "transport_manager", "disabled")
-	acct := person(f.Alpha.ID, "acct", "accountant", "active")
-	bravoTM := person(f.Bravo.ID, "btman", "transport_manager", "active")
-	count := func(user string) int {
-		t.Helper()
-		var n int
-		if err := f.Admin.QueryRow(bg, `SELECT count(*) FROM notifications WHERE user_id = $1 AND kind = $2`, user, transportvehicles.KindDocumentExpiry).Scan(&n); err != nil {
-			t.Fatal(err)
-		}
-		return n
-	}
-	run := func(now time.Time) int {
-		t.Helper()
-		n, err := transportvehicles.SendExpiryReminders(bg, f.App, now)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return n
-	}
+	tm := person(t, f, f.Alpha.ID, "tman", "transport_manager", "active")
+	away := person(t, f, f.Alpha.ID, "tman2", "transport_manager", "disabled")
+	acct := person(t, f, f.Alpha.ID, "acct", "accountant", "active")
+	prin := person(t, f, f.Alpha.ID, "prin", "principal", "active")
+	bravoTM := person(t, f, f.Bravo.ID, "btman", "transport_manager", "active")
+	count := func(user string) int { return reminders(t, f, user) }
+	run := func(now time.Time) int { return remind(t, f, now) }
 	in := bus("BUS-01", "MH 12 AB 1234")
 	in.InsuranceExpiresOn = day(t, 30)
 	in.FitnessExpiresOn = day(t, 100) // never due in this test
@@ -179,8 +157,8 @@ func TestExpiryRemindersReachTheTransportManagersOnceEach(t *testing.T) {
 	if n := run(now.AddDate(0, 0, 31)); n != 0 {
 		t.Errorf("after the day: sent %d, want 0", n)
 	}
-	if count(tm) != 3 || count(away) != 0 || count(acct) != 0 || count(bravoTM) != 0 {
-		t.Errorf("notifications: manager %d (want 3), disabled manager %d, accountant %d, other institute %d (want 0)", count(tm), count(away), count(acct), count(bravoTM))
+	if count(tm) != 3 || count(away) != 0 || count(acct) != 0 || count(prin) != 0 || count(bravoTM) != 0 {
+		t.Errorf("notifications: manager %d (want 3), disabled manager %d, accountant %d, principal %d, other institute %d (want 0)", count(tm), count(away), count(acct), count(prin), count(bravoTM))
 	}
 	var title string
 	if err := f.Admin.QueryRow(bg, `SELECT title FROM notifications WHERE user_id = $1 ORDER BY created_at, title LIMIT 1`, tm).Scan(&title); err != nil || title != "Insurance of BUS-01 expires in 30 days" {
@@ -194,6 +172,76 @@ func TestExpiryRemindersReachTheTransportManagersOnceEach(t *testing.T) {
 	}
 	if n := run(now.AddDate(0, 0, 370)); n != 1 {
 		t.Errorf("renewed insurance, 30 days before the new date: sent %d, want 1", n)
+	}
+}
+
+// person adds a user with the given status holding the institute's role made from the template.
+func person(t *testing.T, f modtest.Fixture, tenant, name, role, status string) string {
+	t.Helper()
+	var id string
+	if err := f.Admin.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status) VALUES ($1, $2::text, $2::text, $3) RETURNING id::text`, tenant, name, status).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Admin.Exec(bg, `INSERT INTO user_roles (tenant_id, user_id, role_id) SELECT $1, $2, id FROM roles WHERE tenant_id = $1 AND template_code = $3`, tenant, id, role); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+// reminders counts the vehicle document reminders a user has received.
+func reminders(t *testing.T, f modtest.Fixture, user string) int {
+	t.Helper()
+	var n int
+	if err := f.Admin.QueryRow(bg, `SELECT count(*) FROM notifications WHERE user_id = $1 AND kind = $2`, user, transportvehicles.KindDocumentExpiry).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// remind runs the reminder pass as of now and returns how many reminders it sent.
+func remind(t *testing.T, f modtest.Fixture, now time.Time) int {
+	t.Helper()
+	n, err := transportvehicles.SendExpiryReminders(bg, f.App, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// A-42 (a): with no active Transport manager the active Principals are reminded instead, on the same schedule and
+// once each; with neither nothing is sent or marked sent. A Transport manager added later gets only the stages not
+// yet sent, and from then on the Principals hear nothing.
+func TestExpiryRemindersFallBackToThePrincipal(t *testing.T) {
+	f := modtest.New(t)
+	ctx := modtest.In(f.Alpha)
+	provision(t, f, f.Alpha.ID)
+	if _, err := f.Admin.Exec(bg, `INSERT INTO tenant_modules (tenant_id, module_code) VALUES ($1, 'trn')`, f.Alpha.ID); err != nil {
+		t.Fatal(err)
+	}
+	in := bus("BUS-01", "MH 12 AB 1234")
+	in.PermitExpiresOn, in.InsuranceExpiresOn = day(t, 5), day(t, 20) // the 7-day and the 30-day stage are due today
+	if _, err := (transportvehicles.Service{DB: f.App}).Create(ctx, f.Actor, in); err != nil {
+		t.Fatal(err)
+	}
+	person(t, f, f.Alpha.ID, "oldprin", "principal", "disabled")
+	if n := remind(t, f, time.Now()); n != 0 {
+		t.Fatalf("no manager, no active principal: sent %d, want 0", n)
+	}
+
+	prin := person(t, f, f.Alpha.ID, "prin", "principal", "active")
+	if n := remind(t, f, time.Now()); n != 2 || reminders(t, f, prin) != 2 {
+		t.Fatalf("principal only: sent %d (principal has %d), want 2", n, reminders(t, f, prin))
+	}
+	if n := remind(t, f, time.Now().Add(time.Minute)); n != 0 || reminders(t, f, prin) != 2 {
+		t.Fatalf("second pass: sent %d (principal has %d), want once each", n, reminders(t, f, prin))
+	}
+
+	tm := person(t, f, f.Alpha.ID, "tman", "transport_manager", "active")
+	if n := remind(t, f, time.Now().Add(2*time.Minute)); n != 0 || reminders(t, f, tm) != 0 {
+		t.Fatalf("manager added: sent %d (manager has %d), want 0: those stages went to the principal", n, reminders(t, f, tm))
+	}
+	if n := remind(t, f, time.Now().AddDate(0, 0, 5)); n != 1 || reminders(t, f, tm) != 1 || reminders(t, f, prin) != 2 {
+		t.Errorf("permit day: sent %d, manager %d (want 1), principal %d (want 2)", n, reminders(t, f, tm), reminders(t, f, prin))
 	}
 }
 
