@@ -152,6 +152,20 @@ const (
 	AssignmentInputStatusInactive AssignmentInputStatus = "inactive"
 )
 
+// Defines values for AssignmentSubmissionStage.
+const (
+	AssignmentSubmissionStageReturned  AssignmentSubmissionStage = "returned"
+	AssignmentSubmissionStageReviewed  AssignmentSubmissionStage = "reviewed"
+	AssignmentSubmissionStageSubmitted AssignmentSubmissionStage = "submitted"
+)
+
+// Defines values for AssignmentSubmissionInputStage.
+const (
+	AssignmentSubmissionInputStageReturned  AssignmentSubmissionInputStage = "returned"
+	AssignmentSubmissionInputStageReviewed  AssignmentSubmissionInputStage = "reviewed"
+	AssignmentSubmissionInputStageSubmitted AssignmentSubmissionInputStage = "submitted"
+)
+
 // Defines values for AttendanceStatusCategory.
 const (
 	AttendanceStatusCategoryAbsent  AttendanceStatusCategory = "absent"
@@ -1634,6 +1648,13 @@ const (
 	Ready    ListAdmissionsParamsState = "ready"
 )
 
+// Defines values for ListAssignmentSubmissionsParamsStage.
+const (
+	ListAssignmentSubmissionsParamsStageReturned  ListAssignmentSubmissionsParamsStage = "returned"
+	ListAssignmentSubmissionsParamsStageReviewed  ListAssignmentSubmissionsParamsStage = "reviewed"
+	ListAssignmentSubmissionsParamsStageSubmitted ListAssignmentSubmissionsParamsStage = "submitted"
+)
+
 // Defines values for ListAssignmentsParamsAssignmentType.
 const (
 	ListAssignmentsParamsAssignmentTypeClasswork ListAssignmentsParamsAssignmentType = "classwork"
@@ -1983,8 +2004,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListRoomsParamsStatus.
@@ -2771,6 +2792,79 @@ type AssignmentInputStatus string
 // AssignmentPage defines model for AssignmentPage.
 type AssignmentPage struct {
 	Items []Assignment `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// AssignmentSubmission defines model for AssignmentSubmission.
+type AssignmentSubmission struct {
+	AssignmentCode string `json:"assignmentCode"`
+
+	// AssignmentId A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+	AssignmentId    openapi_types.UUID `json:"assignmentId"`
+	AssignmentTitle string             `json:"assignmentTitle"`
+	ClassSectionId  openapi_types.UUID `json:"classSectionId"`
+	CreatedAt       time.Time          `json:"createdAt"`
+	DueOn           openapi_types.Date `json:"dueOn"`
+	Id              openapi_types.UUID `json:"id"`
+
+	// Late Handed in after the due date.
+	Late bool `json:"late"`
+
+	// ObtainedScore At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+	ObtainedScore *float64 `json:"obtainedScore"`
+
+	// Reference Where the work is, for example a notebook page or a link.
+	Reference        *string `json:"reference"`
+	RegistrationCode string  `json:"registrationCode"`
+	Remarks          *string `json:"remarks"`
+
+	// Stage Submitted, reviewed by the teacher, or returned to the student to redo.
+	Stage AssignmentSubmissionStage `json:"stage"`
+
+	// StudentId A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+	StudentId   openapi_types.UUID `json:"studentId"`
+	StudentName string             `json:"studentName"`
+
+	// SubmittedOn Not before the assignment's assigned date.
+	SubmittedOn openapi_types.Date `json:"submittedOn"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+	YearCode    string             `json:"yearCode"`
+	YearId      openapi_types.UUID `json:"yearId"`
+}
+
+// AssignmentSubmissionStage Submitted, reviewed by the teacher, or returned to the student to redo.
+type AssignmentSubmissionStage string
+
+// AssignmentSubmissionInput Every field is replaced on update. Blank optional text is stored as null.
+type AssignmentSubmissionInput struct {
+	// AssignmentId A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+	AssignmentId openapi_types.UUID `json:"assignmentId"`
+
+	// ObtainedScore At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+	ObtainedScore *float64 `json:"obtainedScore"`
+
+	// Reference Where the work is, for example a notebook page or a link.
+	Reference *string `json:"reference"`
+	Remarks   *string `json:"remarks"`
+
+	// Stage Submitted, reviewed by the teacher, or returned to the student to redo.
+	Stage *AssignmentSubmissionInputStage `json:"stage,omitempty"`
+
+	// StudentId A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+	StudentId openapi_types.UUID `json:"studentId"`
+
+	// SubmittedOn Not before the assignment's assigned date.
+	SubmittedOn openapi_types.Date `json:"submittedOn"`
+}
+
+// AssignmentSubmissionInputStage Submitted, reviewed by the teacher, or returned to the student to redo.
+type AssignmentSubmissionInputStage string
+
+// AssignmentSubmissionPage defines model for AssignmentSubmissionPage.
+type AssignmentSubmissionPage struct {
+	Items []AssignmentSubmission `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -7702,6 +7796,25 @@ type CancelApprovalJSONBody struct {
 	Comment *string `json:"comment,omitempty"`
 }
 
+// ListAssignmentSubmissionsParams defines parameters for ListAssignmentSubmissions.
+type ListAssignmentSubmissionsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `submittedOn, studentName, assignmentCode, stage, createdAt`.
+	Sort           *string                               `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                               `form:"q,omitempty" json:"q,omitempty"`
+	AssignmentId   *openapi_types.UUID                   `form:"assignmentId,omitempty" json:"assignmentId,omitempty"`
+	StudentId      *openapi_types.UUID                   `form:"studentId,omitempty" json:"studentId,omitempty"`
+	YearId         *openapi_types.UUID                   `form:"yearId,omitempty" json:"yearId,omitempty"`
+	ClassSectionId *openapi_types.UUID                   `form:"classSectionId,omitempty" json:"classSectionId,omitempty"`
+	Stage          *ListAssignmentSubmissionsParamsStage `form:"stage,omitempty" json:"stage,omitempty"`
+	Late           *bool                                 `form:"late,omitempty" json:"late,omitempty"`
+}
+
+// ListAssignmentSubmissionsParamsStage defines parameters for ListAssignmentSubmissions.
+type ListAssignmentSubmissionsParamsStage string
+
 // ListAssignmentsParams defines parameters for ListAssignments.
 type ListAssignmentsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -8900,6 +9013,12 @@ type CancelApprovalJSONRequestBody CancelApprovalJSONBody
 // RejectApprovalJSONRequestBody defines body for RejectApproval for application/json ContentType.
 type RejectApprovalJSONRequestBody = ApprovalDecision
 
+// CreateAssignmentSubmissionJSONRequestBody defines body for CreateAssignmentSubmission for application/json ContentType.
+type CreateAssignmentSubmissionJSONRequestBody = AssignmentSubmissionInput
+
+// UpdateAssignmentSubmissionJSONRequestBody defines body for UpdateAssignmentSubmission for application/json ContentType.
+type UpdateAssignmentSubmissionJSONRequestBody = AssignmentSubmissionInput
+
 // CreateAssignmentJSONRequestBody defines body for CreateAssignment for application/json ContentType.
 type CreateAssignmentJSONRequestBody = AssignmentInput
 
@@ -9412,6 +9531,21 @@ type ServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx echo.Context, id ApprovalId) error
+	// List assignment submissions
+	// (GET /assignment-submissions)
+	ListAssignmentSubmissions(ctx echo.Context, params ListAssignmentSubmissionsParams) error
+	// Add a assignment submission
+	// (POST /assignment-submissions)
+	CreateAssignmentSubmission(ctx echo.Context) error
+	// Delete a assignment submission (soft delete; its code can be reused)
+	// (DELETE /assignment-submissions/{submissionId})
+	DeleteAssignmentSubmission(ctx echo.Context, submissionId openapi_types.UUID) error
+	// Get a assignment submission
+	// (GET /assignment-submissions/{submissionId})
+	GetAssignmentSubmission(ctx echo.Context, submissionId openapi_types.UUID) error
+	// Replace a assignment submission's fields
+	// (PUT /assignment-submissions/{submissionId})
+	UpdateAssignmentSubmission(ctx echo.Context, submissionId openapi_types.UUID) error
 	// List assignments
 	// (GET /assignments)
 	ListAssignments(ctx echo.Context, params ListAssignmentsParams) error
@@ -11125,6 +11259,154 @@ func (w *ServerInterfaceWrapper) RejectApproval(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.RejectApproval(ctx, id)
+	return err
+}
+
+// ListAssignmentSubmissions converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAssignmentSubmissions(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAssignmentSubmissionsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "assignmentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "assignmentId", ctx.QueryParams(), &params.AssignmentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter assignmentId: %s", err))
+	}
+
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classSectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classSectionId", ctx.QueryParams(), &params.ClassSectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classSectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "stage" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "stage", ctx.QueryParams(), &params.Stage)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter stage: %s", err))
+	}
+
+	// ------------- Optional query parameter "late" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "late", ctx.QueryParams(), &params.Late)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter late: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAssignmentSubmissions(ctx, params)
+	return err
+}
+
+// CreateAssignmentSubmission converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateAssignmentSubmission(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateAssignmentSubmission(ctx)
+	return err
+}
+
+// DeleteAssignmentSubmission converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteAssignmentSubmission(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "submissionId" -------------
+	var submissionId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "submissionId", ctx.Param("submissionId"), &submissionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter submissionId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteAssignmentSubmission(ctx, submissionId)
+	return err
+}
+
+// GetAssignmentSubmission converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAssignmentSubmission(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "submissionId" -------------
+	var submissionId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "submissionId", ctx.Param("submissionId"), &submissionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter submissionId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAssignmentSubmission(ctx, submissionId)
+	return err
+}
+
+// UpdateAssignmentSubmission converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateAssignmentSubmission(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "submissionId" -------------
+	var submissionId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "submissionId", ctx.Param("submissionId"), &submissionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter submissionId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateAssignmentSubmission(ctx, submissionId)
 	return err
 }
 
@@ -19536,6 +19818,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/approvals/:id/approve", wrapper.ApproveApproval)
 	router.POST(baseURL+"/approvals/:id/cancel", wrapper.CancelApproval)
 	router.POST(baseURL+"/approvals/:id/reject", wrapper.RejectApproval)
+	router.GET(baseURL+"/assignment-submissions", wrapper.ListAssignmentSubmissions)
+	router.POST(baseURL+"/assignment-submissions", wrapper.CreateAssignmentSubmission)
+	router.DELETE(baseURL+"/assignment-submissions/:submissionId", wrapper.DeleteAssignmentSubmission)
+	router.GET(baseURL+"/assignment-submissions/:submissionId", wrapper.GetAssignmentSubmission)
+	router.PUT(baseURL+"/assignment-submissions/:submissionId", wrapper.UpdateAssignmentSubmission)
 	router.GET(baseURL+"/assignments", wrapper.ListAssignments)
 	router.POST(baseURL+"/assignments", wrapper.CreateAssignment)
 	router.DELETE(baseURL+"/assignments/:assignmentId", wrapper.DeleteAssignment)
@@ -21386,6 +21673,289 @@ type RejectApproval409ApplicationProblemPlusJSONResponse struct {
 func (response RejectApproval409ApplicationProblemPlusJSONResponse) VisitRejectApprovalResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAssignmentSubmissionsRequestObject struct {
+	Params ListAssignmentSubmissionsParams
+}
+
+type ListAssignmentSubmissionsResponseObject interface {
+	VisitListAssignmentSubmissionsResponse(w http.ResponseWriter) error
+}
+
+type ListAssignmentSubmissions200JSONResponse AssignmentSubmissionPage
+
+func (response ListAssignmentSubmissions200JSONResponse) VisitListAssignmentSubmissionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAssignmentSubmissions400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAssignmentSubmissions400ApplicationProblemPlusJSONResponse) VisitListAssignmentSubmissionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAssignmentSubmissions401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAssignmentSubmissions401ApplicationProblemPlusJSONResponse) VisitListAssignmentSubmissionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAssignmentSubmissions403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListAssignmentSubmissions403ApplicationProblemPlusJSONResponse) VisitListAssignmentSubmissionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAssignmentSubmissions404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAssignmentSubmissions404ApplicationProblemPlusJSONResponse) VisitListAssignmentSubmissionsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAssignmentSubmissionRequestObject struct {
+	Body *CreateAssignmentSubmissionJSONRequestBody
+}
+
+type CreateAssignmentSubmissionResponseObject interface {
+	VisitCreateAssignmentSubmissionResponse(w http.ResponseWriter) error
+}
+
+type CreateAssignmentSubmission201JSONResponse AssignmentSubmission
+
+func (response CreateAssignmentSubmission201JSONResponse) VisitCreateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAssignmentSubmission400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAssignmentSubmission400ApplicationProblemPlusJSONResponse) VisitCreateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAssignmentSubmission401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAssignmentSubmission401ApplicationProblemPlusJSONResponse) VisitCreateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAssignmentSubmission403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAssignmentSubmission403ApplicationProblemPlusJSONResponse) VisitCreateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAssignmentSubmission404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAssignmentSubmission404ApplicationProblemPlusJSONResponse) VisitCreateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAssignmentSubmissionRequestObject struct {
+	SubmissionId openapi_types.UUID `json:"submissionId"`
+}
+
+type DeleteAssignmentSubmissionResponseObject interface {
+	VisitDeleteAssignmentSubmissionResponse(w http.ResponseWriter) error
+}
+
+type DeleteAssignmentSubmission204Response struct {
+}
+
+func (response DeleteAssignmentSubmission204Response) VisitDeleteAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAssignmentSubmission401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAssignmentSubmission401ApplicationProblemPlusJSONResponse) VisitDeleteAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAssignmentSubmission403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAssignmentSubmission403ApplicationProblemPlusJSONResponse) VisitDeleteAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAssignmentSubmission404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAssignmentSubmission404ApplicationProblemPlusJSONResponse) VisitDeleteAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentSubmissionRequestObject struct {
+	SubmissionId openapi_types.UUID `json:"submissionId"`
+}
+
+type GetAssignmentSubmissionResponseObject interface {
+	VisitGetAssignmentSubmissionResponse(w http.ResponseWriter) error
+}
+
+type GetAssignmentSubmission200JSONResponse AssignmentSubmission
+
+func (response GetAssignmentSubmission200JSONResponse) VisitGetAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentSubmission401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentSubmission401ApplicationProblemPlusJSONResponse) VisitGetAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentSubmission403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentSubmission403ApplicationProblemPlusJSONResponse) VisitGetAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentSubmission404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentSubmission404ApplicationProblemPlusJSONResponse) VisitGetAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAssignmentSubmissionRequestObject struct {
+	SubmissionId openapi_types.UUID `json:"submissionId"`
+	Body         *UpdateAssignmentSubmissionJSONRequestBody
+}
+
+type UpdateAssignmentSubmissionResponseObject interface {
+	VisitUpdateAssignmentSubmissionResponse(w http.ResponseWriter) error
+}
+
+type UpdateAssignmentSubmission200JSONResponse AssignmentSubmission
+
+func (response UpdateAssignmentSubmission200JSONResponse) VisitUpdateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAssignmentSubmission400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAssignmentSubmission400ApplicationProblemPlusJSONResponse) VisitUpdateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAssignmentSubmission401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAssignmentSubmission401ApplicationProblemPlusJSONResponse) VisitUpdateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAssignmentSubmission403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAssignmentSubmission403ApplicationProblemPlusJSONResponse) VisitUpdateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAssignmentSubmission404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAssignmentSubmission404ApplicationProblemPlusJSONResponse) VisitUpdateAssignmentSubmissionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -41232,6 +41802,21 @@ type StrictServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx context.Context, request RejectApprovalRequestObject) (RejectApprovalResponseObject, error)
+	// List assignment submissions
+	// (GET /assignment-submissions)
+	ListAssignmentSubmissions(ctx context.Context, request ListAssignmentSubmissionsRequestObject) (ListAssignmentSubmissionsResponseObject, error)
+	// Add a assignment submission
+	// (POST /assignment-submissions)
+	CreateAssignmentSubmission(ctx context.Context, request CreateAssignmentSubmissionRequestObject) (CreateAssignmentSubmissionResponseObject, error)
+	// Delete a assignment submission (soft delete; its code can be reused)
+	// (DELETE /assignment-submissions/{submissionId})
+	DeleteAssignmentSubmission(ctx context.Context, request DeleteAssignmentSubmissionRequestObject) (DeleteAssignmentSubmissionResponseObject, error)
+	// Get a assignment submission
+	// (GET /assignment-submissions/{submissionId})
+	GetAssignmentSubmission(ctx context.Context, request GetAssignmentSubmissionRequestObject) (GetAssignmentSubmissionResponseObject, error)
+	// Replace a assignment submission's fields
+	// (PUT /assignment-submissions/{submissionId})
+	UpdateAssignmentSubmission(ctx context.Context, request UpdateAssignmentSubmissionRequestObject) (UpdateAssignmentSubmissionResponseObject, error)
 	// List assignments
 	// (GET /assignments)
 	ListAssignments(ctx context.Context, request ListAssignmentsRequestObject) (ListAssignmentsResponseObject, error)
@@ -43031,6 +43616,141 @@ func (sh *strictHandler) RejectApproval(ctx echo.Context, id ApprovalId) error {
 		return err
 	} else if validResponse, ok := response.(RejectApprovalResponseObject); ok {
 		return validResponse.VisitRejectApprovalResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListAssignmentSubmissions operation middleware
+func (sh *strictHandler) ListAssignmentSubmissions(ctx echo.Context, params ListAssignmentSubmissionsParams) error {
+	var request ListAssignmentSubmissionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAssignmentSubmissions(ctx.Request().Context(), request.(ListAssignmentSubmissionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAssignmentSubmissions")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAssignmentSubmissionsResponseObject); ok {
+		return validResponse.VisitListAssignmentSubmissionsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateAssignmentSubmission operation middleware
+func (sh *strictHandler) CreateAssignmentSubmission(ctx echo.Context) error {
+	var request CreateAssignmentSubmissionRequestObject
+
+	var body CreateAssignmentSubmissionJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateAssignmentSubmission(ctx.Request().Context(), request.(CreateAssignmentSubmissionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAssignmentSubmission")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateAssignmentSubmissionResponseObject); ok {
+		return validResponse.VisitCreateAssignmentSubmissionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteAssignmentSubmission operation middleware
+func (sh *strictHandler) DeleteAssignmentSubmission(ctx echo.Context, submissionId openapi_types.UUID) error {
+	var request DeleteAssignmentSubmissionRequestObject
+
+	request.SubmissionId = submissionId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteAssignmentSubmission(ctx.Request().Context(), request.(DeleteAssignmentSubmissionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAssignmentSubmission")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteAssignmentSubmissionResponseObject); ok {
+		return validResponse.VisitDeleteAssignmentSubmissionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAssignmentSubmission operation middleware
+func (sh *strictHandler) GetAssignmentSubmission(ctx echo.Context, submissionId openapi_types.UUID) error {
+	var request GetAssignmentSubmissionRequestObject
+
+	request.SubmissionId = submissionId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAssignmentSubmission(ctx.Request().Context(), request.(GetAssignmentSubmissionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAssignmentSubmission")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAssignmentSubmissionResponseObject); ok {
+		return validResponse.VisitGetAssignmentSubmissionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateAssignmentSubmission operation middleware
+func (sh *strictHandler) UpdateAssignmentSubmission(ctx echo.Context, submissionId openapi_types.UUID) error {
+	var request UpdateAssignmentSubmissionRequestObject
+
+	request.SubmissionId = submissionId
+
+	var body UpdateAssignmentSubmissionJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateAssignmentSubmission(ctx.Request().Context(), request.(UpdateAssignmentSubmissionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateAssignmentSubmission")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateAssignmentSubmissionResponseObject); ok {
+		return validResponse.VisitUpdateAssignmentSubmissionResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

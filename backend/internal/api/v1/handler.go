@@ -103,6 +103,7 @@ type Handler struct {
 	gateway                GatewayService
 	studentAbsences        StudentAbsenceService
 	assignments            AssignmentService
+	assignmentSubmissions  AssignmentSubmissionService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

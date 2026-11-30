@@ -2435,6 +2435,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assignment-submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List assignment submissions */
+        get: operations["listAssignmentSubmissions"];
+        put?: never;
+        /** Add a assignment submission */
+        post: operations["createAssignmentSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignment-submissions/{submissionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a assignment submission */
+        get: operations["getAssignmentSubmission"];
+        /** Replace a assignment submission's fields */
+        put: operations["updateAssignmentSubmission"];
+        post?: never;
+        /** Delete a assignment submission (soft delete; its code can be reused) */
+        delete: operations["deleteAssignmentSubmission"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-absences": {
         parameters: {
             query?: never;
@@ -7956,6 +7995,91 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        AssignmentSubmission: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+             */
+            assignmentId: string;
+            assignmentCode: string;
+            assignmentTitle: string;
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            classSectionId: string;
+            /** Format: uuid */
+            yearId: string;
+            yearCode: string;
+            /**
+             * Format: uuid
+             * @description A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+             */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /**
+             * Format: date
+             * @description Not before the assignment's assigned date.
+             */
+            submittedOn: string;
+            /** @description Handed in after the due date. */
+            late: boolean;
+            /** @description Where the work is, for example a notebook page or a link. */
+            reference: string | null;
+            /**
+             * Format: double
+             * @description At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+             */
+            obtainedScore: number | null;
+            /**
+             * @description Submitted, reviewed by the teacher, or returned to the student to redo.
+             * @enum {string}
+             */
+            stage: "submitted" | "reviewed" | "returned";
+            remarks: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AssignmentSubmissionPage: {
+            items: components["schemas"]["AssignmentSubmission"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        AssignmentSubmissionInput: {
+            /**
+             * Format: uuid
+             * @description A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+             */
+            assignmentId: string;
+            /**
+             * Format: uuid
+             * @description A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+             */
+            studentId: string;
+            /**
+             * Format: date
+             * @description Not before the assignment's assigned date.
+             */
+            submittedOn: string;
+            /** @description Where the work is, for example a notebook page or a link. */
+            reference?: string | null;
+            /**
+             * Format: double
+             * @description At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+             */
+            obtainedScore?: number | null;
+            /**
+             * @description Submitted, reviewed by the teacher, or returned to the student to redo.
+             * @default submitted
+             * @enum {string}
+             */
+            stage: "submitted" | "reviewed" | "returned";
+            remarks?: string | null;
         };
         StudentAbsence: {
             /** Format: uuid */
@@ -16190,6 +16314,148 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listAssignmentSubmissions: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `submittedOn, studentName, assignmentCode, stage, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                assignmentId?: string;
+                studentId?: string;
+                yearId?: string;
+                classSectionId?: string;
+                stage?: "submitted" | "reviewed" | "returned";
+                late?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmissionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentSubmissionInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmission"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The assignment submission. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmission"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentSubmissionInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmission"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listStudentAbsences: {
