@@ -3620,6 +3620,160 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /student-absences:
+    get:
+      operationId: listStudentAbsences
+      summary: List student absences
+      tags:
+        - att
+      x-permission: att.student_absences.view
+      x-module: att
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, studentName, firstDayAway, lastDayAway, stage, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: stage
+          in: query
+          schema:
+            type: string
+            enum:
+              - reported
+              - excused
+              - not_excused
+        - name: excuseRequested
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAbsencePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createStudentAbsence
+      summary: Add a student absence
+      tags:
+        - att
+      x-permission: att.student_absences.create
+      x-module: att
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentAbsenceInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAbsence'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /student-absences/{absenceId}:
+    parameters:
+      - name: absenceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getStudentAbsence
+      summary: Get a student absence
+      tags:
+        - att
+      x-permission: att.student_absences.view
+      x-module: att
+      x-parity: Companion
+      responses:
+        '200':
+          description: The student absence.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAbsence'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateStudentAbsence
+      summary: Replace a student absence's fields
+      tags:
+        - att
+      x-permission: att.student_absences.edit
+      x-module: att
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentAbsenceInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentAbsence'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteStudentAbsence
+      summary: Delete a student absence (soft delete; its code can be reused)
+      tags:
+        - att
+      x-permission: att.student_absences.delete
+      x-module: att
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /student-enrollments:
     get:
       operationId: listStudentEnrollments
@@ -12752,6 +12906,132 @@ components:
           type: string
           nullable: true
           maxLength: 500
+    StudentAbsence:
+      type: object
+      required:
+        - id
+        - code
+        - studentId
+        - registrationCode
+        - studentName
+        - className
+        - reason
+        - firstDayAway
+        - lastDayAway
+        - excuseRequested
+        - stage
+        - reportedBy
+        - note
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: Given automatically, per institute (ABS-000045); never changes and is not reused.
+        studentId:
+          type: string
+          format: uuid
+        registrationCode:
+          type: string
+        studentName:
+          type: string
+        className:
+          type: string
+          nullable: true
+          description: The class the student is enrolled in now; empty when not enrolled.
+        reason:
+          type: string
+          maxLength: 500
+        firstDayAway:
+          type: string
+          format: date
+        lastDayAway:
+          type: string
+          format: date
+          description: Not before the first day.
+        excuseRequested:
+          type: boolean
+          description: The family asks for the absence to be excused.
+        stage:
+          type: string
+          enum:
+            - reported
+            - excused
+            - not_excused
+          description: Where the report stands; the school sets excused or not excused.
+        reportedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Who told the school, for example the mother.
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    StudentAbsencePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentAbsence'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    StudentAbsenceInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - studentId
+        - reason
+        - firstDayAway
+        - lastDayAway
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          maxLength: 500
+        firstDayAway:
+          type: string
+          format: date
+        lastDayAway:
+          type: string
+          format: date
+          description: Not before the first day.
+        excuseRequested:
+          type: boolean
+          default: false
+          description: The family asks for the absence to be excused.
+        stage:
+          type: string
+          enum:
+            - reported
+            - excused
+            - not_excused
+          default: reported
+          description: Where the report stands; the school sets excused or not excused.
+        reportedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Who told the school, for example the mother.
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
     StudentEnrollment:
       type: object
       required:

@@ -567,6 +567,30 @@ RESOURCES += [
 ]
 
 
+RESOURCES += [
+    dict(
+        stem="studentabsences", nouns="student absences", module="att", name="StudentAbsence", plural="StudentAbsences", path="/student-absences", idParam="absenceId",
+        perm="att.student_absences", pkg="studentabsences", domain="Absence", field="studentAbsences", noun="student absence", in_use=False, audit_read=True,
+        sort="code, studentName, firstDayAway, lastDayAway, stage, createdAt",
+        filters=[dict(n="studentId", k="uuid"), dict(n="stage", k="enum", enum=["reported", "excused", "not_excused"]), dict(n="excuseRequested", k="bool")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ABS-000045); never changes and is not reused."),
+            dict(n="studentId", k="uuid", req=True),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="className", k="string?", ro=True, desc="The class the student is enrolled in now; empty when not enrolled."),
+            dict(n="reason", k="string", req=True, max=500),
+            dict(n="firstDayAway", k="date", req=True),
+            dict(n="lastDayAway", k="date", req=True, desc="Not before the first day."),
+            dict(n="excuseRequested", k="bool", default=False, desc="The family asks for the absence to be excused."),
+            dict(n="stage", k="enum", enum=["reported", "excused", "not_excused"], default="reported", desc="Where the report stands; the school sets excused or not excused."),
+            dict(n="reportedBy", k="string?", max=100, desc="Who told the school, for example the mother."),
+            dict(n="note", k="string?", max=1000),
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 

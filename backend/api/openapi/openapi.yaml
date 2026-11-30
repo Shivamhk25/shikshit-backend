@@ -149,6 +149,10 @@ paths:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:
     $ref: './modules/stu-students.yaml#/paths/~1students~1{studentId}'
+  /student-absences:
+    $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
+  /student-absences/{absenceId}:
+    $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences~1{absenceId}'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:
