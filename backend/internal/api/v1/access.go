@@ -393,6 +393,9 @@ var scopedResources = map[string]*scopePolicy{
 	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
 	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
 	"exm.examinations": {classSections: true, classSectionWrites: true},
+	// entrance exam candidates are applicants (a child's name, the class applied for) with no class section yet: tenant-wide
+	// grants only, like the admission registrations they come from (EXM-09). A teacher's class-section grant is refused.
+	"exm.entrance_exam_registrations": {},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	"fee.student_concessions":             {},

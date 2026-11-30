@@ -94,6 +94,8 @@ var Screens = []Screen{
 	{ID: "entrance_exams", Label: "Entrance exams", Icon: "clipboard-list", Order: 53, Permission: "exm.entrance_exams.view", Module: "exm"},
 	// the classes each entrance exam is for (web only: configuration)
 	{ID: "entrance_exam_mapping", Label: "Entrance exam mapping", Icon: "git-merge", Order: 53, Permission: "exm.entrance_exam_mapping.view", Module: "exm"},
+	// the applicants registered for each entrance exam, with their roll numbers (EXM-09)
+	{ID: "entrance_exam_registrations", Label: "Entrance exam registrations", Icon: "users", Order: 53, Permission: "exm.entrance_exam_registrations.view", Module: "exm"},
 	{ID: "scope_assignments", Label: "Class assignments", Icon: "user-check", Order: 60, Permission: "iam.scope_assignments.view", Module: "iam"},
 	{ID: "users", Label: "Users", Icon: "user-cog", Order: 61, Permission: "iam.users.view", Module: "iam"},
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},

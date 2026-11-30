@@ -2736,6 +2736,139 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /entrance-exam-registrations:
+    get:
+      operationId: listEntranceExamRegistrations
+      summary: List entrance exam candidates
+      description: |
+        Needs `exm.entrance_exam_registrations.view` institute-wide. Every read is audited (never the search text). `q`
+        matches the roll number, the exam code, the application number (REG-) or the applicant's name.
+      tags:
+        - exm
+      x-permission: exm.entrance_exam_registrations.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: entranceExamId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/EntranceExamRegistrationStatus'
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamRegistrationPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: createEntranceExamRegistrations
+      summary: Register applicants for an entrance exam
+      description: |
+        Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
+        transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused. An
+        applicant already registered for the exam is returned unchanged, so the call can be repeated. 400 names each
+        refused applicant as `studentRegistrationIds[i]` with code `not_found`, `other_year` (applied for another
+        academic year than the exam's), `class_not_mapped` (the exam is mapped to classes and the applicant's class is
+        not one of them) or `withdrawn` (withdrawn from this exam earlier).
+      tags:
+        - exm
+      x-permission: exm.entrance_exam_registrations.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntranceExamRegistrationCreate'
+      responses:
+        '200':
+          description: The registrations of every requested applicant, and how many were new.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamRegistrationBatch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /entrance-exam-registrations/{entranceRegistrationId}:
+    parameters:
+      - $ref: '#/components/parameters/EntranceRegistrationIdPath'
+    get:
+      operationId: getEntranceExamRegistration
+      summary: One entrance exam candidate
+      description: Needs `exm.entrance_exam_registrations.view` institute-wide. The read is audited.
+      tags:
+        - exm
+      x-permission: exm.entrance_exam_registrations.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The candidate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamRegistration'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /entrance-exam-registrations/{entranceRegistrationId}/withdraw:
+    parameters:
+      - $ref: '#/components/parameters/EntranceRegistrationIdPath'
+    post:
+      operationId: withdrawEntranceExamRegistration
+      summary: Withdraw a candidate from the exam
+      description: |
+        Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
+        given to anyone else. A withdrawn candidate cannot be changed or registered again (409 `withdrawn`).
+      tags:
+        - exm
+      x-permission: exm.entrance_exam_registrations.edit
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The candidate after the withdrawal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamRegistration'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /entity-configs:
     get:
       operationId: listEntityConfigs
@@ -9047,6 +9180,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /admission-insights:
     get:
       operationId: getAdmissionInsights
@@ -16194,6 +16329,118 @@ components:
           type: string
           format: uuid
           description: An active class. Applicants registered for this class in the exam's year take the exam.
+    EntranceExamRegistrationStatus:
+      type: string
+      enum:
+        - registered
+        - withdrawn
+    EntranceExamRegistration:
+      type: object
+      required:
+        - id
+        - entranceExamId
+        - entranceExamCode
+        - entranceExamTitle
+        - examDate
+        - rollNumber
+        - studentRegistrationId
+        - applicationNumber
+        - applicantName
+        - classId
+        - className
+        - status
+        - withdrawnAt
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        entranceExamId:
+          type: string
+          format: uuid
+        entranceExamCode:
+          type: string
+          description: EEX-000001
+        entranceExamTitle:
+          type: string
+        examDate:
+          type: string
+          format: date
+        rollNumber:
+          type: integer
+          description: Given by the database per exam, from 1; never reused.
+        studentRegistrationId:
+          type: string
+          format: uuid
+        applicationNumber:
+          type: string
+          description: The admission registration's number, REG-000045.
+        applicantName:
+          type: string
+        classId:
+          type: string
+          format: uuid
+          description: The class the applicant applied for.
+        className:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntranceExamRegistrationStatus'
+        withdrawnAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    EntranceExamRegistrationPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntranceExamRegistration'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    EntranceExamRegistrationCreate:
+      type: object
+      required:
+        - entranceExamId
+        - studentRegistrationIds
+      properties:
+        entranceExamId:
+          type: string
+          format: uuid
+        studentRegistrationIds:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: string
+            format: uuid
+    EntranceExamRegistrationBatch:
+      type: object
+      required:
+        - items
+        - created
+        - alreadyRegistered
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntranceExamRegistration'
+        created:
+          type: integer
+          description: Applicants registered by this call.
+        alreadyRegistered:
+          type: integer
+          description: Applicants that were registered already and are returned unchanged.
     EntityConfig:
       type: object
       required:
@@ -25557,6 +25804,13 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/RolloverStepId'
+    EntranceRegistrationIdPath:
+      name: entranceRegistrationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     OnboardingDomain:
       name: domain
       in: path

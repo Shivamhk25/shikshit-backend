@@ -510,7 +510,7 @@ RESOURCES += [
     dict(
         stem="registrations", nouns="student registrations", module="adm", name="StudentRegistration", plural="StudentRegistrations",
         path="/student-registrations", idParam="registrationId", perm="adm.student_registrations", pkg="registrations", domain="Registration",
-        field="studentRegistrations", noun="student registration", in_use=False, audit_read=True, parity="Both",
+        field="studentRegistrations", noun="student registration", in_use=True, audit_read=True, parity="Both",
         sort="applicationNumber, appliedOn, applicant, dateOfBirth, status, createdAt",
         filters=[
             dict(n="status", k="enum", enum=["submitted", "under_review", "accepted", "rejected", "withdrawn"]),
