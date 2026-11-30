@@ -27,14 +27,18 @@ func (s accessStack) dutyUser(t *testing.T, name, role string) (string, string) 
 // dutyMatrix checks the default access to one duty resource: the Admin and the Principal manage it; the Registrar, a
 // Teacher (whose class-section grant reads these school masters school-wide, as with rooms) and the HR manager read
 // but every write is refused; the Accountant and a user with no role are refused everything; anonymous callers get
-// 401. The screen is offered to exactly the people who may read.
-func (s accessStack) dutyMatrix(t *testing.T, list, one, body, screen string) {
+// 401. The screen is offered to exactly the people who may read. ownOnly: the teacher reads only records naming them,
+// so the teacher's GET of one (someone else's) is 404, checked by the caller's own test.
+func (s accessStack) dutyMatrix(t *testing.T, list, one, body, screen string, ownOnly bool) {
 	t.Helper()
 	_, hr := s.dutyUser(t, "hrm", "hr_manager")
 	clerk, tina, acct, nobody := s.signIn(t, "clerk").AccessToken, s.signIn(t, "tina").AccessToken, s.signIn(t, "acct").AccessToken, s.signIn(t, "nobody").AccessToken
 	writes := [][3]string{{"POST", list, body}, {"PUT", one, body}, {"DELETE", one, ""}}
 	for name, tok := range map[string]string{"registrar": clerk, "teacher": tina, "hr manager": hr} {
 		for _, p := range []string{list, one} {
+			if ownOnly && name == "teacher" && p == one {
+				continue
+			}
 			if r := s.call("GET", p, tok, ""); r.Code != http.StatusOK {
 				t.Errorf("%s GET %s = %d", name, p, r.Code)
 			}
@@ -129,7 +133,7 @@ func TestDutyTypesFollowThePermissionMatrix(t *testing.T) {
 		t.Errorf("created = %+v", got)
 	}
 	one := "/duty-types/" + got.ID
-	s.dutyMatrix(t, "/duty-types", one, body, "duty_types")
+	s.dutyMatrix(t, "/duty-types", one, body, "duty_types", false)
 
 	for name, b := range map[string]string{
 		"code taken (any case)": `{"code":"gate","name":"Again","staffType":"any","staffNeeded":1}`,
@@ -202,7 +206,7 @@ func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
 		t.Errorf("created = %+v (a weekly roster keeps no day of the month)", got)
 	}
 	one := "/duty-rosters/" + got.ID
-	s.dutyMatrix(t, "/duty-rosters", one, body, "duty_rosters")
+	s.dutyMatrix(t, "/duty-rosters", one, body, "duty_rosters", false)
 
 	rival := s.dutyRival(t)
 	var rivalType, rivalRoster string
@@ -291,7 +295,7 @@ func TestDutyAssignmentsFollowThePermissionMatrix(t *testing.T) {
 		t.Errorf("created = %+v", got)
 	}
 	one := "/duty-assignments/" + got.ID
-	s.dutyMatrix(t, "/duty-assignments", one, body, "duty_assignments")
+	s.dutyMatrix(t, "/duty-assignments", one, body, "duty_assignments", true)
 
 	rival := s.dutyRival(t)
 	var rivalUser, rivalType, rivalAssignment, parent string
@@ -362,6 +366,40 @@ func TestDutyAssignmentsFollowThePermissionMatrix(t *testing.T) {
 	}
 	if r := s.call("GET", one, pria, ""); r.Code != http.StatusNotFound {
 		t.Errorf("GET deleted = %d", r.Code)
+	}
+	// a teacher reads only their own assignments (founder, 2026-11-30): someone else's is not found, even by id
+	tina := s.signIn(t, "tina").AccessToken
+	if n := s.dutyTotal(t, "/duty-assignments", tina); n != 0 {
+		t.Errorf("teacher with no duties sees %d", n)
+	}
+	rec = s.call("POST", "/duty-assignments", pria, assign("2026-06-11", gate, s.dutyID(t, "tina")))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("assign the teacher = %d %s", rec.Code, rec.Body)
+	}
+	mine := decode[struct{ ID string }](t, rec).ID
+	others := decode[struct {
+		Items []struct{ ID string }
+	}](t, s.call("GET", "/duty-assignments?staffUserId="+s.dutyID(t, "pria"), pria, "")).Items
+	if len(others) != 1 {
+		t.Fatalf("principal's own assignments = %d", len(others))
+	}
+	for q, want := range map[string]int{"": 1, "?staffUserId=" + s.dutyID(t, "pria"): 0, "?dutyTypeId=" + gate: 1} {
+		if n := s.dutyTotal(t, "/duty-assignments"+q, tina); n != want {
+			t.Errorf("teacher assignments%s = %d, want %d", q, n, want)
+		}
+	}
+	if r := s.call("GET", "/duty-assignments/"+mine, tina, ""); r.Code != http.StatusOK {
+		t.Errorf("teacher GET own = %d", r.Code)
+	}
+	if r := s.call("GET", "/duty-assignments/"+others[0].ID, tina, ""); r.Code != http.StatusNotFound {
+		t.Errorf("teacher GET someone else's = %d, want 404", r.Code)
+	}
+	if r := s.call("PUT", "/duty-assignments/"+mine, tina, assign("2026-06-11", gate, s.dutyID(t, "tina"))); r.Code != http.StatusForbidden {
+		t.Errorf("teacher edits own = %d, want 403", r.Code)
+	}
+	_, hr := s.dutyUser(t, "hrm2", "hr_manager")
+	if n := s.dutyTotal(t, "/duty-assignments", hr); n != 3 {
+		t.Errorf("hr manager sees %d, want all 3", n)
 	}
 	if n := s.dutyAudit(t, "duty_assignment"); n < 5 {
 		t.Errorf("audit rows = %d, want at least 5", n)

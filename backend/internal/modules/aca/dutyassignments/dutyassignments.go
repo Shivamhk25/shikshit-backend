@@ -17,6 +17,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/colleagues"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
 )
 
@@ -153,12 +154,20 @@ func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Pag
 			conds = append(conds, resource.Cond{SQL: c.sql, Args: []any{c.v}})
 		}
 	}
+	if who, ok := scope.OwnRecords(ctx); ok {
+		conds = append(conds, resource.Cond{SQL: "staff_user_id::text = ?", Args: []any{who}})
+	}
 	return s.store().List(ctx, q, conds...)
 }
 
-// Get returns one assignment.
+// Get returns one assignment. A caller limited to their own records gets "not found" for anyone else's, so its
+// existence is not revealed.
 func (s Service) Get(ctx context.Context, id string) (Assignment, error) {
-	return s.store().Get(ctx, id)
+	a, err := s.store().Get(ctx, id)
+	if who, ok := scope.OwnRecords(ctx); ok && err == nil && a.StaffUserID != who {
+		return Assignment{}, resource.ErrNotFound
+	}
+	return a, err
 }
 
 // Create adds an assignment.
