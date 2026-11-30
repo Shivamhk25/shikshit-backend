@@ -87,10 +87,17 @@ func TestTimesFollowTheStopOrder(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	// The message names the stop that breaks the order.
-	var fe crud.FieldErrors
-	if err := routestops.TimesInOrder(bad["drop forward after a gap"]); !errors.As(err, &fe) || fe[0].Field != "dropArrival" ||
-		!strings.Contains(fe[0].Message, "stop 5 (S) is at 15:25") {
-		t.Errorf("message = %+v", fe)
+	// The error is on the run's field and its message names the stop that breaks the order.
+	for name, want := range map[string]struct{ field, text string }{
+		"pickup back after a gap":    {"pickupArrival", "stop 3 (S) is at 07:14"},
+		"drop forward, then back":    {"dropArrival", "stop 3 (S) is at 15:05"},
+		"drop reverse, then forward": {"dropArrival", "stop 3 (S) is at 15:40"},
+		"drop forward after a gap":   {"dropArrival", "stop 5 (S) is at 15:25"},
+		"drop stops overlap":         {"dropArrival", "stop 2 (S), 15:05 to 15:20"},
+	} {
+		var fe crud.FieldErrors
+		if err := routestops.TimesInOrder(bad[name]); !errors.As(err, &fe) || fe[0].Field != want.field || !strings.Contains(fe[0].Message, want.text) {
+			t.Errorf("%s: message = %+v", name, fe)
+		}
 	}
 }
