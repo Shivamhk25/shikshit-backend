@@ -16,12 +16,14 @@ var ErrUnknownUser = errors.New("authz: unknown or inactive user")
 // Access is a user's resolved access inside one institute.
 type Access struct {
 	UserID, UserName string
-	Tenant           tenancy.Tenant
-	Modules          []string // enabled, sorted
-	Effective        Effective
-	Home             string // workspace the user lands in: "admin", or the code of their most senior role
-	Screens          []Screen
-	Version          int64 // users.access_version
+	// PersonType and PersonID are the account's person link (users.person_type, users.person_id); nil without one.
+	PersonType, PersonID *string
+	Tenant               tenancy.Tenant
+	Modules              []string // enabled, sorted
+	Effective            Effective
+	Home                 string // workspace the user lands in: "admin", or the code of their most senior role
+	Screens              []Screen
+	Version              int64 // users.access_version
 }
 
 // Service resolves access from the database.
@@ -40,8 +42,8 @@ func (s Service) Resolve(ctx context.Context, userID string) (Access, error) {
 
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
 		var status string
-		err := tx.QueryRow(ctx, `SELECT display_name, status, access_version FROM users WHERE id = $1 AND deleted_at IS NULL`, userID).
-			Scan(&a.UserName, &status, &a.Version)
+		err := tx.QueryRow(ctx, `SELECT display_name, status, access_version, person_type, person_id::text FROM users WHERE id = $1 AND deleted_at IS NULL`, userID).
+			Scan(&a.UserName, &status, &a.Version, &a.PersonType, &a.PersonID)
 		if errors.Is(err, pgx.ErrNoRows) || (err == nil && status != "active") {
 			return ErrUnknownUser
 		}
