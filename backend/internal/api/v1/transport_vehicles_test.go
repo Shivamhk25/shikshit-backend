@@ -75,3 +75,21 @@ func TestTransportVehiclesFollowThePermissionMatrix(t *testing.T) {
 		t.Errorf("audit rows = %d, want at least 4", n)
 	}
 }
+
+// TestTransportMastersAreHiddenWhenTheModuleIsOff: an institute without the transport module (the Standard plan) gets
+// 404 on every transport master, even as Admin.
+func TestTransportMastersAreHiddenWhenTheModuleIsOff(t *testing.T) {
+	s := newAccessStack(t)
+	boss := s.signIn(t, "boss").AccessToken
+	if _, err := s.adm.Exec(bg, `UPDATE tenant_modules SET enabled = false WHERE tenant_id = $1 AND module_code = 'trn'`, s.tenantID); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{"/transport-stops", "/transport-routes", "/transport-vehicles"} {
+		if r := s.call("GET", p, boss, ""); r.Code != http.StatusNotFound {
+			t.Errorf("GET %s with the module off = %d, want 404", p, r.Code)
+		}
+		if r := s.call("POST", p, boss, `{}`); r.Code != http.StatusNotFound {
+			t.Errorf("POST %s with the module off = %d, want 404", p, r.Code)
+		}
+	}
+}
