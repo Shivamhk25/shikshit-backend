@@ -4365,6 +4365,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The homework of one of the signed-in parent's children, or of the signed-in student
+         * @description Published and closed assignments of the child's current class section (the current year's enrollment, else
+         *     the latest), latest due date first, at most 200, each with the child's submission or null. Drafts are never
+         *     shown. `status`: `due` (nothing handed in yet), `submitted` (something is), `all` (default). Needs
+         *     `slf.homework_and.view` (403 otherwise). The read is audited.
+         */
+        get: operations["listMyAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One assignment of the child's class section, with its instructions
+         * @description Same rules as listMyAssignments, plus the instructions. Needs `slf.homework_and.view` (403 otherwise). The read
+         *     is audited.
+         */
+        get: operations["getMyAssignment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/assignments/{assignmentId}/submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Hand in, or replace, the child's work for one assignment
+         * @description One submission per student and assignment, dated today (India). It may be replaced until the teacher scores it
+         *     (409 `already_scored`: a score is recorded or the stage is reviewed), and only when the assignment allows
+         *     changes or the teacher returned the work to redo (409 `changes_not_allowed`). After the due date work is taken
+         *     only when the assignment allows late work, and it is then flagged late; otherwise, and for a closed assignment,
+         *     409 `closed`. Replacing sets the stage back to submitted. Files are a follow-up. Needs
+         *     `slf.homework_and.create` (403 otherwise). The write is audited.
+         */
+        put: operations["submitMyAssignment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -8129,6 +8198,13 @@ export interface components {
              */
             stage: "submitted" | "reviewed" | "returned";
             remarks: string | null;
+            /** @description The text a parent or the student handed in from home (SLF-05); null for work the school recorded. */
+            text: string | null;
+            /**
+             * @description school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05).
+             * @enum {string}
+             */
+            source: "school" | "family";
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -9972,6 +10048,56 @@ export interface components {
             /** @description Live reports overlapping the month, ascending by first day away. */
             absences: components["schemas"]["MyAbsenceReport"][];
             summary: components["schemas"]["MyAttendanceSummary"];
+        };
+        MySubmission: {
+            /**
+             * @description Submitted, reviewed by the teacher, or returned to redo.
+             * @enum {string}
+             */
+            status: "submitted" | "reviewed" | "returned";
+            /**
+             * Format: date-time
+             * @description When it was last handed in from home; when the school recorded it, when that was entered.
+             */
+            submittedAt: string;
+            /** @description Handed in after the due date. */
+            late: boolean;
+            /** Format: double */
+            score: number | null;
+            /**
+             * Format: double
+             * @description The assignment's maximum score; null when the work is not scored.
+             */
+            maxScore: number | null;
+            /** @description The teacher's remarks. */
+            feedback: string | null;
+            /** @description The text handed in from home; null when the school recorded the work. */
+            text: string | null;
+        };
+        MyAssignmentSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            subjectName: string;
+            /** Format: date */
+            dueOn: string;
+            /** @description Work is taken after the due date (flagged late). */
+            allowLate: boolean;
+            /** @description Work handed in may be replaced until it is scored. */
+            allowChanges: boolean;
+            /** @description The child's submission; null when nothing is handed in. */
+            submission: components["schemas"]["MySubmission"] | null;
+        };
+        MyAssignments: {
+            items: components["schemas"]["MyAssignmentSummary"][];
+        };
+        MyAssignment: components["schemas"]["MyAssignmentSummary"] & {
+            instructions: string | null;
+        };
+        MySubmissionInput: {
+            studentId: string;
+            /** @description The work, as text; trimmed. */
+            text: string;
         };
         Appearance: {
             /** @example #1F3A5F */
@@ -20097,6 +20223,91 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listMyAssignments: {
+        parameters: {
+            query: {
+                studentId: string;
+                status?: "due" | "submitted" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The assignments. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAssignments"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyAssignment: {
+        parameters: {
+            query: {
+                studentId: string;
+            };
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The assignment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAssignment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    submitMyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MySubmissionInput"];
+            };
+        };
+        responses: {
+            /** @description The assignment with the submission. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAssignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getInstituteAppearance: {

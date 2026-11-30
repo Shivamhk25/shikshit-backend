@@ -419,6 +419,12 @@ paths:
     $ref: './modules/slf.yaml#/paths/~1me~1children~1{studentId}~1photo'
   /me/attendance-calendar:
     $ref: './modules/slf.yaml#/paths/~1me~1attendance-calendar'
+  /me/assignments:
+    $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments'
+  /me/assignments/{assignmentId}:
+    $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments~1{assignmentId}'
+  /me/assignments/{assignmentId}/submission:
+    $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments~1{assignmentId}~1submission'
   /institute/appearance:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:

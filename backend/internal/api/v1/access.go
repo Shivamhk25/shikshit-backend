@@ -341,6 +341,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
 	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
+	// SLF-05 homework: which student and assignment are decided by the homework service (SelfOrChildOfAccount and
+	// the child's current class section); it also needs the Students and Assignments modules (404 when off).
+	"ListMyAssignments":  {"slf.homework_and.view", "slf"},
+	"GetMyAssignment":    {"slf.homework_and.view", "slf"},
+	"SubmitMyAssignment": {"slf.homework_and.create", "slf"},
 	// a parent's own fee screens (founder A-35): the Parent role decides whether they are on; which child is decided
 	// by the fee services (ChildOfAccount). The module stays fee: with Fees off the screens do not exist (404).
 	"ListMyFeeDues":         {"slf.fee_dues.view", "fee"},
