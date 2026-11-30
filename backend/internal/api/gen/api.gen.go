@@ -1499,6 +1499,18 @@ const (
 	TransportFeeInputTransportTypeVan   TransportFeeInputTransportType = "van"
 )
 
+// Defines values for TransportStopStatus.
+const (
+	TransportStopStatusActive   TransportStopStatus = "active"
+	TransportStopStatusInactive TransportStopStatus = "inactive"
+)
+
+// Defines values for TransportStopInputStatus.
+const (
+	TransportStopInputStatusActive   TransportStopInputStatus = "active"
+	TransportStopInputStatusInactive TransportStopInputStatus = "inactive"
+)
+
 // Defines values for UserPersonType.
 const (
 	UserPersonTypeGuardian UserPersonType = "guardian"
@@ -2049,12 +2061,18 @@ const (
 	ListTransportFeesParamsStatusInactive ListTransportFeesParamsStatus = "inactive"
 )
 
+// Defines values for ListTransportStopsParamsStatus.
+const (
+	ListTransportStopsParamsStatusActive   ListTransportStopsParamsStatus = "active"
+	ListTransportStopsParamsStatusInactive ListTransportStopsParamsStatus = "inactive"
+)
+
 // Defines values for ListUsersParamsStatus.
 const (
-	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
-	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
-	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
-	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
+	Active   ListUsersParamsStatus = "active"
+	Disabled ListUsersParamsStatus = "disabled"
+	Invited  ListUsersParamsStatus = "invited"
+	Locked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -7249,6 +7267,55 @@ type TransportFeePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// TransportStop defines model for TransportStop.
+type TransportStop struct {
+	Code        string             `json:"code"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	Description *string            `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+	Landmark    *string            `json:"landmark"`
+	Latitude    *float64           `json:"latitude"`
+
+	// Longitude Set together with latitude or leave both empty.
+	Longitude *float64            `json:"longitude"`
+	Name      string              `json:"name"`
+	Status    TransportStopStatus `json:"status"`
+	UpdatedAt time.Time           `json:"updatedAt"`
+
+	// Zone Free text, for example North or Sector 21; used to group stops.
+	Zone *string `json:"zone"`
+}
+
+// TransportStopStatus defines model for TransportStop.Status.
+type TransportStopStatus string
+
+// TransportStopInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportStopInput struct {
+	Code        string   `json:"code"`
+	Description *string  `json:"description"`
+	Landmark    *string  `json:"landmark"`
+	Latitude    *float64 `json:"latitude"`
+
+	// Longitude Set together with latitude or leave both empty.
+	Longitude *float64                  `json:"longitude"`
+	Name      string                    `json:"name"`
+	Status    *TransportStopInputStatus `json:"status,omitempty"`
+
+	// Zone Free text, for example North or Sector 21; used to group stops.
+	Zone *string `json:"zone"`
+}
+
+// TransportStopInputStatus defines model for TransportStopInput.Status.
+type TransportStopInputStatus string
+
+// TransportStopPage defines model for TransportStopPage.
+type TransportStopPage struct {
+	Items []TransportStop `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // User defines model for User.
 type User struct {
 	AccessVersion      int                 `json:"accessVersion"`
@@ -8633,6 +8700,21 @@ type ListTransportFeesParamsTransportType string
 // ListTransportFeesParamsStatus defines parameters for ListTransportFees.
 type ListTransportFeesParamsStatus string
 
+// ListTransportStopsParams defines parameters for ListTransportStops.
+type ListTransportStopsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, zone, createdAt`.
+	Sort   *string                         `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                         `form:"q,omitempty" json:"q,omitempty"`
+	Zone   *string                         `form:"zone,omitempty" json:"zone,omitempty"`
+	Status *ListTransportStopsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportStopsParamsStatus defines parameters for ListTransportStops.
+type ListTransportStopsParamsStatus string
+
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9106,6 +9188,12 @@ type CreateTransportFeeJSONRequestBody = TransportFeeInput
 
 // UpdateTransportFeeJSONRequestBody defines body for UpdateTransportFee for application/json ContentType.
 type UpdateTransportFeeJSONRequestBody = TransportFeeInput
+
+// CreateTransportStopJSONRequestBody defines body for CreateTransportStop for application/json ContentType.
+type CreateTransportStopJSONRequestBody = TransportStopInput
+
+// UpdateTransportStopJSONRequestBody defines body for UpdateTransportStop for application/json ContentType.
+type UpdateTransportStopJSONRequestBody = TransportStopInput
 
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = UserCreateInput
@@ -10204,6 +10292,21 @@ type ServerInterface interface {
 	// Replace a transport fee's fields
 	// (PUT /transport-fees/{transportFeeId})
 	UpdateTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error
+	// List transport stops
+	// (GET /transport-stops)
+	ListTransportStops(ctx echo.Context, params ListTransportStopsParams) error
+	// Add a transport stop
+	// (POST /transport-stops)
+	CreateTransportStop(ctx echo.Context) error
+	// Delete a transport stop (soft delete; its code can be reused)
+	// (DELETE /transport-stops/{stopId})
+	DeleteTransportStop(ctx echo.Context, stopId openapi_types.UUID) error
+	// Get a transport stop
+	// (GET /transport-stops/{stopId})
+	GetTransportStop(ctx echo.Context, stopId openapi_types.UUID) error
+	// Replace a transport stop's fields
+	// (PUT /transport-stops/{stopId})
+	UpdateTransportStop(ctx echo.Context, stopId openapi_types.UUID) error
 	// List users
 	// (GET /users)
 	ListUsers(ctx echo.Context, params ListUsersParams) error
@@ -18746,6 +18849,126 @@ func (w *ServerInterfaceWrapper) UpdateTransportFee(ctx echo.Context) error {
 	return err
 }
 
+// ListTransportStops converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportStops(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportStopsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "zone" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "zone", ctx.QueryParams(), &params.Zone)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter zone: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportStops(ctx, params)
+	return err
+}
+
+// CreateTransportStop converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportStop(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportStop(ctx)
+	return err
+}
+
+// DeleteTransportStop converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportStop(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "stopId" -------------
+	var stopId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "stopId", ctx.Param("stopId"), &stopId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter stopId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportStop(ctx, stopId)
+	return err
+}
+
+// GetTransportStop converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportStop(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "stopId" -------------
+	var stopId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "stopId", ctx.Param("stopId"), &stopId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter stopId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportStop(ctx, stopId)
+	return err
+}
+
+// UpdateTransportStop converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportStop(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "stopId" -------------
+	var stopId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "stopId", ctx.Param("stopId"), &stopId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter stopId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportStop(ctx, stopId)
+	return err
+}
+
 // ListUsers converts echo context to params.
 func (w *ServerInterfaceWrapper) ListUsers(ctx echo.Context) error {
 	var err error
@@ -19494,6 +19717,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/transport-fees/:transportFeeId", wrapper.DeleteTransportFee)
 	router.GET(baseURL+"/transport-fees/:transportFeeId", wrapper.GetTransportFee)
 	router.PUT(baseURL+"/transport-fees/:transportFeeId", wrapper.UpdateTransportFee)
+	router.GET(baseURL+"/transport-stops", wrapper.ListTransportStops)
+	router.POST(baseURL+"/transport-stops", wrapper.CreateTransportStop)
+	router.DELETE(baseURL+"/transport-stops/:stopId", wrapper.DeleteTransportStop)
+	router.GET(baseURL+"/transport-stops/:stopId", wrapper.GetTransportStop)
+	router.PUT(baseURL+"/transport-stops/:stopId", wrapper.UpdateTransportStop)
 	router.GET(baseURL+"/users", wrapper.ListUsers)
 	router.POST(baseURL+"/users", wrapper.CreateUser)
 	router.GET(baseURL+"/users/:userId", wrapper.GetUser)
@@ -39464,6 +39692,289 @@ func (response UpdateTransportFee404ApplicationProblemPlusJSONResponse) VisitUpd
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTransportStopsRequestObject struct {
+	Params ListTransportStopsParams
+}
+
+type ListTransportStopsResponseObject interface {
+	VisitListTransportStopsResponse(w http.ResponseWriter) error
+}
+
+type ListTransportStops200JSONResponse TransportStopPage
+
+func (response ListTransportStops200JSONResponse) VisitListTransportStopsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportStops400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportStops400ApplicationProblemPlusJSONResponse) VisitListTransportStopsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportStops401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportStops401ApplicationProblemPlusJSONResponse) VisitListTransportStopsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportStops403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportStops403ApplicationProblemPlusJSONResponse) VisitListTransportStopsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportStops404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportStops404ApplicationProblemPlusJSONResponse) VisitListTransportStopsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportStopRequestObject struct {
+	Body *CreateTransportStopJSONRequestBody
+}
+
+type CreateTransportStopResponseObject interface {
+	VisitCreateTransportStopResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportStop201JSONResponse TransportStop
+
+func (response CreateTransportStop201JSONResponse) VisitCreateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportStop400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportStop400ApplicationProblemPlusJSONResponse) VisitCreateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportStop401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportStop401ApplicationProblemPlusJSONResponse) VisitCreateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportStop403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportStop403ApplicationProblemPlusJSONResponse) VisitCreateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportStop404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportStop404ApplicationProblemPlusJSONResponse) VisitCreateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportStopRequestObject struct {
+	StopId openapi_types.UUID `json:"stopId"`
+}
+
+type DeleteTransportStopResponseObject interface {
+	VisitDeleteTransportStopResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportStop204Response struct {
+}
+
+func (response DeleteTransportStop204Response) VisitDeleteTransportStopResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportStop401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportStop401ApplicationProblemPlusJSONResponse) VisitDeleteTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportStop403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportStop403ApplicationProblemPlusJSONResponse) VisitDeleteTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportStop404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportStop404ApplicationProblemPlusJSONResponse) VisitDeleteTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportStopRequestObject struct {
+	StopId openapi_types.UUID `json:"stopId"`
+}
+
+type GetTransportStopResponseObject interface {
+	VisitGetTransportStopResponse(w http.ResponseWriter) error
+}
+
+type GetTransportStop200JSONResponse TransportStop
+
+func (response GetTransportStop200JSONResponse) VisitGetTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportStop401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportStop401ApplicationProblemPlusJSONResponse) VisitGetTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportStop403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportStop403ApplicationProblemPlusJSONResponse) VisitGetTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportStop404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportStop404ApplicationProblemPlusJSONResponse) VisitGetTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportStopRequestObject struct {
+	StopId openapi_types.UUID `json:"stopId"`
+	Body   *UpdateTransportStopJSONRequestBody
+}
+
+type UpdateTransportStopResponseObject interface {
+	VisitUpdateTransportStopResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportStop200JSONResponse TransportStop
+
+func (response UpdateTransportStop200JSONResponse) VisitUpdateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportStop400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportStop400ApplicationProblemPlusJSONResponse) VisitUpdateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportStop401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportStop401ApplicationProblemPlusJSONResponse) VisitUpdateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportStop403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportStop403ApplicationProblemPlusJSONResponse) VisitUpdateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportStop404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportStop404ApplicationProblemPlusJSONResponse) VisitUpdateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListUsersRequestObject struct {
 	Params ListUsersParams
 }
@@ -41555,6 +42066,21 @@ type StrictServerInterface interface {
 	// Replace a transport fee's fields
 	// (PUT /transport-fees/{transportFeeId})
 	UpdateTransportFee(ctx context.Context, request UpdateTransportFeeRequestObject) (UpdateTransportFeeResponseObject, error)
+	// List transport stops
+	// (GET /transport-stops)
+	ListTransportStops(ctx context.Context, request ListTransportStopsRequestObject) (ListTransportStopsResponseObject, error)
+	// Add a transport stop
+	// (POST /transport-stops)
+	CreateTransportStop(ctx context.Context, request CreateTransportStopRequestObject) (CreateTransportStopResponseObject, error)
+	// Delete a transport stop (soft delete; its code can be reused)
+	// (DELETE /transport-stops/{stopId})
+	DeleteTransportStop(ctx context.Context, request DeleteTransportStopRequestObject) (DeleteTransportStopResponseObject, error)
+	// Get a transport stop
+	// (GET /transport-stops/{stopId})
+	GetTransportStop(ctx context.Context, request GetTransportStopRequestObject) (GetTransportStopResponseObject, error)
+	// Replace a transport stop's fields
+	// (PUT /transport-stops/{stopId})
+	UpdateTransportStop(ctx context.Context, request UpdateTransportStopRequestObject) (UpdateTransportStopResponseObject, error)
 	// List users
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -51282,6 +51808,141 @@ func (sh *strictHandler) UpdateTransportFee(ctx echo.Context, transportFeeId ope
 		return err
 	} else if validResponse, ok := response.(UpdateTransportFeeResponseObject); ok {
 		return validResponse.VisitUpdateTransportFeeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportStops operation middleware
+func (sh *strictHandler) ListTransportStops(ctx echo.Context, params ListTransportStopsParams) error {
+	var request ListTransportStopsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportStops(ctx.Request().Context(), request.(ListTransportStopsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportStops")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportStopsResponseObject); ok {
+		return validResponse.VisitListTransportStopsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportStop operation middleware
+func (sh *strictHandler) CreateTransportStop(ctx echo.Context) error {
+	var request CreateTransportStopRequestObject
+
+	var body CreateTransportStopJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportStop(ctx.Request().Context(), request.(CreateTransportStopRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportStop")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportStopResponseObject); ok {
+		return validResponse.VisitCreateTransportStopResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportStop operation middleware
+func (sh *strictHandler) DeleteTransportStop(ctx echo.Context, stopId openapi_types.UUID) error {
+	var request DeleteTransportStopRequestObject
+
+	request.StopId = stopId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportStop(ctx.Request().Context(), request.(DeleteTransportStopRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportStop")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportStopResponseObject); ok {
+		return validResponse.VisitDeleteTransportStopResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportStop operation middleware
+func (sh *strictHandler) GetTransportStop(ctx echo.Context, stopId openapi_types.UUID) error {
+	var request GetTransportStopRequestObject
+
+	request.StopId = stopId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportStop(ctx.Request().Context(), request.(GetTransportStopRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportStop")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportStopResponseObject); ok {
+		return validResponse.VisitGetTransportStopResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportStop operation middleware
+func (sh *strictHandler) UpdateTransportStop(ctx echo.Context, stopId openapi_types.UUID) error {
+	var request UpdateTransportStopRequestObject
+
+	request.StopId = stopId
+
+	var body UpdateTransportStopJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportStop(ctx.Request().Context(), request.(UpdateTransportStopRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportStop")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportStopResponseObject); ok {
+		return validResponse.VisitUpdateTransportStopResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

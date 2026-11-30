@@ -1924,6 +1924,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transport-stops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transport stops */
+        get: operations["listTransportStops"];
+        put?: never;
+        /** Add a transport stop */
+        post: operations["createTransportStop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-stops/{stopId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stopId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a transport stop */
+        get: operations["getTransportStop"];
+        /** Replace a transport stop's fields */
+        put: operations["updateTransportStop"];
+        post?: never;
+        /** Delete a transport stop (soft delete; its code can be reused) */
+        delete: operations["deleteTransportStop"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/registration-payments": {
         parameters: {
             query?: never;
@@ -7375,6 +7414,54 @@ export interface components {
              */
             effectiveUntil?: string | null;
             remarks?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TransportStop: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** @description Free text, for example North or Sector 21; used to group stops. */
+            zone: string | null;
+            landmark: string | null;
+            /** Format: double */
+            latitude: number | null;
+            /**
+             * Format: double
+             * @description Set together with latitude or leave both empty.
+             */
+            longitude: number | null;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportStopPage: {
+            items: components["schemas"]["TransportStop"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportStopInput: {
+            code: string;
+            name: string;
+            /** @description Free text, for example North or Sector 21; used to group stops. */
+            zone?: string | null;
+            landmark?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /**
+             * Format: double
+             * @description Set together with latitude or leave both empty.
+             */
+            longitude?: number | null;
+            description?: string | null;
             /**
              * @default active
              * @enum {string}
@@ -14945,6 +15032,144 @@ export interface operations {
             header?: never;
             path: {
                 transportFeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportStops: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, zone, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                zone?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportStopPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportStopInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportStop"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stopId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transport stop. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportStop"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stopId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportStopInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportStop"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stopId: string;
             };
             cookie?: never;
         };

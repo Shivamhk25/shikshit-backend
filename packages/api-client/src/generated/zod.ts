@@ -6450,6 +6450,220 @@ export const deleteTransportFeeParams = zod.object({
 
 
 /**
+ * @summary List transport stops
+ */
+export const listTransportStopsQueryPageDefault = 1;
+
+export const listTransportStopsQueryPageSizeDefault = 50;
+export const listTransportStopsQueryPageSizeMax = 200;
+
+
+
+export const listTransportStopsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listTransportStopsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listTransportStopsQueryPageSizeMax).default(listTransportStopsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, zone, createdAt`.'),
+  "q": zod.string().optional(),
+  "zone": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportStopsResponseItemsItemCodeMax = 20;
+
+export const listTransportStopsResponseItemsItemNameMax = 100;
+
+export const listTransportStopsResponseItemsItemZoneMax = 100;
+
+export const listTransportStopsResponseItemsItemLandmarkMax = 200;
+
+export const listTransportStopsResponseItemsItemLatitudeMin = -90;
+export const listTransportStopsResponseItemsItemLatitudeMax = 90;
+
+export const listTransportStopsResponseItemsItemLongitudeMin = -180;
+export const listTransportStopsResponseItemsItemLongitudeMax = 180;
+
+export const listTransportStopsResponseItemsItemDescriptionMax = 500;
+
+
+export const listTransportStopsResponsePageSizeMax = 200;
+
+export const listTransportStopsResponsePageTotalMin = 0;
+
+
+
+export const listTransportStopsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listTransportStopsResponseItemsItemCodeMax),
+  "name": zod.string().max(listTransportStopsResponseItemsItemNameMax),
+  "zone": zod.string().max(listTransportStopsResponseItemsItemZoneMax).nullable().describe('Free text, for example North or Sector 21; used to group stops.'),
+  "landmark": zod.string().max(listTransportStopsResponseItemsItemLandmarkMax).nullable(),
+  "latitude": zod.number().min(listTransportStopsResponseItemsItemLatitudeMin).max(listTransportStopsResponseItemsItemLatitudeMax).nullable(),
+  "longitude": zod.number().min(listTransportStopsResponseItemsItemLongitudeMin).max(listTransportStopsResponseItemsItemLongitudeMax).nullable().describe('Set together with latitude or leave both empty.'),
+  "description": zod.string().max(listTransportStopsResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listTransportStopsResponsePageSizeMax),
+  "total": zod.number().min(listTransportStopsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a transport stop
+ */
+export const createTransportStopBodyCodeMax = 20;
+
+export const createTransportStopBodyNameMax = 100;
+
+export const createTransportStopBodyZoneMax = 100;
+
+export const createTransportStopBodyLandmarkMax = 200;
+
+export const createTransportStopBodyLatitudeMin = -90;
+export const createTransportStopBodyLatitudeMax = 90;
+
+export const createTransportStopBodyLongitudeMin = -180;
+export const createTransportStopBodyLongitudeMax = 180;
+
+export const createTransportStopBodyDescriptionMax = 500;
+
+export const createTransportStopBodyStatusDefault = "active";
+
+export const createTransportStopBody = zod.object({
+  "code": zod.string().max(createTransportStopBodyCodeMax),
+  "name": zod.string().max(createTransportStopBodyNameMax),
+  "zone": zod.string().max(createTransportStopBodyZoneMax).nullish().describe('Free text, for example North or Sector 21; used to group stops.'),
+  "landmark": zod.string().max(createTransportStopBodyLandmarkMax).nullish(),
+  "latitude": zod.number().min(createTransportStopBodyLatitudeMin).max(createTransportStopBodyLatitudeMax).nullish(),
+  "longitude": zod.number().min(createTransportStopBodyLongitudeMin).max(createTransportStopBodyLongitudeMax).nullish().describe('Set together with latitude or leave both empty.'),
+  "description": zod.string().max(createTransportStopBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createTransportStopBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a transport stop
+ */
+export const getTransportStopParams = zod.object({
+  "stopId": zod.string().uuid()
+})
+
+export const getTransportStopResponseCodeMax = 20;
+
+export const getTransportStopResponseNameMax = 100;
+
+export const getTransportStopResponseZoneMax = 100;
+
+export const getTransportStopResponseLandmarkMax = 200;
+
+export const getTransportStopResponseLatitudeMin = -90;
+export const getTransportStopResponseLatitudeMax = 90;
+
+export const getTransportStopResponseLongitudeMin = -180;
+export const getTransportStopResponseLongitudeMax = 180;
+
+export const getTransportStopResponseDescriptionMax = 500;
+
+
+
+export const getTransportStopResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getTransportStopResponseCodeMax),
+  "name": zod.string().max(getTransportStopResponseNameMax),
+  "zone": zod.string().max(getTransportStopResponseZoneMax).nullable().describe('Free text, for example North or Sector 21; used to group stops.'),
+  "landmark": zod.string().max(getTransportStopResponseLandmarkMax).nullable(),
+  "latitude": zod.number().min(getTransportStopResponseLatitudeMin).max(getTransportStopResponseLatitudeMax).nullable(),
+  "longitude": zod.number().min(getTransportStopResponseLongitudeMin).max(getTransportStopResponseLongitudeMax).nullable().describe('Set together with latitude or leave both empty.'),
+  "description": zod.string().max(getTransportStopResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a transport stop's fields
+ */
+export const updateTransportStopParams = zod.object({
+  "stopId": zod.string().uuid()
+})
+
+export const updateTransportStopBodyCodeMax = 20;
+
+export const updateTransportStopBodyNameMax = 100;
+
+export const updateTransportStopBodyZoneMax = 100;
+
+export const updateTransportStopBodyLandmarkMax = 200;
+
+export const updateTransportStopBodyLatitudeMin = -90;
+export const updateTransportStopBodyLatitudeMax = 90;
+
+export const updateTransportStopBodyLongitudeMin = -180;
+export const updateTransportStopBodyLongitudeMax = 180;
+
+export const updateTransportStopBodyDescriptionMax = 500;
+
+export const updateTransportStopBodyStatusDefault = "active";
+
+export const updateTransportStopBody = zod.object({
+  "code": zod.string().max(updateTransportStopBodyCodeMax),
+  "name": zod.string().max(updateTransportStopBodyNameMax),
+  "zone": zod.string().max(updateTransportStopBodyZoneMax).nullish().describe('Free text, for example North or Sector 21; used to group stops.'),
+  "landmark": zod.string().max(updateTransportStopBodyLandmarkMax).nullish(),
+  "latitude": zod.number().min(updateTransportStopBodyLatitudeMin).max(updateTransportStopBodyLatitudeMax).nullish(),
+  "longitude": zod.number().min(updateTransportStopBodyLongitudeMin).max(updateTransportStopBodyLongitudeMax).nullish().describe('Set together with latitude or leave both empty.'),
+  "description": zod.string().max(updateTransportStopBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportStopBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportStopResponseCodeMax = 20;
+
+export const updateTransportStopResponseNameMax = 100;
+
+export const updateTransportStopResponseZoneMax = 100;
+
+export const updateTransportStopResponseLandmarkMax = 200;
+
+export const updateTransportStopResponseLatitudeMin = -90;
+export const updateTransportStopResponseLatitudeMax = 90;
+
+export const updateTransportStopResponseLongitudeMin = -180;
+export const updateTransportStopResponseLongitudeMax = 180;
+
+export const updateTransportStopResponseDescriptionMax = 500;
+
+
+
+export const updateTransportStopResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateTransportStopResponseCodeMax),
+  "name": zod.string().max(updateTransportStopResponseNameMax),
+  "zone": zod.string().max(updateTransportStopResponseZoneMax).nullable().describe('Free text, for example North or Sector 21; used to group stops.'),
+  "landmark": zod.string().max(updateTransportStopResponseLandmarkMax).nullable(),
+  "latitude": zod.number().min(updateTransportStopResponseLatitudeMin).max(updateTransportStopResponseLatitudeMax).nullable(),
+  "longitude": zod.number().min(updateTransportStopResponseLongitudeMin).max(updateTransportStopResponseLongitudeMax).nullable().describe('Set together with latitude or leave both empty.'),
+  "description": zod.string().max(updateTransportStopResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a transport stop (soft delete; its code can be reused)
+ */
+export const deleteTransportStopParams = zod.object({
+  "stopId": zod.string().uuid()
+})
+
+
+/**
  * @summary List registration payments
  */
 export const listRegistrationPaymentsQueryPageDefault = 1;
