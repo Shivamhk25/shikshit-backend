@@ -116,8 +116,9 @@ func TestStudentAbsencesFollowThePermissionMatrix(t *testing.T) {
 
 // TestATeacherSeesOnlyTheAbsencesOfTheirClassSections: the Teacher template grants att.*.* on class sections. A report
 // can name an illness, so a teacher assigned to section A lists and reads only the reports of students enrolled in A;
-// a report of section B answers 404. The service does not check the section on writes, so a class-section scope is
-// read only: every create, change and delete is refused (403) and the other section's report is left as it was.
+// a report of section B answers 404. Writes follow the same line (A-33): the teacher records, changes and deletes
+// reports of section A; changing or deleting a section B report answers 404, and naming a section B student on create
+// or when changing a section A report answers 400 studentId not_found. Section B's report is left as it was.
 func TestATeacherSeesOnlyTheAbsencesOfTheirClassSections(t *testing.T) {
 	s := newAccessStack(t)
 	boss, teacher := s.signIn(t, "boss").AccessToken, s.signIn(t, "tina").AccessToken
@@ -158,14 +159,28 @@ func TestATeacherSeesOnlyTheAbsencesOfTheirClassSections(t *testing.T) {
 			t.Errorf("teacher GET %s = %d, want %d", path, r.Code, want)
 		}
 	}
-	for _, c := range [][3]string{
-		{"PUT", "/student-absences/" + repB, rep(inB, "Changed")}, {"DELETE", "/student-absences/" + repB, ""},
-		{"POST", "/student-absences", rep(inB, "New")},
-		{"PUT", "/student-absences/" + repA, rep(inA, "Changed")}, {"POST", "/student-absences", rep(inA, "New")},
+	for _, c := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{"PUT", "/student-absences/" + repB, rep(inB, "Changed"), http.StatusNotFound},
+		{"DELETE", "/student-absences/" + repB, "", http.StatusNotFound},
+		{"POST", "/student-absences", rep(inB, "New"), http.StatusBadRequest},
+		{"PUT", "/student-absences/" + repA, rep(inB, "Moved"), http.StatusBadRequest},
+		{"PUT", "/student-absences/" + repA, rep(inA, "Changed"), http.StatusOK},
+		{"POST", "/student-absences", rep(inA, "New"), http.StatusCreated},
 	} {
-		if r := s.call(c[0], c[1], teacher, c[2]); r.Code != http.StatusForbidden {
-			t.Errorf("teacher %s %s = %d, want 403", c[0], c[1], r.Code)
+		r := s.call(c.method, c.path, teacher, c.body)
+		if r.Code != c.want || (c.want == http.StatusBadRequest && !strings.Contains(r.Body.String(), `"studentId"`)) {
+			t.Errorf("teacher %s %s = %d %s, want %d", c.method, c.path, r.Code, r.Body, c.want)
 		}
+	}
+	var stillA string
+	if err := s.adm.QueryRow(bg, `SELECT student_id::text FROM student_absence_reports WHERE id = $1`, repA).Scan(&stillA); err != nil || stillA != inA {
+		t.Errorf("section A report moved to %q (err %v), want it kept on %q", stillA, err, inA)
+	}
+	if r := s.call("DELETE", "/student-absences/"+repA, teacher, ""); r.Code != http.StatusNoContent {
+		t.Errorf("teacher DELETE own section report = %d %s, want 204", r.Code, r.Body)
 	}
 	var reason string
 	var live bool
