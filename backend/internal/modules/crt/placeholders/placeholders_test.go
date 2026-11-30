@@ -67,3 +67,23 @@ func TestEveryKindHasTokensAndNamesAreUnique(t *testing.T) {
 		}
 	}
 }
+
+// A-37 (e): a certificate may show the APAAR ID, never a phone number or an email address.
+func TestCertificatesMayShowTheAPAARIDButNoContactDetails(t *testing.T) {
+	var errs crud.FieldErrors
+	Check(&errs, "body", "{{student.name}}, APAAR ID {{student.apaarId}}", Certificate)
+	if len(errs) != 0 {
+		t.Errorf("APAAR ID refused: %v", errs)
+	}
+	for _, p := range Certificate {
+		if p.Name == "student.apaarId" && p.Label != "APAAR ID" {
+			t.Errorf("APAAR ID label = %q", p.Label)
+		}
+		n := strings.ToLower(p.Name)
+		for _, banned := range []string{"phone", "mobile", "email", "aadhaar"} {
+			if strings.Contains(n, banned) {
+				t.Errorf("certificate placeholder %s carries contact or identity data (%s)", p.Name, banned)
+			}
+		}
+	}
+}
