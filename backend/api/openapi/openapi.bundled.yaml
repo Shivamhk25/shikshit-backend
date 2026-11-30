@@ -23587,6 +23587,7 @@ components:
         - status
         - personType
         - personId
+        - staffType
         - mustChangePassword
         - mfaEnabled
         - failedLoginCount
@@ -23632,6 +23633,13 @@ components:
           type: string
           format: uuid
           nullable: true
+        staffType:
+          type: string
+          nullable: true
+          enum:
+            - teaching
+            - non_teaching
+          description: Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
         mustChangePassword:
           type: boolean
         mfaEnabled:
@@ -23698,6 +23706,13 @@ components:
           type: string
           format: uuid
           nullable: true
+        staffType:
+          type: string
+          nullable: true
+          enum:
+            - teaching
+            - non_teaching
+          description: Refused on a student or guardian account. Clear it on update with `not_set`.
     UserWithInviteLink:
       allOf:
         - $ref: '#/components/schemas/User'
@@ -23739,6 +23754,14 @@ components:
           type: string
           format: uuid
           nullable: true
+        staffType:
+          type: string
+          nullable: true
+          enum:
+            - teaching
+            - non_teaching
+            - not_set
+          description: Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.
     UserWithResetLink:
       allOf:
         - $ref: '#/components/schemas/User'

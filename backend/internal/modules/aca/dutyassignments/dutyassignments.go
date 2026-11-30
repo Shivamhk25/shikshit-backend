@@ -128,6 +128,13 @@ var spec = resource.Spec[Assignment, Input]{
 				fe.Add("staffUserId", "not_found", "This person is not an active staff member of this institute.")
 			}
 		}
+		// the person's staff type must fit the duty type, checked when either is newly set (an old assignment stays
+		// editable after the person's type changes)
+		if (!keepStaff || !keepType) && len(fe) == 0 {
+			if err := dutytypes.StaffMatches(ctx, tx, &fe, "staffUserId", in.DutyTypeID, in.StaffUserID); err != nil {
+				return err
+			}
+		}
 		return fe.OrNil()
 	},
 	Constraints: map[string]crud.FieldError{

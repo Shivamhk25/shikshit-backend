@@ -12208,6 +12208,7 @@ export const listUsersResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12250,7 +12251,8 @@ export const createUserBody = zod.object({
   "email": zod.string().max(createUserBodyEmailMax).nullish(),
   "phone": zod.string().max(createUserBodyPhoneMax).nullish(),
   "personType": zod.enum(['student', 'guardian']).nullish().describe('Staff links arrive with staff records.'),
-  "personId": zod.string().uuid().nullish()
+  "personId": zod.string().uuid().nullish(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullish().describe('Refused on a student or guardian account. Clear it on update with `not_set`.')
 })
 
 
@@ -12281,6 +12283,7 @@ export const getUserResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12315,7 +12318,8 @@ export const updateUserBody = zod.object({
   "email": zod.string().max(updateUserBodyEmailMax).nullish(),
   "phone": zod.string().max(updateUserBodyPhoneMax).nullish(),
   "personType": zod.enum(['student', 'guardian']).nullish().describe('Staff links arrive with staff records.'),
-  "personId": zod.string().uuid().nullish()
+  "personId": zod.string().uuid().nullish(),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'not_set']).nullish().describe('Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.')
 }).describe('Every field is optional; blank optional text is stored as null. Username cannot be changed.')
 
 export const updateUserResponseUsernameMin = 3;
@@ -12338,6 +12342,7 @@ export const updateUserResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12379,6 +12384,7 @@ export const deactivateUserResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12419,6 +12425,7 @@ export const reactivateUserResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12460,6 +12467,7 @@ export const lockUserResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12500,6 +12508,7 @@ export const unlockUserResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12541,6 +12550,7 @@ export const resetUserPasswordResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
@@ -12606,6 +12616,7 @@ export const resetUserMfaResponse = zod.object({
   "status": zod.enum(['invited', 'active', 'locked', 'disabled']),
   "personType": zod.enum(['student', 'guardian', 'staff']).nullable(),
   "personId": zod.string().uuid().nullable(),
+  "staffType": zod.enum(['teaching', 'non_teaching']).nullable().describe('Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.'),
   "mustChangePassword": zod.boolean(),
   "mfaEnabled": zod.boolean(),
   "failedLoginCount": zod.number(),
