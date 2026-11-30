@@ -43,11 +43,16 @@ type Handler struct {
 	sections      SectionService
 	subjects      SubjectService
 
-	schoolDivisions SchoolDivisionService
-	campuses        CampusService
-	holidays        HolidayService
-	calendarEvents  CalendarEventService
-	electiveGroups  ElectiveGroupService
+	schoolDivisions     SchoolDivisionService
+	attendanceRegisters AttendanceRegisterService
+	attendanceStatuses  AttendanceStatusService
+	captureAttendance   CaptureAttendanceService
+	attendanceInsights  AttendanceInsightsService
+	entityConfigs       EntityConfigService
+	campuses            CampusService
+	holidays            HolidayService
+	calendarEvents      CalendarEventService
+	electiveGroups      ElectiveGroupService
 
 	classSectionMappings ClassSectionMappingService
 	subjectClassMappings SubjectClassMappingService
@@ -96,6 +101,7 @@ type Handler struct {
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService
+	studentAbsences        StudentAbsenceService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 

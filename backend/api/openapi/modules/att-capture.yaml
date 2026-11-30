@@ -1,0 +1,236 @@
+# Capture attendance (ATT-01). Written by hand: the roster and the bulk save are views of one class section on one day.
+#
+# A register (ATT-09) is the sheet of a class section for a day; the first save creates it, numbered by the database.
+# A student with no entry is shown with the institute's default status (ATT-08) and is not stored until a save.
+#
+# Scope: a grant limited to class sections (a class teacher) works, narrowed to those sections: any other class
+# section answers 404. A grant for the whole school sees every section.
+#
+# Lock: a day locks at the institute's cut-off (`/attendance-settings`; default 23:59 India time the same day). After
+# that only a school-wide holder of `att.capture_attendance.edit` may change it (a teacher's class-section grant may not).
+#
+# Absence: when a save marks a student with a status in the `absent` category and they were not already absent on
+# that register, every active parent account linked to the student (not `noAccess`) gets an in-app notification, in the
+# same transaction. Saving again does not notify again.
+paths:
+  /capture-attendance:
+    get:
+      operationId: getCaptureAttendance
+      summary: The students of a class section on one day with their marks
+      description: |
+        Needs `att.capture_attendance.view`. Every student enrolled in the class section for the year is listed, ordered by
+        roll number. `statusId` is the saved mark, or the default status when `marked` is false. `register` is null until
+        the first save of that day. Not paged: a class section is at most a few hundred students. 404 when the class
+        section does not exist that year or is not one of the caller's; 400 `date` when it is outside the academic year.
+        The read is audited (the marks of children).
+      tags: [att]
+      x-permission: att.capture_attendance.view
+      x-module: att
+      x-parity: Both
+      parameters:
+        - { name: yearId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: classId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: sectionId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The roster.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureAttendance'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    put:
+      operationId: saveCaptureAttendance
+      summary: Save the marks of a class section for one day in one go
+      description: |
+        Needs `att.capture_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+        wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+        `duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
+        A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+        409 `locked` when the day is past its cut-off and the caller is not a school-wide holder of
+        `att.capture_attendance.edit`.
+        At most 200 rows.
+      tags: [att]
+      x-permission: att.capture_attendance.create
+      x-module: att
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptureAttendanceSave'
+      responses:
+        '200':
+          description: What was done.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureAttendanceResult'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /attendance-settings:
+    get:
+      operationId: getAttendanceSettings
+      summary: When a day of attendance locks
+      description: Needs `att.capture_attendance.view`. Returns the default (23:59, 0 days) when never set.
+      tags: [att]
+      x-permission: att.capture_attendance.view
+      x-module: att
+      x-parity: Both
+      responses:
+        '200':
+          description: The settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceSettings'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+    put:
+      operationId: saveAttendanceSettings
+      summary: Change when a day of attendance locks
+      description: |
+        Needs `att.capture_attendance.edit` with a school-wide grant; a grant limited to class sections gets 403
+        `school_wide_only`. A day locks at `cutoffTime` (India time) `lockAfterDays` days after it. Audited.
+      tags: [att]
+      x-permission: att.capture_attendance.edit
+      x-module: att
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceSettingsInput'
+      responses:
+        '200':
+          description: The saved settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceSettings'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+components:
+  schemas:
+    CaptureNamed:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+    CaptureStatus:
+      type: object
+      required: [id, code, name, category, color, isDefault]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        category: { type: string, enum: [present, absent, late, excused, half_day, holiday] }
+        color: { type: string }
+        isDefault: { type: boolean }
+    CaptureStudent:
+      type: object
+      required: [studentId, name, registrationCode, rollNumber, statusId, marked, earlyCheckout, note]
+      properties:
+        studentId: { type: string, format: uuid }
+        name: { type: string }
+        registrationCode: { type: string }
+        rollNumber: { type: string, nullable: true }
+        statusId: { type: string, format: uuid, nullable: true, description: "The saved mark, or the default status when not marked; null when there is neither." }
+        marked: { type: boolean, description: "False when this is only the default, not yet saved." }
+        earlyCheckout: { type: boolean }
+        note: { type: string, nullable: true }
+    CaptureRegister:
+      type: object
+      nullable: true
+      required: [id, code]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+    CaptureAttendance:
+      type: object
+      required: [year, class, section, date, register, statuses, students, locked, locksAt, editable]
+      properties:
+        locked: { type: boolean, description: "The day is past its cut-off." }
+        locksAt: { type: string, format: date-time, description: "When the day locks, or locked." }
+        editable: { type: boolean, description: "Whether this caller may save this day now." }
+        year: { $ref: '#/components/schemas/CaptureNamed' }
+        class: { $ref: '#/components/schemas/CaptureNamed' }
+        section: { $ref: '#/components/schemas/CaptureNamed' }
+        date: { type: string, format: date }
+        register: { $ref: '#/components/schemas/CaptureRegister' }
+        statuses:
+          type: array
+          description: "The active statuses, in display order."
+          items: { $ref: '#/components/schemas/CaptureStatus' }
+        students:
+          type: array
+          items: { $ref: '#/components/schemas/CaptureStudent' }
+    CaptureAttendanceRow:
+      type: object
+      required: [studentId, statusId]
+      properties:
+        studentId: { type: string, format: uuid }
+        statusId: { type: string, format: uuid }
+        earlyCheckout: { type: boolean, default: false }
+        note: { type: string, maxLength: 500, nullable: true }
+    CaptureAttendanceSave:
+      type: object
+      required: [yearId, classId, sectionId, date, rows]
+      properties:
+        yearId: { type: string, format: uuid }
+        classId: { type: string, format: uuid }
+        sectionId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { $ref: '#/components/schemas/CaptureAttendanceRow' }
+    AttendanceSettings:
+      type: object
+      required: [cutoffTime, lockAfterDays, updatedAt]
+      properties:
+        cutoffTime: { type: string, example: '23:59', description: "HH:MM, India time." }
+        lockAfterDays: { type: integer, minimum: 0, maximum: 60 }
+        updatedAt: { type: string, format: date-time, nullable: true }
+    AttendanceSettingsInput:
+      type: object
+      required: [cutoffTime, lockAfterDays]
+      properties:
+        cutoffTime: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+        lockAfterDays: { type: integer, minimum: 0, maximum: 60 }
+    CaptureAttendanceResult:
+      type: object
+      required: [registerId, registerCode, created, updated, unchanged, notified]
+      properties:
+        registerId: { type: string, format: uuid }
+        registerCode: { type: string }
+        created: { type: integer }
+        updated: { type: integer }
+        unchanged: { type: integer }
+        notified: { type: integer, description: "Parent accounts told their child was marked absent by this save." }

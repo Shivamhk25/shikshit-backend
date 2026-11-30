@@ -546,6 +546,89 @@ RESOURCES += [
     ),
 ]
 
+RESOURCES += [
+    dict(
+        stem="attendancestatuses", nouns="attendance statuses", module="att", name="AttendanceStatus", plural="AttendanceStatuses", path="/attendance-statuses", idParam="statusId",
+        perm="att.attendance_statuses", pkg="attendancestatuses", domain="Status", field="attendanceStatuses", noun="attendance status", in_use=False,
+        sort="code, name, category, displayOrder, createdAt",
+        filters=[dict(n="category", k="enum", enum=["present", "absent", "late", "excused", "half_day", "holiday"]), dict(n="status", k="enum", enum=["active", "inactive"])],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="shortName", k="string?", max=20),
+            dict(n="category", k="enum", enum=["present", "absent", "late", "excused", "half_day", "holiday"], req=True, desc="What reports count it as."),
+            dict(n="color", k="string", req=True, pattern="^#[0-9A-Fa-f]{6}$", desc="Hex colour such as #2E7D32."),
+            dict(n="isDefault", k="bool", default=False, desc="The mark a student starts with. Only one status can be the default, and it must be active."),
+            dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+RESOURCES += [
+    dict(
+        stem="attendanceregisters", nouns="attendance registers", module="att", name="AttendanceRegister", plural="AttendanceRegisters", path="/attendance-registers", idParam="registerId",
+        perm="att.attendance_registers", pkg="attendanceregisters", domain="Register", field="attendanceRegisters", noun="attendance register", in_use=False,
+        sort="code, attendanceDate, className, sectionName, createdAt",
+        filters=[dict(n="yearId", k="uuid"), dict(n="classId", k="uuid"), dict(n="sectionId", k="uuid"), dict(n="attendanceDate", k="string")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ATR-000045); never changes and is not reused."),
+            *YEAR,
+            dict(n="classId", k="uuid", req=True),
+            dict(n="classCode", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="sectionId", k="uuid", req=True),
+            dict(n="sectionCode", k="string", ro=True),
+            dict(n="sectionName", k="string", ro=True),
+            dict(n="attendanceDate", k="date", req=True, desc="A day inside the academic year. One register per class section per day."),
+        ],
+    ),
+]
+
+RESOURCES += [
+    dict(
+        stem="entityconfigs", nouns="entity configs", module="ten", name="EntityConfig", plural="EntityConfigs", path="/entity-configs", idParam="configId",
+        perm="ten.entity_configs", pkg="entityconfigs", domain="Config", field="entityConfigs", noun="entity config", in_use=False,
+        sort="configType, code, name, sortOrder, createdAt",
+        filters=[
+            dict(n="configType", k="enum", enum=["house", "leave_reason", "visit_purpose", "document_kind", "complaint_type"]),
+            dict(n="status", k="enum", enum=["active", "inactive"]),
+        ],
+        fields=[
+            dict(n="configType", k="enum", enum=["house", "leave_reason", "visit_purpose", "document_kind", "complaint_type"], req=True, desc="Which list the entry belongs to."),
+            dict(n="code", k="string", req=True, max=30),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="description", k="string?", max=500),
+            dict(n="sortOrder", k="int", default=0, lo=0, hi=100000),
+            STATUS,
+        ],
+    ),
+]
+
+RESOURCES += [
+    dict(
+        stem="studentabsences", nouns="student absences", module="att", name="StudentAbsence", plural="StudentAbsences", path="/student-absences", idParam="absenceId",
+        perm="att.student_absences", pkg="studentabsences", domain="Absence", field="studentAbsences", noun="student absence", in_use=False, audit_read=True,
+        sort="code, studentName, firstDayAway, lastDayAway, stage, createdAt",
+        filters=[dict(n="studentId", k="uuid"), dict(n="stage", k="enum", enum=["reported", "excused", "not_excused"]), dict(n="excuseRequested", k="bool")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ABS-000045); never changes and is not reused."),
+            dict(n="studentId", k="uuid", req=True),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="className", k="string?", ro=True, desc="The class the student is enrolled in now; empty when not enrolled."),
+            dict(n="reason", k="string", req=True, max=500),
+            dict(n="firstDayAway", k="date", req=True),
+            dict(n="lastDayAway", k="date", req=True, desc="Not before the first day."),
+            dict(n="excuseRequested", k="bool", default=False, desc="The family asks for the absence to be excused."),
+            dict(n="stage", k="enum", enum=["reported", "excused", "not_excused"], default="reported", desc="Where the report stands; the school sets excused or not excused."),
+            dict(n="reportedBy", k="string?", max=100, desc="Who told the school, for example the mother."),
+            dict(n="note", k="string?", max=1000),
+        ],
+    ),
+]
+
 
 FREQUENCIES = ["once", "monthly", "quarterly", "half_yearly", "annually"]
 APPLICABILITY = ["all", "new_students", "existing_students", "optional"]

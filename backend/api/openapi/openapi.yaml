@@ -69,6 +69,24 @@ paths:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects'
   /subjects/{subjectId}:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects~1{subjectId}'
+  /capture-attendance:
+    $ref: './modules/att-capture.yaml#/paths/~1capture-attendance'
+  /attendance-insights:
+    $ref: './modules/att-insights.yaml#/paths/~1attendance-insights'
+  /attendance-settings:
+    $ref: './modules/att-capture.yaml#/paths/~1attendance-settings'
+  /attendance-registers:
+    $ref: './modules/att-attendanceregisters.yaml#/paths/~1attendance-registers'
+  /attendance-registers/{registerId}:
+    $ref: './modules/att-attendanceregisters.yaml#/paths/~1attendance-registers~1{registerId}'
+  /attendance-statuses:
+    $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses'
+  /attendance-statuses/{statusId}:
+    $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses~1{statusId}'
+  /entity-configs:
+    $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
+  /entity-configs/{configId}:
+    $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs~1{configId}'
   /school-divisions:
     $ref: './modules/aca-divisions.yaml#/paths/~1school-divisions'
   /school-divisions/{divisionId}:
@@ -237,6 +255,10 @@ paths:
     $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules'
   /late-fee-rules/{ruleId}:
     $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules~1{ruleId}'
+  /student-absences:
+    $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
+  /student-absences/{absenceId}:
+    $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences~1{absenceId}'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:
