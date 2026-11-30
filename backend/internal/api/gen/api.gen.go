@@ -781,6 +781,14 @@ const (
 	LateFeeRuleInputValueTypePercentage LateFeeRuleInputValueType = "percentage"
 )
 
+// Defines values for LeaveRequestStatus.
+const (
+	LeaveRequestStatusApproved  LeaveRequestStatus = "approved"
+	LeaveRequestStatusPending   LeaveRequestStatus = "pending"
+	LeaveRequestStatusRejected  LeaveRequestStatus = "rejected"
+	LeaveRequestStatusWithdrawn LeaveRequestStatus = "withdrawn"
+)
+
 // Defines values for MfaChallengeMfaRequired.
 const (
 	Setup  MfaChallengeMfaRequired = "setup"
@@ -802,6 +810,12 @@ const (
 	MyAttendanceDayCategoryHoliday MyAttendanceDayCategory = "holiday"
 	MyAttendanceDayCategoryLate    MyAttendanceDayCategory = "late"
 	MyAttendanceDayCategoryPresent MyAttendanceDayCategory = "present"
+)
+
+// Defines values for MyAttendanceDayLeave.
+const (
+	MyAttendanceDayLeaveApproved MyAttendanceDayLeave = "approved"
+	MyAttendanceDayLeavePending  MyAttendanceDayLeave = "pending"
 )
 
 // Defines values for MyChildRelation.
@@ -2985,9 +2999,12 @@ type CaptureStudent struct {
 	EarlyCheckout bool `json:"earlyCheckout"`
 
 	// Marked False when this is only the default, not yet saved.
-	Marked           bool    `json:"marked"`
-	Name             string  `json:"name"`
-	Note             *string `json:"note"`
+	Marked bool    `json:"marked"`
+	Name   string  `json:"name"`
+	Note   *string `json:"note"`
+
+	// OnApprovedLeave An approved leave request (SLF-08) covers the day. The mark is still the teacher's to give (founder A-38).
+	OnApprovedLeave  bool    `json:"onApprovedLeave"`
 	RegistrationCode string  `json:"registrationCode"`
 	RollNumber       *string `json:"rollNumber"`
 
@@ -4801,6 +4818,42 @@ type LateFeeRulePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// LeaveRequest defines model for LeaveRequest.
+type LeaveRequest struct {
+	// Code The number of its absence report (ABS-000123), the number the school sees.
+	Code string `json:"code"`
+
+	// DecidedAt When it was approved, rejected or withdrawn.
+	DecidedAt *time.Time `json:"decidedAt"`
+
+	// DecisionNote The approver's comment; null when none was given or not decided.
+	DecisionNote *string            `json:"decisionNote"`
+	FirstDayAway openapi_types.Date `json:"firstDayAway"`
+	Id           openapi_types.UUID `json:"id"`
+	LastDayAway  openapi_types.Date `json:"lastDayAway"`
+	Reason       string             `json:"reason"`
+	RequestedAt  time.Time          `json:"requestedAt"`
+	Status       LeaveRequestStatus `json:"status"`
+	StudentId    openapi_types.UUID `json:"studentId"`
+	StudentName  string             `json:"studentName"`
+}
+
+// LeaveRequestStatus defines model for LeaveRequest.Status.
+type LeaveRequestStatus string
+
+// LeaveRequestInput defines model for LeaveRequestInput.
+type LeaveRequestInput struct {
+	FirstDayAway openapi_types.Date `json:"firstDayAway"`
+	LastDayAway  openapi_types.Date `json:"lastDayAway"`
+	Reason       string             `json:"reason"`
+	StudentId    openapi_types.UUID `json:"studentId"`
+}
+
+// LeaveRequestList defines model for LeaveRequestList.
+type LeaveRequestList struct {
+	Items []LeaveRequest `json:"items"`
+}
+
 // LinkedFeeType defines model for LinkedFeeType.
 type LinkedFeeType struct {
 	Code string             `json:"code"`
@@ -4892,6 +4945,11 @@ type MyAttendanceDay struct {
 	Date          openapi_types.Date `json:"date"`
 	EarlyCheckout bool               `json:"earlyCheckout"`
 
+	// Leave A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.
+	// It does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list
+	// gives their dates.
+	Leave *MyAttendanceDayLeave `json:"leave"`
+
 	// Note The teacher's note on the kept mark of that day; null when there is none.
 	Note       *string `json:"note"`
 	ShortName  *string `json:"shortName"`
@@ -4900,6 +4958,11 @@ type MyAttendanceDay struct {
 
 // MyAttendanceDayCategory defines model for MyAttendanceDay.Category.
 type MyAttendanceDayCategory string
+
+// MyAttendanceDayLeave A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.
+// It does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list
+// gives their dates.
+type MyAttendanceDayLeave string
 
 // MyAttendanceSummary defines model for MyAttendanceSummary.
 type MyAttendanceSummary struct {
@@ -8137,6 +8200,11 @@ type StartFeePaymentParams struct {
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
 }
 
+// ListMyLeaveRequestsParams defines parameters for ListMyLeaveRequests.
+type ListMyLeaveRequestsParams struct {
+	StudentId *string `form:"studentId,omitempty" json:"studentId,omitempty"`
+}
+
 // ListMyNotificationsParams defines parameters for ListMyNotifications.
 type ListMyNotificationsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9014,6 +9082,9 @@ type DeclareFeePaymentJSONRequestBody = FeeDeclarationInput
 // StartFeePaymentJSONRequestBody defines body for StartFeePayment for application/json ContentType.
 type StartFeePaymentJSONRequestBody = GatewayPaymentInput
 
+// CreateMyLeaveRequestJSONRequestBody defines body for CreateMyLeaveRequest for application/json ContentType.
+type CreateMyLeaveRequestJSONRequestBody = LeaveRequestInput
+
 // ConfirmMyMfaSetupJSONRequestBody defines body for ConfirmMyMfaSetup for application/json ContentType.
 type ConfirmMyMfaSetupJSONRequestBody = MfaCode
 
@@ -9742,6 +9813,15 @@ type ServerInterface interface {
 	// Start an online fee payment
 	// (POST /me/fee-payments)
 	StartFeePayment(ctx echo.Context, params StartFeePaymentParams) error
+	// The leave requests of the signed-in parent's children, or of the signed-in student
+	// (GET /me/leave-requests)
+	ListMyLeaveRequests(ctx echo.Context, params ListMyLeaveRequestsParams) error
+	// Ask the school to excuse a child for some days
+	// (POST /me/leave-requests)
+	CreateMyLeaveRequest(ctx echo.Context) error
+	// Withdraw a leave request still waiting for a decision
+	// (POST /me/leave-requests/{id}/withdraw)
+	WithdrawMyLeaveRequest(ctx echo.Context, id string) error
 	// The signed-in user's two-step sign-in
 	// (GET /me/mfa)
 	GetMyMfa(ctx echo.Context) error
@@ -14111,6 +14191,55 @@ func (w *ServerInterfaceWrapper) StartFeePayment(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.StartFeePayment(ctx, params)
+	return err
+}
+
+// ListMyLeaveRequests converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyLeaveRequests(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMyLeaveRequestsParams
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyLeaveRequests(ctx, params)
+	return err
+}
+
+// CreateMyLeaveRequest converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateMyLeaveRequest(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateMyLeaveRequest(ctx)
+	return err
+}
+
+// WithdrawMyLeaveRequest converts echo context to params.
+func (w *ServerInterfaceWrapper) WithdrawMyLeaveRequest(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", ctx.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter id: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.WithdrawMyLeaveRequest(ctx, id)
 	return err
 }
 
@@ -19518,6 +19647,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/fee-dues", wrapper.ListMyFeeDues)
 	router.GET(baseURL+"/me/fee-payments", wrapper.ListMyFeePayments)
 	router.POST(baseURL+"/me/fee-payments", wrapper.StartFeePayment)
+	router.GET(baseURL+"/me/leave-requests", wrapper.ListMyLeaveRequests)
+	router.POST(baseURL+"/me/leave-requests", wrapper.CreateMyLeaveRequest)
+	router.POST(baseURL+"/me/leave-requests/:id/withdraw", wrapper.WithdrawMyLeaveRequest)
 	router.GET(baseURL+"/me/mfa", wrapper.GetMyMfa)
 	router.POST(baseURL+"/me/mfa/confirm", wrapper.ConfirmMyMfaSetup)
 	router.POST(baseURL+"/me/mfa/disable", wrapper.DisableMyMfa)
@@ -28195,6 +28327,189 @@ type StartFeePayment409ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response StartFeePayment409ApplicationProblemPlusJSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyLeaveRequestsRequestObject struct {
+	Params ListMyLeaveRequestsParams
+}
+
+type ListMyLeaveRequestsResponseObject interface {
+	VisitListMyLeaveRequestsResponse(w http.ResponseWriter) error
+}
+
+type ListMyLeaveRequests200JSONResponse LeaveRequestList
+
+func (response ListMyLeaveRequests200JSONResponse) VisitListMyLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyLeaveRequests401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyLeaveRequests401ApplicationProblemPlusJSONResponse) VisitListMyLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyLeaveRequests403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyLeaveRequests403ApplicationProblemPlusJSONResponse) VisitListMyLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyLeaveRequests404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyLeaveRequests404ApplicationProblemPlusJSONResponse) VisitListMyLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyLeaveRequestRequestObject struct {
+	Body *CreateMyLeaveRequestJSONRequestBody
+}
+
+type CreateMyLeaveRequestResponseObject interface {
+	VisitCreateMyLeaveRequestResponse(w http.ResponseWriter) error
+}
+
+type CreateMyLeaveRequest201JSONResponse LeaveRequest
+
+func (response CreateMyLeaveRequest201JSONResponse) VisitCreateMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyLeaveRequest400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyLeaveRequest400ApplicationProblemPlusJSONResponse) VisitCreateMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyLeaveRequest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyLeaveRequest401ApplicationProblemPlusJSONResponse) VisitCreateMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyLeaveRequest403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyLeaveRequest403ApplicationProblemPlusJSONResponse) VisitCreateMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyLeaveRequest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyLeaveRequest404ApplicationProblemPlusJSONResponse) VisitCreateMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyLeaveRequest409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyLeaveRequest409ApplicationProblemPlusJSONResponse) VisitCreateMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyLeaveRequestRequestObject struct {
+	Id string `json:"id"`
+}
+
+type WithdrawMyLeaveRequestResponseObject interface {
+	VisitWithdrawMyLeaveRequestResponse(w http.ResponseWriter) error
+}
+
+type WithdrawMyLeaveRequest200JSONResponse LeaveRequest
+
+func (response WithdrawMyLeaveRequest200JSONResponse) VisitWithdrawMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyLeaveRequest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyLeaveRequest401ApplicationProblemPlusJSONResponse) VisitWithdrawMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyLeaveRequest403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyLeaveRequest403ApplicationProblemPlusJSONResponse) VisitWithdrawMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyLeaveRequest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyLeaveRequest404ApplicationProblemPlusJSONResponse) VisitWithdrawMyLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyLeaveRequest409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyLeaveRequest409ApplicationProblemPlusJSONResponse) VisitWithdrawMyLeaveRequestResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
 
@@ -41384,6 +41699,15 @@ type StrictServerInterface interface {
 	// Start an online fee payment
 	// (POST /me/fee-payments)
 	StartFeePayment(ctx context.Context, request StartFeePaymentRequestObject) (StartFeePaymentResponseObject, error)
+	// The leave requests of the signed-in parent's children, or of the signed-in student
+	// (GET /me/leave-requests)
+	ListMyLeaveRequests(ctx context.Context, request ListMyLeaveRequestsRequestObject) (ListMyLeaveRequestsResponseObject, error)
+	// Ask the school to excuse a child for some days
+	// (POST /me/leave-requests)
+	CreateMyLeaveRequest(ctx context.Context, request CreateMyLeaveRequestRequestObject) (CreateMyLeaveRequestResponseObject, error)
+	// Withdraw a leave request still waiting for a decision
+	// (POST /me/leave-requests/{id}/withdraw)
+	WithdrawMyLeaveRequest(ctx context.Context, request WithdrawMyLeaveRequestRequestObject) (WithdrawMyLeaveRequestResponseObject, error)
 	// The signed-in user's two-step sign-in
 	// (GET /me/mfa)
 	GetMyMfa(ctx context.Context, request GetMyMfaRequestObject) (GetMyMfaResponseObject, error)
@@ -46165,6 +46489,85 @@ func (sh *strictHandler) StartFeePayment(ctx echo.Context, params StartFeePaymen
 		return err
 	} else if validResponse, ok := response.(StartFeePaymentResponseObject); ok {
 		return validResponse.VisitStartFeePaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListMyLeaveRequests operation middleware
+func (sh *strictHandler) ListMyLeaveRequests(ctx echo.Context, params ListMyLeaveRequestsParams) error {
+	var request ListMyLeaveRequestsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyLeaveRequests(ctx.Request().Context(), request.(ListMyLeaveRequestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyLeaveRequests")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyLeaveRequestsResponseObject); ok {
+		return validResponse.VisitListMyLeaveRequestsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateMyLeaveRequest operation middleware
+func (sh *strictHandler) CreateMyLeaveRequest(ctx echo.Context) error {
+	var request CreateMyLeaveRequestRequestObject
+
+	var body CreateMyLeaveRequestJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateMyLeaveRequest(ctx.Request().Context(), request.(CreateMyLeaveRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateMyLeaveRequest")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateMyLeaveRequestResponseObject); ok {
+		return validResponse.VisitCreateMyLeaveRequestResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// WithdrawMyLeaveRequest operation middleware
+func (sh *strictHandler) WithdrawMyLeaveRequest(ctx echo.Context, id string) error {
+	var request WithdrawMyLeaveRequestRequestObject
+
+	request.Id = id
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.WithdrawMyLeaveRequest(ctx.Request().Context(), request.(WithdrawMyLeaveRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "WithdrawMyLeaveRequest")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(WithdrawMyLeaveRequestResponseObject); ok {
+		return validResponse.VisitWithdrawMyLeaveRequestResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

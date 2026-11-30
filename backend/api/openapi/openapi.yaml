@@ -411,6 +411,10 @@ paths:
     $ref: './modules/slf.yaml#/paths/~1me~1children~1{studentId}~1photo'
   /me/attendance-calendar:
     $ref: './modules/slf.yaml#/paths/~1me~1attendance-calendar'
+  /me/leave-requests:
+    $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests'
+  /me/leave-requests/{id}/withdraw:
+    $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests~1{id}~1withdraw'
   /institute/appearance:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:
