@@ -250,6 +250,14 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTransportVehicle":    {"trn.transport_vehicles.create", "trn"},
 	"UpdateTransportVehicle":    {"trn.transport_vehicles.edit", "trn"},
 	"DeleteTransportVehicle":    {"trn.transport_vehicles.delete", "trn"},
+
+	// transport route mappings (TRN-19, TRN-16)
+	"ListTransportRouteStopMappings":  {"trn.transport_route_stop_mappings.view", "trn"},
+	"GetTransportRouteStopMapping":    {"trn.transport_route_stop_mappings.view", "trn"},
+	"CreateTransportRouteStopMapping": {"trn.transport_route_stop_mappings.create", "trn"},
+	"UpdateTransportRouteStopMapping": {"trn.transport_route_stop_mappings.edit", "trn"},
+	"DeleteTransportRouteStopMapping": {"trn.transport_route_stop_mappings.delete", "trn"},
+
 	"ListPayments":              {"fee.payments.view", "fee"},
 	"GetPayment":                {"fee.payments.view", "fee"},
 	"ListStudentAbsences":       {"att.student_absences.view", "att"},
@@ -389,11 +397,13 @@ var scopedResources = map[string]*scopePolicy{
 	"fee.payment_gateway_status":          {},
 	"adm.admissions":                      {},
 	// transport masters are not personal data, but drivers and caretakers hold their trn grants for their assigned
-	// route only. Until route-vehicle mappings (TRN-16) let these services apply that scope, only school-wide grants may
-	// use them: a driver must not read or edit the whole fleet (TRN-13, TRN-14, TRN-15).
+	// route only. Until a driver is assigned to a route (TRN-11 with TRN-16) these services cannot apply that scope, so
+	// only school-wide grants may use them: a driver must not read or edit the whole fleet (TRN-13 to TRN-16, TRN-19).
 	"trn.transport_stops":    {},
 	"trn.transport_routes":   {},
 	"trn.transport_vehicles": {},
+
+	"trn.transport_route_stop_mappings": {},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those

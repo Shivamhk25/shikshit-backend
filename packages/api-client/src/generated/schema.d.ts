@@ -2041,6 +2041,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transport-route-stop-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List route stops */
+        get: operations["listTransportRouteStopMappings"];
+        put?: never;
+        /** Add a route stop */
+        post: operations["createTransportRouteStopMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-stop-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a route stop */
+        get: operations["getTransportRouteStopMapping"];
+        /** Replace a route stop's fields */
+        put: operations["updateTransportRouteStopMapping"];
+        post?: never;
+        /** Delete a route stop (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRouteStopMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/registration-payments": {
         parameters: {
             query?: never;
@@ -7652,6 +7691,88 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "under_maintenance" | "inactive";
+        };
+        TransportRouteStopMapping: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Cannot change once added: remove the stop and add it to the other route.
+             */
+            routeId: string;
+            routeCode: string;
+            routeName: string;
+            /**
+             * Format: uuid
+             * @description A stop is on a route at most once.
+             */
+            stopId: string;
+            stopCode: string;
+            stopName: string;
+            /** @description Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down. */
+            stopNumber: number;
+            /**
+             * @description Whether students board here, get off here, or both.
+             * @enum {string}
+             */
+            stopType: "pickup" | "drop" | "both";
+            /** @description HH:MM. On each run, times must not go back as the stop number rises. */
+            pickupArrival: string | null;
+            /** @description HH:MM; not before the arrival. */
+            pickupDeparture: string | null;
+            /** @description HH:MM. */
+            dropArrival: string | null;
+            /** @description HH:MM; not before the arrival. */
+            dropDeparture: string | null;
+            /** @description Whole metres from the stop before (1.2 km = 1200). */
+            distanceFromPreviousMeters: number | null;
+            remarks: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRouteStopMappingPage: {
+            items: components["schemas"]["TransportRouteStopMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteStopMappingInput: {
+            /**
+             * Format: uuid
+             * @description Cannot change once added: remove the stop and add it to the other route.
+             */
+            routeId: string;
+            /**
+             * Format: uuid
+             * @description A stop is on a route at most once.
+             */
+            stopId: string;
+            /** @description Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down. */
+            stopNumber: number;
+            /**
+             * @description Whether students board here, get off here, or both.
+             * @enum {string}
+             */
+            stopType: "pickup" | "drop" | "both";
+            /** @description HH:MM. On each run, times must not go back as the stop number rises. */
+            pickupArrival?: string | null;
+            /** @description HH:MM; not before the arrival. */
+            pickupDeparture?: string | null;
+            /** @description HH:MM. */
+            dropArrival?: string | null;
+            /** @description HH:MM; not before the arrival. */
+            dropDeparture?: string | null;
+            /** @description Whole metres from the stop before (1.2 km = 1200). */
+            distanceFromPreviousMeters?: number | null;
+            remarks?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
         };
         RegistrationPayment: {
             /** Format: uuid */
@@ -15370,6 +15491,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listTransportRoutes: {
@@ -15508,6 +15630,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listTransportVehicles: {
@@ -15633,6 +15756,146 @@ export interface operations {
             header?: never;
             path: {
                 vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportRouteStopMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                routeId?: string;
+                stopId?: string;
+                stopType?: "pickup" | "drop" | "both";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteStopMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The route stop. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteStopMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
             };
             cookie?: never;
         };

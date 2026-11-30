@@ -7094,6 +7094,229 @@ export const deleteTransportVehicleParams = zod.object({
 
 
 /**
+ * @summary List route stops
+ */
+export const listTransportRouteStopMappingsQueryPageDefault = 1;
+
+export const listTransportRouteStopMappingsQueryPageSizeDefault = 50;
+export const listTransportRouteStopMappingsQueryPageSizeMax = 200;
+
+
+
+export const listTransportRouteStopMappingsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listTransportRouteStopMappingsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listTransportRouteStopMappingsQueryPageSizeMax).default(listTransportRouteStopMappingsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`.'),
+  "q": zod.string().optional(),
+  "routeId": zod.string().uuid().optional(),
+  "stopId": zod.string().uuid().optional(),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRouteStopMappingsResponseItemsItemStopNumberMin = 0;
+export const listTransportRouteStopMappingsResponseItemsItemStopNumberMax = 200;
+
+export const listTransportRouteStopMappingsResponseItemsItemPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMin = 0;
+export const listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMax = 500000;
+
+export const listTransportRouteStopMappingsResponseItemsItemRemarksMax = 500;
+
+
+export const listTransportRouteStopMappingsResponsePageSizeMax = 200;
+
+export const listTransportRouteStopMappingsResponsePageTotalMin = 0;
+
+
+
+export const listTransportRouteStopMappingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().min(listTransportRouteStopMappingsResponseItemsItemStopNumberMin).max(listTransportRouteStopMappingsResponseItemsItemStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemPickupArrivalRegExp).nullable().describe('HH:MM. On each run, times must not go back as the stop number rises.'),
+  "pickupDeparture": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemPickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemDropArrivalRegExp).nullable().describe('HH:MM.'),
+  "dropDeparture": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().min(listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMin).max(listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(listTransportRouteStopMappingsResponseItemsItemRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listTransportRouteStopMappingsResponsePageSizeMax),
+  "total": zod.number().min(listTransportRouteStopMappingsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a route stop
+ */
+export const createTransportRouteStopMappingBodyStopNumberMin = 0;
+export const createTransportRouteStopMappingBodyStopNumberMax = 200;
+
+export const createTransportRouteStopMappingBodyPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDistanceFromPreviousMetersMin = 0;
+export const createTransportRouteStopMappingBodyDistanceFromPreviousMetersMax = 500000;
+
+export const createTransportRouteStopMappingBodyRemarksMax = 500;
+
+export const createTransportRouteStopMappingBodyStatusDefault = "active";
+
+export const createTransportRouteStopMappingBody = zod.object({
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopNumber": zod.number().min(createTransportRouteStopMappingBodyStopNumberMin).max(createTransportRouteStopMappingBodyStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(createTransportRouteStopMappingBodyPickupArrivalRegExp).nullish().describe('HH:MM. On each run, times must not go back as the stop number rises.'),
+  "pickupDeparture": zod.string().regex(createTransportRouteStopMappingBodyPickupDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(createTransportRouteStopMappingBodyDropArrivalRegExp).nullish().describe('HH:MM.'),
+  "dropDeparture": zod.string().regex(createTransportRouteStopMappingBodyDropDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().min(createTransportRouteStopMappingBodyDistanceFromPreviousMetersMin).max(createTransportRouteStopMappingBodyDistanceFromPreviousMetersMax).nullish().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(createTransportRouteStopMappingBodyRemarksMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteStopMappingBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a route stop
+ */
+export const getTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const getTransportRouteStopMappingResponseStopNumberMin = 0;
+export const getTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const getTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const getTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const getTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const getTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().min(getTransportRouteStopMappingResponseStopNumberMin).max(getTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(getTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. On each run, times must not go back as the stop number rises.'),
+  "pickupDeparture": zod.string().regex(getTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(getTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM.'),
+  "dropDeparture": zod.string().regex(getTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().min(getTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(getTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(getTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a route stop's fields
+ */
+export const updateTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const updateTransportRouteStopMappingBodyStopNumberMin = 0;
+export const updateTransportRouteStopMappingBodyStopNumberMax = 200;
+
+export const updateTransportRouteStopMappingBodyPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMin = 0;
+export const updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMax = 500000;
+
+export const updateTransportRouteStopMappingBodyRemarksMax = 500;
+
+export const updateTransportRouteStopMappingBodyStatusDefault = "active";
+
+export const updateTransportRouteStopMappingBody = zod.object({
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopNumber": zod.number().min(updateTransportRouteStopMappingBodyStopNumberMin).max(updateTransportRouteStopMappingBodyStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(updateTransportRouteStopMappingBodyPickupArrivalRegExp).nullish().describe('HH:MM. On each run, times must not go back as the stop number rises.'),
+  "pickupDeparture": zod.string().regex(updateTransportRouteStopMappingBodyPickupDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(updateTransportRouteStopMappingBodyDropArrivalRegExp).nullish().describe('HH:MM.'),
+  "dropDeparture": zod.string().regex(updateTransportRouteStopMappingBodyDropDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().min(updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMin).max(updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMax).nullish().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(updateTransportRouteStopMappingBodyRemarksMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteStopMappingBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteStopMappingResponseStopNumberMin = 0;
+export const updateTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const updateTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const updateTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const updateTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().min(updateTransportRouteStopMappingResponseStopNumberMin).max(updateTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(updateTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. On each run, times must not go back as the stop number rises.'),
+  "pickupDeparture": zod.string().regex(updateTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(updateTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM.'),
+  "dropDeparture": zod.string().regex(updateTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().min(updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(updateTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a route stop (soft delete; its code can be reused)
+ */
+export const deleteTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+
+/**
  * @summary List registration payments
  */
 export const listRegistrationPaymentsQueryPageDefault = 1;

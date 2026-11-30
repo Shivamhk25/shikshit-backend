@@ -743,7 +743,7 @@ RESOURCES += [
 RESOURCES += [
     dict(
         stem="transportstops", nouns="transport stops", module="trn", name="TransportStop", plural="TransportStops", path="/transport-stops", idParam="stopId",
-        perm="trn.transport_stops", pkg="transportstops", domain="Stop", field="transportStops", noun="transport stop", in_use=False,
+        perm="trn.transport_stops", pkg="transportstops", domain="Stop", field="transportStops", noun="transport stop", in_use=True,
         sort="code, name, zone, createdAt",
         filters=[dict(n="zone", k="string"), STATUS_FILTER],
         fields=[
@@ -764,7 +764,7 @@ ROUTE_RUNS = ["pickup", "drop", "both"]
 RESOURCES += [
     dict(
         stem="transportroutes", nouns="transport routes", module="trn", name="TransportRoute", plural="TransportRoutes", path="/transport-routes", idParam="routeId",
-        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=False,
+        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=True,
         sort="code, name, runs, distanceMeters, estimatedMinutes, createdAt",
         filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), STATUS_FILTER],
         fields=[
@@ -805,6 +805,38 @@ RESOURCES += [
             dict(n="isOwned", k="bool", default=True, desc="Owned by the school; false when hired or contracted."),
             dict(n="description", k="string?", max=500),
             dict(n="status", k="enum", enum=VEHICLE_STATUSES, default="active"),
+        ],
+    ),
+]
+
+
+# Route mappings (TRN-19, TRN-16). Which stops a route serves, in order, and which vehicle runs it for which dates.
+# Drivers and caretakers (TRN-11, TRN-12) are left out until HR employee records exist.
+HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+STOP_TYPES = ["pickup", "drop", "both"]
+RESOURCES += [
+    dict(
+        stem="routestops", nouns="route stops", module="trn", name="TransportRouteStopMapping", plural="TransportRouteStopMappings", path="/transport-route-stop-mappings", idParam="mappingId",
+        perm="trn.transport_route_stop_mappings", pkg="routestops", domain="RouteStop", field="transportRouteStopMappings", noun="route stop", in_use=False,
+        sort="routeName, stopNumber, stopName, stopType, createdAt",
+        filters=[dict(n="routeId", k="uuid"), dict(n="stopId", k="uuid"), dict(n="stopType", k="enum", enum=STOP_TYPES), STATUS_FILTER],
+        fields=[
+            dict(n="routeId", k="uuid", req=True, desc="Cannot change once added: remove the stop and add it to the other route."),
+            dict(n="routeCode", k="string", ro=True),
+            dict(n="routeName", k="string", ro=True),
+            dict(n="stopId", k="uuid", req=True, desc="A stop is on a route at most once."),
+            dict(n="stopCode", k="string", ro=True),
+            dict(n="stopName", k="string", ro=True),
+            dict(n="stopNumber", k="int", req=True, lo=0, hi=200,
+                 desc="Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down."),
+            dict(n="stopType", k="enum", enum=STOP_TYPES, req=True, desc="Whether students board here, get off here, or both."),
+            dict(n="pickupArrival", k="string?", pattern=HHMM, desc="HH:MM. On each run, times must not go back as the stop number rises."),
+            dict(n="pickupDeparture", k="string?", pattern=HHMM, desc="HH:MM; not before the arrival."),
+            dict(n="dropArrival", k="string?", pattern=HHMM, desc="HH:MM."),
+            dict(n="dropDeparture", k="string?", pattern=HHMM, desc="HH:MM; not before the arrival."),
+            dict(n="distanceFromPreviousMeters", k="int?", lo=0, hi=500000, desc="Whole metres from the stop before (1.2 km = 1200)."),
+            dict(n="remarks", k="string?", max=500),
+            STATUS,
         ],
     ),
 ]

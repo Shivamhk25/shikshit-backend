@@ -5829,6 +5829,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /transport-routes:
     get:
       operationId: listTransportRoutes
@@ -5981,6 +5983,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /transport-vehicles:
     get:
       operationId: listTransportVehicles
@@ -6141,6 +6145,168 @@ paths:
       tags:
         - trn
       x-permission: trn.transport_vehicles.delete
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-route-stop-mappings:
+    get:
+      operationId: listTransportRouteStopMappings
+      summary: List route stops
+      tags:
+        - trn
+      x-permission: trn.transport_route_stop_mappings.view
+      x-module: trn
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: routeId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: stopId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: stopType
+          in: query
+          schema:
+            type: string
+            enum:
+              - pickup
+              - drop
+              - both
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteStopMappingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransportRouteStopMapping
+      summary: Add a route stop
+      tags:
+        - trn
+      x-permission: trn.transport_route_stop_mappings.create
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRouteStopMappingInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteStopMapping'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-route-stop-mappings/{mappingId}:
+    parameters:
+      - name: mappingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTransportRouteStopMapping
+      summary: Get a route stop
+      tags:
+        - trn
+      x-permission: trn.transport_route_stop_mappings.view
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '200':
+          description: The route stop.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteStopMapping'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTransportRouteStopMapping
+      summary: Replace a route stop's fields
+      tags:
+        - trn
+      x-permission: trn.transport_route_stop_mappings.edit
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRouteStopMappingInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteStopMapping'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTransportRouteStopMapping
+      summary: Delete a route stop (soft delete; its code can be reused)
+      tags:
+        - trn
+      x-permission: trn.transport_route_stop_mappings.delete
       x-module: trn
       x-parity: Companion
       responses:
@@ -18940,6 +19106,177 @@ components:
           enum:
             - active
             - under_maintenance
+            - inactive
+          default: active
+    TransportRouteStopMapping:
+      type: object
+      required:
+        - id
+        - routeId
+        - routeCode
+        - routeName
+        - stopId
+        - stopCode
+        - stopName
+        - stopNumber
+        - stopType
+        - pickupArrival
+        - pickupDeparture
+        - dropArrival
+        - dropDeparture
+        - distanceFromPreviousMeters
+        - remarks
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        routeId:
+          type: string
+          format: uuid
+          description: 'Cannot change once added: remove the stop and add it to the other route.'
+        routeCode:
+          type: string
+        routeName:
+          type: string
+        stopId:
+          type: string
+          format: uuid
+          description: A stop is on a route at most once.
+        stopCode:
+          type: string
+        stopName:
+          type: string
+        stopNumber:
+          type: integer
+          minimum: 0
+          maximum: 200
+          description: Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.
+        stopType:
+          type: string
+          enum:
+            - pickup
+            - drop
+            - both
+          description: Whether students board here, get off here, or both.
+        pickupArrival:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM. On each run, times must not go back as the stop number rises.
+        pickupDeparture:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM; not before the arrival.
+        dropArrival:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM.
+        dropDeparture:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM; not before the arrival.
+        distanceFromPreviousMeters:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 500000
+          description: Whole metres from the stop before (1.2 km = 1200).
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransportRouteStopMappingPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportRouteStopMapping'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TransportRouteStopMappingInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - routeId
+        - stopId
+        - stopNumber
+        - stopType
+      properties:
+        routeId:
+          type: string
+          format: uuid
+          description: 'Cannot change once added: remove the stop and add it to the other route.'
+        stopId:
+          type: string
+          format: uuid
+          description: A stop is on a route at most once.
+        stopNumber:
+          type: integer
+          minimum: 0
+          maximum: 200
+          description: Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.
+        stopType:
+          type: string
+          enum:
+            - pickup
+            - drop
+            - both
+          description: Whether students board here, get off here, or both.
+        pickupArrival:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM. On each run, times must not go back as the stop number rises.
+        pickupDeparture:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM; not before the arrival.
+        dropArrival:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM.
+        dropDeparture:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM; not before the arrival.
+        distanceFromPreviousMeters:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 500000
+          description: Whole metres from the stop before (1.2 km = 1200).
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
             - inactive
           default: active
     RegistrationPayment:
