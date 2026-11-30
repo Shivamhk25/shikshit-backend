@@ -159,6 +159,10 @@ paths:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters'
   /textbook-chapters/{chapterId}:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters~1{chapterId}'
+  /daily-diary-entries:
+    $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
+  /daily-diary-entries/{entryId}:
+    $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries~1{entryId}'
   /students:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:

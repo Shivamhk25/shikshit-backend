@@ -205,6 +205,12 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTextbookChapter":     {"aca.textbook_chapters.create", "aca"},
 	"UpdateTextbookChapter":     {"aca.textbook_chapters.edit", "aca"},
 	"DeleteTextbookChapter":     {"aca.textbook_chapters.delete", "aca"},
+	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
+	"ListDailyDiaryEntries":     {"aca.daily_diary.view", "aca"},
+	"GetDailyDiaryEntry":        {"aca.daily_diary.view", "aca"},
+	"CreateDailyDiaryEntry":     {"aca.daily_diary.create", "aca"},
+	"UpdateDailyDiaryEntry":     {"aca.daily_diary.edit", "aca"},
+	"DeleteDailyDiaryEntry":     {"aca.daily_diary.delete", "aca"},
 	"ListStudents":              {"stu.students.view", "stu"},
 	"GetStudent":                {"stu.students.view", "stu"},
 	"CreateStudent":             {"stu.students.create", "stu"},
@@ -374,6 +380,9 @@ var scopedResources = map[string]*scopePolicy{
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
+	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
+	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
+	"aca.daily_diary": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	"fee.student_concessions":             {},
