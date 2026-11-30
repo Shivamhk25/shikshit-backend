@@ -12603,6 +12603,228 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
 
 
 /**
+ * Read-only fields come from the account (legal name, login email, roles) and from staff records that do not exist
+yet (staff type, employee code, joining date are null until they do). The read is audited.
+
+ * @summary The signed-in staff member's profile
+ */
+export const getMyStaffProfileResponseEmergencyContactsItemNameMax = 100;
+
+export const getMyStaffProfileResponseEmergencyContactsItemRelationMax = 40;
+
+export const getMyStaffProfileResponseEmergencyContactsItemPhoneMin = 7;
+export const getMyStaffProfileResponseEmergencyContactsItemPhoneMax = 20;
+
+export const getMyStaffProfileResponseEmergencyContactsMax = 3;
+
+
+
+export const getMyStaffProfileResponse = zod.object({
+  "userId": zod.string().uuid(),
+  "legalName": zod.string().describe('The account\'s name. Read-only.'),
+  "loginEmail": zod.string().nullable().describe('The account\'s email. Read-only.'),
+  "roles": zod.array(zod.string()).describe('Names of the roles the account holds now. Read-only.'),
+  "staffType": zod.string().nullable().describe('Read-only; null until staff records exist.'),
+  "employeeCode": zod.string().nullable().describe('Read-only; null until staff records exist.'),
+  "joinedOn": zod.string().date().nullable().describe('Read-only; null until staff records exist.'),
+  "preferredName": zod.string().nullable(),
+  "personalPhone": zod.string().nullable(),
+  "personalEmail": zod.string().nullable(),
+  "address": zod.string().nullable(),
+  "emergencyContacts": zod.array(zod.object({
+  "name": zod.string().min(1).max(getMyStaffProfileResponseEmergencyContactsItemNameMax),
+  "relation": zod.string().min(1).max(getMyStaffProfileResponseEmergencyContactsItemRelationMax),
+  "phone": zod.string().min(getMyStaffProfileResponseEmergencyContactsItemPhoneMin).max(getMyStaffProfileResponseEmergencyContactsItemPhoneMax).describe('Digits, spaces, +, -, ( and ); at least 7 digits.')
+})).max(getMyStaffProfileResponseEmergencyContactsMax)
+})
+
+
+/**
+ * Only preferredName, personalPhone, personalEmail, address and emergencyContacts may be sent; any other field
+answers 400 `read_only_field` and nothing changes. A field left out (or null) keeps its value; an empty string
+clears it; emergencyContacts replaces the whole list (at most 3; [] clears it). Wrong values answer 400
+`validation_failed`. The change is audited (field names only).
+
+ * @summary Change the fields a staff member owns
+ */
+export const updateMyStaffProfileBodyPreferredNameMax = 100;
+
+export const updateMyStaffProfileBodyPersonalPhoneMax = 20;
+
+export const updateMyStaffProfileBodyPersonalEmailMax = 254;
+
+export const updateMyStaffProfileBodyAddressMax = 500;
+
+export const updateMyStaffProfileBodyEmergencyContactsItemNameMax = 100;
+
+export const updateMyStaffProfileBodyEmergencyContactsItemRelationMax = 40;
+
+export const updateMyStaffProfileBodyEmergencyContactsItemPhoneMin = 7;
+export const updateMyStaffProfileBodyEmergencyContactsItemPhoneMax = 20;
+
+export const updateMyStaffProfileBodyEmergencyContactsMax = 3;
+
+
+
+export const updateMyStaffProfileBody = zod.object({
+  "preferredName": zod.string().max(updateMyStaffProfileBodyPreferredNameMax).nullish(),
+  "personalPhone": zod.string().max(updateMyStaffProfileBodyPersonalPhoneMax).nullish(),
+  "personalEmail": zod.string().max(updateMyStaffProfileBodyPersonalEmailMax).nullish(),
+  "address": zod.string().max(updateMyStaffProfileBodyAddressMax).nullish(),
+  "emergencyContacts": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateMyStaffProfileBodyEmergencyContactsItemNameMax),
+  "relation": zod.string().min(1).max(updateMyStaffProfileBodyEmergencyContactsItemRelationMax),
+  "phone": zod.string().min(updateMyStaffProfileBodyEmergencyContactsItemPhoneMin).max(updateMyStaffProfileBodyEmergencyContactsItemPhoneMax).describe('Digits, spaces, +, -, ( and ); at least 7 digits.')
+})).max(updateMyStaffProfileBodyEmergencyContactsMax).nullish()
+}).describe('The self-edit fields. Any other field is refused with 400 `read_only_field`.')
+
+export const updateMyStaffProfileResponseEmergencyContactsItemNameMax = 100;
+
+export const updateMyStaffProfileResponseEmergencyContactsItemRelationMax = 40;
+
+export const updateMyStaffProfileResponseEmergencyContactsItemPhoneMin = 7;
+export const updateMyStaffProfileResponseEmergencyContactsItemPhoneMax = 20;
+
+export const updateMyStaffProfileResponseEmergencyContactsMax = 3;
+
+
+
+export const updateMyStaffProfileResponse = zod.object({
+  "userId": zod.string().uuid(),
+  "legalName": zod.string().describe('The account\'s name. Read-only.'),
+  "loginEmail": zod.string().nullable().describe('The account\'s email. Read-only.'),
+  "roles": zod.array(zod.string()).describe('Names of the roles the account holds now. Read-only.'),
+  "staffType": zod.string().nullable().describe('Read-only; null until staff records exist.'),
+  "employeeCode": zod.string().nullable().describe('Read-only; null until staff records exist.'),
+  "joinedOn": zod.string().date().nullable().describe('Read-only; null until staff records exist.'),
+  "preferredName": zod.string().nullable(),
+  "personalPhone": zod.string().nullable(),
+  "personalEmail": zod.string().nullable(),
+  "address": zod.string().nullable(),
+  "emergencyContacts": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateMyStaffProfileResponseEmergencyContactsItemNameMax),
+  "relation": zod.string().min(1).max(updateMyStaffProfileResponseEmergencyContactsItemRelationMax),
+  "phone": zod.string().min(updateMyStaffProfileResponseEmergencyContactsItemPhoneMin).max(updateMyStaffProfileResponseEmergencyContactsItemPhoneMax).describe('Digits, spaces, +, -, ( and ); at least 7 digits.')
+})).max(updateMyStaffProfileResponseEmergencyContactsMax)
+})
+
+
+/**
+ * PDF, JPEG or PNG, at most 5 MB. PUT the bytes to `uploadUrl` with exactly `headers` within 10 minutes, then
+confirm with POST /me/documents.
+
+ * @summary Get a signed link to upload one of my documents
+ */
+export const beginMyStaffDocumentUploadBodySizeBytesMax = 5242880;
+
+
+
+export const beginMyStaffDocumentUploadBody = zod.object({
+  "contentType": zod.enum(['application/pdf', 'image/jpeg', 'image/png']),
+  "sizeBytes": zod.number().min(1).max(beginMyStaffDocumentUploadBodySizeBytesMax)
+})
+
+
+/**
+ * Newest first. Every list is audited.
+ * @summary My documents
+ */
+export const listMyStaffDocumentsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "title": zod.string(),
+  "contentType": zod.enum(['application/pdf', 'image/jpeg', 'image/png']),
+  "sizeBytes": zod.number(),
+  "uploadedAt": zod.string().datetime({}),
+  "uploadedBy": zod.string().nullable().describe('Name of who uploaded it.')
+}))
+})
+
+
+/**
+ * The server reads the uploaded object back: its real type (PDF by its first bytes) and size must be allowed, or it
+is removed and the answer is 400 `bad_upload`. A wrong title answers 400 `validation_failed` and leaves the
+upload usable for a retry. Only the account that started the upload may confirm it.
+
+ * @summary Confirm an uploaded file and keep it as one of my documents
+ */
+export const addMyStaffDocumentBodyTitleMax = 120;
+
+
+
+export const addMyStaffDocumentBody = zod.object({
+  "fileId": zod.string().uuid(),
+  "title": zod.string().min(1).max(addMyStaffDocumentBodyTitleMax)
+})
+
+
+/**
+ * The link lasts 5 minutes and pins the content type; a PDF is an attachment, an image inline. 404 for a document
+that is not the signed-in account's. Every download is audited.
+
+ * @summary A short-lived link to one of my documents
+ */
+export const getMyStaffDocumentDownloadParams = zod.object({
+  "documentId": zod.string().uuid()
+})
+
+export const getMyStaffDocumentDownloadResponse = zod.object({
+  "url": zod.string(),
+  "contentType": zod.string(),
+  "disposition": zod.enum(['attachment', 'inline']),
+  "expiresAt": zod.string().datetime({})
+})
+
+
+/**
+ * The file is removed from storage; the record of who removed what stays in the audit trail.
+ * @summary Remove one of my documents
+ */
+export const deleteMyStaffDocumentParams = zod.object({
+  "documentId": zod.string().uuid()
+})
+
+
+/**
+ * Newest first. Needs `iam.users.view`. Every list is audited.
+ * @summary A staff member's documents (for admins)
+ */
+export const listUserStaffDocumentsParams = zod.object({
+  "userId": zod.string().uuid()
+})
+
+export const listUserStaffDocumentsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "title": zod.string(),
+  "contentType": zod.enum(['application/pdf', 'image/jpeg', 'image/png']),
+  "sizeBytes": zod.number(),
+  "uploadedAt": zod.string().datetime({}),
+  "uploadedBy": zod.string().nullable().describe('Name of who uploaded it.')
+}))
+})
+
+
+/**
+ * Same link as getMyStaffDocumentDownload. Needs `iam.users.view`. Every download is audited.
+ * @summary A short-lived link to a staff member's document (for admins)
+ */
+export const getUserStaffDocumentDownloadParams = zod.object({
+  "userId": zod.string().uuid(),
+  "documentId": zod.string().uuid()
+})
+
+export const getUserStaffDocumentDownloadResponse = zod.object({
+  "url": zod.string(),
+  "contentType": zod.string(),
+  "disposition": zod.enum(['attachment', 'inline']),
+  "expiresAt": zod.string().datetime({})
+})
+
+
+/**
  * Defaults (navy, classic) when the institute has not chosen. Everyone also gets these in `/me/access` under `tenant.brand`.
  * @summary The institute's accent colour and design preset
  */

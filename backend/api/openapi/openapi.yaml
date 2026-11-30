@@ -411,6 +411,20 @@ paths:
     $ref: './modules/slf.yaml#/paths/~1me~1children~1{studentId}~1photo'
   /me/attendance-calendar:
     $ref: './modules/slf.yaml#/paths/~1me~1attendance-calendar'
+  /me/profile:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1profile'
+  /me/documents/upload:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1upload'
+  /me/documents:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents'
+  /me/documents/{documentId}/download:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1{documentId}~1download'
+  /me/documents/{documentId}:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1{documentId}'
+  /users/{userId}/documents:
+    $ref: './modules/stf-profile.yaml#/paths/~1users~1{userId}~1documents'
+  /users/{userId}/documents/{documentId}/download:
+    $ref: './modules/stf-profile.yaml#/paths/~1users~1{userId}~1documents~1{documentId}~1download'
   /institute/appearance:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:

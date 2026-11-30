@@ -1125,6 +1125,13 @@ const (
 	SectionInputStatusInactive SectionInputStatus = "inactive"
 )
 
+// Defines values for StaffDocumentContentType.
+const (
+	StaffDocumentContentTypeApplicationpdf StaffDocumentContentType = "application/pdf"
+	StaffDocumentContentTypeImagejpeg      StaffDocumentContentType = "image/jpeg"
+	StaffDocumentContentTypeImagepng       StaffDocumentContentType = "image/png"
+)
+
 // Defines values for StudentGender.
 const (
 	StudentGenderFemale StudentGender = "female"
@@ -1876,6 +1883,13 @@ const (
 	GetMyAccessParamsXClientAndroid GetMyAccessParamsXClient = "android"
 	GetMyAccessParamsXClientIos     GetMyAccessParamsXClient = "ios"
 	GetMyAccessParamsXClientWeb     GetMyAccessParamsXClient = "web"
+)
+
+// Defines values for BeginMyStaffDocumentUploadJSONBodyContentType.
+const (
+	BeginMyStaffDocumentUploadJSONBodyContentTypeApplicationpdf BeginMyStaffDocumentUploadJSONBodyContentType = "application/pdf"
+	BeginMyStaffDocumentUploadJSONBodyContentTypeImagejpeg      BeginMyStaffDocumentUploadJSONBodyContentType = "image/jpeg"
+	BeginMyStaffDocumentUploadJSONBodyContentTypeImagepng       BeginMyStaffDocumentUploadJSONBodyContentType = "image/png"
 )
 
 // Defines values for UploadImportMultipartBodyCommitMode.
@@ -3290,6 +3304,15 @@ type ElectiveWarning struct {
 
 // ElectiveWarningCode defines model for ElectiveWarning.Code.
 type ElectiveWarningCode string
+
+// EmergencyContact defines model for EmergencyContact.
+type EmergencyContact struct {
+	Name string `json:"name"`
+
+	// Phone Digits, spaces, +, -, ( and ); at least 7 digits.
+	Phone    string `json:"phone"`
+	Relation string `json:"relation"`
+}
 
 // Enquiry defines model for Enquiry.
 type Enquiry struct {
@@ -5945,6 +5968,65 @@ type SectionPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// StaffDocument defines model for StaffDocument.
+type StaffDocument struct {
+	ContentType StaffDocumentContentType `json:"contentType"`
+	Id          openapi_types.UUID       `json:"id"`
+	SizeBytes   int64                    `json:"sizeBytes"`
+	Title       string                   `json:"title"`
+	UploadedAt  time.Time                `json:"uploadedAt"`
+
+	// UploadedBy Name of who uploaded it.
+	UploadedBy *string            `json:"uploadedBy"`
+	UserId     openapi_types.UUID `json:"userId"`
+}
+
+// StaffDocumentContentType defines model for StaffDocument.ContentType.
+type StaffDocumentContentType string
+
+// StaffDocumentList defines model for StaffDocumentList.
+type StaffDocumentList struct {
+	Items []StaffDocument `json:"items"`
+}
+
+// StaffProfile defines model for StaffProfile.
+type StaffProfile struct {
+	Address           *string            `json:"address"`
+	EmergencyContacts []EmergencyContact `json:"emergencyContacts"`
+
+	// EmployeeCode Read-only; null until staff records exist.
+	EmployeeCode *string `json:"employeeCode"`
+
+	// JoinedOn Read-only; null until staff records exist.
+	JoinedOn *openapi_types.Date `json:"joinedOn"`
+
+	// LegalName The account's name. Read-only.
+	LegalName string `json:"legalName"`
+
+	// LoginEmail The account's email. Read-only.
+	LoginEmail    *string `json:"loginEmail"`
+	PersonalEmail *string `json:"personalEmail"`
+	PersonalPhone *string `json:"personalPhone"`
+	PreferredName *string `json:"preferredName"`
+
+	// Roles Names of the roles the account holds now. Read-only.
+	Roles []string `json:"roles"`
+
+	// StaffType Read-only; null until staff records exist.
+	StaffType *string            `json:"staffType"`
+	UserId    openapi_types.UUID `json:"userId"`
+}
+
+// StaffProfileUpdate The self-edit fields. Any other field is refused with 400 `read_only_field`.
+type StaffProfileUpdate struct {
+	Address              *string                `json:"address"`
+	EmergencyContacts    *[]EmergencyContact    `json:"emergencyContacts"`
+	PersonalEmail        *string                `json:"personalEmail"`
+	PersonalPhone        *string                `json:"personalPhone"`
+	PreferredName        *string                `json:"preferredName"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // Student defines model for Student.
 type Student struct {
 	AdmissionDate *openapi_types.Date `json:"admissionDate"`
@@ -7563,6 +7645,9 @@ type RolloverStep = RolloverStepId
 // Search defines model for Search.
 type Search = string
 
+// StaffUserIdPath defines model for StaffUserIdPath.
+type StaffUserIdPath = openapi_types.UUID
+
 // StudentIdPath defines model for StudentIdPath.
 type StudentIdPath = openapi_types.UUID
 
@@ -8125,6 +8210,21 @@ type GetMyChildAttendanceCalendarParams struct {
 	// Month The month, `YYYY-MM`.
 	Month string `form:"month" json:"month"`
 }
+
+// AddMyStaffDocumentJSONBody defines parameters for AddMyStaffDocument.
+type AddMyStaffDocumentJSONBody struct {
+	FileId openapi_types.UUID `json:"fileId"`
+	Title  string             `json:"title"`
+}
+
+// BeginMyStaffDocumentUploadJSONBody defines parameters for BeginMyStaffDocumentUpload.
+type BeginMyStaffDocumentUploadJSONBody struct {
+	ContentType BeginMyStaffDocumentUploadJSONBodyContentType `json:"contentType"`
+	SizeBytes   int64                                         `json:"sizeBytes"`
+}
+
+// BeginMyStaffDocumentUploadJSONBodyContentType defines parameters for BeginMyStaffDocumentUpload.
+type BeginMyStaffDocumentUploadJSONBodyContentType string
 
 // ListMyFeeDuesParams defines parameters for ListMyFeeDues.
 type ListMyFeeDuesParams struct {
@@ -9008,6 +9108,12 @@ type CreateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 // UpdateLateFeeRuleJSONRequestBody defines body for UpdateLateFeeRule for application/json ContentType.
 type UpdateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 
+// AddMyStaffDocumentJSONRequestBody defines body for AddMyStaffDocument for application/json ContentType.
+type AddMyStaffDocumentJSONRequestBody AddMyStaffDocumentJSONBody
+
+// BeginMyStaffDocumentUploadJSONRequestBody defines body for BeginMyStaffDocumentUpload for application/json ContentType.
+type BeginMyStaffDocumentUploadJSONRequestBody BeginMyStaffDocumentUploadJSONBody
+
 // DeclareFeePaymentJSONRequestBody defines body for DeclareFeePayment for application/json ContentType.
 type DeclareFeePaymentJSONRequestBody = FeeDeclarationInput
 
@@ -9022,6 +9128,9 @@ type DisableMyMfaJSONRequestBody = MfaCode
 
 // SetMyPreferencesJSONRequestBody defines body for SetMyPreferences for application/json ContentType.
 type SetMyPreferencesJSONRequestBody = Preferences
+
+// UpdateMyStaffProfileJSONRequestBody defines body for UpdateMyStaffProfile for application/json ContentType.
+type UpdateMyStaffProfileJSONRequestBody = StaffProfileUpdate
 
 // AssignControlTowerDomainJSONRequestBody defines body for AssignControlTowerDomain for application/json ContentType.
 type AssignControlTowerDomainJSONRequestBody = ControlTowerAssignment
@@ -9283,6 +9392,134 @@ type RunRolloverStepJSONRequestBody = RolloverRunRequest
 
 // CreateRolloverYearJSONRequestBody defines body for CreateRolloverYear for application/json ContentType.
 type CreateRolloverYearJSONRequestBody = RolloverNewYear
+
+// Getter for additional properties for StaffProfileUpdate. Returns the specified
+// element and whether it was found
+func (a StaffProfileUpdate) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for StaffProfileUpdate
+func (a *StaffProfileUpdate) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for StaffProfileUpdate to handle AdditionalProperties
+func (a *StaffProfileUpdate) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["address"]; found {
+		err = json.Unmarshal(raw, &a.Address)
+		if err != nil {
+			return fmt.Errorf("error reading 'address': %w", err)
+		}
+		delete(object, "address")
+	}
+
+	if raw, found := object["emergencyContacts"]; found {
+		err = json.Unmarshal(raw, &a.EmergencyContacts)
+		if err != nil {
+			return fmt.Errorf("error reading 'emergencyContacts': %w", err)
+		}
+		delete(object, "emergencyContacts")
+	}
+
+	if raw, found := object["personalEmail"]; found {
+		err = json.Unmarshal(raw, &a.PersonalEmail)
+		if err != nil {
+			return fmt.Errorf("error reading 'personalEmail': %w", err)
+		}
+		delete(object, "personalEmail")
+	}
+
+	if raw, found := object["personalPhone"]; found {
+		err = json.Unmarshal(raw, &a.PersonalPhone)
+		if err != nil {
+			return fmt.Errorf("error reading 'personalPhone': %w", err)
+		}
+		delete(object, "personalPhone")
+	}
+
+	if raw, found := object["preferredName"]; found {
+		err = json.Unmarshal(raw, &a.PreferredName)
+		if err != nil {
+			return fmt.Errorf("error reading 'preferredName': %w", err)
+		}
+		delete(object, "preferredName")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for StaffProfileUpdate to handle AdditionalProperties
+func (a StaffProfileUpdate) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Address != nil {
+		object["address"], err = json.Marshal(a.Address)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'address': %w", err)
+		}
+	}
+
+	if a.EmergencyContacts != nil {
+		object["emergencyContacts"], err = json.Marshal(a.EmergencyContacts)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'emergencyContacts': %w", err)
+		}
+	}
+
+	if a.PersonalEmail != nil {
+		object["personalEmail"], err = json.Marshal(a.PersonalEmail)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'personalEmail': %w", err)
+		}
+	}
+
+	if a.PersonalPhone != nil {
+		object["personalPhone"], err = json.Marshal(a.PersonalPhone)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'personalPhone': %w", err)
+		}
+	}
+
+	if a.PreferredName != nil {
+		object["preferredName"], err = json.Marshal(a.PreferredName)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'preferredName': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -9727,6 +9964,21 @@ type ServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx echo.Context, studentId string) error
+	// My documents
+	// (GET /me/documents)
+	ListMyStaffDocuments(ctx echo.Context) error
+	// Confirm an uploaded file and keep it as one of my documents
+	// (POST /me/documents)
+	AddMyStaffDocument(ctx echo.Context) error
+	// Get a signed link to upload one of my documents
+	// (POST /me/documents/upload)
+	BeginMyStaffDocumentUpload(ctx echo.Context) error
+	// Remove one of my documents
+	// (DELETE /me/documents/{documentId})
+	DeleteMyStaffDocument(ctx echo.Context, documentId DocumentIdPath) error
+	// A short-lived link to one of my documents
+	// (GET /me/documents/{documentId}/download)
+	GetMyStaffDocumentDownload(ctx echo.Context, documentId DocumentIdPath) error
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx echo.Context) error
@@ -9769,6 +10021,12 @@ type ServerInterface interface {
 	// Change the signed-in user's personal settings
 	// (PUT /me/preferences)
 	SetMyPreferences(ctx echo.Context) error
+	// The signed-in staff member's profile
+	// (GET /me/profile)
+	GetMyStaffProfile(ctx echo.Context) error
+	// Change the fields a staff member owns
+	// (PATCH /me/profile)
+	UpdateMyStaffProfile(ctx echo.Context) error
 	// Readiness of every onboarding domain of the institute's enabled modules
 	// (GET /onboarding/control-tower)
 	GetControlTower(ctx echo.Context) error
@@ -10387,6 +10645,12 @@ type ServerInterface interface {
 	// Deactivate a user (status disabled, revokes all sessions)
 	// (POST /users/{userId}/deactivate)
 	DeactivateUser(ctx echo.Context, userId openapi_types.UUID) error
+	// A staff member's documents (for admins)
+	// (GET /users/{userId}/documents)
+	ListUserStaffDocuments(ctx echo.Context, userId StaffUserIdPath) error
+	// A short-lived link to a staff member's document (for admins)
+	// (GET /users/{userId}/documents/{documentId}/download)
+	GetUserStaffDocumentDownload(ctx echo.Context, userId StaffUserIdPath, documentId DocumentIdPath) error
 	// Lock a user (status locked)
 	// (POST /users/{userId}/lock)
 	LockUser(ctx echo.Context, userId openapi_types.UUID) error
@@ -14028,6 +14292,75 @@ func (w *ServerInterfaceWrapper) GetMyChildProfile(ctx echo.Context) error {
 	return err
 }
 
+// ListMyStaffDocuments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyStaffDocuments(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyStaffDocuments(ctx)
+	return err
+}
+
+// AddMyStaffDocument converts echo context to params.
+func (w *ServerInterfaceWrapper) AddMyStaffDocument(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.AddMyStaffDocument(ctx)
+	return err
+}
+
+// BeginMyStaffDocumentUpload converts echo context to params.
+func (w *ServerInterfaceWrapper) BeginMyStaffDocumentUpload(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.BeginMyStaffDocumentUpload(ctx)
+	return err
+}
+
+// DeleteMyStaffDocument converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteMyStaffDocument(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", ctx.Param("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter documentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteMyStaffDocument(ctx, documentId)
+	return err
+}
+
+// GetMyStaffDocumentDownload converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyStaffDocumentDownload(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", ctx.Param("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter documentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyStaffDocumentDownload(ctx, documentId)
+	return err
+}
+
 // ListMyFeeDeclarations converts echo context to params.
 func (w *ServerInterfaceWrapper) ListMyFeeDeclarations(ctx echo.Context) error {
 	var err error
@@ -14240,6 +14573,28 @@ func (w *ServerInterfaceWrapper) SetMyPreferences(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.SetMyPreferences(ctx)
+	return err
+}
+
+// GetMyStaffProfile converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyStaffProfile(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyStaffProfile(ctx)
+	return err
+}
+
+// UpdateMyStaffProfile converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateMyStaffProfile(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateMyStaffProfile(ctx)
 	return err
 }
 
@@ -19090,6 +19445,50 @@ func (w *ServerInterfaceWrapper) DeactivateUser(ctx echo.Context) error {
 	return err
 }
 
+// ListUserStaffDocuments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListUserStaffDocuments(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "userId" -------------
+	var userId StaffUserIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", ctx.Param("userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter userId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListUserStaffDocuments(ctx, userId)
+	return err
+}
+
+// GetUserStaffDocumentDownload converts echo context to params.
+func (w *ServerInterfaceWrapper) GetUserStaffDocumentDownload(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "userId" -------------
+	var userId StaffUserIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", ctx.Param("userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter userId: %s", err))
+	}
+
+	// ------------- Path parameter "documentId" -------------
+	var documentId DocumentIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "documentId", ctx.Param("documentId"), &documentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter documentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetUserStaffDocumentDownload(ctx, userId, documentId)
+	return err
+}
+
 // LockUser converts echo context to params.
 func (w *ServerInterfaceWrapper) LockUser(ctx echo.Context) error {
 	var err error
@@ -19513,6 +19912,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
 	router.GET(baseURL+"/me/children/:studentId/photo", wrapper.GetMyChildPhoto)
 	router.GET(baseURL+"/me/children/:studentId/profile", wrapper.GetMyChildProfile)
+	router.GET(baseURL+"/me/documents", wrapper.ListMyStaffDocuments)
+	router.POST(baseURL+"/me/documents", wrapper.AddMyStaffDocument)
+	router.POST(baseURL+"/me/documents/upload", wrapper.BeginMyStaffDocumentUpload)
+	router.DELETE(baseURL+"/me/documents/:documentId", wrapper.DeleteMyStaffDocument)
+	router.GET(baseURL+"/me/documents/:documentId/download", wrapper.GetMyStaffDocumentDownload)
 	router.GET(baseURL+"/me/fee-declarations", wrapper.ListMyFeeDeclarations)
 	router.POST(baseURL+"/me/fee-declarations", wrapper.DeclareFeePayment)
 	router.GET(baseURL+"/me/fee-dues", wrapper.ListMyFeeDues)
@@ -19527,6 +19931,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/me/notifications/:id/read", wrapper.MarkMyNotificationRead)
 	router.GET(baseURL+"/me/preferences", wrapper.GetMyPreferences)
 	router.PUT(baseURL+"/me/preferences", wrapper.SetMyPreferences)
+	router.GET(baseURL+"/me/profile", wrapper.GetMyStaffProfile)
+	router.PATCH(baseURL+"/me/profile", wrapper.UpdateMyStaffProfile)
 	router.GET(baseURL+"/onboarding/control-tower", wrapper.GetControlTower)
 	router.PUT(baseURL+"/onboarding/control-tower/domains/:domain", wrapper.AssignControlTowerDomain)
 	router.POST(baseURL+"/onboarding/control-tower/domains/:domain/state", wrapper.MoveControlTowerDomain)
@@ -19733,6 +20139,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/users/:userId", wrapper.GetUser)
 	router.PATCH(baseURL+"/users/:userId", wrapper.UpdateUser)
 	router.POST(baseURL+"/users/:userId/deactivate", wrapper.DeactivateUser)
+	router.GET(baseURL+"/users/:userId/documents", wrapper.ListUserStaffDocuments)
+	router.GET(baseURL+"/users/:userId/documents/:documentId/download", wrapper.GetUserStaffDocumentDownload)
 	router.POST(baseURL+"/users/:userId/lock", wrapper.LockUser)
 	router.POST(baseURL+"/users/:userId/reactivate", wrapper.ReactivateUser)
 	router.POST(baseURL+"/users/:userId/reset-mfa", wrapper.ResetUserMfa)
@@ -27954,6 +28362,276 @@ func (response GetMyChildProfile404ApplicationProblemPlusJSONResponse) VisitGetM
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListMyStaffDocumentsRequestObject struct {
+}
+
+type ListMyStaffDocumentsResponseObject interface {
+	VisitListMyStaffDocumentsResponse(w http.ResponseWriter) error
+}
+
+type ListMyStaffDocuments200JSONResponse StaffDocumentList
+
+func (response ListMyStaffDocuments200JSONResponse) VisitListMyStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyStaffDocuments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyStaffDocuments401ApplicationProblemPlusJSONResponse) VisitListMyStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyStaffDocuments403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyStaffDocuments403ApplicationProblemPlusJSONResponse) VisitListMyStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyStaffDocuments404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyStaffDocuments404ApplicationProblemPlusJSONResponse) VisitListMyStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddMyStaffDocumentRequestObject struct {
+	Body *AddMyStaffDocumentJSONRequestBody
+}
+
+type AddMyStaffDocumentResponseObject interface {
+	VisitAddMyStaffDocumentResponse(w http.ResponseWriter) error
+}
+
+type AddMyStaffDocument201JSONResponse StaffDocument
+
+func (response AddMyStaffDocument201JSONResponse) VisitAddMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddMyStaffDocument400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response AddMyStaffDocument400ApplicationProblemPlusJSONResponse) VisitAddMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddMyStaffDocument401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response AddMyStaffDocument401ApplicationProblemPlusJSONResponse) VisitAddMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddMyStaffDocument403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response AddMyStaffDocument403ApplicationProblemPlusJSONResponse) VisitAddMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddMyStaffDocument404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response AddMyStaffDocument404ApplicationProblemPlusJSONResponse) VisitAddMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginMyStaffDocumentUploadRequestObject struct {
+	Body *BeginMyStaffDocumentUploadJSONRequestBody
+}
+
+type BeginMyStaffDocumentUploadResponseObject interface {
+	VisitBeginMyStaffDocumentUploadResponse(w http.ResponseWriter) error
+}
+
+type BeginMyStaffDocumentUpload201JSONResponse StudentDocumentUpload
+
+func (response BeginMyStaffDocumentUpload201JSONResponse) VisitBeginMyStaffDocumentUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginMyStaffDocumentUpload400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response BeginMyStaffDocumentUpload400ApplicationProblemPlusJSONResponse) VisitBeginMyStaffDocumentUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginMyStaffDocumentUpload401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response BeginMyStaffDocumentUpload401ApplicationProblemPlusJSONResponse) VisitBeginMyStaffDocumentUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginMyStaffDocumentUpload403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response BeginMyStaffDocumentUpload403ApplicationProblemPlusJSONResponse) VisitBeginMyStaffDocumentUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginMyStaffDocumentUpload404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response BeginMyStaffDocumentUpload404ApplicationProblemPlusJSONResponse) VisitBeginMyStaffDocumentUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteMyStaffDocumentRequestObject struct {
+	DocumentId DocumentIdPath `json:"documentId"`
+}
+
+type DeleteMyStaffDocumentResponseObject interface {
+	VisitDeleteMyStaffDocumentResponse(w http.ResponseWriter) error
+}
+
+type DeleteMyStaffDocument204Response struct {
+}
+
+func (response DeleteMyStaffDocument204Response) VisitDeleteMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteMyStaffDocument401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteMyStaffDocument401ApplicationProblemPlusJSONResponse) VisitDeleteMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteMyStaffDocument403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteMyStaffDocument403ApplicationProblemPlusJSONResponse) VisitDeleteMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteMyStaffDocument404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteMyStaffDocument404ApplicationProblemPlusJSONResponse) VisitDeleteMyStaffDocumentResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffDocumentDownloadRequestObject struct {
+	DocumentId DocumentIdPath `json:"documentId"`
+}
+
+type GetMyStaffDocumentDownloadResponseObject interface {
+	VisitGetMyStaffDocumentDownloadResponse(w http.ResponseWriter) error
+}
+
+type GetMyStaffDocumentDownload200JSONResponse StudentDocumentLink
+
+func (response GetMyStaffDocumentDownload200JSONResponse) VisitGetMyStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffDocumentDownload401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyStaffDocumentDownload401ApplicationProblemPlusJSONResponse) VisitGetMyStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffDocumentDownload403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyStaffDocumentDownload403ApplicationProblemPlusJSONResponse) VisitGetMyStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffDocumentDownload404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyStaffDocumentDownload404ApplicationProblemPlusJSONResponse) VisitGetMyStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListMyFeeDeclarationsRequestObject struct {
 }
 
@@ -28521,6 +29199,116 @@ type SetMyPreferences401ApplicationProblemPlusJSONResponse struct {
 func (response SetMyPreferences401ApplicationProblemPlusJSONResponse) VisitSetMyPreferencesResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffProfileRequestObject struct {
+}
+
+type GetMyStaffProfileResponseObject interface {
+	VisitGetMyStaffProfileResponse(w http.ResponseWriter) error
+}
+
+type GetMyStaffProfile200JSONResponse StaffProfile
+
+func (response GetMyStaffProfile200JSONResponse) VisitGetMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffProfile401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyStaffProfile401ApplicationProblemPlusJSONResponse) VisitGetMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffProfile403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyStaffProfile403ApplicationProblemPlusJSONResponse) VisitGetMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyStaffProfile404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyStaffProfile404ApplicationProblemPlusJSONResponse) VisitGetMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateMyStaffProfileRequestObject struct {
+	Body *UpdateMyStaffProfileJSONRequestBody
+}
+
+type UpdateMyStaffProfileResponseObject interface {
+	VisitUpdateMyStaffProfileResponse(w http.ResponseWriter) error
+}
+
+type UpdateMyStaffProfile200JSONResponse StaffProfile
+
+func (response UpdateMyStaffProfile200JSONResponse) VisitUpdateMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateMyStaffProfile400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateMyStaffProfile400ApplicationProblemPlusJSONResponse) VisitUpdateMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateMyStaffProfile401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateMyStaffProfile401ApplicationProblemPlusJSONResponse) VisitUpdateMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateMyStaffProfile403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateMyStaffProfile403ApplicationProblemPlusJSONResponse) VisitUpdateMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateMyStaffProfile404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateMyStaffProfile404ApplicationProblemPlusJSONResponse) VisitUpdateMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -40231,6 +41019,107 @@ func (response DeactivateUser409ApplicationProblemPlusJSONResponse) VisitDeactiv
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListUserStaffDocumentsRequestObject struct {
+	UserId StaffUserIdPath `json:"userId"`
+}
+
+type ListUserStaffDocumentsResponseObject interface {
+	VisitListUserStaffDocumentsResponse(w http.ResponseWriter) error
+}
+
+type ListUserStaffDocuments200JSONResponse StaffDocumentList
+
+func (response ListUserStaffDocuments200JSONResponse) VisitListUserStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListUserStaffDocuments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListUserStaffDocuments401ApplicationProblemPlusJSONResponse) VisitListUserStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListUserStaffDocuments403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListUserStaffDocuments403ApplicationProblemPlusJSONResponse) VisitListUserStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListUserStaffDocuments404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListUserStaffDocuments404ApplicationProblemPlusJSONResponse) VisitListUserStaffDocumentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetUserStaffDocumentDownloadRequestObject struct {
+	UserId     StaffUserIdPath `json:"userId"`
+	DocumentId DocumentIdPath  `json:"documentId"`
+}
+
+type GetUserStaffDocumentDownloadResponseObject interface {
+	VisitGetUserStaffDocumentDownloadResponse(w http.ResponseWriter) error
+}
+
+type GetUserStaffDocumentDownload200JSONResponse StudentDocumentLink
+
+func (response GetUserStaffDocumentDownload200JSONResponse) VisitGetUserStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetUserStaffDocumentDownload401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetUserStaffDocumentDownload401ApplicationProblemPlusJSONResponse) VisitGetUserStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetUserStaffDocumentDownload403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetUserStaffDocumentDownload403ApplicationProblemPlusJSONResponse) VisitGetUserStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetUserStaffDocumentDownload404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetUserStaffDocumentDownload404ApplicationProblemPlusJSONResponse) VisitGetUserStaffDocumentDownloadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type LockUserRequestObject struct {
 	UserId openapi_types.UUID `json:"userId"`
 }
@@ -41369,6 +42258,21 @@ type StrictServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx context.Context, request GetMyChildProfileRequestObject) (GetMyChildProfileResponseObject, error)
+	// My documents
+	// (GET /me/documents)
+	ListMyStaffDocuments(ctx context.Context, request ListMyStaffDocumentsRequestObject) (ListMyStaffDocumentsResponseObject, error)
+	// Confirm an uploaded file and keep it as one of my documents
+	// (POST /me/documents)
+	AddMyStaffDocument(ctx context.Context, request AddMyStaffDocumentRequestObject) (AddMyStaffDocumentResponseObject, error)
+	// Get a signed link to upload one of my documents
+	// (POST /me/documents/upload)
+	BeginMyStaffDocumentUpload(ctx context.Context, request BeginMyStaffDocumentUploadRequestObject) (BeginMyStaffDocumentUploadResponseObject, error)
+	// Remove one of my documents
+	// (DELETE /me/documents/{documentId})
+	DeleteMyStaffDocument(ctx context.Context, request DeleteMyStaffDocumentRequestObject) (DeleteMyStaffDocumentResponseObject, error)
+	// A short-lived link to one of my documents
+	// (GET /me/documents/{documentId}/download)
+	GetMyStaffDocumentDownload(ctx context.Context, request GetMyStaffDocumentDownloadRequestObject) (GetMyStaffDocumentDownloadResponseObject, error)
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx context.Context, request ListMyFeeDeclarationsRequestObject) (ListMyFeeDeclarationsResponseObject, error)
@@ -41411,6 +42315,12 @@ type StrictServerInterface interface {
 	// Change the signed-in user's personal settings
 	// (PUT /me/preferences)
 	SetMyPreferences(ctx context.Context, request SetMyPreferencesRequestObject) (SetMyPreferencesResponseObject, error)
+	// The signed-in staff member's profile
+	// (GET /me/profile)
+	GetMyStaffProfile(ctx context.Context, request GetMyStaffProfileRequestObject) (GetMyStaffProfileResponseObject, error)
+	// Change the fields a staff member owns
+	// (PATCH /me/profile)
+	UpdateMyStaffProfile(ctx context.Context, request UpdateMyStaffProfileRequestObject) (UpdateMyStaffProfileResponseObject, error)
 	// Readiness of every onboarding domain of the institute's enabled modules
 	// (GET /onboarding/control-tower)
 	GetControlTower(ctx context.Context, request GetControlTowerRequestObject) (GetControlTowerResponseObject, error)
@@ -42029,6 +42939,12 @@ type StrictServerInterface interface {
 	// Deactivate a user (status disabled, revokes all sessions)
 	// (POST /users/{userId}/deactivate)
 	DeactivateUser(ctx context.Context, request DeactivateUserRequestObject) (DeactivateUserResponseObject, error)
+	// A staff member's documents (for admins)
+	// (GET /users/{userId}/documents)
+	ListUserStaffDocuments(ctx context.Context, request ListUserStaffDocumentsRequestObject) (ListUserStaffDocumentsResponseObject, error)
+	// A short-lived link to a staff member's document (for admins)
+	// (GET /users/{userId}/documents/{documentId}/download)
+	GetUserStaffDocumentDownload(ctx context.Context, request GetUserStaffDocumentDownloadRequestObject) (GetUserStaffDocumentDownloadResponseObject, error)
 	// Lock a user (status locked)
 	// (POST /users/{userId}/lock)
 	LockUser(ctx context.Context, request LockUserRequestObject) (LockUserResponseObject, error)
@@ -46040,6 +46956,137 @@ func (sh *strictHandler) GetMyChildProfile(ctx echo.Context, studentId string) e
 	return nil
 }
 
+// ListMyStaffDocuments operation middleware
+func (sh *strictHandler) ListMyStaffDocuments(ctx echo.Context) error {
+	var request ListMyStaffDocumentsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyStaffDocuments(ctx.Request().Context(), request.(ListMyStaffDocumentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyStaffDocuments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyStaffDocumentsResponseObject); ok {
+		return validResponse.VisitListMyStaffDocumentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// AddMyStaffDocument operation middleware
+func (sh *strictHandler) AddMyStaffDocument(ctx echo.Context) error {
+	var request AddMyStaffDocumentRequestObject
+
+	var body AddMyStaffDocumentJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.AddMyStaffDocument(ctx.Request().Context(), request.(AddMyStaffDocumentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddMyStaffDocument")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(AddMyStaffDocumentResponseObject); ok {
+		return validResponse.VisitAddMyStaffDocumentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// BeginMyStaffDocumentUpload operation middleware
+func (sh *strictHandler) BeginMyStaffDocumentUpload(ctx echo.Context) error {
+	var request BeginMyStaffDocumentUploadRequestObject
+
+	var body BeginMyStaffDocumentUploadJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.BeginMyStaffDocumentUpload(ctx.Request().Context(), request.(BeginMyStaffDocumentUploadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BeginMyStaffDocumentUpload")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(BeginMyStaffDocumentUploadResponseObject); ok {
+		return validResponse.VisitBeginMyStaffDocumentUploadResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteMyStaffDocument operation middleware
+func (sh *strictHandler) DeleteMyStaffDocument(ctx echo.Context, documentId DocumentIdPath) error {
+	var request DeleteMyStaffDocumentRequestObject
+
+	request.DocumentId = documentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteMyStaffDocument(ctx.Request().Context(), request.(DeleteMyStaffDocumentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteMyStaffDocument")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteMyStaffDocumentResponseObject); ok {
+		return validResponse.VisitDeleteMyStaffDocumentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyStaffDocumentDownload operation middleware
+func (sh *strictHandler) GetMyStaffDocumentDownload(ctx echo.Context, documentId DocumentIdPath) error {
+	var request GetMyStaffDocumentDownloadRequestObject
+
+	request.DocumentId = documentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyStaffDocumentDownload(ctx.Request().Context(), request.(GetMyStaffDocumentDownloadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyStaffDocumentDownload")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyStaffDocumentDownloadResponseObject); ok {
+		return validResponse.VisitGetMyStaffDocumentDownloadResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListMyFeeDeclarations operation middleware
 func (sh *strictHandler) ListMyFeeDeclarations(ctx echo.Context) error {
 	var request ListMyFeeDeclarationsRequestObject
@@ -46394,6 +47441,58 @@ func (sh *strictHandler) SetMyPreferences(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(SetMyPreferencesResponseObject); ok {
 		return validResponse.VisitSetMyPreferencesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyStaffProfile operation middleware
+func (sh *strictHandler) GetMyStaffProfile(ctx echo.Context) error {
+	var request GetMyStaffProfileRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyStaffProfile(ctx.Request().Context(), request.(GetMyStaffProfileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyStaffProfile")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyStaffProfileResponseObject); ok {
+		return validResponse.VisitGetMyStaffProfileResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateMyStaffProfile operation middleware
+func (sh *strictHandler) UpdateMyStaffProfile(ctx echo.Context) error {
+	var request UpdateMyStaffProfileRequestObject
+
+	var body UpdateMyStaffProfileJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateMyStaffProfile(ctx.Request().Context(), request.(UpdateMyStaffProfileRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateMyStaffProfile")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateMyStaffProfileResponseObject); ok {
+		return validResponse.VisitUpdateMyStaffProfileResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -51951,6 +53050,57 @@ func (sh *strictHandler) DeactivateUser(ctx echo.Context, userId openapi_types.U
 		return err
 	} else if validResponse, ok := response.(DeactivateUserResponseObject); ok {
 		return validResponse.VisitDeactivateUserResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListUserStaffDocuments operation middleware
+func (sh *strictHandler) ListUserStaffDocuments(ctx echo.Context, userId StaffUserIdPath) error {
+	var request ListUserStaffDocumentsRequestObject
+
+	request.UserId = userId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListUserStaffDocuments(ctx.Request().Context(), request.(ListUserStaffDocumentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListUserStaffDocuments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListUserStaffDocumentsResponseObject); ok {
+		return validResponse.VisitListUserStaffDocumentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetUserStaffDocumentDownload operation middleware
+func (sh *strictHandler) GetUserStaffDocumentDownload(ctx echo.Context, userId StaffUserIdPath, documentId DocumentIdPath) error {
+	var request GetUserStaffDocumentDownloadRequestObject
+
+	request.UserId = userId
+	request.DocumentId = documentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetUserStaffDocumentDownload(ctx.Request().Context(), request.(GetUserStaffDocumentDownloadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetUserStaffDocumentDownload")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetUserStaffDocumentDownloadResponseObject); ok {
+		return validResponse.VisitGetUserStaffDocumentDownloadResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
