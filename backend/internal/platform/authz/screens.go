@@ -97,6 +97,7 @@ var Screens = []Screen{
 	{ID: "transport_routes", Label: "Transport routes", Icon: "route", Order: 67, Permission: "trn.transport_routes.view", Module: "trn", TenantWide: true},
 	{ID: "transport_vehicles", Label: "Transport vehicles", Icon: "bus", Order: 68, Permission: "trn.transport_vehicles.view", Module: "trn", TenantWide: true},
 	{ID: "transport_route_stop_mappings", Label: "Route stops", Icon: "list-ordered", Order: 69, Permission: "trn.transport_route_stop_mappings.view", Module: "trn", TenantWide: true},
+	{ID: "transport_route_vehicle_mappings", Label: "Route vehicles", Icon: "bus-front", Order: 69, Permission: "trn.transport_route_vehicle_mappings.view", Module: "trn", TenantWide: true},
 	// Approvals: anyone may open it; the inbox shows only what the user may decide, and their own requests.
 	{ID: "approvals", Label: "Approvals", Icon: "clipboard-check", Order: 70, Module: "wfl"},
 	{ID: "profile", Label: "Profile", Icon: "user", Order: 90, MobileTab: true},

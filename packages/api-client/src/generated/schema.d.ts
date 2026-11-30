@@ -2080,6 +2080,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transport-route-vehicle-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List route vehicles */
+        get: operations["listTransportRouteVehicleMappings"];
+        put?: never;
+        /** Add a route vehicle */
+        post: operations["createTransportRouteVehicleMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-vehicle-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a route vehicle */
+        get: operations["getTransportRouteVehicleMapping"];
+        /** Replace a route vehicle's fields */
+        put: operations["updateTransportRouteVehicleMapping"];
+        post?: never;
+        /** Delete a route vehicle (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRouteVehicleMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/registration-payments": {
         parameters: {
             query?: never;
@@ -7773,6 +7812,79 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        TransportRouteVehicleMapping: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            routeId: string;
+            routeCode: string;
+            routeName: string;
+            /**
+             * Format: uuid
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+             */
+            vehicleId: string;
+            vehicleCode: string;
+            registrationNumber: string;
+            /** @description The vehicle's seating capacity. */
+            seats: number;
+            /**
+             * @description A conflict when not active: the vehicle is under maintenance or out of use.
+             * @enum {string}
+             */
+            vehicleStatus: "active" | "under_maintenance" | "inactive";
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description The last day, included. Empty: until further notice.
+             */
+            effectiveTo: string | null;
+            /** @description HH:MM. */
+            morningTripStart: string | null;
+            /** @description HH:MM. */
+            eveningTripStart: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            remarks: string | null;
+            /** @description A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one. */
+            otherVehiclesOnRoute: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRouteVehicleMappingPage: {
+            items: components["schemas"]["TransportRouteVehicleMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteVehicleMappingInput: {
+            /** Format: uuid */
+            routeId: string;
+            /**
+             * Format: uuid
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+             */
+            vehicleId: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description The last day, included. Empty: until further notice.
+             */
+            effectiveTo?: string | null;
+            /** @description HH:MM. */
+            morningTripStart?: string | null;
+            /** @description HH:MM. */
+            eveningTripStart?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            remarks?: string | null;
         };
         RegistrationPayment: {
             /** Format: uuid */
@@ -15771,6 +15883,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listTransportRouteStopMappings: {
@@ -15891,6 +16004,145 @@ export interface operations {
         };
     };
     deleteTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportRouteVehicleMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                routeId?: string;
+                vehicleId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteVehicleMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The route vehicle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteVehicleMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRouteVehicleMapping: {
         parameters: {
             query?: never;
             header?: never;

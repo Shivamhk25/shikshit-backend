@@ -1551,6 +1551,25 @@ const (
 	TransportRouteStopMappingInputStopTypePickup TransportRouteStopMappingInputStopType = "pickup"
 )
 
+// Defines values for TransportRouteVehicleMappingStatus.
+const (
+	TransportRouteVehicleMappingStatusActive   TransportRouteVehicleMappingStatus = "active"
+	TransportRouteVehicleMappingStatusInactive TransportRouteVehicleMappingStatus = "inactive"
+)
+
+// Defines values for TransportRouteVehicleMappingVehicleStatus.
+const (
+	TransportRouteVehicleMappingVehicleStatusActive           TransportRouteVehicleMappingVehicleStatus = "active"
+	TransportRouteVehicleMappingVehicleStatusInactive         TransportRouteVehicleMappingVehicleStatus = "inactive"
+	TransportRouteVehicleMappingVehicleStatusUnderMaintenance TransportRouteVehicleMappingVehicleStatus = "under_maintenance"
+)
+
+// Defines values for TransportRouteVehicleMappingInputStatus.
+const (
+	TransportRouteVehicleMappingInputStatusActive   TransportRouteVehicleMappingInputStatus = "active"
+	TransportRouteVehicleMappingInputStatusInactive TransportRouteVehicleMappingInputStatus = "inactive"
+)
+
 // Defines values for TransportStopStatus.
 const (
 	TransportStopStatusActive   TransportStopStatus = "active"
@@ -2178,6 +2197,12 @@ const (
 const (
 	ListTransportRouteStopMappingsParamsStatusActive   ListTransportRouteStopMappingsParamsStatus = "active"
 	ListTransportRouteStopMappingsParamsStatusInactive ListTransportRouteStopMappingsParamsStatus = "inactive"
+)
+
+// Defines values for ListTransportRouteVehicleMappingsParamsStatus.
+const (
+	ListTransportRouteVehicleMappingsParamsStatusActive   ListTransportRouteVehicleMappingsParamsStatus = "active"
+	ListTransportRouteVehicleMappingsParamsStatusInactive ListTransportRouteVehicleMappingsParamsStatus = "inactive"
 )
 
 // Defines values for ListTransportRoutesParamsRuns.
@@ -7579,6 +7604,79 @@ type TransportRouteStopMappingPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// TransportRouteVehicleMapping defines model for TransportRouteVehicleMapping.
+type TransportRouteVehicleMapping struct {
+	CreatedAt     time.Time          `json:"createdAt"`
+	EffectiveFrom openapi_types.Date `json:"effectiveFrom"`
+
+	// EffectiveTo The last day, included. Empty: until further notice.
+	EffectiveTo *openapi_types.Date `json:"effectiveTo"`
+
+	// EveningTripStart HH:MM.
+	EveningTripStart *string            `json:"eveningTripStart"`
+	Id               openapi_types.UUID `json:"id"`
+
+	// MorningTripStart HH:MM.
+	MorningTripStart *string `json:"morningTripStart"`
+
+	// OtherVehiclesOnRoute A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.
+	OtherVehiclesOnRoute int                `json:"otherVehiclesOnRoute"`
+	RegistrationNumber   string             `json:"registrationNumber"`
+	Remarks              *string            `json:"remarks"`
+	RouteCode            string             `json:"routeCode"`
+	RouteId              openapi_types.UUID `json:"routeId"`
+	RouteName            string             `json:"routeName"`
+
+	// Seats The vehicle's seating capacity.
+	Seats       int                                `json:"seats"`
+	Status      TransportRouteVehicleMappingStatus `json:"status"`
+	UpdatedAt   time.Time                          `json:"updatedAt"`
+	VehicleCode string                             `json:"vehicleCode"`
+
+	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+
+	// VehicleStatus A conflict when not active: the vehicle is under maintenance or out of use.
+	VehicleStatus TransportRouteVehicleMappingVehicleStatus `json:"vehicleStatus"`
+}
+
+// TransportRouteVehicleMappingStatus defines model for TransportRouteVehicleMapping.Status.
+type TransportRouteVehicleMappingStatus string
+
+// TransportRouteVehicleMappingVehicleStatus A conflict when not active: the vehicle is under maintenance or out of use.
+type TransportRouteVehicleMappingVehicleStatus string
+
+// TransportRouteVehicleMappingInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportRouteVehicleMappingInput struct {
+	EffectiveFrom openapi_types.Date `json:"effectiveFrom"`
+
+	// EffectiveTo The last day, included. Empty: until further notice.
+	EffectiveTo *openapi_types.Date `json:"effectiveTo"`
+
+	// EveningTripStart HH:MM.
+	EveningTripStart *string `json:"eveningTripStart"`
+
+	// MorningTripStart HH:MM.
+	MorningTripStart *string                                  `json:"morningTripStart"`
+	Remarks          *string                                  `json:"remarks"`
+	RouteId          openapi_types.UUID                       `json:"routeId"`
+	Status           *TransportRouteVehicleMappingInputStatus `json:"status,omitempty"`
+
+	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+// TransportRouteVehicleMappingInputStatus defines model for TransportRouteVehicleMappingInput.Status.
+type TransportRouteVehicleMappingInputStatus string
+
+// TransportRouteVehicleMappingPage defines model for TransportRouteVehicleMappingPage.
+type TransportRouteVehicleMappingPage struct {
+	Items []TransportRouteVehicleMapping `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // TransportStop defines model for TransportStop.
 type TransportStop struct {
 	Code        string             `json:"code"`
@@ -9105,6 +9203,22 @@ type ListTransportRouteStopMappingsParamsStopType string
 // ListTransportRouteStopMappingsParamsStatus defines parameters for ListTransportRouteStopMappings.
 type ListTransportRouteStopMappingsParamsStatus string
 
+// ListTransportRouteVehicleMappingsParams defines parameters for ListTransportRouteVehicleMappings.
+type ListTransportRouteVehicleMappingsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`.
+	Sort      *string                                        `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                                        `form:"q,omitempty" json:"q,omitempty"`
+	RouteId   *openapi_types.UUID                            `form:"routeId,omitempty" json:"routeId,omitempty"`
+	VehicleId *openapi_types.UUID                            `form:"vehicleId,omitempty" json:"vehicleId,omitempty"`
+	Status    *ListTransportRouteVehicleMappingsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportRouteVehicleMappingsParamsStatus defines parameters for ListTransportRouteVehicleMappings.
+type ListTransportRouteVehicleMappingsParamsStatus string
+
 // ListTransportRoutesParams defines parameters for ListTransportRoutes.
 type ListTransportRoutesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9640,6 +9754,12 @@ type CreateTransportRouteStopMappingJSONRequestBody = TransportRouteStopMappingI
 
 // UpdateTransportRouteStopMappingJSONRequestBody defines body for UpdateTransportRouteStopMapping for application/json ContentType.
 type UpdateTransportRouteStopMappingJSONRequestBody = TransportRouteStopMappingInput
+
+// CreateTransportRouteVehicleMappingJSONRequestBody defines body for CreateTransportRouteVehicleMapping for application/json ContentType.
+type CreateTransportRouteVehicleMappingJSONRequestBody = TransportRouteVehicleMappingInput
+
+// UpdateTransportRouteVehicleMappingJSONRequestBody defines body for UpdateTransportRouteVehicleMapping for application/json ContentType.
+type UpdateTransportRouteVehicleMappingJSONRequestBody = TransportRouteVehicleMappingInput
 
 // CreateTransportRouteJSONRequestBody defines body for CreateTransportRoute for application/json ContentType.
 type CreateTransportRouteJSONRequestBody = TransportRouteInput
@@ -10771,6 +10891,21 @@ type ServerInterface interface {
 	// Replace a route stop's fields
 	// (PUT /transport-route-stop-mappings/{mappingId})
 	UpdateTransportRouteStopMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// List route vehicles
+	// (GET /transport-route-vehicle-mappings)
+	ListTransportRouteVehicleMappings(ctx echo.Context, params ListTransportRouteVehicleMappingsParams) error
+	// Add a route vehicle
+	// (POST /transport-route-vehicle-mappings)
+	CreateTransportRouteVehicleMapping(ctx echo.Context) error
+	// Delete a route vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-route-vehicle-mappings/{mappingId})
+	DeleteTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Get a route vehicle
+	// (GET /transport-route-vehicle-mappings/{mappingId})
+	GetTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Replace a route vehicle's fields
+	// (PUT /transport-route-vehicle-mappings/{mappingId})
+	UpdateTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error
 	// List transport routes
 	// (GET /transport-routes)
 	ListTransportRoutes(ctx echo.Context, params ListTransportRoutesParams) error
@@ -19492,6 +19627,133 @@ func (w *ServerInterfaceWrapper) UpdateTransportRouteStopMapping(ctx echo.Contex
 	return err
 }
 
+// ListTransportRouteVehicleMappings converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportRouteVehicleMappings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportRouteVehicleMappingsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "routeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "routeId", ctx.QueryParams(), &params.RouteId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "vehicleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "vehicleId", ctx.QueryParams(), &params.VehicleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportRouteVehicleMappings(ctx, params)
+	return err
+}
+
+// CreateTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportRouteVehicleMapping(ctx)
+	return err
+}
+
+// DeleteTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportRouteVehicleMapping(ctx, mappingId)
+	return err
+}
+
+// GetTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportRouteVehicleMapping(ctx, mappingId)
+	return err
+}
+
+// UpdateTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportRouteVehicleMapping(ctx, mappingId)
+	return err
+}
+
 // ListTransportRoutes converts echo context to params.
 func (w *ServerInterfaceWrapper) ListTransportRoutes(ctx echo.Context) error {
 	var err error
@@ -20619,6 +20881,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/transport-route-stop-mappings/:mappingId", wrapper.DeleteTransportRouteStopMapping)
 	router.GET(baseURL+"/transport-route-stop-mappings/:mappingId", wrapper.GetTransportRouteStopMapping)
 	router.PUT(baseURL+"/transport-route-stop-mappings/:mappingId", wrapper.UpdateTransportRouteStopMapping)
+	router.GET(baseURL+"/transport-route-vehicle-mappings", wrapper.ListTransportRouteVehicleMappings)
+	router.POST(baseURL+"/transport-route-vehicle-mappings", wrapper.CreateTransportRouteVehicleMapping)
+	router.DELETE(baseURL+"/transport-route-vehicle-mappings/:mappingId", wrapper.DeleteTransportRouteVehicleMapping)
+	router.GET(baseURL+"/transport-route-vehicle-mappings/:mappingId", wrapper.GetTransportRouteVehicleMapping)
+	router.PUT(baseURL+"/transport-route-vehicle-mappings/:mappingId", wrapper.UpdateTransportRouteVehicleMapping)
 	router.GET(baseURL+"/transport-routes", wrapper.ListTransportRoutes)
 	router.POST(baseURL+"/transport-routes", wrapper.CreateTransportRoute)
 	router.DELETE(baseURL+"/transport-routes/:routeId", wrapper.DeleteTransportRoute)
@@ -40887,6 +41154,289 @@ func (response UpdateTransportRouteStopMapping404ApplicationProblemPlusJSONRespo
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTransportRouteVehicleMappingsRequestObject struct {
+	Params ListTransportRouteVehicleMappingsParams
+}
+
+type ListTransportRouteVehicleMappingsResponseObject interface {
+	VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error
+}
+
+type ListTransportRouteVehicleMappings200JSONResponse TransportRouteVehicleMappingPage
+
+func (response ListTransportRouteVehicleMappings200JSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings400ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings401ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings403ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings404ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMappingRequestObject struct {
+	Body *CreateTransportRouteVehicleMappingJSONRequestBody
+}
+
+type CreateTransportRouteVehicleMappingResponseObject interface {
+	VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportRouteVehicleMapping201JSONResponse TransportRouteVehicleMapping
+
+func (response CreateTransportRouteVehicleMapping201JSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteVehicleMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type DeleteTransportRouteVehicleMappingResponseObject interface {
+	VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportRouteVehicleMapping204Response struct {
+}
+
+func (response DeleteTransportRouteVehicleMapping204Response) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type GetTransportRouteVehicleMappingResponseObject interface {
+	VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type GetTransportRouteVehicleMapping200JSONResponse TransportRouteVehicleMapping
+
+func (response GetTransportRouteVehicleMapping200JSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+	Body      *UpdateTransportRouteVehicleMappingJSONRequestBody
+}
+
+type UpdateTransportRouteVehicleMappingResponseObject interface {
+	VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportRouteVehicleMapping200JSONResponse TransportRouteVehicleMapping
+
+func (response UpdateTransportRouteVehicleMapping200JSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListTransportRoutesRequestObject struct {
 	Params ListTransportRoutesParams
 }
@@ -41642,6 +42192,17 @@ type DeleteTransportVehicle404ApplicationProblemPlusJSONResponse struct {
 func (response DeleteTransportVehicle404ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle409ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -43864,6 +44425,21 @@ type StrictServerInterface interface {
 	// Replace a route stop's fields
 	// (PUT /transport-route-stop-mappings/{mappingId})
 	UpdateTransportRouteStopMapping(ctx context.Context, request UpdateTransportRouteStopMappingRequestObject) (UpdateTransportRouteStopMappingResponseObject, error)
+	// List route vehicles
+	// (GET /transport-route-vehicle-mappings)
+	ListTransportRouteVehicleMappings(ctx context.Context, request ListTransportRouteVehicleMappingsRequestObject) (ListTransportRouteVehicleMappingsResponseObject, error)
+	// Add a route vehicle
+	// (POST /transport-route-vehicle-mappings)
+	CreateTransportRouteVehicleMapping(ctx context.Context, request CreateTransportRouteVehicleMappingRequestObject) (CreateTransportRouteVehicleMappingResponseObject, error)
+	// Delete a route vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-route-vehicle-mappings/{mappingId})
+	DeleteTransportRouteVehicleMapping(ctx context.Context, request DeleteTransportRouteVehicleMappingRequestObject) (DeleteTransportRouteVehicleMappingResponseObject, error)
+	// Get a route vehicle
+	// (GET /transport-route-vehicle-mappings/{mappingId})
+	GetTransportRouteVehicleMapping(ctx context.Context, request GetTransportRouteVehicleMappingRequestObject) (GetTransportRouteVehicleMappingResponseObject, error)
+	// Replace a route vehicle's fields
+	// (PUT /transport-route-vehicle-mappings/{mappingId})
+	UpdateTransportRouteVehicleMapping(ctx context.Context, request UpdateTransportRouteVehicleMappingRequestObject) (UpdateTransportRouteVehicleMappingResponseObject, error)
 	// List transport routes
 	// (GET /transport-routes)
 	ListTransportRoutes(ctx context.Context, request ListTransportRoutesRequestObject) (ListTransportRoutesResponseObject, error)
@@ -53771,6 +54347,141 @@ func (sh *strictHandler) UpdateTransportRouteStopMapping(ctx echo.Context, mappi
 		return err
 	} else if validResponse, ok := response.(UpdateTransportRouteStopMappingResponseObject); ok {
 		return validResponse.VisitUpdateTransportRouteStopMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportRouteVehicleMappings operation middleware
+func (sh *strictHandler) ListTransportRouteVehicleMappings(ctx echo.Context, params ListTransportRouteVehicleMappingsParams) error {
+	var request ListTransportRouteVehicleMappingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportRouteVehicleMappings(ctx.Request().Context(), request.(ListTransportRouteVehicleMappingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportRouteVehicleMappings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportRouteVehicleMappingsResponseObject); ok {
+		return validResponse.VisitListTransportRouteVehicleMappingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) CreateTransportRouteVehicleMapping(ctx echo.Context) error {
+	var request CreateTransportRouteVehicleMappingRequestObject
+
+	var body CreateTransportRouteVehicleMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportRouteVehicleMapping(ctx.Request().Context(), request.(CreateTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitCreateTransportRouteVehicleMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) DeleteTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request DeleteTransportRouteVehicleMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportRouteVehicleMapping(ctx.Request().Context(), request.(DeleteTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitDeleteTransportRouteVehicleMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) GetTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request GetTransportRouteVehicleMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportRouteVehicleMapping(ctx.Request().Context(), request.(GetTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitGetTransportRouteVehicleMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) UpdateTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request UpdateTransportRouteVehicleMappingRequestObject
+
+	request.MappingId = mappingId
+
+	var body UpdateTransportRouteVehicleMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportRouteVehicleMapping(ctx.Request().Context(), request.(UpdateTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitUpdateTransportRouteVehicleMappingResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
