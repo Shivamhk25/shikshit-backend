@@ -139,30 +139,75 @@ type Timing struct {
 	PickupArrival, PickupDeparture, DropArrival, DropDeparture *string
 }
 
-// TimesInOrder checks that, on each run, no time is earlier than a time before it in stop order (arrival, then
-// departure, of stop 1, then stop 2, ...). Stops without times for a run are skipped.
+// TimesInOrder checks the times of a route's active stops, given in stop order. Stops without times for a run are
+// skipped.
+//
+// Pickup: no time is earlier than a time before it in stop order (arrival, then departure, of stop 1, then stop 2 ...).
+//
+// Drop: the evening run may visit the stops in reverse (founder answer A-36), so drop times only have to run one way:
+// never going back as the stop number rises, or never going forward. The first two stops whose times differ set the
+// direction; every later stop must follow it.
 func TimesInOrder(stops []Timing) error {
-	for _, run := range []struct {
-		label, field string
-		times        func(Timing) []*string
-	}{
-		{"Pickup", "pickupArrival", func(t Timing) []*string { return []*string{t.PickupArrival, t.PickupDeparture} }},
-		{"Drop", "dropArrival", func(t Timing) []*string { return []*string{t.DropArrival, t.DropDeparture} }},
-	} {
-		var last string
-		var lastStop Timing
-		for _, st := range stops {
-			for _, v := range run.times(st) {
-				if v == nil {
-					continue
-				}
-				if *v < last {
-					return crud.FieldErrors{{Field: run.field, Code: "out_of_order", Message: fmt.Sprintf(
-						"%s times must follow the stop order: stop %d (%s) is at %s, before %s at stop %d (%s).",
-						run.label, st.Number, st.Name, *v, last, lastStop.Number, lastStop.Name)}}
-				}
-				last, lastStop = *v, st
+	var last string
+	var lastStop Timing
+	for _, st := range stops {
+		for _, v := range []*string{st.PickupArrival, st.PickupDeparture} {
+			if v == nil {
+				continue
 			}
+			if *v < last {
+				return crud.FieldErrors{{Field: "pickupArrival", Code: "out_of_order", Message: fmt.Sprintf(
+					"Pickup times must follow the stop order: stop %d (%s) is at %s, before %s at stop %d (%s).",
+					st.Number, st.Name, *v, last, lastStop.Number, lastStop.Name)}}
+			}
+			last, lastStop = *v, st
+		}
+	}
+	return dropOneWay(stops)
+}
+
+// dropSpan is one stop's drop times: from the arrival to the departure (either alone when only one is set).
+type dropSpan struct {
+	st          Timing
+	first, last string
+}
+
+func dropOneWay(stops []Timing) error {
+	var spans []dropSpan
+	for _, st := range stops {
+		a, d := st.DropArrival, st.DropDeparture
+		if a == nil {
+			a = d
+		}
+		if d == nil {
+			d = a
+		}
+		if a != nil {
+			spans = append(spans, dropSpan{st, *a, *d})
+		}
+	}
+	dir := 0 // 1: later as the stop number rises; -1: earlier; 0: not known yet (all in the same minute so far)
+	for i := 1; i < len(spans); i++ {
+		a, b := spans[i-1], spans[i]
+		later, earlier := a.last <= b.first, b.last <= a.first
+		switch {
+		case dir == 0 && later && earlier:
+		case dir == 0 && later:
+			dir = 1
+		case dir == 0 && earlier:
+			dir = -1
+		case dir == 1 && later, dir == -1 && earlier:
+		default:
+			var msg string
+			switch dir {
+			case 1:
+				msg = fmt.Sprintf("they get later up to stop %d (%s), then stop %d (%s) is at %s, before %s.", a.st.Number, a.st.Name, b.st.Number, b.st.Name, b.first, a.last)
+			case -1:
+				msg = fmt.Sprintf("they get earlier up to stop %d (%s), then stop %d (%s) is at %s, after %s.", a.st.Number, a.st.Name, b.st.Number, b.st.Name, b.last, a.first)
+			default:
+				msg = fmt.Sprintf("stop %d (%s), %s to %s, overlaps stop %d (%s), %s to %s.", b.st.Number, b.st.Name, b.first, b.last, a.st.Number, a.st.Name, a.first, a.last)
+			}
+			return crud.FieldErrors{{Field: "dropArrival", Code: "out_of_order", Message: "Drop times must run one way along the route: " + msg}}
 		}
 	}
 	return nil

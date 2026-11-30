@@ -2,6 +2,7 @@ package routestops_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/trn/routestops"
@@ -59,6 +60,11 @@ func TestTimesFollowTheStopOrder(t *testing.T) {
 		{at(1, "07:00", "07:02", "15:00", "15:01"), at(2, "", "", "", ""), at(3, "07:10", "07:10", "15:20", "")},
 		{at(1, "07:00", "", "", ""), at(2, "07:00", "", "", "")}, // two stops in the same minute
 		{},
+		// The evening drop may run in reverse: drop times get earlier as the stop number rises.
+		{at(1, "07:00", "", "15:30", "15:31"), at(2, "07:05", "", "", ""), at(3, "07:10", "", "15:20", "15:22"), at(4, "", "", "15:10", "")},
+		{at(1, "", "", "15:30", ""), at(2, "", "", "15:30", ""), at(3, "", "", "15:20", "")},           // same minute, then reverse
+		{at(1, "", "", "15:00", "15:00"), at(2, "", "", "15:00", "15:05"), at(3, "", "", "15:05", "")}, // forward, touching
+		{at(1, "07:00", "", "", ""), at(2, "", "", "", "15:40")},                                       // a single drop time
 	}
 	for i, stops := range ok {
 		if err := routestops.TimesInOrder(stops); err != nil {
@@ -68,8 +74,11 @@ func TestTimesFollowTheStopOrder(t *testing.T) {
 	bad := map[string][]routestops.Timing{
 		"pickup goes back":                 {at(1, "07:10", "", "", ""), at(2, "07:05", "", "", "")},
 		"pickup back after a gap":          {at(1, "07:00", "07:15", "", ""), at(2, "", "", "", ""), at(3, "07:14", "", "", "")},
-		"drop goes back":                   {at(1, "", "", "15:30", ""), at(2, "", "", "15:20", "")},
 		"departure before next stop's arr": {at(1, "", "07:20", "", ""), at(2, "", "07:19", "", "")},
+		"drop forward, then back":          {at(1, "", "", "15:00", ""), at(2, "", "", "15:10", ""), at(3, "", "", "15:05", "")},
+		"drop reverse, then forward":       {at(1, "", "", "15:30", ""), at(2, "", "", "15:20", ""), at(3, "", "", "15:40", "")},
+		"drop forward after a gap":         {at(1, "", "", "15:30", ""), at(2, "", "", "15:30", ""), at(3, "", "", "15:20", ""), at(4, "", "", "", ""), at(5, "", "", "15:25", "")},
+		"drop stops overlap":               {at(1, "", "", "15:00", "15:10"), at(2, "", "", "15:05", "15:20")},
 	}
 	for name, stops := range bad {
 		err := routestops.TimesInOrder(stops)
@@ -77,5 +86,11 @@ func TestTimesFollowTheStopOrder(t *testing.T) {
 		if !errors.As(err, &fe) || fe[0].Code != "out_of_order" {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+	// The message names the stop that breaks the order.
+	var fe crud.FieldErrors
+	if err := routestops.TimesInOrder(bad["drop forward after a gap"]); !errors.As(err, &fe) || fe[0].Field != "dropArrival" ||
+		!strings.Contains(fe[0].Message, "stop 5 (S) is at 15:25") {
+		t.Errorf("message = %+v", fe)
 	}
 }

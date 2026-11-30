@@ -7716,11 +7716,11 @@ export interface components {
              * @enum {string}
              */
             stopType: "pickup" | "drop" | "both";
-            /** @description HH:MM. On each run, times must not go back as the stop number rises. */
+            /** @description HH:MM. Pickup times must not go back as the stop number rises (active stops). */
             pickupArrival: string | null;
             /** @description HH:MM; not before the arrival. */
             pickupDeparture: string | null;
-            /** @description HH:MM. */
+            /** @description HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises. */
             dropArrival: string | null;
             /** @description HH:MM; not before the arrival. */
             dropDeparture: string | null;
@@ -7757,11 +7757,11 @@ export interface components {
              * @enum {string}
              */
             stopType: "pickup" | "drop" | "both";
-            /** @description HH:MM. On each run, times must not go back as the stop number rises. */
+            /** @description HH:MM. Pickup times must not go back as the stop number rises (active stops). */
             pickupArrival?: string | null;
             /** @description HH:MM; not before the arrival. */
             pickupDeparture?: string | null;
-            /** @description HH:MM. */
+            /** @description HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises. */
             dropArrival?: string | null;
             /** @description HH:MM; not before the arrival. */
             dropDeparture?: string | null;

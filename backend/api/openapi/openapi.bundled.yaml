@@ -19165,7 +19165,7 @@ components:
           type: string
           nullable: true
           pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
-          description: HH:MM. On each run, times must not go back as the stop number rises.
+          description: HH:MM. Pickup times must not go back as the stop number rises (active stops).
         pickupDeparture:
           type: string
           nullable: true
@@ -19175,7 +19175,7 @@ components:
           type: string
           nullable: true
           pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
-          description: HH:MM.
+          description: 'HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'
         dropDeparture:
           type: string
           nullable: true
@@ -19247,7 +19247,7 @@ components:
           type: string
           nullable: true
           pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
-          description: HH:MM. On each run, times must not go back as the stop number rises.
+          description: HH:MM. Pickup times must not go back as the stop number rises (active stops).
         pickupDeparture:
           type: string
           nullable: true
@@ -19257,7 +19257,7 @@ components:
           type: string
           nullable: true
           pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
-          description: HH:MM.
+          description: 'HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'
         dropDeparture:
           type: string
           nullable: true

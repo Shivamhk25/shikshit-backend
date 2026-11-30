@@ -156,9 +156,9 @@ components:
         stopName: { type: string }
         stopNumber: { type: integer, minimum: 0, maximum: 200, description: "Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down." }
         stopType: { type: string, enum: [pickup, drop, both], description: "Whether students board here, get off here, or both." }
-        pickupArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM. On each run, times must not go back as the stop number rises." }
+        pickupArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM. Pickup times must not go back as the stop number rises (active stops)." }
         pickupDeparture: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM; not before the arrival." }
-        dropArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM." }
+        dropArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises." }
         dropDeparture: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM; not before the arrival." }
         distanceFromPreviousMeters: { type: integer, nullable: true, minimum: 0, maximum: 500000, description: "Whole metres from the stop before (1.2 km = 1200)." }
         remarks: { type: string, nullable: true, maxLength: 500 }
@@ -174,9 +174,9 @@ components:
         stopId: { type: string, format: uuid, description: "A stop is on a route at most once." }
         stopNumber: { type: integer, minimum: 0, maximum: 200, description: "Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down." }
         stopType: { type: string, enum: [pickup, drop, both], description: "Whether students board here, get off here, or both." }
-        pickupArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM. On each run, times must not go back as the stop number rises." }
+        pickupArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM. Pickup times must not go back as the stop number rises (active stops)." }
         pickupDeparture: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM; not before the arrival." }
-        dropArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM." }
+        dropArrival: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises." }
         dropDeparture: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "HH:MM; not before the arrival." }
         distanceFromPreviousMeters: { type: integer, nullable: true, minimum: 0, maximum: 500000, description: "Whole metres from the stop before (1.2 km = 1200)." }
         remarks: { type: string, nullable: true, maxLength: 500 }
