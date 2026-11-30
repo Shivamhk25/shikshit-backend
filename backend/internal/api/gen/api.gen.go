@@ -110,6 +110,38 @@ const (
 	ApprovalStepStatusRejected ApprovalStepStatus = "rejected"
 )
 
+// Defines values for AttendanceStatusCategory.
+const (
+	AttendanceStatusCategoryAbsent  AttendanceStatusCategory = "absent"
+	AttendanceStatusCategoryExcused AttendanceStatusCategory = "excused"
+	AttendanceStatusCategoryHalfDay AttendanceStatusCategory = "half_day"
+	AttendanceStatusCategoryHoliday AttendanceStatusCategory = "holiday"
+	AttendanceStatusCategoryLate    AttendanceStatusCategory = "late"
+	AttendanceStatusCategoryPresent AttendanceStatusCategory = "present"
+)
+
+// Defines values for AttendanceStatusStatus.
+const (
+	AttendanceStatusStatusActive   AttendanceStatusStatus = "active"
+	AttendanceStatusStatusInactive AttendanceStatusStatus = "inactive"
+)
+
+// Defines values for AttendanceStatusInputCategory.
+const (
+	AttendanceStatusInputCategoryAbsent  AttendanceStatusInputCategory = "absent"
+	AttendanceStatusInputCategoryExcused AttendanceStatusInputCategory = "excused"
+	AttendanceStatusInputCategoryHalfDay AttendanceStatusInputCategory = "half_day"
+	AttendanceStatusInputCategoryHoliday AttendanceStatusInputCategory = "holiday"
+	AttendanceStatusInputCategoryLate    AttendanceStatusInputCategory = "late"
+	AttendanceStatusInputCategoryPresent AttendanceStatusInputCategory = "present"
+)
+
+// Defines values for AttendanceStatusInputStatus.
+const (
+	AttendanceStatusInputStatusActive   AttendanceStatusInputStatus = "active"
+	AttendanceStatusInputStatusInactive AttendanceStatusInputStatus = "inactive"
+)
+
 // Defines values for CalendarEventEventType.
 const (
 	CalendarEventEventTypeAcademic CalendarEventEventType = "academic"
@@ -152,6 +184,16 @@ const (
 const (
 	CampusInputStatusActive   CampusInputStatus = "active"
 	CampusInputStatusInactive CampusInputStatus = "inactive"
+)
+
+// Defines values for CaptureStatusCategory.
+const (
+	CaptureStatusCategoryAbsent  CaptureStatusCategory = "absent"
+	CaptureStatusCategoryExcused CaptureStatusCategory = "excused"
+	CaptureStatusCategoryHalfDay CaptureStatusCategory = "half_day"
+	CaptureStatusCategoryHoliday CaptureStatusCategory = "holiday"
+	CaptureStatusCategoryLate    CaptureStatusCategory = "late"
+	CaptureStatusCategoryPresent CaptureStatusCategory = "present"
 )
 
 // Defines values for ControlTowerDomainState.
@@ -1149,6 +1191,22 @@ const (
 	Ready    ListAdmissionsParamsState = "ready"
 )
 
+// Defines values for ListAttendanceStatusesParamsCategory.
+const (
+	ListAttendanceStatusesParamsCategoryAbsent  ListAttendanceStatusesParamsCategory = "absent"
+	ListAttendanceStatusesParamsCategoryExcused ListAttendanceStatusesParamsCategory = "excused"
+	ListAttendanceStatusesParamsCategoryHalfDay ListAttendanceStatusesParamsCategory = "half_day"
+	ListAttendanceStatusesParamsCategoryHoliday ListAttendanceStatusesParamsCategory = "holiday"
+	ListAttendanceStatusesParamsCategoryLate    ListAttendanceStatusesParamsCategory = "late"
+	ListAttendanceStatusesParamsCategoryPresent ListAttendanceStatusesParamsCategory = "present"
+)
+
+// Defines values for ListAttendanceStatusesParamsStatus.
+const (
+	ListAttendanceStatusesParamsStatusActive   ListAttendanceStatusesParamsStatus = "active"
+	ListAttendanceStatusesParamsStatusInactive ListAttendanceStatusesParamsStatus = "inactive"
+)
+
 // Defines values for LoginParamsXClient.
 const (
 	LoginParamsXClientAndroid LoginParamsXClient = "android"
@@ -1442,10 +1500,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -1995,6 +2053,131 @@ type ApprovalStep struct {
 // ApprovalStepStatus defines model for ApprovalStep.Status.
 type ApprovalStepStatus string
 
+// AttendanceInsights defines model for AttendanceInsights.
+type AttendanceInsights struct {
+	Absentees  []InsightStudent   `json:"absentees"`
+	Counts     InsightCounts      `json:"counts"`
+	Defaulters []InsightStudent   `json:"defaulters"`
+	From       openapi_types.Date `json:"from"`
+	Rate       *float32           `json:"rate"`
+
+	// Registers Class-section days with attendance saved.
+	Registers int                `json:"registers"`
+	Threshold int                `json:"threshold"`
+	To        openapi_types.Date `json:"to"`
+	Trend     []InsightDay       `json:"trend"`
+}
+
+// AttendanceRegister defines model for AttendanceRegister.
+type AttendanceRegister struct {
+	// AttendanceDate A day inside the academic year. One register per class section per day.
+	AttendanceDate openapi_types.Date `json:"attendanceDate"`
+	ClassCode      string             `json:"classCode"`
+	ClassId        openapi_types.UUID `json:"classId"`
+	ClassName      string             `json:"className"`
+
+	// Code Given automatically, per institute (ATR-000045); never changes and is not reused.
+	Code        string             `json:"code"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	Id          openapi_types.UUID `json:"id"`
+	SectionCode string             `json:"sectionCode"`
+	SectionId   openapi_types.UUID `json:"sectionId"`
+	SectionName string             `json:"sectionName"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+	YearId      openapi_types.UUID `json:"yearId"`
+	YearName    string             `json:"yearName"`
+}
+
+// AttendanceRegisterInput Every field is replaced on update. Blank optional text is stored as null.
+type AttendanceRegisterInput struct {
+	// AttendanceDate A day inside the academic year. One register per class section per day.
+	AttendanceDate openapi_types.Date `json:"attendanceDate"`
+	ClassId        openapi_types.UUID `json:"classId"`
+	SectionId      openapi_types.UUID `json:"sectionId"`
+	YearId         openapi_types.UUID `json:"yearId"`
+}
+
+// AttendanceRegisterPage defines model for AttendanceRegisterPage.
+type AttendanceRegisterPage struct {
+	Items []AttendanceRegister `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// AttendanceSettings defines model for AttendanceSettings.
+type AttendanceSettings struct {
+	// CutoffTime HH:MM, India time.
+	CutoffTime    string     `json:"cutoffTime"`
+	LockAfterDays int        `json:"lockAfterDays"`
+	UpdatedAt     *time.Time `json:"updatedAt"`
+}
+
+// AttendanceSettingsInput defines model for AttendanceSettingsInput.
+type AttendanceSettingsInput struct {
+	CutoffTime    string `json:"cutoffTime"`
+	LockAfterDays int    `json:"lockAfterDays"`
+}
+
+// AttendanceStatus defines model for AttendanceStatus.
+type AttendanceStatus struct {
+	// Category What reports count it as.
+	Category AttendanceStatusCategory `json:"category"`
+	Code     string                   `json:"code"`
+
+	// Color Hex colour such as #2E7D32.
+	Color        string             `json:"color"`
+	CreatedAt    time.Time          `json:"createdAt"`
+	Description  *string            `json:"description"`
+	DisplayOrder int                `json:"displayOrder"`
+	Id           openapi_types.UUID `json:"id"`
+
+	// IsDefault The mark a student starts with. Only one status can be the default, and it must be active.
+	IsDefault bool                   `json:"isDefault"`
+	Name      string                 `json:"name"`
+	ShortName *string                `json:"shortName"`
+	Status    AttendanceStatusStatus `json:"status"`
+	UpdatedAt time.Time              `json:"updatedAt"`
+}
+
+// AttendanceStatusCategory What reports count it as.
+type AttendanceStatusCategory string
+
+// AttendanceStatusStatus defines model for AttendanceStatus.Status.
+type AttendanceStatusStatus string
+
+// AttendanceStatusInput Every field is replaced on update. Blank optional text is stored as null.
+type AttendanceStatusInput struct {
+	// Category What reports count it as.
+	Category AttendanceStatusInputCategory `json:"category"`
+	Code     string                        `json:"code"`
+
+	// Color Hex colour such as #2E7D32.
+	Color        string  `json:"color"`
+	Description  *string `json:"description"`
+	DisplayOrder *int    `json:"displayOrder,omitempty"`
+
+	// IsDefault The mark a student starts with. Only one status can be the default, and it must be active.
+	IsDefault *bool                        `json:"isDefault,omitempty"`
+	Name      string                       `json:"name"`
+	ShortName *string                      `json:"shortName"`
+	Status    *AttendanceStatusInputStatus `json:"status,omitempty"`
+}
+
+// AttendanceStatusInputCategory What reports count it as.
+type AttendanceStatusInputCategory string
+
+// AttendanceStatusInputStatus defines model for AttendanceStatusInput.Status.
+type AttendanceStatusInputStatus string
+
+// AttendanceStatusPage defines model for AttendanceStatusPage.
+type AttendanceStatusPage struct {
+	Items []AttendanceStatus `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // CalendarEvent defines model for CalendarEvent.
 type CalendarEvent struct {
 	CreatedAt        time.Time              `json:"createdAt"`
@@ -2110,6 +2293,98 @@ type CampusPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// CaptureAttendance defines model for CaptureAttendance.
+type CaptureAttendance struct {
+	Class CaptureNamed       `json:"class"`
+	Date  openapi_types.Date `json:"date"`
+
+	// Editable Whether this caller may save this day now.
+	Editable bool `json:"editable"`
+
+	// Locked The day is past its cut-off.
+	Locked bool `json:"locked"`
+
+	// LocksAt When the day locks, or locked.
+	LocksAt  time.Time        `json:"locksAt"`
+	Register *CaptureRegister `json:"register"`
+	Section  CaptureNamed     `json:"section"`
+
+	// Statuses The active statuses, in display order.
+	Statuses []CaptureStatus  `json:"statuses"`
+	Students []CaptureStudent `json:"students"`
+	Year     CaptureNamed     `json:"year"`
+}
+
+// CaptureAttendanceResult defines model for CaptureAttendanceResult.
+type CaptureAttendanceResult struct {
+	Created int `json:"created"`
+
+	// Notified Parent accounts told their child was marked absent by this save.
+	Notified     int                `json:"notified"`
+	RegisterCode string             `json:"registerCode"`
+	RegisterId   openapi_types.UUID `json:"registerId"`
+	Unchanged    int                `json:"unchanged"`
+	Updated      int                `json:"updated"`
+}
+
+// CaptureAttendanceRow defines model for CaptureAttendanceRow.
+type CaptureAttendanceRow struct {
+	EarlyCheckout *bool              `json:"earlyCheckout,omitempty"`
+	Note          *string            `json:"note"`
+	StatusId      openapi_types.UUID `json:"statusId"`
+	StudentId     openapi_types.UUID `json:"studentId"`
+}
+
+// CaptureAttendanceSave defines model for CaptureAttendanceSave.
+type CaptureAttendanceSave struct {
+	ClassId   openapi_types.UUID     `json:"classId"`
+	Date      openapi_types.Date     `json:"date"`
+	Rows      []CaptureAttendanceRow `json:"rows"`
+	SectionId openapi_types.UUID     `json:"sectionId"`
+	YearId    openapi_types.UUID     `json:"yearId"`
+}
+
+// CaptureNamed defines model for CaptureNamed.
+type CaptureNamed struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+}
+
+// CaptureRegister defines model for CaptureRegister.
+type CaptureRegister struct {
+	Code string             `json:"code"`
+	Id   openapi_types.UUID `json:"id"`
+}
+
+// CaptureStatus defines model for CaptureStatus.
+type CaptureStatus struct {
+	Category  CaptureStatusCategory `json:"category"`
+	Code      string                `json:"code"`
+	Color     string                `json:"color"`
+	Id        openapi_types.UUID    `json:"id"`
+	IsDefault bool                  `json:"isDefault"`
+	Name      string                `json:"name"`
+}
+
+// CaptureStatusCategory defines model for CaptureStatus.Category.
+type CaptureStatusCategory string
+
+// CaptureStudent defines model for CaptureStudent.
+type CaptureStudent struct {
+	EarlyCheckout bool `json:"earlyCheckout"`
+
+	// Marked False when this is only the default, not yet saved.
+	Marked           bool    `json:"marked"`
+	Name             string  `json:"name"`
+	Note             *string `json:"note"`
+	RegistrationCode string  `json:"registrationCode"`
+	RollNumber       *string `json:"rollNumber"`
+
+	// StatusId The saved mark, or the default status when not marked; null when there is neither.
+	StatusId  *openapi_types.UUID `json:"statusId"`
+	StudentId openapi_types.UUID  `json:"studentId"`
 }
 
 // CatalogPermission defines model for CatalogPermission.
@@ -2910,6 +3185,44 @@ type ImportSettings struct {
 type ImportSettingsInput struct {
 	// ImportApprovalRequired Required. A file must be approved by someone other than its uploader before it is imported.
 	ImportApprovalRequired *bool `json:"importApprovalRequired,omitempty"`
+}
+
+// InsightCounts defines model for InsightCounts.
+type InsightCounts struct {
+	Absent  int `json:"absent"`
+	Excused int `json:"excused"`
+	HalfDay int `json:"halfDay"`
+	Holiday int `json:"holiday"`
+	Late    int `json:"late"`
+	Present int `json:"present"`
+	Total   int `json:"total"`
+}
+
+// InsightDay defines model for InsightDay.
+type InsightDay struct {
+	Counts InsightCounts      `json:"counts"`
+	Date   openapi_types.Date `json:"date"`
+
+	// Rate Percent, one decimal; null when the day has only holidays.
+	Rate *float32 `json:"rate"`
+}
+
+// InsightStudent defines model for InsightStudent.
+type InsightStudent struct {
+	ClassName string `json:"className"`
+
+	// Days For a defaulter: how many marked days count (holidays excluded).
+	Days *int   `json:"days,omitempty"`
+	Name string `json:"name"`
+
+	// Rate For a defaulter: their attendance rate in percent.
+	Rate             *float32 `json:"rate,omitempty"`
+	RegistrationCode string   `json:"registrationCode"`
+	SectionName      string   `json:"sectionName"`
+
+	// StatusName For an absentee: the mark they got.
+	StatusName *string            `json:"statusName,omitempty"`
+	StudentId  openapi_types.UUID `json:"studentId"`
 }
 
 // InsightsConversion defines model for InsightsConversion.
@@ -5520,6 +5833,48 @@ type CancelApprovalJSONBody struct {
 	Comment *string `json:"comment,omitempty"`
 }
 
+// GetAttendanceInsightsParams defines parameters for GetAttendanceInsights.
+type GetAttendanceInsightsParams struct {
+	YearId    openapi_types.UUID  `form:"yearId" json:"yearId"`
+	From      openapi_types.Date  `form:"from" json:"from"`
+	To        openapi_types.Date  `form:"to" json:"to"`
+	ClassId   *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+	SectionId *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
+	Threshold *int                `form:"threshold,omitempty" json:"threshold,omitempty"`
+}
+
+// ListAttendanceRegistersParams defines parameters for ListAttendanceRegisters.
+type ListAttendanceRegistersParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, attendanceDate, className, sectionName, createdAt`.
+	Sort           *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search             `form:"q,omitempty" json:"q,omitempty"`
+	YearId         *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+	ClassId        *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+	SectionId      *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
+	AttendanceDate *string             `form:"attendanceDate,omitempty" json:"attendanceDate,omitempty"`
+}
+
+// ListAttendanceStatusesParams defines parameters for ListAttendanceStatuses.
+type ListAttendanceStatusesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, category, displayOrder, createdAt`.
+	Sort     *string                               `form:"sort,omitempty" json:"sort,omitempty"`
+	Q        *Search                               `form:"q,omitempty" json:"q,omitempty"`
+	Category *ListAttendanceStatusesParamsCategory `form:"category,omitempty" json:"category,omitempty"`
+	Status   *ListAttendanceStatusesParamsStatus   `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListAttendanceStatusesParamsCategory defines parameters for ListAttendanceStatuses.
+type ListAttendanceStatusesParamsCategory string
+
+// ListAttendanceStatusesParamsStatus defines parameters for ListAttendanceStatuses.
+type ListAttendanceStatusesParamsStatus string
+
 // LoginParams defines parameters for Login.
 type LoginParams struct {
 	// XClient Calling client; stored on the session so users can see their devices. Defaults to web.
@@ -5600,6 +5955,14 @@ type ListCampusesParams struct {
 
 // ListCampusesParamsStatus defines parameters for ListCampuses.
 type ListCampusesParamsStatus string
+
+// GetCaptureAttendanceParams defines parameters for GetCaptureAttendance.
+type GetCaptureAttendanceParams struct {
+	YearId    openapi_types.UUID `form:"yearId" json:"yearId"`
+	ClassId   openapi_types.UUID `form:"classId" json:"classId"`
+	SectionId openapi_types.UUID `form:"sectionId" json:"sectionId"`
+	Date      openapi_types.Date `form:"date" json:"date"`
+}
 
 // ListClassSectionMappingsParams defines parameters for ListClassSectionMappings.
 type ListClassSectionMappingsParams struct {
@@ -6304,6 +6667,21 @@ type CancelApprovalJSONRequestBody CancelApprovalJSONBody
 // RejectApprovalJSONRequestBody defines body for RejectApproval for application/json ContentType.
 type RejectApprovalJSONRequestBody = ApprovalDecision
 
+// CreateAttendanceRegisterJSONRequestBody defines body for CreateAttendanceRegister for application/json ContentType.
+type CreateAttendanceRegisterJSONRequestBody = AttendanceRegisterInput
+
+// UpdateAttendanceRegisterJSONRequestBody defines body for UpdateAttendanceRegister for application/json ContentType.
+type UpdateAttendanceRegisterJSONRequestBody = AttendanceRegisterInput
+
+// SaveAttendanceSettingsJSONRequestBody defines body for SaveAttendanceSettings for application/json ContentType.
+type SaveAttendanceSettingsJSONRequestBody = AttendanceSettingsInput
+
+// CreateAttendanceStatusJSONRequestBody defines body for CreateAttendanceStatus for application/json ContentType.
+type CreateAttendanceStatusJSONRequestBody = AttendanceStatusInput
+
+// UpdateAttendanceStatusJSONRequestBody defines body for UpdateAttendanceStatus for application/json ContentType.
+type UpdateAttendanceStatusJSONRequestBody = AttendanceStatusInput
+
 // AcceptInviteJSONRequestBody defines body for AcceptInvite for application/json ContentType.
 type AcceptInviteJSONRequestBody = AcceptInviteInput
 
@@ -6339,6 +6717,9 @@ type CreateCampusJSONRequestBody = CampusInput
 
 // UpdateCampusJSONRequestBody defines body for UpdateCampus for application/json ContentType.
 type UpdateCampusJSONRequestBody = CampusInput
+
+// SaveCaptureAttendanceJSONRequestBody defines body for SaveCaptureAttendance for application/json ContentType.
+type SaveCaptureAttendanceJSONRequestBody = CaptureAttendanceSave
 
 // CreateClassSectionMappingJSONRequestBody defines body for CreateClassSectionMapping for application/json ContentType.
 type CreateClassSectionMappingJSONRequestBody = ClassSectionMappingInput
@@ -6714,6 +7095,45 @@ type ServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx echo.Context, id ApprovalId) error
+	// Attendance figures for a year and a date range
+	// (GET /attendance-insights)
+	GetAttendanceInsights(ctx echo.Context, params GetAttendanceInsightsParams) error
+	// List attendance registers
+	// (GET /attendance-registers)
+	ListAttendanceRegisters(ctx echo.Context, params ListAttendanceRegistersParams) error
+	// Add a attendance register
+	// (POST /attendance-registers)
+	CreateAttendanceRegister(ctx echo.Context) error
+	// Delete a attendance register (soft delete; its code can be reused)
+	// (DELETE /attendance-registers/{registerId})
+	DeleteAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error
+	// Get a attendance register
+	// (GET /attendance-registers/{registerId})
+	GetAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error
+	// Replace a attendance register's fields
+	// (PUT /attendance-registers/{registerId})
+	UpdateAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error
+	// When a day of attendance locks
+	// (GET /attendance-settings)
+	GetAttendanceSettings(ctx echo.Context) error
+	// Change when a day of attendance locks
+	// (PUT /attendance-settings)
+	SaveAttendanceSettings(ctx echo.Context) error
+	// List attendance statuses
+	// (GET /attendance-statuses)
+	ListAttendanceStatuses(ctx echo.Context, params ListAttendanceStatusesParams) error
+	// Add a attendance status
+	// (POST /attendance-statuses)
+	CreateAttendanceStatus(ctx echo.Context) error
+	// Delete a attendance status (soft delete; its code can be reused)
+	// (DELETE /attendance-statuses/{statusId})
+	DeleteAttendanceStatus(ctx echo.Context, statusId openapi_types.UUID) error
+	// Get a attendance status
+	// (GET /attendance-statuses/{statusId})
+	GetAttendanceStatus(ctx echo.Context, statusId openapi_types.UUID) error
+	// Replace a attendance status's fields
+	// (PUT /attendance-statuses/{statusId})
+	UpdateAttendanceStatus(ctx echo.Context, statusId openapi_types.UUID) error
 	// Accept an invite or password reset (public, no auth)
 	// (POST /auth/invite/accept)
 	AcceptInvite(ctx echo.Context) error
@@ -6768,6 +7188,12 @@ type ServerInterface interface {
 	// Replace a campus's fields
 	// (PUT /campuses/{campusId})
 	UpdateCampus(ctx echo.Context, campusId openapi_types.UUID) error
+	// The students of a class section on one day with their marks
+	// (GET /capture-attendance)
+	GetCaptureAttendance(ctx echo.Context, params GetCaptureAttendanceParams) error
+	// Save the marks of a class section for one day in one go
+	// (PUT /capture-attendance)
+	SaveCaptureAttendance(ctx echo.Context) error
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx echo.Context, params ListClassSectionMappingsParams) error
@@ -8142,6 +8568,337 @@ func (w *ServerInterfaceWrapper) RejectApproval(ctx echo.Context) error {
 	return err
 }
 
+// GetAttendanceInsights converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAttendanceInsights(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAttendanceInsightsParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Required query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Required query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "threshold" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "threshold", ctx.QueryParams(), &params.Threshold)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter threshold: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAttendanceInsights(ctx, params)
+	return err
+}
+
+// ListAttendanceRegisters converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAttendanceRegisters(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAttendanceRegistersParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "attendanceDate" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "attendanceDate", ctx.QueryParams(), &params.AttendanceDate)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter attendanceDate: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAttendanceRegisters(ctx, params)
+	return err
+}
+
+// CreateAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateAttendanceRegister(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateAttendanceRegister(ctx)
+	return err
+}
+
+// DeleteAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteAttendanceRegister(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registerId" -------------
+	var registerId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registerId", ctx.Param("registerId"), &registerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registerId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteAttendanceRegister(ctx, registerId)
+	return err
+}
+
+// GetAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAttendanceRegister(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registerId" -------------
+	var registerId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registerId", ctx.Param("registerId"), &registerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registerId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAttendanceRegister(ctx, registerId)
+	return err
+}
+
+// UpdateAttendanceRegister converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateAttendanceRegister(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registerId" -------------
+	var registerId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registerId", ctx.Param("registerId"), &registerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registerId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateAttendanceRegister(ctx, registerId)
+	return err
+}
+
+// GetAttendanceSettings converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAttendanceSettings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAttendanceSettings(ctx)
+	return err
+}
+
+// SaveAttendanceSettings converts echo context to params.
+func (w *ServerInterfaceWrapper) SaveAttendanceSettings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SaveAttendanceSettings(ctx)
+	return err
+}
+
+// ListAttendanceStatuses converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAttendanceStatuses(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAttendanceStatusesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "category" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "category", ctx.QueryParams(), &params.Category)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter category: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAttendanceStatuses(ctx, params)
+	return err
+}
+
+// CreateAttendanceStatus converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateAttendanceStatus(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateAttendanceStatus(ctx)
+	return err
+}
+
+// DeleteAttendanceStatus converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteAttendanceStatus(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "statusId" -------------
+	var statusId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "statusId", ctx.Param("statusId"), &statusId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter statusId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteAttendanceStatus(ctx, statusId)
+	return err
+}
+
+// GetAttendanceStatus converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAttendanceStatus(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "statusId" -------------
+	var statusId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "statusId", ctx.Param("statusId"), &statusId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter statusId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAttendanceStatus(ctx, statusId)
+	return err
+}
+
+// UpdateAttendanceStatus converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateAttendanceStatus(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "statusId" -------------
+	var statusId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "statusId", ctx.Param("statusId"), &statusId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter statusId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateAttendanceStatus(ctx, statusId)
+	return err
+}
+
 // AcceptInvite converts echo context to params.
 func (w *ServerInterfaceWrapper) AcceptInvite(ctx echo.Context) error {
 	var err error
@@ -8561,6 +9318,58 @@ func (w *ServerInterfaceWrapper) UpdateCampus(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateCampus(ctx, campusId)
+	return err
+}
+
+// GetCaptureAttendance converts echo context to params.
+func (w *ServerInterfaceWrapper) GetCaptureAttendance(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetCaptureAttendanceParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Required query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Required query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Required query parameter "date" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "date", ctx.QueryParams(), &params.Date)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter date: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetCaptureAttendance(ctx, params)
+	return err
+}
+
+// SaveCaptureAttendance converts echo context to params.
+func (w *ServerInterfaceWrapper) SaveCaptureAttendance(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SaveCaptureAttendance(ctx)
 	return err
 }
 
@@ -13914,6 +14723,19 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/approvals/:id/approve", wrapper.ApproveApproval)
 	router.POST(baseURL+"/approvals/:id/cancel", wrapper.CancelApproval)
 	router.POST(baseURL+"/approvals/:id/reject", wrapper.RejectApproval)
+	router.GET(baseURL+"/attendance-insights", wrapper.GetAttendanceInsights)
+	router.GET(baseURL+"/attendance-registers", wrapper.ListAttendanceRegisters)
+	router.POST(baseURL+"/attendance-registers", wrapper.CreateAttendanceRegister)
+	router.DELETE(baseURL+"/attendance-registers/:registerId", wrapper.DeleteAttendanceRegister)
+	router.GET(baseURL+"/attendance-registers/:registerId", wrapper.GetAttendanceRegister)
+	router.PUT(baseURL+"/attendance-registers/:registerId", wrapper.UpdateAttendanceRegister)
+	router.GET(baseURL+"/attendance-settings", wrapper.GetAttendanceSettings)
+	router.PUT(baseURL+"/attendance-settings", wrapper.SaveAttendanceSettings)
+	router.GET(baseURL+"/attendance-statuses", wrapper.ListAttendanceStatuses)
+	router.POST(baseURL+"/attendance-statuses", wrapper.CreateAttendanceStatus)
+	router.DELETE(baseURL+"/attendance-statuses/:statusId", wrapper.DeleteAttendanceStatus)
+	router.GET(baseURL+"/attendance-statuses/:statusId", wrapper.GetAttendanceStatus)
+	router.PUT(baseURL+"/attendance-statuses/:statusId", wrapper.UpdateAttendanceStatus)
 	router.POST(baseURL+"/auth/invite/accept", wrapper.AcceptInvite)
 	router.POST(baseURL+"/auth/login", wrapper.Login)
 	router.POST(baseURL+"/auth/logout", wrapper.Logout)
@@ -13932,6 +14754,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/campuses/:campusId", wrapper.DeleteCampus)
 	router.GET(baseURL+"/campuses/:campusId", wrapper.GetCampus)
 	router.PUT(baseURL+"/campuses/:campusId", wrapper.UpdateCampus)
+	router.GET(baseURL+"/capture-attendance", wrapper.GetCaptureAttendance)
+	router.PUT(baseURL+"/capture-attendance", wrapper.SaveCaptureAttendance)
 	router.GET(baseURL+"/class-section-mappings", wrapper.ListClassSectionMappings)
 	router.POST(baseURL+"/class-section-mappings", wrapper.CreateClassSectionMapping)
 	router.DELETE(baseURL+"/class-section-mappings/:mappingId", wrapper.DeleteClassSectionMapping)
@@ -15672,6 +16496,710 @@ func (response RejectApproval409ApplicationProblemPlusJSONResponse) VisitRejectA
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetAttendanceInsightsRequestObject struct {
+	Params GetAttendanceInsightsParams
+}
+
+type GetAttendanceInsightsResponseObject interface {
+	VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error
+}
+
+type GetAttendanceInsights200JSONResponse AttendanceInsights
+
+func (response GetAttendanceInsights200JSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceInsights400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceInsights400ApplicationProblemPlusJSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceInsights401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceInsights401ApplicationProblemPlusJSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceInsights403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceInsights403ApplicationProblemPlusJSONResponse) VisitGetAttendanceInsightsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegistersRequestObject struct {
+	Params ListAttendanceRegistersParams
+}
+
+type ListAttendanceRegistersResponseObject interface {
+	VisitListAttendanceRegistersResponse(w http.ResponseWriter) error
+}
+
+type ListAttendanceRegisters200JSONResponse AttendanceRegisterPage
+
+func (response ListAttendanceRegisters200JSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters400ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters401ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters403ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceRegisters404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceRegisters404ApplicationProblemPlusJSONResponse) VisitListAttendanceRegistersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegisterRequestObject struct {
+	Body *CreateAttendanceRegisterJSONRequestBody
+}
+
+type CreateAttendanceRegisterResponseObject interface {
+	VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type CreateAttendanceRegister201JSONResponse AttendanceRegister
+
+func (response CreateAttendanceRegister201JSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister400ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitCreateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceRegisterRequestObject struct {
+	RegisterId openapi_types.UUID `json:"registerId"`
+}
+
+type DeleteAttendanceRegisterResponseObject interface {
+	VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type DeleteAttendanceRegister204Response struct {
+}
+
+func (response DeleteAttendanceRegister204Response) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegisterRequestObject struct {
+	RegisterId openapi_types.UUID `json:"registerId"`
+}
+
+type GetAttendanceRegisterResponseObject interface {
+	VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type GetAttendanceRegister200JSONResponse AttendanceRegister
+
+func (response GetAttendanceRegister200JSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitGetAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegisterRequestObject struct {
+	RegisterId openapi_types.UUID `json:"registerId"`
+	Body       *UpdateAttendanceRegisterJSONRequestBody
+}
+
+type UpdateAttendanceRegisterResponseObject interface {
+	VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error
+}
+
+type UpdateAttendanceRegister200JSONResponse AttendanceRegister
+
+func (response UpdateAttendanceRegister200JSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister400ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister401ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister403ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceRegister404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceRegister404ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceRegisterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceSettingsRequestObject struct {
+}
+
+type GetAttendanceSettingsResponseObject interface {
+	VisitGetAttendanceSettingsResponse(w http.ResponseWriter) error
+}
+
+type GetAttendanceSettings200JSONResponse AttendanceSettings
+
+func (response GetAttendanceSettings200JSONResponse) VisitGetAttendanceSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceSettings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceSettings401ApplicationProblemPlusJSONResponse) VisitGetAttendanceSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceSettings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceSettings403ApplicationProblemPlusJSONResponse) VisitGetAttendanceSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveAttendanceSettingsRequestObject struct {
+	Body *SaveAttendanceSettingsJSONRequestBody
+}
+
+type SaveAttendanceSettingsResponseObject interface {
+	VisitSaveAttendanceSettingsResponse(w http.ResponseWriter) error
+}
+
+type SaveAttendanceSettings200JSONResponse AttendanceSettings
+
+func (response SaveAttendanceSettings200JSONResponse) VisitSaveAttendanceSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveAttendanceSettings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SaveAttendanceSettings400ApplicationProblemPlusJSONResponse) VisitSaveAttendanceSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveAttendanceSettings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SaveAttendanceSettings401ApplicationProblemPlusJSONResponse) VisitSaveAttendanceSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveAttendanceSettings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SaveAttendanceSettings403ApplicationProblemPlusJSONResponse) VisitSaveAttendanceSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceStatusesRequestObject struct {
+	Params ListAttendanceStatusesParams
+}
+
+type ListAttendanceStatusesResponseObject interface {
+	VisitListAttendanceStatusesResponse(w http.ResponseWriter) error
+}
+
+type ListAttendanceStatuses200JSONResponse AttendanceStatusPage
+
+func (response ListAttendanceStatuses200JSONResponse) VisitListAttendanceStatusesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceStatuses400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceStatuses400ApplicationProblemPlusJSONResponse) VisitListAttendanceStatusesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceStatuses401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceStatuses401ApplicationProblemPlusJSONResponse) VisitListAttendanceStatusesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceStatuses403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceStatuses403ApplicationProblemPlusJSONResponse) VisitListAttendanceStatusesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAttendanceStatuses404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAttendanceStatuses404ApplicationProblemPlusJSONResponse) VisitListAttendanceStatusesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceStatusRequestObject struct {
+	Body *CreateAttendanceStatusJSONRequestBody
+}
+
+type CreateAttendanceStatusResponseObject interface {
+	VisitCreateAttendanceStatusResponse(w http.ResponseWriter) error
+}
+
+type CreateAttendanceStatus201JSONResponse AttendanceStatus
+
+func (response CreateAttendanceStatus201JSONResponse) VisitCreateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceStatus400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceStatus400ApplicationProblemPlusJSONResponse) VisitCreateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceStatus401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceStatus401ApplicationProblemPlusJSONResponse) VisitCreateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceStatus403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceStatus403ApplicationProblemPlusJSONResponse) VisitCreateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAttendanceStatus404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAttendanceStatus404ApplicationProblemPlusJSONResponse) VisitCreateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceStatusRequestObject struct {
+	StatusId openapi_types.UUID `json:"statusId"`
+}
+
+type DeleteAttendanceStatusResponseObject interface {
+	VisitDeleteAttendanceStatusResponse(w http.ResponseWriter) error
+}
+
+type DeleteAttendanceStatus204Response struct {
+}
+
+func (response DeleteAttendanceStatus204Response) VisitDeleteAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAttendanceStatus401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceStatus401ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceStatus403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceStatus403ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAttendanceStatus404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAttendanceStatus404ApplicationProblemPlusJSONResponse) VisitDeleteAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceStatusRequestObject struct {
+	StatusId openapi_types.UUID `json:"statusId"`
+}
+
+type GetAttendanceStatusResponseObject interface {
+	VisitGetAttendanceStatusResponse(w http.ResponseWriter) error
+}
+
+type GetAttendanceStatus200JSONResponse AttendanceStatus
+
+func (response GetAttendanceStatus200JSONResponse) VisitGetAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceStatus401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceStatus401ApplicationProblemPlusJSONResponse) VisitGetAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceStatus403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceStatus403ApplicationProblemPlusJSONResponse) VisitGetAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAttendanceStatus404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetAttendanceStatus404ApplicationProblemPlusJSONResponse) VisitGetAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceStatusRequestObject struct {
+	StatusId openapi_types.UUID `json:"statusId"`
+	Body     *UpdateAttendanceStatusJSONRequestBody
+}
+
+type UpdateAttendanceStatusResponseObject interface {
+	VisitUpdateAttendanceStatusResponse(w http.ResponseWriter) error
+}
+
+type UpdateAttendanceStatus200JSONResponse AttendanceStatus
+
+func (response UpdateAttendanceStatus200JSONResponse) VisitUpdateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceStatus400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceStatus400ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceStatus401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceStatus401ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceStatus403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceStatus403ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateAttendanceStatus404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateAttendanceStatus404ApplicationProblemPlusJSONResponse) VisitUpdateAttendanceStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type AcceptInviteRequestObject struct {
 	Body *AcceptInviteJSONRequestBody
 }
@@ -16574,6 +18102,139 @@ type UpdateCampus404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateCampus404ApplicationProblemPlusJSONResponse) VisitUpdateCampusResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendanceRequestObject struct {
+	Params GetCaptureAttendanceParams
+}
+
+type GetCaptureAttendanceResponseObject interface {
+	VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error
+}
+
+type GetCaptureAttendance200JSONResponse CaptureAttendance
+
+func (response GetCaptureAttendance200JSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance400ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance401ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance403ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCaptureAttendance404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetCaptureAttendance404ApplicationProblemPlusJSONResponse) VisitGetCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendanceRequestObject struct {
+	Body *SaveCaptureAttendanceJSONRequestBody
+}
+
+type SaveCaptureAttendanceResponseObject interface {
+	VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error
+}
+
+type SaveCaptureAttendance200JSONResponse CaptureAttendanceResult
+
+func (response SaveCaptureAttendance200JSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance400ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance401ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance403ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance404ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveCaptureAttendance409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response SaveCaptureAttendance409ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -30018,6 +31679,45 @@ type StrictServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx context.Context, request RejectApprovalRequestObject) (RejectApprovalResponseObject, error)
+	// Attendance figures for a year and a date range
+	// (GET /attendance-insights)
+	GetAttendanceInsights(ctx context.Context, request GetAttendanceInsightsRequestObject) (GetAttendanceInsightsResponseObject, error)
+	// List attendance registers
+	// (GET /attendance-registers)
+	ListAttendanceRegisters(ctx context.Context, request ListAttendanceRegistersRequestObject) (ListAttendanceRegistersResponseObject, error)
+	// Add a attendance register
+	// (POST /attendance-registers)
+	CreateAttendanceRegister(ctx context.Context, request CreateAttendanceRegisterRequestObject) (CreateAttendanceRegisterResponseObject, error)
+	// Delete a attendance register (soft delete; its code can be reused)
+	// (DELETE /attendance-registers/{registerId})
+	DeleteAttendanceRegister(ctx context.Context, request DeleteAttendanceRegisterRequestObject) (DeleteAttendanceRegisterResponseObject, error)
+	// Get a attendance register
+	// (GET /attendance-registers/{registerId})
+	GetAttendanceRegister(ctx context.Context, request GetAttendanceRegisterRequestObject) (GetAttendanceRegisterResponseObject, error)
+	// Replace a attendance register's fields
+	// (PUT /attendance-registers/{registerId})
+	UpdateAttendanceRegister(ctx context.Context, request UpdateAttendanceRegisterRequestObject) (UpdateAttendanceRegisterResponseObject, error)
+	// When a day of attendance locks
+	// (GET /attendance-settings)
+	GetAttendanceSettings(ctx context.Context, request GetAttendanceSettingsRequestObject) (GetAttendanceSettingsResponseObject, error)
+	// Change when a day of attendance locks
+	// (PUT /attendance-settings)
+	SaveAttendanceSettings(ctx context.Context, request SaveAttendanceSettingsRequestObject) (SaveAttendanceSettingsResponseObject, error)
+	// List attendance statuses
+	// (GET /attendance-statuses)
+	ListAttendanceStatuses(ctx context.Context, request ListAttendanceStatusesRequestObject) (ListAttendanceStatusesResponseObject, error)
+	// Add a attendance status
+	// (POST /attendance-statuses)
+	CreateAttendanceStatus(ctx context.Context, request CreateAttendanceStatusRequestObject) (CreateAttendanceStatusResponseObject, error)
+	// Delete a attendance status (soft delete; its code can be reused)
+	// (DELETE /attendance-statuses/{statusId})
+	DeleteAttendanceStatus(ctx context.Context, request DeleteAttendanceStatusRequestObject) (DeleteAttendanceStatusResponseObject, error)
+	// Get a attendance status
+	// (GET /attendance-statuses/{statusId})
+	GetAttendanceStatus(ctx context.Context, request GetAttendanceStatusRequestObject) (GetAttendanceStatusResponseObject, error)
+	// Replace a attendance status's fields
+	// (PUT /attendance-statuses/{statusId})
+	UpdateAttendanceStatus(ctx context.Context, request UpdateAttendanceStatusRequestObject) (UpdateAttendanceStatusResponseObject, error)
 	// Accept an invite or password reset (public, no auth)
 	// (POST /auth/invite/accept)
 	AcceptInvite(ctx context.Context, request AcceptInviteRequestObject) (AcceptInviteResponseObject, error)
@@ -30072,6 +31772,12 @@ type StrictServerInterface interface {
 	// Replace a campus's fields
 	// (PUT /campuses/{campusId})
 	UpdateCampus(ctx context.Context, request UpdateCampusRequestObject) (UpdateCampusResponseObject, error)
+	// The students of a class section on one day with their marks
+	// (GET /capture-attendance)
+	GetCaptureAttendance(ctx context.Context, request GetCaptureAttendanceRequestObject) (GetCaptureAttendanceResponseObject, error)
+	// Save the marks of a class section for one day in one go
+	// (PUT /capture-attendance)
+	SaveCaptureAttendance(ctx context.Context, request SaveCaptureAttendanceRequestObject) (SaveCaptureAttendanceResponseObject, error)
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx context.Context, request ListClassSectionMappingsRequestObject) (ListClassSectionMappingsResponseObject, error)
@@ -31535,6 +33241,353 @@ func (sh *strictHandler) RejectApproval(ctx echo.Context, id ApprovalId) error {
 	return nil
 }
 
+// GetAttendanceInsights operation middleware
+func (sh *strictHandler) GetAttendanceInsights(ctx echo.Context, params GetAttendanceInsightsParams) error {
+	var request GetAttendanceInsightsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAttendanceInsights(ctx.Request().Context(), request.(GetAttendanceInsightsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAttendanceInsights")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAttendanceInsightsResponseObject); ok {
+		return validResponse.VisitGetAttendanceInsightsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListAttendanceRegisters operation middleware
+func (sh *strictHandler) ListAttendanceRegisters(ctx echo.Context, params ListAttendanceRegistersParams) error {
+	var request ListAttendanceRegistersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAttendanceRegisters(ctx.Request().Context(), request.(ListAttendanceRegistersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAttendanceRegisters")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAttendanceRegistersResponseObject); ok {
+		return validResponse.VisitListAttendanceRegistersResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateAttendanceRegister operation middleware
+func (sh *strictHandler) CreateAttendanceRegister(ctx echo.Context) error {
+	var request CreateAttendanceRegisterRequestObject
+
+	var body CreateAttendanceRegisterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateAttendanceRegister(ctx.Request().Context(), request.(CreateAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitCreateAttendanceRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteAttendanceRegister operation middleware
+func (sh *strictHandler) DeleteAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error {
+	var request DeleteAttendanceRegisterRequestObject
+
+	request.RegisterId = registerId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteAttendanceRegister(ctx.Request().Context(), request.(DeleteAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitDeleteAttendanceRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAttendanceRegister operation middleware
+func (sh *strictHandler) GetAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error {
+	var request GetAttendanceRegisterRequestObject
+
+	request.RegisterId = registerId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAttendanceRegister(ctx.Request().Context(), request.(GetAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitGetAttendanceRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateAttendanceRegister operation middleware
+func (sh *strictHandler) UpdateAttendanceRegister(ctx echo.Context, registerId openapi_types.UUID) error {
+	var request UpdateAttendanceRegisterRequestObject
+
+	request.RegisterId = registerId
+
+	var body UpdateAttendanceRegisterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateAttendanceRegister(ctx.Request().Context(), request.(UpdateAttendanceRegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateAttendanceRegister")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateAttendanceRegisterResponseObject); ok {
+		return validResponse.VisitUpdateAttendanceRegisterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAttendanceSettings operation middleware
+func (sh *strictHandler) GetAttendanceSettings(ctx echo.Context) error {
+	var request GetAttendanceSettingsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAttendanceSettings(ctx.Request().Context(), request.(GetAttendanceSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAttendanceSettings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAttendanceSettingsResponseObject); ok {
+		return validResponse.VisitGetAttendanceSettingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SaveAttendanceSettings operation middleware
+func (sh *strictHandler) SaveAttendanceSettings(ctx echo.Context) error {
+	var request SaveAttendanceSettingsRequestObject
+
+	var body SaveAttendanceSettingsJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SaveAttendanceSettings(ctx.Request().Context(), request.(SaveAttendanceSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveAttendanceSettings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SaveAttendanceSettingsResponseObject); ok {
+		return validResponse.VisitSaveAttendanceSettingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListAttendanceStatuses operation middleware
+func (sh *strictHandler) ListAttendanceStatuses(ctx echo.Context, params ListAttendanceStatusesParams) error {
+	var request ListAttendanceStatusesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAttendanceStatuses(ctx.Request().Context(), request.(ListAttendanceStatusesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAttendanceStatuses")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAttendanceStatusesResponseObject); ok {
+		return validResponse.VisitListAttendanceStatusesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateAttendanceStatus operation middleware
+func (sh *strictHandler) CreateAttendanceStatus(ctx echo.Context) error {
+	var request CreateAttendanceStatusRequestObject
+
+	var body CreateAttendanceStatusJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateAttendanceStatus(ctx.Request().Context(), request.(CreateAttendanceStatusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAttendanceStatus")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateAttendanceStatusResponseObject); ok {
+		return validResponse.VisitCreateAttendanceStatusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteAttendanceStatus operation middleware
+func (sh *strictHandler) DeleteAttendanceStatus(ctx echo.Context, statusId openapi_types.UUID) error {
+	var request DeleteAttendanceStatusRequestObject
+
+	request.StatusId = statusId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteAttendanceStatus(ctx.Request().Context(), request.(DeleteAttendanceStatusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAttendanceStatus")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteAttendanceStatusResponseObject); ok {
+		return validResponse.VisitDeleteAttendanceStatusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAttendanceStatus operation middleware
+func (sh *strictHandler) GetAttendanceStatus(ctx echo.Context, statusId openapi_types.UUID) error {
+	var request GetAttendanceStatusRequestObject
+
+	request.StatusId = statusId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAttendanceStatus(ctx.Request().Context(), request.(GetAttendanceStatusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAttendanceStatus")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAttendanceStatusResponseObject); ok {
+		return validResponse.VisitGetAttendanceStatusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateAttendanceStatus operation middleware
+func (sh *strictHandler) UpdateAttendanceStatus(ctx echo.Context, statusId openapi_types.UUID) error {
+	var request UpdateAttendanceStatusRequestObject
+
+	request.StatusId = statusId
+
+	var body UpdateAttendanceStatusJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateAttendanceStatus(ctx.Request().Context(), request.(UpdateAttendanceStatusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateAttendanceStatus")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateAttendanceStatusResponseObject); ok {
+		return validResponse.VisitUpdateAttendanceStatusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // AcceptInvite operation middleware
 func (sh *strictHandler) AcceptInvite(ctx echo.Context) error {
 	var request AcceptInviteRequestObject
@@ -32039,6 +34092,60 @@ func (sh *strictHandler) UpdateCampus(ctx echo.Context, campusId openapi_types.U
 		return err
 	} else if validResponse, ok := response.(UpdateCampusResponseObject); ok {
 		return validResponse.VisitUpdateCampusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetCaptureAttendance operation middleware
+func (sh *strictHandler) GetCaptureAttendance(ctx echo.Context, params GetCaptureAttendanceParams) error {
+	var request GetCaptureAttendanceRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCaptureAttendance(ctx.Request().Context(), request.(GetCaptureAttendanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCaptureAttendance")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetCaptureAttendanceResponseObject); ok {
+		return validResponse.VisitGetCaptureAttendanceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SaveCaptureAttendance operation middleware
+func (sh *strictHandler) SaveCaptureAttendance(ctx echo.Context) error {
+	var request SaveCaptureAttendanceRequestObject
+
+	var body SaveCaptureAttendanceJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SaveCaptureAttendance(ctx.Request().Context(), request.(SaveCaptureAttendanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveCaptureAttendance")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SaveCaptureAttendanceResponseObject); ok {
+		return validResponse.VisitSaveCaptureAttendanceResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

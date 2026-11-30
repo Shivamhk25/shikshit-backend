@@ -1,0 +1,91 @@
+# Attendance insights (ATT-06). Read-only figures computed from the marks saved by capture attendance (ATT-01).
+#
+# Attendance rate = (present + late + half a day for each half day) / (all marks except holidays). Excused counts as
+# not attended. A defaulter is a student whose rate over the range is below `threshold` (default 75).
+#
+# Scope: a grant limited to class sections (a class teacher) sees only those sections; the figures are computed from
+# the same rows a source list would show, so a teacher's totals never include other sections.
+paths:
+  /attendance-insights:
+    get:
+      operationId: getAttendanceInsights
+      summary: Attendance figures for a year and a date range
+      description: |
+        Needs `att.attendance_insights.view`. `from` and `to` must be inside the academic year and at most 92 days apart
+        (400 otherwise). `absentees` are the students marked absent on `to`. `defaulters` are at most 50, lowest rate
+        first.
+      tags: [att]
+      x-permission: att.attendance_insights.view
+      x-module: att
+      x-parity: Both
+      parameters:
+        - { name: yearId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: classId, in: query, schema: { type: string, format: uuid } }
+        - { name: sectionId, in: query, schema: { type: string, format: uuid } }
+        - { name: threshold, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 75 } }
+      responses:
+        '200':
+          description: The figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceInsights'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+components:
+  schemas:
+    InsightCounts:
+      type: object
+      required: [present, absent, late, excused, halfDay, holiday, total]
+      properties:
+        present: { type: integer }
+        absent: { type: integer }
+        late: { type: integer }
+        excused: { type: integer }
+        halfDay: { type: integer }
+        holiday: { type: integer }
+        total: { type: integer }
+    InsightDay:
+      type: object
+      required: [date, counts, rate]
+      properties:
+        date: { type: string, format: date }
+        counts: { $ref: '#/components/schemas/InsightCounts' }
+        rate: { type: number, nullable: true, description: "Percent, one decimal; null when the day has only holidays." }
+    InsightStudent:
+      type: object
+      required: [studentId, name, registrationCode, className, sectionName]
+      properties:
+        studentId: { type: string, format: uuid }
+        name: { type: string }
+        registrationCode: { type: string }
+        className: { type: string }
+        sectionName: { type: string }
+        statusName: { type: string, description: "For an absentee: the mark they got." }
+        rate: { type: number, description: "For a defaulter: their attendance rate in percent." }
+        days: { type: integer, description: "For a defaulter: how many marked days count (holidays excluded)." }
+    AttendanceInsights:
+      type: object
+      required: [from, to, threshold, registers, counts, rate, trend, absentees, defaulters]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        threshold: { type: integer }
+        registers: { type: integer, description: "Class-section days with attendance saved." }
+        counts: { $ref: '#/components/schemas/InsightCounts' }
+        rate: { type: number, nullable: true }
+        trend:
+          type: array
+          items: { $ref: '#/components/schemas/InsightDay' }
+        absentees:
+          type: array
+          items: { $ref: '#/components/schemas/InsightStudent' }
+        defaulters:
+          type: array
+          items: { $ref: '#/components/schemas/InsightStudent' }

@@ -1530,6 +1530,548 @@ export const deleteSubjectParams = zod.object({
 
 
 /**
+ * Needs `att.capture_attendance.view`. Every student enrolled in the class section for the year is listed, ordered by
+roll number. `statusId` is the saved mark, or the default status when `marked` is false. `register` is null until
+the first save of that day. Not paged: a class section is at most a few hundred students. 404 when the class
+section does not exist that year or is not one of the caller's; 400 `date` when it is outside the academic year.
+The read is audited (the marks of children).
+
+ * @summary The students of a class section on one day with their marks
+ */
+export const getCaptureAttendanceQueryParams = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid(),
+  "date": zod.string().date()
+})
+
+export const getCaptureAttendanceResponse = zod.object({
+  "locked": zod.boolean().describe('The day is past its cut-off.'),
+  "locksAt": zod.string().datetime({}).describe('When the day locks, or locked.'),
+  "editable": zod.boolean().describe('Whether this caller may save this day now.'),
+  "year": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string()
+}),
+  "class": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string()
+}),
+  "section": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string()
+}),
+  "date": zod.string().date(),
+  "register": zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string()
+}).nullable(),
+  "statuses": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "name": zod.string(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']),
+  "color": zod.string(),
+  "isDefault": zod.boolean()
+})).describe('The active statuses, in display order.'),
+  "students": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string(),
+  "registrationCode": zod.string(),
+  "rollNumber": zod.string().nullable(),
+  "statusId": zod.string().uuid().nullable().describe('The saved mark, or the default status when not marked; null when there is neither.'),
+  "marked": zod.boolean().describe('False when this is only the default, not yet saved.'),
+  "earlyCheckout": zod.boolean(),
+  "note": zod.string().nullable()
+}))
+})
+
+
+/**
+ * Needs `att.capture_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+`duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
+A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+409 `locked` when the day is past its cut-off and the caller is not a school-wide holder of
+`att.capture_attendance.edit`.
+At most 200 rows.
+
+ * @summary Save the marks of a class section for one day in one go
+ */
+export const saveCaptureAttendanceBodyRowsItemEarlyCheckoutDefault = false;export const saveCaptureAttendanceBodyRowsItemNoteMax = 500;
+
+export const saveCaptureAttendanceBodyRowsMax = 200;
+
+
+
+export const saveCaptureAttendanceBody = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid(),
+  "date": zod.string().date(),
+  "rows": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "statusId": zod.string().uuid(),
+  "earlyCheckout": zod.boolean().optional(),
+  "note": zod.string().max(saveCaptureAttendanceBodyRowsItemNoteMax).nullish()
+})).min(1).max(saveCaptureAttendanceBodyRowsMax)
+})
+
+export const saveCaptureAttendanceResponse = zod.object({
+  "registerId": zod.string().uuid(),
+  "registerCode": zod.string(),
+  "created": zod.number(),
+  "updated": zod.number(),
+  "unchanged": zod.number(),
+  "notified": zod.number().describe('Parent accounts told their child was marked absent by this save.')
+})
+
+
+/**
+ * Needs `att.attendance_insights.view`. `from` and `to` must be inside the academic year and at most 92 days apart
+(400 otherwise). `absentees` are the students marked absent on `to`. `defaulters` are at most 50, lowest rate
+first.
+
+ * @summary Attendance figures for a year and a date range
+ */
+export const getAttendanceInsightsQueryThresholdDefault = 75;
+export const getAttendanceInsightsQueryThresholdMax = 100;
+
+
+
+export const getAttendanceInsightsQueryParams = zod.object({
+  "yearId": zod.string().uuid(),
+  "from": zod.string().date(),
+  "to": zod.string().date(),
+  "classId": zod.string().uuid().optional(),
+  "sectionId": zod.string().uuid().optional(),
+  "threshold": zod.number().min(1).max(getAttendanceInsightsQueryThresholdMax).default(getAttendanceInsightsQueryThresholdDefault)
+})
+
+export const getAttendanceInsightsResponse = zod.object({
+  "from": zod.string().date(),
+  "to": zod.string().date(),
+  "threshold": zod.number(),
+  "registers": zod.number().describe('Class-section days with attendance saved.'),
+  "counts": zod.object({
+  "present": zod.number(),
+  "absent": zod.number(),
+  "late": zod.number(),
+  "excused": zod.number(),
+  "halfDay": zod.number(),
+  "holiday": zod.number(),
+  "total": zod.number()
+}),
+  "rate": zod.number().nullable(),
+  "trend": zod.array(zod.object({
+  "date": zod.string().date(),
+  "counts": zod.object({
+  "present": zod.number(),
+  "absent": zod.number(),
+  "late": zod.number(),
+  "excused": zod.number(),
+  "halfDay": zod.number(),
+  "holiday": zod.number(),
+  "total": zod.number()
+}),
+  "rate": zod.number().nullable().describe('Percent, one decimal; null when the day has only holidays.')
+})),
+  "absentees": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "statusName": zod.string().optional().describe('For an absentee: the mark they got.'),
+  "rate": zod.number().optional().describe('For a defaulter: their attendance rate in percent.'),
+  "days": zod.number().optional().describe('For a defaulter: how many marked days count (holidays excluded).')
+})),
+  "defaulters": zod.array(zod.object({
+  "studentId": zod.string().uuid(),
+  "name": zod.string(),
+  "registrationCode": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "statusName": zod.string().optional().describe('For an absentee: the mark they got.'),
+  "rate": zod.number().optional().describe('For a defaulter: their attendance rate in percent.'),
+  "days": zod.number().optional().describe('For a defaulter: how many marked days count (holidays excluded).')
+}))
+})
+
+
+/**
+ * Needs `att.capture_attendance.view`. Returns the default (23:59, 0 days) when never set.
+ * @summary When a day of attendance locks
+ */
+export const getAttendanceSettingsResponseLockAfterDaysMin = 0;
+export const getAttendanceSettingsResponseLockAfterDaysMax = 60;
+
+
+
+export const getAttendanceSettingsResponse = zod.object({
+  "cutoffTime": zod.string().describe('HH:MM, India time.'),
+  "lockAfterDays": zod.number().min(getAttendanceSettingsResponseLockAfterDaysMin).max(getAttendanceSettingsResponseLockAfterDaysMax),
+  "updatedAt": zod.string().datetime({}).nullable()
+})
+
+
+/**
+ * Needs `att.capture_attendance.edit` with a school-wide grant; a grant limited to class sections gets 403
+`school_wide_only`. A day locks at `cutoffTime` (India time) `lockAfterDays` days after it. Audited.
+
+ * @summary Change when a day of attendance locks
+ */
+export const saveAttendanceSettingsBodyCutoffTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const saveAttendanceSettingsBodyLockAfterDaysMin = 0;
+export const saveAttendanceSettingsBodyLockAfterDaysMax = 60;
+
+
+
+export const saveAttendanceSettingsBody = zod.object({
+  "cutoffTime": zod.string().regex(saveAttendanceSettingsBodyCutoffTimeRegExp),
+  "lockAfterDays": zod.number().min(saveAttendanceSettingsBodyLockAfterDaysMin).max(saveAttendanceSettingsBodyLockAfterDaysMax)
+})
+
+export const saveAttendanceSettingsResponseLockAfterDaysMin = 0;
+export const saveAttendanceSettingsResponseLockAfterDaysMax = 60;
+
+
+
+export const saveAttendanceSettingsResponse = zod.object({
+  "cutoffTime": zod.string().describe('HH:MM, India time.'),
+  "lockAfterDays": zod.number().min(saveAttendanceSettingsResponseLockAfterDaysMin).max(saveAttendanceSettingsResponseLockAfterDaysMax),
+  "updatedAt": zod.string().datetime({}).nullable()
+})
+
+
+/**
+ * @summary List attendance registers
+ */
+export const listAttendanceRegistersQueryPageDefault = 1;
+
+export const listAttendanceRegistersQueryPageSizeDefault = 50;
+export const listAttendanceRegistersQueryPageSizeMax = 200;
+
+
+
+export const listAttendanceRegistersQueryParams = zod.object({
+  "page": zod.number().min(1).default(listAttendanceRegistersQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listAttendanceRegistersQueryPageSizeMax).default(listAttendanceRegistersQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, attendanceDate, className, sectionName, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "classId": zod.string().uuid().optional(),
+  "sectionId": zod.string().uuid().optional(),
+  "attendanceDate": zod.string().optional()
+})
+
+
+export const listAttendanceRegistersResponsePageSizeMax = 200;
+
+export const listAttendanceRegistersResponsePageTotalMin = 0;
+
+
+
+export const listAttendanceRegistersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ATR-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid(),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "attendanceDate": zod.string().date().describe('A day inside the academic year. One register per class section per day.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listAttendanceRegistersResponsePageSizeMax),
+  "total": zod.number().min(listAttendanceRegistersResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a attendance register
+ */
+export const createAttendanceRegisterBody = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid(),
+  "attendanceDate": zod.string().date().describe('A day inside the academic year. One register per class section per day.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a attendance register
+ */
+export const getAttendanceRegisterParams = zod.object({
+  "registerId": zod.string().uuid()
+})
+
+export const getAttendanceRegisterResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ATR-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid(),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "attendanceDate": zod.string().date().describe('A day inside the academic year. One register per class section per day.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a attendance register's fields
+ */
+export const updateAttendanceRegisterParams = zod.object({
+  "registerId": zod.string().uuid()
+})
+
+export const updateAttendanceRegisterBody = zod.object({
+  "yearId": zod.string().uuid(),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid(),
+  "attendanceDate": zod.string().date().describe('A day inside the academic year. One register per class section per day.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateAttendanceRegisterResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ATR-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid(),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "attendanceDate": zod.string().date().describe('A day inside the academic year. One register per class section per day.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a attendance register (soft delete; its code can be reused)
+ */
+export const deleteAttendanceRegisterParams = zod.object({
+  "registerId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List attendance statuses
+ */
+export const listAttendanceStatusesQueryPageDefault = 1;
+
+export const listAttendanceStatusesQueryPageSizeDefault = 50;
+export const listAttendanceStatusesQueryPageSizeMax = 200;
+
+
+
+export const listAttendanceStatusesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listAttendanceStatusesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listAttendanceStatusesQueryPageSizeMax).default(listAttendanceStatusesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, category, displayOrder, createdAt`.'),
+  "q": zod.string().optional(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listAttendanceStatusesResponseItemsItemCodeMax = 20;
+
+export const listAttendanceStatusesResponseItemsItemNameMax = 100;
+
+export const listAttendanceStatusesResponseItemsItemShortNameMax = 20;
+
+export const listAttendanceStatusesResponseItemsItemColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const listAttendanceStatusesResponseItemsItemDisplayOrderMin = 0;
+export const listAttendanceStatusesResponseItemsItemDisplayOrderMax = 100000;
+
+export const listAttendanceStatusesResponseItemsItemDescriptionMax = 500;
+
+
+export const listAttendanceStatusesResponsePageSizeMax = 200;
+
+export const listAttendanceStatusesResponsePageTotalMin = 0;
+
+
+
+export const listAttendanceStatusesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listAttendanceStatusesResponseItemsItemCodeMax),
+  "name": zod.string().max(listAttendanceStatusesResponseItemsItemNameMax),
+  "shortName": zod.string().max(listAttendanceStatusesResponseItemsItemShortNameMax).nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(listAttendanceStatusesResponseItemsItemColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().min(listAttendanceStatusesResponseItemsItemDisplayOrderMin).max(listAttendanceStatusesResponseItemsItemDisplayOrderMax),
+  "description": zod.string().max(listAttendanceStatusesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listAttendanceStatusesResponsePageSizeMax),
+  "total": zod.number().min(listAttendanceStatusesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a attendance status
+ */
+export const createAttendanceStatusBodyCodeMax = 20;
+
+export const createAttendanceStatusBodyNameMax = 100;
+
+export const createAttendanceStatusBodyShortNameMax = 20;
+
+export const createAttendanceStatusBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createAttendanceStatusBodyIsDefaultDefault = false;export const createAttendanceStatusBodyDisplayOrderDefault = 0;
+export const createAttendanceStatusBodyDisplayOrderMin = 0;
+export const createAttendanceStatusBodyDisplayOrderMax = 100000;
+
+export const createAttendanceStatusBodyDescriptionMax = 500;
+
+export const createAttendanceStatusBodyStatusDefault = "active";
+
+export const createAttendanceStatusBody = zod.object({
+  "code": zod.string().max(createAttendanceStatusBodyCodeMax),
+  "name": zod.string().max(createAttendanceStatusBodyNameMax),
+  "shortName": zod.string().max(createAttendanceStatusBodyShortNameMax).nullish(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(createAttendanceStatusBodyColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().optional().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().min(createAttendanceStatusBodyDisplayOrderMin).max(createAttendanceStatusBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(createAttendanceStatusBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createAttendanceStatusBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a attendance status
+ */
+export const getAttendanceStatusParams = zod.object({
+  "statusId": zod.string().uuid()
+})
+
+export const getAttendanceStatusResponseCodeMax = 20;
+
+export const getAttendanceStatusResponseNameMax = 100;
+
+export const getAttendanceStatusResponseShortNameMax = 20;
+
+export const getAttendanceStatusResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getAttendanceStatusResponseDisplayOrderMin = 0;
+export const getAttendanceStatusResponseDisplayOrderMax = 100000;
+
+export const getAttendanceStatusResponseDescriptionMax = 500;
+
+
+
+export const getAttendanceStatusResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getAttendanceStatusResponseCodeMax),
+  "name": zod.string().max(getAttendanceStatusResponseNameMax),
+  "shortName": zod.string().max(getAttendanceStatusResponseShortNameMax).nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(getAttendanceStatusResponseColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().min(getAttendanceStatusResponseDisplayOrderMin).max(getAttendanceStatusResponseDisplayOrderMax),
+  "description": zod.string().max(getAttendanceStatusResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a attendance status's fields
+ */
+export const updateAttendanceStatusParams = zod.object({
+  "statusId": zod.string().uuid()
+})
+
+export const updateAttendanceStatusBodyCodeMax = 20;
+
+export const updateAttendanceStatusBodyNameMax = 100;
+
+export const updateAttendanceStatusBodyShortNameMax = 20;
+
+export const updateAttendanceStatusBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateAttendanceStatusBodyIsDefaultDefault = false;export const updateAttendanceStatusBodyDisplayOrderDefault = 0;
+export const updateAttendanceStatusBodyDisplayOrderMin = 0;
+export const updateAttendanceStatusBodyDisplayOrderMax = 100000;
+
+export const updateAttendanceStatusBodyDescriptionMax = 500;
+
+export const updateAttendanceStatusBodyStatusDefault = "active";
+
+export const updateAttendanceStatusBody = zod.object({
+  "code": zod.string().max(updateAttendanceStatusBodyCodeMax),
+  "name": zod.string().max(updateAttendanceStatusBodyNameMax),
+  "shortName": zod.string().max(updateAttendanceStatusBodyShortNameMax).nullish(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(updateAttendanceStatusBodyColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().optional().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().min(updateAttendanceStatusBodyDisplayOrderMin).max(updateAttendanceStatusBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(updateAttendanceStatusBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateAttendanceStatusBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateAttendanceStatusResponseCodeMax = 20;
+
+export const updateAttendanceStatusResponseNameMax = 100;
+
+export const updateAttendanceStatusResponseShortNameMax = 20;
+
+export const updateAttendanceStatusResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateAttendanceStatusResponseDisplayOrderMin = 0;
+export const updateAttendanceStatusResponseDisplayOrderMax = 100000;
+
+export const updateAttendanceStatusResponseDescriptionMax = 500;
+
+
+
+export const updateAttendanceStatusResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateAttendanceStatusResponseCodeMax),
+  "name": zod.string().max(updateAttendanceStatusResponseNameMax),
+  "shortName": zod.string().max(updateAttendanceStatusResponseShortNameMax).nullable(),
+  "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']).describe('What reports count it as.'),
+  "color": zod.string().regex(updateAttendanceStatusResponseColorRegExp).describe('Hex colour such as #2E7D32.'),
+  "isDefault": zod.boolean().describe('The mark a student starts with. Only one status can be the default, and it must be active.'),
+  "displayOrder": zod.number().min(updateAttendanceStatusResponseDisplayOrderMin).max(updateAttendanceStatusResponseDisplayOrderMax),
+  "description": zod.string().max(updateAttendanceStatusResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a attendance status (soft delete; its code can be reused)
+ */
+export const deleteAttendanceStatusParams = zod.object({
+  "statusId": zod.string().uuid()
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;

@@ -150,6 +150,16 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateSchoolDivision":      {"aca.school_divisions.create", "aca"},
 	"UpdateSchoolDivision":      {"aca.school_divisions.edit", "aca"},
 	"DeleteSchoolDivision":      {"aca.school_divisions.delete", "aca"},
+	"ListAttendanceRegisters":   {"att.attendance_registers.view", "att"},
+	"GetAttendanceRegister":     {"att.attendance_registers.view", "att"},
+	"CreateAttendanceRegister":  {"att.attendance_registers.create", "att"},
+	"UpdateAttendanceRegister":  {"att.attendance_registers.edit", "att"},
+	"DeleteAttendanceRegister":  {"att.attendance_registers.delete", "att"},
+	"ListAttendanceStatuses":    {"att.attendance_statuses.view", "att"},
+	"GetAttendanceStatus":       {"att.attendance_statuses.view", "att"},
+	"CreateAttendanceStatus":    {"att.attendance_statuses.create", "att"},
+	"UpdateAttendanceStatus":    {"att.attendance_statuses.edit", "att"},
+	"DeleteAttendanceStatus":    {"att.attendance_statuses.delete", "att"},
 	"ListEntityConfigs":         {"ten.entity_configs.view", "ten"},
 	"GetEntityConfig":           {"ten.entity_configs.view", "ten"},
 	"CreateEntityConfig":        {"ten.entity_configs.create", "ten"},
@@ -317,6 +327,10 @@ var scopedResources = map[string]*scopePolicy{
 	// students of their class sections. Unlike students, writes are allowed under a class-section scope too; every write
 	// in these services checks the student is in the caller's sections (electives.InScope, stuscope) and answers as if
 	// the student did not exist otherwise.
+	// capture attendance: a teacher marks the class sections they are assigned to; the service answers 404 for any other
+	// attendance insights: figures over the same marks, narrowed to a teacher's class sections (read only)
+	"att.attendance_insights":        {classSections: true},
+	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only

@@ -1318,6 +1318,524 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /capture-attendance:
+    get:
+      operationId: getCaptureAttendance
+      summary: The students of a class section on one day with their marks
+      description: |
+        Needs `att.capture_attendance.view`. Every student enrolled in the class section for the year is listed, ordered by
+        roll number. `statusId` is the saved mark, or the default status when `marked` is false. `register` is null until
+        the first save of that day. Not paged: a class section is at most a few hundred students. 404 when the class
+        section does not exist that year or is not one of the caller's; 400 `date` when it is outside the academic year.
+        The read is audited (the marks of children).
+      tags:
+        - att
+      x-permission: att.capture_attendance.view
+      x-module: att
+      x-parity: Both
+      parameters:
+        - name: yearId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The roster.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureAttendance'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: saveCaptureAttendance
+      summary: Save the marks of a class section for one day in one go
+      description: |
+        Needs `att.capture_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+        wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+        `duplicate_student`, `status_not_found`, `status_inactive`). The day's register is created when it does not exist.
+        A student not listed keeps the mark they have (or none). Saving the same rows again changes nothing (idempotent).
+        409 `locked` when the day is past its cut-off and the caller is not a school-wide holder of
+        `att.capture_attendance.edit`.
+        At most 200 rows.
+      tags:
+        - att
+      x-permission: att.capture_attendance.create
+      x-module: att
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptureAttendanceSave'
+      responses:
+        '200':
+          description: What was done.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureAttendanceResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /attendance-insights:
+    get:
+      operationId: getAttendanceInsights
+      summary: Attendance figures for a year and a date range
+      description: |
+        Needs `att.attendance_insights.view`. `from` and `to` must be inside the academic year and at most 92 days apart
+        (400 otherwise). `absentees` are the students marked absent on `to`. `defaulters` are at most 50, lowest rate
+        first.
+      tags:
+        - att
+      x-permission: att.attendance_insights.view
+      x-module: att
+      x-parity: Both
+      parameters:
+        - name: yearId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: threshold
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 75
+      responses:
+        '200':
+          description: The figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceInsights'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /attendance-settings:
+    get:
+      operationId: getAttendanceSettings
+      summary: When a day of attendance locks
+      description: Needs `att.capture_attendance.view`. Returns the default (23:59, 0 days) when never set.
+      tags:
+        - att
+      x-permission: att.capture_attendance.view
+      x-module: att
+      x-parity: Both
+      responses:
+        '200':
+          description: The settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: saveAttendanceSettings
+      summary: Change when a day of attendance locks
+      description: |
+        Needs `att.capture_attendance.edit` with a school-wide grant; a grant limited to class sections gets 403
+        `school_wide_only`. A day locks at `cutoffTime` (India time) `lockAfterDays` days after it. Audited.
+      tags:
+        - att
+      x-permission: att.capture_attendance.edit
+      x-module: att
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceSettingsInput'
+      responses:
+        '200':
+          description: The saved settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /attendance-registers:
+    get:
+      operationId: listAttendanceRegisters
+      summary: List attendance registers
+      tags:
+        - att
+      x-permission: att.attendance_registers.view
+      x-module: att
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, attendanceDate, className, sectionName, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: attendanceDate
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceRegisterPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createAttendanceRegister
+      summary: Add a attendance register
+      tags:
+        - att
+      x-permission: att.attendance_registers.create
+      x-module: att
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceRegisterInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceRegister'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /attendance-registers/{registerId}:
+    parameters:
+      - name: registerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getAttendanceRegister
+      summary: Get a attendance register
+      tags:
+        - att
+      x-permission: att.attendance_registers.view
+      x-module: att
+      x-parity: Companion
+      responses:
+        '200':
+          description: The attendance register.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceRegister'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateAttendanceRegister
+      summary: Replace a attendance register's fields
+      tags:
+        - att
+      x-permission: att.attendance_registers.edit
+      x-module: att
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceRegisterInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceRegister'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteAttendanceRegister
+      summary: Delete a attendance register (soft delete; its code can be reused)
+      tags:
+        - att
+      x-permission: att.attendance_registers.delete
+      x-module: att
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /attendance-statuses:
+    get:
+      operationId: listAttendanceStatuses
+      summary: List attendance statuses
+      tags:
+        - att
+      x-permission: att.attendance_statuses.view
+      x-module: att
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, category, displayOrder, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum:
+              - present
+              - absent
+              - late
+              - excused
+              - half_day
+              - holiday
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceStatusPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createAttendanceStatus
+      summary: Add a attendance status
+      tags:
+        - att
+      x-permission: att.attendance_statuses.create
+      x-module: att
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceStatusInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /attendance-statuses/{statusId}:
+    parameters:
+      - name: statusId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getAttendanceStatus
+      summary: Get a attendance status
+      tags:
+        - att
+      x-permission: att.attendance_statuses.view
+      x-module: att
+      x-parity: Companion
+      responses:
+        '200':
+          description: The attendance status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateAttendanceStatus
+      summary: Replace a attendance status's fields
+      tags:
+        - att
+      x-permission: att.attendance_statuses.edit
+      x-module: att
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceStatusInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteAttendanceStatus
+      summary: Delete a attendance status (soft delete; its code can be reused)
+      tags:
+        - att
+      x-permission: att.attendance_statuses.delete
+      x-module: att
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /entity-configs:
     get:
       operationId: listEntityConfigs
@@ -10840,6 +11358,566 @@ components:
           minimum: 0
           maximum: 99.9
           description: Kept to one decimal.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    CaptureNamed:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    CaptureRegister:
+      type: object
+      nullable: true
+      required:
+        - id
+        - code
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+    CaptureStatus:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - category
+        - color
+        - isDefault
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+          enum:
+            - present
+            - absent
+            - late
+            - excused
+            - half_day
+            - holiday
+        color:
+          type: string
+        isDefault:
+          type: boolean
+    CaptureStudent:
+      type: object
+      required:
+        - studentId
+        - name
+        - registrationCode
+        - rollNumber
+        - statusId
+        - marked
+        - earlyCheckout
+        - note
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        registrationCode:
+          type: string
+        rollNumber:
+          type: string
+          nullable: true
+        statusId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The saved mark, or the default status when not marked; null when there is neither.
+        marked:
+          type: boolean
+          description: False when this is only the default, not yet saved.
+        earlyCheckout:
+          type: boolean
+        note:
+          type: string
+          nullable: true
+    CaptureAttendance:
+      type: object
+      required:
+        - year
+        - class
+        - section
+        - date
+        - register
+        - statuses
+        - students
+        - locked
+        - locksAt
+        - editable
+      properties:
+        locked:
+          type: boolean
+          description: The day is past its cut-off.
+        locksAt:
+          type: string
+          format: date-time
+          description: When the day locks, or locked.
+        editable:
+          type: boolean
+          description: Whether this caller may save this day now.
+        year:
+          $ref: '#/components/schemas/CaptureNamed'
+        class:
+          $ref: '#/components/schemas/CaptureNamed'
+        section:
+          $ref: '#/components/schemas/CaptureNamed'
+        date:
+          type: string
+          format: date
+        register:
+          $ref: '#/components/schemas/CaptureRegister'
+        statuses:
+          type: array
+          description: The active statuses, in display order.
+          items:
+            $ref: '#/components/schemas/CaptureStatus'
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaptureStudent'
+    CaptureAttendanceRow:
+      type: object
+      required:
+        - studentId
+        - statusId
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        statusId:
+          type: string
+          format: uuid
+        earlyCheckout:
+          type: boolean
+          default: false
+        note:
+          type: string
+          maxLength: 500
+          nullable: true
+    CaptureAttendanceSave:
+      type: object
+      required:
+        - yearId
+        - classId
+        - sectionId
+        - date
+        - rows
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        classId:
+          type: string
+          format: uuid
+        sectionId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/CaptureAttendanceRow'
+    CaptureAttendanceResult:
+      type: object
+      required:
+        - registerId
+        - registerCode
+        - created
+        - updated
+        - unchanged
+        - notified
+      properties:
+        registerId:
+          type: string
+          format: uuid
+        registerCode:
+          type: string
+        created:
+          type: integer
+        updated:
+          type: integer
+        unchanged:
+          type: integer
+        notified:
+          type: integer
+          description: Parent accounts told their child was marked absent by this save.
+    InsightCounts:
+      type: object
+      required:
+        - present
+        - absent
+        - late
+        - excused
+        - halfDay
+        - holiday
+        - total
+      properties:
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        excused:
+          type: integer
+        halfDay:
+          type: integer
+        holiday:
+          type: integer
+        total:
+          type: integer
+    InsightDay:
+      type: object
+      required:
+        - date
+        - counts
+        - rate
+      properties:
+        date:
+          type: string
+          format: date
+        counts:
+          $ref: '#/components/schemas/InsightCounts'
+        rate:
+          type: number
+          nullable: true
+          description: Percent, one decimal; null when the day has only holidays.
+    InsightStudent:
+      type: object
+      required:
+        - studentId
+        - name
+        - registrationCode
+        - className
+        - sectionName
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        registrationCode:
+          type: string
+        className:
+          type: string
+        sectionName:
+          type: string
+        statusName:
+          type: string
+          description: 'For an absentee: the mark they got.'
+        rate:
+          type: number
+          description: 'For a defaulter: their attendance rate in percent.'
+        days:
+          type: integer
+          description: 'For a defaulter: how many marked days count (holidays excluded).'
+    AttendanceInsights:
+      type: object
+      required:
+        - from
+        - to
+        - threshold
+        - registers
+        - counts
+        - rate
+        - trend
+        - absentees
+        - defaulters
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        threshold:
+          type: integer
+        registers:
+          type: integer
+          description: Class-section days with attendance saved.
+        counts:
+          $ref: '#/components/schemas/InsightCounts'
+        rate:
+          type: number
+          nullable: true
+        trend:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsightDay'
+        absentees:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsightStudent'
+        defaulters:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsightStudent'
+    AttendanceSettings:
+      type: object
+      required:
+        - cutoffTime
+        - lockAfterDays
+        - updatedAt
+      properties:
+        cutoffTime:
+          type: string
+          example: '23:59'
+          description: HH:MM, India time.
+        lockAfterDays:
+          type: integer
+          minimum: 0
+          maximum: 60
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    AttendanceSettingsInput:
+      type: object
+      required:
+        - cutoffTime
+        - lockAfterDays
+      properties:
+        cutoffTime:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        lockAfterDays:
+          type: integer
+          minimum: 0
+          maximum: 60
+    AttendanceRegister:
+      type: object
+      required:
+        - id
+        - code
+        - yearId
+        - yearName
+        - classId
+        - classCode
+        - className
+        - sectionId
+        - sectionCode
+        - sectionName
+        - attendanceDate
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: Given automatically, per institute (ATR-000045); never changes and is not reused.
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        classId:
+          type: string
+          format: uuid
+        classCode:
+          type: string
+        className:
+          type: string
+        sectionId:
+          type: string
+          format: uuid
+        sectionCode:
+          type: string
+        sectionName:
+          type: string
+        attendanceDate:
+          type: string
+          format: date
+          description: A day inside the academic year. One register per class section per day.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AttendanceRegisterPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceRegister'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    AttendanceRegisterInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - yearId
+        - classId
+        - sectionId
+        - attendanceDate
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        classId:
+          type: string
+          format: uuid
+        sectionId:
+          type: string
+          format: uuid
+        attendanceDate:
+          type: string
+          format: date
+          description: A day inside the academic year. One register per class section per day.
+    AttendanceStatus:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - shortName
+        - category
+        - color
+        - isDefault
+        - displayOrder
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        shortName:
+          type: string
+          nullable: true
+          maxLength: 20
+        category:
+          type: string
+          enum:
+            - present
+            - absent
+            - late
+            - excused
+            - half_day
+            - holiday
+          description: What reports count it as.
+        color:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Hex colour such as #2E7D32.'
+        isDefault:
+          type: boolean
+          description: The mark a student starts with. Only one status can be the default, and it must be active.
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 100000
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AttendanceStatusPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceStatus'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    AttendanceStatusInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+        - category
+        - color
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        shortName:
+          type: string
+          nullable: true
+          maxLength: 20
+        category:
+          type: string
+          enum:
+            - present
+            - absent
+            - late
+            - excused
+            - half_day
+            - holiday
+          description: What reports count it as.
+        color:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Hex colour such as #2E7D32.'
+        isDefault:
+          type: boolean
+          default: false
+          description: The mark a student starts with. Only one status can be the default, and it must be active.
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
         description:
           type: string
           nullable: true
