@@ -55,6 +55,8 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/scopes"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/importreg"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/onb/controltower"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/selfservice"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/today"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/addresses"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/enrollments"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/guardians"
@@ -69,6 +71,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/importer"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/jobs"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/notify"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/payments"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/seed"
@@ -82,6 +85,7 @@ type accessStack struct {
 	tenantID string
 	worker   *jobs.Worker
 	store    *fakeStore // object storage stand-in (files)
+	today    *today.Service
 }
 
 type accessBody struct {
@@ -185,7 +189,8 @@ func newAccessStack(t *testing.T) accessStack {
 	}
 	apprSvc := approvals.Service{DB: pool, Reg: feeApprovals, Access: authz.Service{DB: pool}}
 	store := newFakeStore()
-	apiv1.Register(e, apiv1.New("test", apiv1.WithAuth(svc), apiv1.WithApprovals(apprSvc), apiv1.WithFiles(files.Service{DB: pool, Store: store}), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}), apiv1.WithRooms(rooms.Service{DB: pool}),
+	todaySvc := today.New(selfservice.Service{DB: pool}, feedeclarations.Service{DB: pool, Fees: feecollection.Service{DB: pool}}, notify.Service{DB: pool})
+	apiv1.Register(e, apiv1.New("test", apiv1.WithAuth(svc), apiv1.WithApprovals(apprSvc), apiv1.WithFiles(files.Service{DB: pool, Store: store}), apiv1.WithToday(todaySvc), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}), apiv1.WithRooms(rooms.Service{DB: pool}),
 		apiv1.WithYearRollover(rollover.Service{DB: pool}), apiv1.WithControlTower(controltower.Service{DB: pool}), apiv1.WithGoLive(controltower.Service{DB: pool}),
 		apiv1.WithAcademicYears(years.Service{DB: pool}), apiv1.WithAcademicTerms(terms.Service{DB: pool}), apiv1.WithSchoolClasses(classes.Service{DB: pool}),
 		apiv1.WithSections(sections.Service{DB: pool}), apiv1.WithSubjects(subjects.Service{DB: pool}),
@@ -194,7 +199,7 @@ func newAccessStack(t *testing.T) accessStack {
 		apiv1.WithClassSectionMappings(classsections.Service{DB: pool}), apiv1.WithAdmissions(admissions.Service{DB: pool}), apiv1.WithPromotions(promotions.Service{DB: pool}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithTextbooks(textbooks.Service{DB: pool}), apiv1.WithTextbookChapters(chapters.Service{DB: pool}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentEnrollments(enrollments.Service{DB: pool}), apiv1.WithGuardians(guardians.Service{DB: pool}), apiv1.WithStudentGuardians(links.Service{DB: pool}), apiv1.WithStudentAddresses(addresses.Service{DB: pool}), apiv1.WithEnquiries(enquiries.Service{DB: pool}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: pool}), apiv1.WithScopeAssignments(scopes.Service{DB: pool}), apiv1.WithStudentRegistrations(registrations.Service{DB: pool}), apiv1.WithAdmissionInsights(insights.Service{DB: pool}),
 		apiv1.WithImports(importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}, importreg.Registry(pool))))
 	worker := &jobs.Worker{DB: pool, Handlers: importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}.Handlers()}
-	return accessStack{stack: stack{e: e, signer: signer}, adm: adm, tenantID: res.TenantID, worker: worker, store: store}
+	return accessStack{stack: stack{e: e, signer: signer}, adm: adm, tenantID: res.TenantID, worker: worker, store: store, today: todaySvc}
 }
 
 func (s accessStack) signIn(t *testing.T, user string) tokenBody {

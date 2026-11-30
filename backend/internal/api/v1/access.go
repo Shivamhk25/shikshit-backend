@@ -328,6 +328,7 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
 	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
+	"GetMyToday":                   {"slf.today_view.view", "slf"}, // SLF-02; each card also needs its own permission
 	// a parent's own fee screens (founder A-35): the Parent role decides whether they are on; which child is decided
 	// by the fee services (ChildOfAccount). The module stays fee: with Fees off the screens do not exist (404).
 	"ListMyFeeDues":         {"slf.fee_dues.view", "fee"},
