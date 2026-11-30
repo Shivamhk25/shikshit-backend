@@ -1582,6 +1582,13 @@ const (
 	TransportStopInputStatusInactive TransportStopInputStatus = "inactive"
 )
 
+// Defines values for TransportVehicleDocumentStatus.
+const (
+	TransportVehicleDocumentStatusExpired      TransportVehicleDocumentStatus = "expired"
+	TransportVehicleDocumentStatusExpiringSoon TransportVehicleDocumentStatus = "expiring_soon"
+	TransportVehicleDocumentStatusValid        TransportVehicleDocumentStatus = "valid"
+)
+
 // Defines values for TransportVehicleFuelType.
 const (
 	TransportVehicleFuelTypeCng      TransportVehicleFuelType = "cng"
@@ -2249,6 +2256,13 @@ const (
 	ListTransportVehiclesParamsStatusActive           ListTransportVehiclesParamsStatus = "active"
 	ListTransportVehiclesParamsStatusInactive         ListTransportVehiclesParamsStatus = "inactive"
 	ListTransportVehiclesParamsStatusUnderMaintenance ListTransportVehiclesParamsStatus = "under_maintenance"
+)
+
+// Defines values for ListTransportVehiclesParamsDocumentStatus.
+const (
+	ListTransportVehiclesParamsDocumentStatusExpired      ListTransportVehiclesParamsDocumentStatus = "expired"
+	ListTransportVehiclesParamsDocumentStatusExpiringSoon ListTransportVehiclesParamsDocumentStatus = "expiring_soon"
+	ListTransportVehiclesParamsDocumentStatusValid        ListTransportVehiclesParamsDocumentStatus = "valid"
 )
 
 // Defines values for ListUsersParamsStatus.
@@ -7468,7 +7482,10 @@ type TransportRoute struct {
 	Origin           string             `json:"origin"`
 
 	// Runs Which trips the route makes: the morning pickup, the drop after school, or both.
-	Runs      TransportRouteRuns   `json:"runs"`
+	Runs TransportRouteRuns `json:"runs"`
+
+	// Shift Optional, for example Morning shift. The list filter matches it ignoring case.
+	Shift     *string              `json:"shift"`
 	Status    TransportRouteStatus `json:"status"`
 	UpdatedAt time.Time            `json:"updatedAt"`
 }
@@ -7494,7 +7511,10 @@ type TransportRouteInput struct {
 	Origin           string `json:"origin"`
 
 	// Runs Which trips the route makes: the morning pickup, the drop after school, or both.
-	Runs   TransportRouteInputRuns    `json:"runs"`
+	Runs TransportRouteInputRuns `json:"runs"`
+
+	// Shift Optional, for example Morning shift. The list filter matches it ignoring case.
+	Shift  *string                    `json:"shift"`
 	Status *TransportRouteInputStatus `json:"status,omitempty"`
 }
 
@@ -7729,17 +7749,32 @@ type TransportStopPage struct {
 // TransportVehicle defines model for TransportVehicle.
 type TransportVehicle struct {
 	// Code The school's own fleet number, for example BUS-07.
-	Code        string                    `json:"code"`
-	Color       *string                   `json:"color"`
-	CreatedAt   time.Time                 `json:"createdAt"`
-	Description *string                   `json:"description"`
-	FuelType    *TransportVehicleFuelType `json:"fuelType"`
-	Id          openapi_types.UUID        `json:"id"`
+	Code        string    `json:"code"`
+	Color       *string   `json:"color"`
+	CreatedAt   time.Time `json:"createdAt"`
+	Description *string   `json:"description"`
+
+	// DocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day.
+	DocumentStatus *TransportVehicleDocumentStatus `json:"documentStatus"`
+
+	// FitnessExpiresOn Last valid day of the fitness certificate.
+	FitnessExpiresOn *openapi_types.Date       `json:"fitnessExpiresOn"`
+	FuelType         *TransportVehicleFuelType `json:"fuelType"`
+	Id               openapi_types.UUID        `json:"id"`
+
+	// InsuranceExpiresOn Last valid day of the insurance.
+	InsuranceExpiresOn *openapi_types.Date `json:"insuranceExpiresOn"`
 
 	// IsOwned Owned by the school; false when hired or contracted.
 	IsOwned bool    `json:"isOwned"`
 	Make    *string `json:"make"`
 	Model   *string `json:"model"`
+
+	// PermitExpiresOn Last valid day of the permit.
+	PermitExpiresOn *openapi_types.Date `json:"permitExpiresOn"`
+
+	// PucExpiresOn Last valid day of the pollution-under-control (PUC) certificate.
+	PucExpiresOn *openapi_types.Date `json:"pucExpiresOn"`
 
 	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
 	RegistrationNumber string `json:"registrationNumber"`
@@ -7750,6 +7785,9 @@ type TransportVehicle struct {
 	UpdatedAt       time.Time                   `json:"updatedAt"`
 	VehicleType     TransportVehicleVehicleType `json:"vehicleType"`
 }
+
+// TransportVehicleDocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day.
+type TransportVehicleDocumentStatus string
 
 // TransportVehicleFuelType defines model for TransportVehicle.FuelType.
 type TransportVehicleFuelType string
@@ -7763,15 +7801,27 @@ type TransportVehicleVehicleType string
 // TransportVehicleInput Every field is replaced on update. Blank optional text is stored as null.
 type TransportVehicleInput struct {
 	// Code The school's own fleet number, for example BUS-07.
-	Code        string                         `json:"code"`
-	Color       *string                        `json:"color"`
-	Description *string                        `json:"description"`
-	FuelType    *TransportVehicleInputFuelType `json:"fuelType"`
+	Code        string  `json:"code"`
+	Color       *string `json:"color"`
+	Description *string `json:"description"`
+
+	// FitnessExpiresOn Last valid day of the fitness certificate.
+	FitnessExpiresOn *openapi_types.Date            `json:"fitnessExpiresOn"`
+	FuelType         *TransportVehicleInputFuelType `json:"fuelType"`
+
+	// InsuranceExpiresOn Last valid day of the insurance.
+	InsuranceExpiresOn *openapi_types.Date `json:"insuranceExpiresOn"`
 
 	// IsOwned Owned by the school; false when hired or contracted.
 	IsOwned *bool   `json:"isOwned,omitempty"`
 	Make    *string `json:"make"`
 	Model   *string `json:"model"`
+
+	// PermitExpiresOn Last valid day of the permit.
+	PermitExpiresOn *openapi_types.Date `json:"permitExpiresOn"`
+
+	// PucExpiresOn Last valid day of the pollution-under-control (PUC) certificate.
+	PucExpiresOn *openapi_types.Date `json:"pucExpiresOn"`
 
 	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
 	RegistrationNumber string `json:"registrationNumber"`
@@ -9228,6 +9278,7 @@ type ListTransportRoutesParams struct {
 	Sort   *string                          `form:"sort,omitempty" json:"sort,omitempty"`
 	Q      *Search                          `form:"q,omitempty" json:"q,omitempty"`
 	Runs   *ListTransportRoutesParamsRuns   `form:"runs,omitempty" json:"runs,omitempty"`
+	Shift  *string                          `form:"shift,omitempty" json:"shift,omitempty"`
 	Status *ListTransportRoutesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
@@ -9258,12 +9309,13 @@ type ListTransportVehiclesParams struct {
 	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 
 	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.
-	Sort        *string                                 `form:"sort,omitempty" json:"sort,omitempty"`
-	Q           *Search                                 `form:"q,omitempty" json:"q,omitempty"`
-	VehicleType *ListTransportVehiclesParamsVehicleType `form:"vehicleType,omitempty" json:"vehicleType,omitempty"`
-	FuelType    *ListTransportVehiclesParamsFuelType    `form:"fuelType,omitempty" json:"fuelType,omitempty"`
-	IsOwned     *bool                                   `form:"isOwned,omitempty" json:"isOwned,omitempty"`
-	Status      *ListTransportVehiclesParamsStatus      `form:"status,omitempty" json:"status,omitempty"`
+	Sort           *string                                    `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                                    `form:"q,omitempty" json:"q,omitempty"`
+	VehicleType    *ListTransportVehiclesParamsVehicleType    `form:"vehicleType,omitempty" json:"vehicleType,omitempty"`
+	FuelType       *ListTransportVehiclesParamsFuelType       `form:"fuelType,omitempty" json:"fuelType,omitempty"`
+	IsOwned        *bool                                      `form:"isOwned,omitempty" json:"isOwned,omitempty"`
+	Status         *ListTransportVehiclesParamsStatus         `form:"status,omitempty" json:"status,omitempty"`
+	DocumentStatus *ListTransportVehiclesParamsDocumentStatus `form:"documentStatus,omitempty" json:"documentStatus,omitempty"`
 }
 
 // ListTransportVehiclesParamsVehicleType defines parameters for ListTransportVehicles.
@@ -9274,6 +9326,9 @@ type ListTransportVehiclesParamsFuelType string
 
 // ListTransportVehiclesParamsStatus defines parameters for ListTransportVehicles.
 type ListTransportVehiclesParamsStatus string
+
+// ListTransportVehiclesParamsDocumentStatus defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsDocumentStatus string
 
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
@@ -19797,6 +19852,13 @@ func (w *ServerInterfaceWrapper) ListTransportRoutes(ctx echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter runs: %s", err))
 	}
 
+	// ------------- Optional query parameter "shift" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "shift", ctx.QueryParams(), &params.Shift)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter shift: %s", err))
+	}
+
 	// ------------- Optional query parameter "status" -------------
 
 	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
@@ -20056,6 +20118,13 @@ func (w *ServerInterfaceWrapper) ListTransportVehicles(ctx echo.Context) error {
 	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "documentStatus" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "documentStatus", ctx.QueryParams(), &params.DocumentStatus)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter documentStatus: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments

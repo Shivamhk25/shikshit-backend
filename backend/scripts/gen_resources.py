@@ -766,7 +766,7 @@ RESOURCES += [
         stem="transportroutes", nouns="transport routes", module="trn", name="TransportRoute", plural="TransportRoutes", path="/transport-routes", idParam="routeId",
         perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=True,
         sort="code, name, runs, distanceMeters, estimatedMinutes, createdAt",
-        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), STATUS_FILTER],
+        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), dict(n="shift", k="string"), STATUS_FILTER],
         fields=[
             dict(n="code", k="string", req=True, max=20),
             dict(n="name", k="string", req=True, max=100),
@@ -775,6 +775,7 @@ RESOURCES += [
             dict(n="destination", k="string", req=True, max=200),
             dict(n="distanceMeters", k="int", req=True, lo=1, hi=500000, desc="Approximate length in metres (12.5 km = 12500)."),
             dict(n="estimatedMinutes", k="int", req=True, lo=1, hi=600, desc="Estimated time for one trip, in minutes."),
+            dict(n="shift", k="string?", max=30, desc="Optional, for example Morning shift. The list filter matches it ignoring case."),
             dict(n="description", k="string?", max=500),
             STATUS,
         ],
@@ -785,13 +786,14 @@ RESOURCES += [
 VEHICLE_TYPES = ["bus", "mini_bus", "van", "auto", "car", "other"]
 FUEL_TYPES = ["diesel", "petrol", "cng", "lpg", "electric", "hybrid"]
 VEHICLE_STATUSES = ["active", "under_maintenance", "inactive"]
+DOCUMENT_STATUSES = ["valid", "expiring_soon", "expired"]
 RESOURCES += [
     dict(
         stem="transportvehicles", nouns="transport vehicles", module="trn", name="TransportVehicle", plural="TransportVehicles", path="/transport-vehicles", idParam="vehicleId",
         perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=True,
         sort="code, registrationNumber, vehicleType, seatingCapacity, createdAt",
         filters=[dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES), dict(n="fuelType", k="enum", enum=FUEL_TYPES), dict(n="isOwned", k="bool"),
-                 dict(n="status", k="enum", enum=VEHICLE_STATUSES)],
+                 dict(n="status", k="enum", enum=VEHICLE_STATUSES), dict(n="documentStatus", k="enum", enum=DOCUMENT_STATUSES)],
         fields=[
             dict(n="code", k="string", req=True, max=20, desc="The school's own fleet number, for example BUS-07."),
             dict(n="registrationNumber", k="string", req=True, max=15,
@@ -803,6 +805,12 @@ RESOURCES += [
             dict(n="seatingCapacity", k="int", req=True, lo=1, hi=100, desc="Seats for passengers, not counting the driver."),
             dict(n="fuelType", k="enum?", enum=FUEL_TYPES),
             dict(n="isOwned", k="bool", default=True, desc="Owned by the school; false when hired or contracted."),
+            dict(n="fitnessExpiresOn", k="date?", desc="Last valid day of the fitness certificate."),
+            dict(n="permitExpiresOn", k="date?", desc="Last valid day of the permit."),
+            dict(n="insuranceExpiresOn", k="date?", desc="Last valid day of the insurance."),
+            dict(n="pucExpiresOn", k="date?", desc="Last valid day of the pollution-under-control (PUC) certificate."),
+            dict(n="documentStatus", k="enum?", enum=DOCUMENT_STATUSES, ro=True,
+                 desc="From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day."),
             dict(n="description", k="string?", max=500),
             dict(n="status", k="enum", enum=VEHICLE_STATUSES, default="active"),
         ],

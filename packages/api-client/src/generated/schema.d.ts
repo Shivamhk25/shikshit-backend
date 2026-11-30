@@ -7640,6 +7640,8 @@ export interface components {
             distanceMeters: number;
             /** @description Estimated time for one trip, in minutes. */
             estimatedMinutes: number;
+            /** @description Optional, for example Morning shift. The list filter matches it ignoring case. */
+            shift: string | null;
             description: string | null;
             /** @enum {string} */
             status: "active" | "inactive";
@@ -7667,6 +7669,8 @@ export interface components {
             distanceMeters: number;
             /** @description Estimated time for one trip, in minutes. */
             estimatedMinutes: number;
+            /** @description Optional, for example Morning shift. The list filter matches it ignoring case. */
+            shift?: string | null;
             description?: string | null;
             /**
              * @default active
@@ -7692,6 +7696,31 @@ export interface components {
             fuelType: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid" | null;
             /** @description Owned by the school; false when hired or contracted. */
             isOwned: boolean;
+            /**
+             * Format: date
+             * @description Last valid day of the fitness certificate.
+             */
+            fitnessExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the permit.
+             */
+            permitExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the insurance.
+             */
+            insuranceExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the pollution-under-control (PUC) certificate.
+             */
+            pucExpiresOn: string | null;
+            /**
+             * @description From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers are reminded 30 days before, 7 days before and on the day.
+             * @enum {string|null}
+             */
+            documentStatus: "valid" | "expiring_soon" | "expired" | null;
             description: string | null;
             /** @enum {string} */
             status: "active" | "under_maintenance" | "inactive";
@@ -7724,6 +7753,26 @@ export interface components {
              * @default true
              */
             isOwned: boolean;
+            /**
+             * Format: date
+             * @description Last valid day of the fitness certificate.
+             */
+            fitnessExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the permit.
+             */
+            permitExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the insurance.
+             */
+            insuranceExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the pollution-under-control (PUC) certificate.
+             */
+            pucExpiresOn?: string | null;
             description?: string | null;
             /**
              * @default active
@@ -15615,6 +15664,7 @@ export interface operations {
                 sort?: string;
                 q?: components["parameters"]["Search"];
                 runs?: "pickup" | "drop" | "both";
+                shift?: string;
                 status?: "active" | "inactive";
             };
             header?: never;
@@ -15757,6 +15807,7 @@ export interface operations {
                 fuelType?: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid";
                 isOwned?: boolean;
                 status?: "active" | "under_maintenance" | "inactive";
+                documentStatus?: "valid" | "expiring_soon" | "expired";
             };
             header?: never;
             path?: never;

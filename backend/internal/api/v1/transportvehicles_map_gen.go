@@ -22,6 +22,11 @@ func toGenTransportVehicle(d transportvehicles.Vehicle) gen.TransportVehicle {
 		SeatingCapacity:    d.SeatingCapacity,
 		FuelType:           enumPtr[gen.TransportVehicleFuelType](d.FuelType),
 		IsOwned:            d.IsOwned,
+		FitnessExpiresOn:   apiDatePtr(d.FitnessExpiresOn),
+		PermitExpiresOn:    apiDatePtr(d.PermitExpiresOn),
+		InsuranceExpiresOn: apiDatePtr(d.InsuranceExpiresOn),
+		PucExpiresOn:       apiDatePtr(d.PucExpiresOn),
+		DocumentStatus:     enumPtr[gen.TransportVehicleDocumentStatus](d.DocumentStatus),
 		Description:        d.Description,
 		Status:             gen.TransportVehicleStatus(d.Status),
 		CreatedAt:          d.CreatedAt, UpdatedAt: d.UpdatedAt,
@@ -39,6 +44,10 @@ func transportVehicleInput(b gen.TransportVehicleInput) transportvehicles.Input 
 		SeatingCapacity:    b.SeatingCapacity,
 		FuelType:           str(b.FuelType),
 		IsOwned:            boolOr(b.IsOwned, true),
+		FitnessExpiresOn:   domainDatePtr(b.FitnessExpiresOn),
+		PermitExpiresOn:    domainDatePtr(b.PermitExpiresOn),
+		InsuranceExpiresOn: domainDatePtr(b.InsuranceExpiresOn),
+		PucExpiresOn:       domainDatePtr(b.PucExpiresOn),
 		Description:        b.Description,
 		Status:             str(b.Status),
 	}
@@ -54,5 +63,7 @@ func transportVehicleFilter(p gen.ListTransportVehiclesParams) (transportvehicle
 	f.IsOwned = p.IsOwned
 	f.Status = str(p.Status)
 	oneOf(&errs, "status", f.Status, "active", "under_maintenance", "inactive")
+	f.DocumentStatus = str(p.DocumentStatus)
+	oneOf(&errs, "documentStatus", f.DocumentStatus, "valid", "expiring_soon", "expired")
 	return f, errs
 }
