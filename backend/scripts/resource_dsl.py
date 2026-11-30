@@ -16,6 +16,8 @@ Kinds and the Go types they imply (API / domain):
     date     Date / string ("2026-04-01")                              uuid  UUID / string
     datetime time.Time / time.Time (RFC 3339 instant)                  datetime?  *time.Time / *time.Time
     enum     named string / string (the API type is *Named if optional)
+    raw      anything else: yaml= the inline schema, to= the Go expression for the response (d is the domain value),
+             from_= the Go expression for the request (b is the request body). The helpers live in a hand-written file.
 Every resource also has id, createdAt and updatedAt. A domain field is the json name with the first letter upper-cased,
 except names ending in "Id", which end in "ID" (yearId -> YearID).
 """
@@ -33,6 +35,8 @@ def dom(n):
 
 def _schema(f, response):
     k, n = f["k"], f["n"]
+    if k == "raw":
+        return f"        {n}: {{ " + f["yaml"] + (', description: "' + f["desc"].replace('"', "'") + '"' if "desc" in f else "") + " }"
     parts = []
     nullable = k.endswith("?")
     base = k.rstrip("?")
@@ -109,7 +113,9 @@ def maps(r):
         k, nm, g = f["k"], f["n"], up(f["n"])
         base = k.rstrip("?")
         v = f"d.{dom(nm)}"
-        if base == "date":
+        if k == "raw":
+            e = f["to"]
+        elif base == "date":
             e = f"apiDate({v})" if k == "date" else f"apiDatePtr({v})"
         elif base == "uuid":
             e = f"mustUUID({v})" if k == "uuid" else f"uuidPtr({v})"
@@ -128,7 +134,9 @@ def maps(r):
         base = k.rstrip("?")
         v, req = f"b.{g}", f.get("req")
         nullable = k.endswith("?")
-        if base == "string":
+        if k == "raw":
+            e = f["from_"]
+        elif base == "string":
             e = v
         elif base == "int":
             e = v if (req or nullable) else f"intOr({v}, {f.get('default', 0)})"

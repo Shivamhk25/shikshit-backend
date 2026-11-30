@@ -3362,10 +3362,16 @@ type DutyAssignment struct {
 	DutyTypeId   openapi_types.UUID `json:"dutyTypeId"`
 	DutyTypeName string             `json:"dutyTypeName"`
 
+	// EditedByHand A generated assignment that was changed through the API; saving its roster again leaves it alone.
+	EditedByHand bool `json:"editedByHand"`
+
 	// EndTime HH:MM, 24-hour; after startTime.
 	EndTime *string            `json:"endTime"`
 	Id      openapi_types.UUID `json:"id"`
 	Remarks *string            `json:"remarks"`
+
+	// RosterId The duty roster that generated this assignment; empty when entered by hand.
+	RosterId *openapi_types.UUID `json:"rosterId"`
 
 	// StaffName The staff member's display name.
 	StaffName string `json:"staffName"`
@@ -3438,6 +3444,9 @@ type DutyRoster struct {
 	Notes             *string           `json:"notes"`
 	Repeats           DutyRosterRepeats `json:"repeats"`
 
+	// Staff The staff in rotation order.
+	Staff []DutyRosterStaff `json:"staff"`
+
 	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
 	StartTime *string          `json:"startTime"`
 	Status    DutyRosterStatus `json:"status"`
@@ -3479,6 +3488,9 @@ type DutyRosterInput struct {
 	Notes             *string                `json:"notes"`
 	Repeats           DutyRosterInputRepeats `json:"repeats"`
 
+	// StaffUserIds The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days.
+	StaffUserIds *[]openapi_types.UUID `json:"staffUserIds,omitempty"`
+
 	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
 	StartTime *string                `json:"startTime"`
 	Status    *DutyRosterInputStatus `json:"status,omitempty"`
@@ -3506,6 +3518,16 @@ type DutyRosterPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// DutyRosterStaff defines model for DutyRosterStaff.
+type DutyRosterStaff struct {
+	// Name The staff member's display name.
+	Name string `json:"name"`
+
+	// Position 1 is first in the rotation.
+	Position int                `json:"position"`
+	UserId   openapi_types.UUID `json:"userId"`
 }
 
 // DutyType defines model for DutyType.
@@ -8288,6 +8310,7 @@ type ListDutyAssignmentsParams struct {
 	ToDate      *openapi_types.Date              `form:"toDate,omitempty" json:"toDate,omitempty"`
 	DutyTypeId  *openapi_types.UUID              `form:"dutyTypeId,omitempty" json:"dutyTypeId,omitempty"`
 	StaffUserId *openapi_types.UUID              `form:"staffUserId,omitempty" json:"staffUserId,omitempty"`
+	RosterId    *openapi_types.UUID              `form:"rosterId,omitempty" json:"rosterId,omitempty"`
 	Status      *ListDutyAssignmentsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
@@ -12867,6 +12890,13 @@ func (w *ServerInterfaceWrapper) ListDutyAssignments(ctx echo.Context) error {
 	err = runtime.BindQueryParameter("form", true, false, "staffUserId", ctx.QueryParams(), &params.StaffUserId)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter staffUserId: %s", err))
+	}
+
+	// ------------- Optional query parameter "rosterId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "rosterId", ctx.QueryParams(), &params.RosterId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter rosterId: %s", err))
 	}
 
 	// ------------- Optional query parameter "status" -------------
