@@ -7353,7 +7353,7 @@ export const listTransportRouteVehicleMappingsResponse = zod.object({
   "routeId": zod.string().uuid(),
   "routeCode": zod.string(),
   "routeName": zod.string(),
-  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
   "vehicleCode": zod.string(),
   "registrationNumber": zod.string(),
   "seats": zod.number().describe('The vehicle\'s seating capacity.'),
@@ -7387,7 +7387,7 @@ export const createTransportRouteVehicleMappingBodyStatusDefault = "active";expo
 
 export const createTransportRouteVehicleMappingBody = zod.object({
   "routeId": zod.string().uuid(),
-  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
   "effectiveFrom": zod.string().date(),
   "effectiveTo": zod.string().date().nullish().describe('The last day, included. Empty: until further notice.'),
   "morningTripStart": zod.string().regex(createTransportRouteVehicleMappingBodyMorningTripStartRegExp).nullish().describe('HH:MM.'),
@@ -7415,7 +7415,7 @@ export const getTransportRouteVehicleMappingResponse = zod.object({
   "routeId": zod.string().uuid(),
   "routeCode": zod.string(),
   "routeName": zod.string(),
-  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
   "vehicleCode": zod.string(),
   "registrationNumber": zod.string(),
   "seats": zod.number().describe('The vehicle\'s seating capacity.'),
@@ -7447,7 +7447,7 @@ export const updateTransportRouteVehicleMappingBodyStatusDefault = "active";expo
 
 export const updateTransportRouteVehicleMappingBody = zod.object({
   "routeId": zod.string().uuid(),
-  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
   "effectiveFrom": zod.string().date(),
   "effectiveTo": zod.string().date().nullish().describe('The last day, included. Empty: until further notice.'),
   "morningTripStart": zod.string().regex(updateTransportRouteVehicleMappingBodyMorningTripStartRegExp).nullish().describe('HH:MM.'),
@@ -7467,7 +7467,7 @@ export const updateTransportRouteVehicleMappingResponse = zod.object({
   "routeId": zod.string().uuid(),
   "routeCode": zod.string(),
   "routeName": zod.string(),
-  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
   "vehicleCode": zod.string(),
   "registrationNumber": zod.string(),
   "seats": zod.number().describe('The vehicle\'s seating capacity.'),

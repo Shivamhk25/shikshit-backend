@@ -141,3 +141,38 @@ func TestRouteVehiclesServeOneRouteAtATime(t *testing.T) {
 		t.Errorf("audit rows = %d, want at least 6", n)
 	}
 }
+
+// TestInactiveVehicleIsNotAssigned: an active assignment needs a vehicle that is not out of use (founder answer A-36).
+// An inactive vehicle is refused on create and on update to active; one under maintenance is allowed and shows as
+// the vehicleStatus conflict; an inactive assignment may keep an inactive vehicle.
+func TestInactiveVehicleIsNotAssigned(t *testing.T) {
+	s := newAccessStack(t)
+	tm := s.transportUser(t, "tman", "transport_manager")
+	route := s.transportRow(t, insertRoute, "R1")
+	off, shop := s.transportRow(t, insertVehicle, "BUS-1", "MH 12 AB 1234"), s.transportRow(t, insertVehicle, "BUS-2", "MH 12 AB 5678")
+	if _, err := s.adm.Exec(bg, `UPDATE transport_vehicles SET status = CASE WHEN id = $1 THEN 'inactive' ELSE 'under_maintenance' END WHERE id IN ($1, $2)`, off, shop); err != nil {
+		t.Fatal(err)
+	}
+	path := "/transport-route-vehicle-mappings"
+	body := func(vehicle, from, extra string) string {
+		return fmt.Sprintf(`{"routeId":"%s","vehicleId":"%s","effectiveFrom":"%s"%s}`, route, vehicle, from, extra)
+	}
+	if r := s.call("POST", path, tm, body(off, "2026-04-01", "")); r.Code != http.StatusBadRequest || fieldCode(t, r) != "vehicleId:vehicle_inactive" {
+		t.Errorf("assign an inactive vehicle = %d %s", r.Code, r.Body)
+	}
+	r := s.call("POST", path, tm, body(off, "2026-04-01", `,"status":"inactive"`))
+	if r.Code != http.StatusCreated {
+		t.Fatalf("inactive assignment of an inactive vehicle = %d %s", r.Code, r.Body)
+	}
+	kept := path + "/" + decode[idBody](t, r).ID
+	if r := s.call("PUT", kept, tm, body(off, "2026-04-01", `,"status":"active"`)); r.Code != http.StatusBadRequest || fieldCode(t, r) != "vehicleId:vehicle_inactive" {
+		t.Errorf("update to active with an inactive vehicle = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("PUT", kept, tm, body(off, "2026-04-01", `,"status":"inactive","remarks":"Kept for the record"`)); r.Code != http.StatusOK {
+		t.Errorf("an inactive assignment keeps its inactive vehicle = %d %s", r.Code, r.Body)
+	}
+	r = s.call("POST", path, tm, body(shop, "2026-04-01", ""))
+	if r.Code != http.StatusCreated || decode[struct{ VehicleStatus string }](t, r).VehicleStatus != "under_maintenance" {
+		t.Errorf("assign a vehicle under maintenance = %d %s", r.Code, r.Body)
+	}
+}

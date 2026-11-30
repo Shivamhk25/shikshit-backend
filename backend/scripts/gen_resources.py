@@ -854,7 +854,8 @@ RESOURCES += [
             dict(n="routeCode", k="string", ro=True),
             dict(n="routeName", k="string", ro=True),
             dict(n="vehicleId", k="uuid", req=True,
-                 desc="A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles."),
+                 desc="A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. "
+                      "An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed."),
             dict(n="vehicleCode", k="string", ro=True),
             dict(n="registrationNumber", k="string", ro=True),
             dict(n="seats", k="int", ro=True, desc="The vehicle's seating capacity."),

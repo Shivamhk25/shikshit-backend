@@ -7633,7 +7633,7 @@ type TransportRouteVehicleMapping struct {
 	UpdatedAt   time.Time                          `json:"updatedAt"`
 	VehicleCode string                             `json:"vehicleCode"`
 
-	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.
+	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
 	VehicleId openapi_types.UUID `json:"vehicleId"`
 
 	// VehicleStatus A conflict when not active: the vehicle is under maintenance or out of use.
@@ -7662,7 +7662,7 @@ type TransportRouteVehicleMappingInput struct {
 	RouteId          openapi_types.UUID                       `json:"routeId"`
 	Status           *TransportRouteVehicleMappingInputStatus `json:"status,omitempty"`
 
-	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.
+	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
 	VehicleId openapi_types.UUID `json:"vehicleId"`
 }
 

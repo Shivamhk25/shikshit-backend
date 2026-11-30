@@ -7822,7 +7822,7 @@ export interface components {
             routeName: string;
             /**
              * Format: uuid
-             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
              */
             vehicleId: string;
             vehicleCode: string;
@@ -7865,7 +7865,7 @@ export interface components {
             routeId: string;
             /**
              * Format: uuid
-             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
              */
             vehicleId: string;
             /** Format: date */

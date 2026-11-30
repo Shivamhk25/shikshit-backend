@@ -122,17 +122,24 @@ func Normalise(in Input) (Input, error) {
 
 // check runs inside the write transaction. The route is share-locked and the vehicle locked for update, so neither
 // can be deleted meanwhile, and two assignments of one vehicle are checked one after the other, never side by side.
+//
+// An active assignment needs a vehicle that is not out of use (founder answer A-36): an inactive vehicle is refused,
+// one under maintenance is allowed and shows as the vehicleStatus conflict. An inactive assignment may keep an
+// inactive vehicle.
 func check(ctx context.Context, tx pgx.Tx, id string, in Input) error {
-	var one int
-	for _, r := range []struct{ field, sql, msg string }{
-		{"routeId", `SELECT 1 FROM transport_routes WHERE id::text = $1 AND deleted_at IS NULL FOR SHARE`, "This route does not exist."},
-		{"vehicleId", `SELECT 1 FROM transport_vehicles WHERE id::text = $1 AND deleted_at IS NULL FOR UPDATE`, "This vehicle does not exist."},
+	var vehicleStatus string
+	for _, r := range []struct {
+		field, sql, msg string
+		into            any
+	}{
+		{"routeId", `SELECT 1 FROM transport_routes WHERE id::text = $1 AND deleted_at IS NULL FOR SHARE`, "This route does not exist.", new(int)},
+		{"vehicleId", `SELECT status FROM transport_vehicles WHERE id::text = $1 AND deleted_at IS NULL FOR UPDATE`, "This vehicle does not exist.", &vehicleStatus},
 	} {
 		ref := in.RouteID
 		if r.field == "vehicleId" {
 			ref = in.VehicleID
 		}
-		if err := tx.QueryRow(ctx, r.sql, ref).Scan(&one); errors.Is(err, pgx.ErrNoRows) {
+		if err := tx.QueryRow(ctx, r.sql, ref).Scan(r.into); errors.Is(err, pgx.ErrNoRows) {
 			return crud.FieldErrors{{Field: r.field, Code: "not_found", Message: r.msg}}
 		} else if err != nil {
 			return err
@@ -140,6 +147,9 @@ func check(ctx context.Context, tx pgx.Tx, id string, in Input) error {
 	}
 	if in.Status != "active" {
 		return nil
+	}
+	if vehicleStatus == "inactive" {
+		return crud.FieldErrors{{Field: "vehicleId", Code: "vehicle_inactive", Message: "This vehicle is marked inactive. Make it active again or choose another vehicle."}}
 	}
 	var code, from string
 	var to *string
