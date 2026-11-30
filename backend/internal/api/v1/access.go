@@ -329,6 +329,9 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
 	"GetMyToday":                   {"slf.today_view.view", "slf"}, // SLF-02; each card also needs its own permission
+	// a staff member's own workspace (STF-01): every staff template grants stf.*.* with scope self; each card also
+	// needs its own permission, checked by the handler
+	"GetMyWorkspace": {"stf.my_workspace.view", "stf"},
 	// a parent's own fee screens (founder A-35): the Parent role decides whether they are on; which child is decided
 	// by the fee services (ChildOfAccount). The module stays fee: with Fees off the screens do not exist (404).
 	"ListMyFeeDues":         {"slf.fee_dues.view", "fee"},

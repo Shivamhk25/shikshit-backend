@@ -417,6 +417,8 @@ paths:
     $ref: './modules/slf.yaml#/paths/~1me~1attendance-calendar'
   /me/today:
     $ref: './modules/slf-today.yaml#/paths/~1me~1today'
+  /me/workspace:
+    $ref: './modules/stf-workspace.yaml#/paths/~1me~1workspace'
   /institute/appearance:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:

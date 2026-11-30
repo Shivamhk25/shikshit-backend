@@ -4362,6 +4362,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in staff member's workspace for today
+         * @description `date` is today in India. Cards: `sections` (the caller's own class sections from their class assignments,
+         *     IAM-03, for the current academic year, with the number of enrolled students and whether today's attendance
+         *     has been marked; null while Attendance is off or without `att.capture_attendance.view`), `approvalsWaiting`
+         *     (the caller's own requests still pending, as /approvals/mine?status=pending counts; null while Workflow is
+         *     off), `absenceReports` (absence reports whose days away fall in this week, Monday to Sunday, for students of
+         *     the caller's own sections; null while Attendance is off or without `att.student_absences.view`), `notices`
+         *     (the caller's unread notifications and the latest three).
+         */
+        get: operations["getMyWorkspace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -9816,6 +9842,26 @@ export interface components {
             fees: components["schemas"]["MyTodayFees"] | null;
             notices: components["schemas"]["MyTodayNotices"] | null;
             events: components["schemas"]["MyTodayEvent"][] | null;
+        };
+        MyWorkspaceSection: {
+            /** Format: uuid */
+            classSectionId: string;
+            /** @description Class and section, for example "Class 5 A". */
+            name: string;
+            students: number;
+            /** @description Today's register has at least one mark. */
+            attendanceMarked: boolean;
+        };
+        MyWorkspaceAbsences: {
+            thisWeek: number;
+        };
+        MyWorkspace: {
+            /** Format: date */
+            date: string;
+            sections: components["schemas"]["MyWorkspaceSection"][] | null;
+            approvalsWaiting: number | null;
+            absenceReports: components["schemas"]["MyWorkspaceAbsences"] | null;
+            notices: components["schemas"]["MyTodayNotices"] | null;
         };
         Appearance: {
             /** @example #1F3A5F */
@@ -19760,6 +19806,28 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getMyWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workspace. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyWorkspace"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getInstituteAppearance: {

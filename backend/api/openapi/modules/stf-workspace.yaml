@@ -1,0 +1,66 @@
+# STF-01 Staff workspace: the first screen of a teacher or any other staff member. Written by hand. The role must hold
+# `stf.my_workspace.view` (403 otherwise). Each card is null when its module is off or the caller lacks its
+# permission. Only counts are returned, never a student's details.
+paths:
+  /me/workspace:
+    get:
+      operationId: getMyWorkspace
+      summary: The signed-in staff member's workspace for today
+      description: |
+        `date` is today in India. Cards: `sections` (the caller's own class sections from their class assignments,
+        IAM-03, for the current academic year, with the number of enrolled students and whether today's attendance
+        has been marked; null while Attendance is off or without `att.capture_attendance.view`), `approvalsWaiting`
+        (the caller's own requests still pending, as /approvals/mine?status=pending counts; null while Workflow is
+        off), `absenceReports` (absence reports whose days away fall in this week, Monday to Sunday, for students of
+        the caller's own sections; null while Attendance is off or without `att.student_absences.view`), `notices`
+        (the caller's unread notifications and the latest three).
+      tags: [stf]
+      x-permission: stf.my_workspace.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyWorkspace'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+components:
+  schemas:
+    MyWorkspaceSection:
+      type: object
+      required: [classSectionId, name, students, attendanceMarked]
+      properties:
+        classSectionId: { type: string, format: uuid }
+        name: { type: string, description: 'Class and section, for example "Class 5 A".' }
+        students: { type: integer }
+        attendanceMarked: { type: boolean, description: "Today's register has at least one mark." }
+    MyWorkspaceAbsences:
+      type: object
+      required: [thisWeek]
+      properties:
+        thisWeek: { type: integer }
+    MyWorkspace:
+      type: object
+      required: [date, sections, approvalsWaiting, absenceReports, notices]
+      properties:
+        date: { type: string, format: date }
+        sections:
+          type: array
+          nullable: true
+          items: { $ref: '#/components/schemas/MyWorkspaceSection' }
+        approvalsWaiting: { type: integer, nullable: true }
+        absenceReports:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MyWorkspaceAbsences'
+        notices:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: './slf-today.yaml#/components/schemas/MyTodayNotices'

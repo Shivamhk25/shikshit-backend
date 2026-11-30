@@ -12692,6 +12692,44 @@ export const getMyTodayResponse = zod.object({
 
 
 /**
+ * `date` is today in India. Cards: `sections` (the caller's own class sections from their class assignments,
+IAM-03, for the current academic year, with the number of enrolled students and whether today's attendance
+has been marked; null while Attendance is off or without `att.capture_attendance.view`), `approvalsWaiting`
+(the caller's own requests still pending, as /approvals/mine?status=pending counts; null while Workflow is
+off), `absenceReports` (absence reports whose days away fall in this week, Monday to Sunday, for students of
+the caller's own sections; null while Attendance is off or without `att.student_absences.view`), `notices`
+(the caller's unread notifications and the latest three).
+
+ * @summary The signed-in staff member's workspace for today
+ */
+export const getMyWorkspaceResponseNoticesLatestMax = 3;
+
+
+
+export const getMyWorkspaceResponse = zod.object({
+  "date": zod.string().date(),
+  "sections": zod.array(zod.object({
+  "classSectionId": zod.string().uuid(),
+  "name": zod.string().describe('Class and section, for example \"Class 5 A\".'),
+  "students": zod.number(),
+  "attendanceMarked": zod.boolean().describe('Today\'s register has at least one mark.')
+})).nullable(),
+  "approvalsWaiting": zod.number().nullable(),
+  "absenceReports": zod.object({
+  "thisWeek": zod.number()
+}).nullable(),
+  "notices": zod.object({
+  "unread": zod.number(),
+  "latest": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "createdAt": zod.string().datetime({})
+})).max(getMyWorkspaceResponseNoticesLatestMax)
+}).nullable()
+})
+
+
+/**
  * Defaults (navy, classic) when the institute has not chosen. Everyone also gets these in `/me/access` under `tenant.brand`.
  * @summary The institute's accent colour and design preset
  */
