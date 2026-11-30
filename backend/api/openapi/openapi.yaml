@@ -271,6 +271,14 @@ paths:
     $ref: './modules/crt-placeholders.yaml#/paths/~1print-templates~1tokens~1{kind}'
   /print-templates/{templateId}:
     $ref: './modules/crt-printtemplates.yaml#/paths/~1print-templates~1{templateId}'
+  /report-card-templates:
+    $ref: './modules/crt-reportcardtemplates.yaml#/paths/~1report-card-templates'
+  /report-card-templates/signature-options:
+    $ref: './modules/crt-reportcardtemplates-actions.yaml#/paths/~1report-card-templates~1signature-options'
+  /report-card-templates/{templateId}:
+    $ref: './modules/crt-reportcardtemplates.yaml#/paths/~1report-card-templates~1{templateId}'
+  /report-card-templates/{templateId}/copy:
+    $ref: './modules/crt-reportcardtemplates-actions.yaml#/paths/~1report-card-templates~1{templateId}~1copy'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:

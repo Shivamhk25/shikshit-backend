@@ -8331,6 +8331,313 @@ export const deletePrintTemplateParams = zod.object({
 
 
 /**
+ * @summary List report card templates
+ */
+export const listReportCardTemplatesQueryPageDefault = 1;
+
+export const listReportCardTemplatesQueryPageSizeDefault = 50;
+export const listReportCardTemplatesQueryPageSizeMax = 200;
+
+
+
+export const listReportCardTemplatesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listReportCardTemplatesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listReportCardTemplatesQueryPageSizeMax).default(listReportCardTemplatesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, classCode, createdAt`.'),
+  "q": zod.string().optional(),
+  "classId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listReportCardTemplatesResponseItemsItemCodeMax = 20;
+
+export const listReportCardTemplatesResponseItemsItemTitleMax = 150;
+
+export const listReportCardTemplatesResponseItemsItemTermIdsMax = 12;
+
+export const listReportCardTemplatesResponseItemsItemSignaturesMax = 4;
+
+export const listReportCardTemplatesResponseItemsItemFooterNoteMax = 500;
+
+export const listReportCardTemplatesResponseItemsItemDescriptionMax = 500;
+
+export const listReportCardTemplatesResponseItemsItemMarksHeadingMax = 100;
+
+export const listReportCardTemplatesResponseItemsItemCoScholasticHeadingMax = 100;
+
+export const listReportCardTemplatesResponseItemsItemNonScholasticHeadingMax = 100;
+
+
+export const listReportCardTemplatesResponsePageSizeMax = 200;
+
+export const listReportCardTemplatesResponsePageTotalMin = 0;
+
+
+
+export const listReportCardTemplatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listReportCardTemplatesResponseItemsItemCodeMax),
+  "title": zod.string().max(listReportCardTemplatesResponseItemsItemTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullable().describe('The class this template is for; empty for every class.'),
+  "classCode": zod.string().nullable(),
+  "termIds": zod.array(zod.string().uuid()).max(listReportCardTemplatesResponseItemsItemTermIdsMax).describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "termCodes": zod.array(zod.string()).describe('Codes of termIds, in the same order.'),
+  "showAttendance": zod.boolean().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean(),
+  "showBoardLogo": zod.boolean().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(listReportCardTemplatesResponseItemsItemSignaturesMax).describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(listReportCardTemplatesResponseItemsItemFooterNoteMax).nullable().describe('Plain text, no HTML.'),
+  "description": zod.string().max(listReportCardTemplatesResponseItemsItemDescriptionMax).nullable(),
+  "marksHeading": zod.string().max(listReportCardTemplatesResponseItemsItemMarksHeadingMax).nullable().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(listReportCardTemplatesResponseItemsItemCoScholasticHeadingMax).nullable().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(listReportCardTemplatesResponseItemsItemNonScholasticHeadingMax).nullable().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listReportCardTemplatesResponsePageSizeMax),
+  "total": zod.number().min(listReportCardTemplatesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a report card template
+ */
+export const createReportCardTemplateBodyCodeMax = 20;
+
+export const createReportCardTemplateBodyTitleMax = 150;
+
+export const createReportCardTemplateBodyTermIdsMax = 12;
+
+export const createReportCardTemplateBodyShowAttendanceDefault = false;export const createReportCardTemplateBodyShowGradeLegendDefault = false;export const createReportCardTemplateBodyShowStudentPhotoDefault = false;export const createReportCardTemplateBodyShowBoardLogoDefault = false;export const createReportCardTemplateBodySignaturesMax = 4;
+
+export const createReportCardTemplateBodyClassTeacherBlankLineDefault = false;export const createReportCardTemplateBodyPrintDigitalSignaturesDefault = false;export const createReportCardTemplateBodyFooterNoteMax = 500;
+
+export const createReportCardTemplateBodyDescriptionMax = 500;
+
+export const createReportCardTemplateBodyMarksHeadingMax = 100;
+
+export const createReportCardTemplateBodyCoScholasticHeadingMax = 100;
+
+export const createReportCardTemplateBodyNonScholasticHeadingMax = 100;
+
+export const createReportCardTemplateBodyStatusDefault = "active";
+
+export const createReportCardTemplateBody = zod.object({
+  "code": zod.string().max(createReportCardTemplateBodyCodeMax),
+  "title": zod.string().max(createReportCardTemplateBodyTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullish().describe('The class this template is for; empty for every class.'),
+  "termIds": zod.array(zod.string().uuid()).max(createReportCardTemplateBodyTermIdsMax).optional().describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "showAttendance": zod.boolean().optional().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().optional().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean().optional(),
+  "showBoardLogo": zod.boolean().optional().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(createReportCardTemplateBodySignaturesMax).optional().describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().optional().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().optional().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(createReportCardTemplateBodyFooterNoteMax).nullish().describe('Plain text, no HTML.'),
+  "description": zod.string().max(createReportCardTemplateBodyDescriptionMax).nullish(),
+  "marksHeading": zod.string().max(createReportCardTemplateBodyMarksHeadingMax).nullish().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(createReportCardTemplateBodyCoScholasticHeadingMax).nullish().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(createReportCardTemplateBodyNonScholasticHeadingMax).nullish().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']).default(createReportCardTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+ * @summary Who may sign a report card
+ */
+export const listReportCardSignatureOptionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "code": zod.string().describe('Stored in a template\'s signatures.'),
+  "label": zod.string()
+}))
+})
+
+
+/**
+ * @summary Get a report card template
+ */
+export const getReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const getReportCardTemplateResponseCodeMax = 20;
+
+export const getReportCardTemplateResponseTitleMax = 150;
+
+export const getReportCardTemplateResponseTermIdsMax = 12;
+
+export const getReportCardTemplateResponseSignaturesMax = 4;
+
+export const getReportCardTemplateResponseFooterNoteMax = 500;
+
+export const getReportCardTemplateResponseDescriptionMax = 500;
+
+export const getReportCardTemplateResponseMarksHeadingMax = 100;
+
+export const getReportCardTemplateResponseCoScholasticHeadingMax = 100;
+
+export const getReportCardTemplateResponseNonScholasticHeadingMax = 100;
+
+
+
+export const getReportCardTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getReportCardTemplateResponseCodeMax),
+  "title": zod.string().max(getReportCardTemplateResponseTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullable().describe('The class this template is for; empty for every class.'),
+  "classCode": zod.string().nullable(),
+  "termIds": zod.array(zod.string().uuid()).max(getReportCardTemplateResponseTermIdsMax).describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "termCodes": zod.array(zod.string()).describe('Codes of termIds, in the same order.'),
+  "showAttendance": zod.boolean().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean(),
+  "showBoardLogo": zod.boolean().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(getReportCardTemplateResponseSignaturesMax).describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(getReportCardTemplateResponseFooterNoteMax).nullable().describe('Plain text, no HTML.'),
+  "description": zod.string().max(getReportCardTemplateResponseDescriptionMax).nullable(),
+  "marksHeading": zod.string().max(getReportCardTemplateResponseMarksHeadingMax).nullable().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(getReportCardTemplateResponseCoScholasticHeadingMax).nullable().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(getReportCardTemplateResponseNonScholasticHeadingMax).nullable().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a report card template's fields
+ */
+export const updateReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const updateReportCardTemplateBodyCodeMax = 20;
+
+export const updateReportCardTemplateBodyTitleMax = 150;
+
+export const updateReportCardTemplateBodyTermIdsMax = 12;
+
+export const updateReportCardTemplateBodyShowAttendanceDefault = false;export const updateReportCardTemplateBodyShowGradeLegendDefault = false;export const updateReportCardTemplateBodyShowStudentPhotoDefault = false;export const updateReportCardTemplateBodyShowBoardLogoDefault = false;export const updateReportCardTemplateBodySignaturesMax = 4;
+
+export const updateReportCardTemplateBodyClassTeacherBlankLineDefault = false;export const updateReportCardTemplateBodyPrintDigitalSignaturesDefault = false;export const updateReportCardTemplateBodyFooterNoteMax = 500;
+
+export const updateReportCardTemplateBodyDescriptionMax = 500;
+
+export const updateReportCardTemplateBodyMarksHeadingMax = 100;
+
+export const updateReportCardTemplateBodyCoScholasticHeadingMax = 100;
+
+export const updateReportCardTemplateBodyNonScholasticHeadingMax = 100;
+
+export const updateReportCardTemplateBodyStatusDefault = "active";
+
+export const updateReportCardTemplateBody = zod.object({
+  "code": zod.string().max(updateReportCardTemplateBodyCodeMax),
+  "title": zod.string().max(updateReportCardTemplateBodyTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullish().describe('The class this template is for; empty for every class.'),
+  "termIds": zod.array(zod.string().uuid()).max(updateReportCardTemplateBodyTermIdsMax).optional().describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "showAttendance": zod.boolean().optional().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().optional().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean().optional(),
+  "showBoardLogo": zod.boolean().optional().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(updateReportCardTemplateBodySignaturesMax).optional().describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().optional().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().optional().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(updateReportCardTemplateBodyFooterNoteMax).nullish().describe('Plain text, no HTML.'),
+  "description": zod.string().max(updateReportCardTemplateBodyDescriptionMax).nullish(),
+  "marksHeading": zod.string().max(updateReportCardTemplateBodyMarksHeadingMax).nullish().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(updateReportCardTemplateBodyCoScholasticHeadingMax).nullish().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(updateReportCardTemplateBodyNonScholasticHeadingMax).nullish().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']).default(updateReportCardTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateReportCardTemplateResponseCodeMax = 20;
+
+export const updateReportCardTemplateResponseTitleMax = 150;
+
+export const updateReportCardTemplateResponseTermIdsMax = 12;
+
+export const updateReportCardTemplateResponseSignaturesMax = 4;
+
+export const updateReportCardTemplateResponseFooterNoteMax = 500;
+
+export const updateReportCardTemplateResponseDescriptionMax = 500;
+
+export const updateReportCardTemplateResponseMarksHeadingMax = 100;
+
+export const updateReportCardTemplateResponseCoScholasticHeadingMax = 100;
+
+export const updateReportCardTemplateResponseNonScholasticHeadingMax = 100;
+
+
+
+export const updateReportCardTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateReportCardTemplateResponseCodeMax),
+  "title": zod.string().max(updateReportCardTemplateResponseTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullable().describe('The class this template is for; empty for every class.'),
+  "classCode": zod.string().nullable(),
+  "termIds": zod.array(zod.string().uuid()).max(updateReportCardTemplateResponseTermIdsMax).describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "termCodes": zod.array(zod.string()).describe('Codes of termIds, in the same order.'),
+  "showAttendance": zod.boolean().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean(),
+  "showBoardLogo": zod.boolean().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(updateReportCardTemplateResponseSignaturesMax).describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(updateReportCardTemplateResponseFooterNoteMax).nullable().describe('Plain text, no HTML.'),
+  "description": zod.string().max(updateReportCardTemplateResponseDescriptionMax).nullable(),
+  "marksHeading": zod.string().max(updateReportCardTemplateResponseMarksHeadingMax).nullable().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(updateReportCardTemplateResponseCoScholasticHeadingMax).nullable().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(updateReportCardTemplateResponseNonScholasticHeadingMax).nullable().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a report card template (soft delete; its code can be reused)
+ */
+export const deleteReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+
+/**
+ * Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+ * @summary Copy a report card template under a new code
+ */
+export const copyReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const copyReportCardTemplateBodyCodeMax = 20;
+
+export const copyReportCardTemplateBodyTitleMax = 150;
+
+
+
+export const copyReportCardTemplateBody = zod.object({
+  "code": zod.string().max(copyReportCardTemplateBodyCodeMax).describe('The new template\'s code; unique in the institute.'),
+  "title": zod.string().max(copyReportCardTemplateBodyTitleMax).nullish().describe('Leave empty to keep the source\'s title.')
+})
+
+
+/**
  * @summary List student enrollments
  */
 export const listStudentEnrollmentsQueryPageDefault = 1;

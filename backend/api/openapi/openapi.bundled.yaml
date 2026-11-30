@@ -7346,6 +7346,216 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /report-card-templates:
+    get:
+      operationId: listReportCardTemplates
+      summary: List report card templates
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, classCode, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createReportCardTemplate
+      summary: Add a report card template
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/signature-options:
+    get:
+      operationId: listReportCardSignatureOptions
+      summary: Who may sign a report card
+      description: The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every signer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardSignatureOptionList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getReportCardTemplate
+      summary: Get a report card template
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The report card template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateReportCardTemplate
+      summary: Replace a report card template's fields
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteReportCardTemplate
+      summary: Delete a report card template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/{templateId}/copy:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: copyReportCardTemplate
+      summary: Copy a report card template under a new code
+      description: Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateCopyInput'
+      responses:
+        '201':
+          description: The copy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /student-enrollments:
     get:
       operationId: listStudentEnrollments
@@ -19882,6 +20092,251 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TemplatePlaceholder'
+    ReportCardTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - classId
+        - classCode
+        - termIds
+        - termCodes
+        - showAttendance
+        - showGradeLegend
+        - showStudentPhoto
+        - showBoardLogo
+        - signatures
+        - classTeacherBlankLine
+        - printDigitalSignatures
+        - footerNote
+        - description
+        - marksHeading
+        - coScholasticHeading
+        - nonScholasticHeading
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Term 1 Report Card.
+        classId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The class this template is for; empty for every class.
+        classCode:
+          type: string
+          nullable: true
+        termIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 12
+          description: The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.
+        termCodes:
+          type: array
+          items:
+            type: string
+          description: Codes of termIds, in the same order.
+        showAttendance:
+          type: boolean
+          description: Print the student's attendance.
+        showGradeLegend:
+          type: boolean
+          description: Print the legend of the grade scale.
+        showStudentPhoto:
+          type: boolean
+        showBoardLogo:
+          type: boolean
+          description: Print the board's logo next to the school's.
+        signatures:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+          description: 'Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once.'
+        classTeacherBlankLine:
+          type: boolean
+          description: Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+        printDigitalSignatures:
+          type: boolean
+          description: Print each signer's stored signature image above their line.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text, no HTML.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        marksHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the marks grid, for example Scholastic Areas. Plain text.
+        coScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the co-scholastic grid. Plain text.
+        nonScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the non-scholastic grid. Plain text.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ReportCardTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    ReportCardTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - title
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Term 1 Report Card.
+        classId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The class this template is for; empty for every class.
+        termIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 12
+          description: The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.
+        showAttendance:
+          type: boolean
+          default: false
+          description: Print the student's attendance.
+        showGradeLegend:
+          type: boolean
+          default: false
+          description: Print the legend of the grade scale.
+        showStudentPhoto:
+          type: boolean
+          default: false
+        showBoardLogo:
+          type: boolean
+          default: false
+          description: Print the board's logo next to the school's.
+        signatures:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+          description: 'Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once.'
+        classTeacherBlankLine:
+          type: boolean
+          default: false
+          description: Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+        printDigitalSignatures:
+          type: boolean
+          default: false
+          description: Print each signer's stored signature image above their line.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text, no HTML.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        marksHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the marks grid, for example Scholastic Areas. Plain text.
+        coScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the co-scholastic grid. Plain text.
+        nonScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the non-scholastic grid. Plain text.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    ReportCardSignatureOption:
+      type: object
+      required:
+        - code
+        - label
+      properties:
+        code:
+          type: string
+          description: Stored in a template's signatures.
+        label:
+          type: string
+    ReportCardSignatureOptionList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardSignatureOption'
+    ReportCardTemplateCopyInput:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          maxLength: 20
+          description: The new template's code; unique in the institute.
+        title:
+          type: string
+          nullable: true
+          maxLength: 150
+          description: Leave empty to keep the source's title.
     StudentEnrollment:
       type: object
       required:
