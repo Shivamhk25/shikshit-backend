@@ -1,6 +1,11 @@
 // Package entranceexammappings implements EXM-08 Entrance Exam Mapping: the classes an entrance exam is for. The
 // academic year is the exam's, so an applicant registered for a mapped class in that year is a candidate for the exam
 // (EXM-09 records candidates). A class appears at most once per exam. No personal data is stored here.
+//
+// Founder answers (A-34): a class may have more than one entrance exam in a year, and an applicant must pass every
+// exam mapped to their class in that year to be eligible. The mapping allows it already; the pass-all rule is applied
+// where results are known (EXM-04 results, ADM-05 admission), not here. The only registration criterion beyond the
+// class is the applicant's age on a date (MinAgeMonths, MaxAgeMonths, AgeOnDate; see MeetsAgeCriteria).
 package entranceexammappings
 
 import (
@@ -32,12 +37,19 @@ type Mapping struct {
 	ClassID           string    `json:"classId"`
 	ClassCode         string    `json:"classCode"`
 	ClassName         string    `json:"className"`
+	MinAgeMonths      *int      `json:"minAgeMonths"`
+	MaxAgeMonths      *int      `json:"maxAgeMonths"`
+	AgeOnDate         *string   `json:"ageOnDate"`
 	CreatedAt         time.Time `json:"createdAt"`
 	UpdatedAt         time.Time `json:"updatedAt"`
 }
 
 // Input is what create and replace accept. There is no year: it is the exam's.
-type Input struct{ EntranceExamID, ClassID string }
+type Input struct {
+	EntranceExamID, ClassID    string
+	MinAgeMonths, MaxAgeMonths *int
+	AgeOnDate                  *string // YYYY-MM-DD
+}
 
 // Filter narrows a list.
 type Filter struct{ EntranceExamID, YearID, ClassID string }
@@ -60,11 +72,12 @@ var columns = `id::text, entrance_exam_id::text, ` + exam("code") + ` AS entranc
 	exam("year_id::text") + ` AS year_id,
 	(SELECT y.name FROM academic_years y JOIN entrance_exams e ON e.tenant_id = y.tenant_id AND e.year_id = y.id
 	  WHERE e.tenant_id = entrance_exam_classes.tenant_id AND e.id = entrance_exam_classes.entrance_exam_id) AS year_name,
-	class_id::text, ` + class("code") + ` AS class_code, ` + class("name") + ` AS class_name, created_at, updated_at`
+	class_id::text, ` + class("code") + ` AS class_code, ` + class("name") + ` AS class_name,
+	min_age_months, max_age_months, age_on_date::text, created_at, updated_at`
 
 func scan(r resource.Scanner) (Mapping, error) {
 	var m Mapping
-	err := r.Scan(&m.ID, &m.EntranceExamID, &m.EntranceExamCode, &m.EntranceExamTitle, &m.YearID, &m.YearName, &m.ClassID, &m.ClassCode, &m.ClassName, &m.CreatedAt, &m.UpdatedAt)
+	err := r.Scan(&m.ID, &m.EntranceExamID, &m.EntranceExamCode, &m.EntranceExamTitle, &m.YearID, &m.YearName, &m.ClassID, &m.ClassCode, &m.ClassName, &m.MinAgeMonths, &m.MaxAgeMonths, &m.AgeOnDate, &m.CreatedAt, &m.UpdatedAt)
 	return m, err
 }
 
@@ -74,6 +87,8 @@ func Normalise(in Input) (Input, error) {
 	in.EntranceExamID, in.ClassID = strings.TrimSpace(in.EntranceExamID), strings.TrimSpace(in.ClassID)
 	refs.Require(&errs, "entranceExamId", "an entrance exam", in.EntranceExamID)
 	refs.Require(&errs, "classId", "a class", in.ClassID)
+	in.AgeOnDate = crud.TrimPtr(in.AgeOnDate)
+	checkAge(&errs, in)
 	return in, errs.OrNil()
 }
 
@@ -115,8 +130,10 @@ func check(ctx context.Context, tx pgx.Tx, id string, in Input) error {
 var spec = resource.Spec[Mapping, Input]{
 	Table: "entrance_exam_classes", Action: "entrance_exam_mappings", ResourceType: "entrance_exam_mapping",
 	Columns: columns, Scan: scan, ID: func(m Mapping) string { return m.ID },
-	WriteColumns:  []string{"entrance_exam_id", "class_id"},
-	Args:          func(in Input) []any { return []any{in.EntranceExamID, in.ClassID} },
+	WriteColumns: []string{"entrance_exam_id", "class_id", "min_age_months", "max_age_months", "age_on_date"},
+	Args: func(in Input) []any {
+		return []any{in.EntranceExamID, in.ClassID, in.MinAgeMonths, in.MaxAgeMonths, in.AgeOnDate}
+	},
 	SearchColumns: []string{exam("code"), exam("title"), class("code"), class("name")},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
@@ -125,6 +142,8 @@ var spec = resource.Spec[Mapping, Input]{
 		"entrance_exam_classes_uq":                              {Field: "classId", Code: "duplicate", Message: "This class is already mapped to this entrance exam."},
 		"entrance_exam_classes_tenant_id_entrance_exam_id_fkey": {Field: "entranceExamId", Code: "not_found", Message: "This entrance exam does not exist."},
 		"entrance_exam_classes_tenant_id_class_id_fkey":         {Field: "classId", Code: "not_found", Message: "This class does not exist."},
+		"entrance_exam_classes_age_order_ck":                    {Field: "maxAgeMonths", Code: "below_min", Message: ageOrderMessage},
+		"entrance_exam_classes_age_date_ck":                     {Field: "ageOnDate", Code: "required", Message: ageDateMessage},
 	},
 }
 

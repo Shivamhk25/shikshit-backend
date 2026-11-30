@@ -3053,6 +3053,12 @@ export const listEntranceExamMappingsQueryParams = zod.object({
   "classId": zod.string().uuid().optional()
 })
 
+export const listEntranceExamMappingsResponseItemsItemMinAgeMonthsMin = 0;
+export const listEntranceExamMappingsResponseItemsItemMinAgeMonthsMax = 360;
+
+export const listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMin = 0;
+export const listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMax = 360;
+
 
 export const listEntranceExamMappingsResponsePageSizeMax = 200;
 
@@ -3071,6 +3077,9 @@ export const listEntranceExamMappingsResponse = zod.object({
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
   "classCode": zod.string(),
   "className": zod.string(),
+  "minAgeMonths": zod.number().min(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().min(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })),
@@ -3085,9 +3094,20 @@ export const listEntranceExamMappingsResponse = zod.object({
 /**
  * @summary Add a entrance exam mapping
  */
+export const createEntranceExamMappingBodyMinAgeMonthsMin = 0;
+export const createEntranceExamMappingBodyMinAgeMonthsMax = 360;
+
+export const createEntranceExamMappingBodyMaxAgeMonthsMin = 0;
+export const createEntranceExamMappingBodyMaxAgeMonthsMax = 360;
+
+
+
 export const createEntranceExamMappingBody = zod.object({
   "entranceExamId": zod.string().uuid(),
-  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.')
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "minAgeMonths": zod.number().min(createEntranceExamMappingBodyMinAgeMonthsMin).max(createEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().min(createEntranceExamMappingBodyMaxAgeMonthsMin).max(createEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullish().describe('The date the age is measured on. Required when an age is given, and only then.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
 
@@ -3097,6 +3117,14 @@ export const createEntranceExamMappingBody = zod.object({
 export const getEntranceExamMappingParams = zod.object({
   "mappingId": zod.string().uuid()
 })
+
+export const getEntranceExamMappingResponseMinAgeMonthsMin = 0;
+export const getEntranceExamMappingResponseMinAgeMonthsMax = 360;
+
+export const getEntranceExamMappingResponseMaxAgeMonthsMin = 0;
+export const getEntranceExamMappingResponseMaxAgeMonthsMax = 360;
+
+
 
 export const getEntranceExamMappingResponse = zod.object({
   "id": zod.string().uuid(),
@@ -3108,6 +3136,9 @@ export const getEntranceExamMappingResponse = zod.object({
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
   "classCode": zod.string(),
   "className": zod.string(),
+  "minAgeMonths": zod.number().min(getEntranceExamMappingResponseMinAgeMonthsMin).max(getEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().min(getEntranceExamMappingResponseMaxAgeMonthsMin).max(getEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })
@@ -3120,10 +3151,29 @@ export const updateEntranceExamMappingParams = zod.object({
   "mappingId": zod.string().uuid()
 })
 
+export const updateEntranceExamMappingBodyMinAgeMonthsMin = 0;
+export const updateEntranceExamMappingBodyMinAgeMonthsMax = 360;
+
+export const updateEntranceExamMappingBodyMaxAgeMonthsMin = 0;
+export const updateEntranceExamMappingBodyMaxAgeMonthsMax = 360;
+
+
+
 export const updateEntranceExamMappingBody = zod.object({
   "entranceExamId": zod.string().uuid(),
-  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.')
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "minAgeMonths": zod.number().min(updateEntranceExamMappingBodyMinAgeMonthsMin).max(updateEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().min(updateEntranceExamMappingBodyMaxAgeMonthsMin).max(updateEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullish().describe('The date the age is measured on. Required when an age is given, and only then.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateEntranceExamMappingResponseMinAgeMonthsMin = 0;
+export const updateEntranceExamMappingResponseMinAgeMonthsMax = 360;
+
+export const updateEntranceExamMappingResponseMaxAgeMonthsMin = 0;
+export const updateEntranceExamMappingResponseMaxAgeMonthsMax = 360;
+
+
 
 export const updateEntranceExamMappingResponse = zod.object({
   "id": zod.string().uuid(),
@@ -3135,6 +3185,9 @@ export const updateEntranceExamMappingResponse = zod.object({
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
   "classCode": zod.string(),
   "className": zod.string(),
+  "minAgeMonths": zod.number().min(updateEntranceExamMappingResponseMinAgeMonthsMin).max(updateEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().min(updateEntranceExamMappingResponseMaxAgeMonthsMin).max(updateEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })

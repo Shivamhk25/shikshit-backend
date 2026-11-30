@@ -3559,7 +3559,9 @@ type EntranceExamInput struct {
 
 // EntranceExamMapping defines model for EntranceExamMapping.
 type EntranceExamMapping struct {
-	ClassCode string `json:"classCode"`
+	// AgeOnDate The date the age is measured on. Required when an age is given, and only then.
+	AgeOnDate *openapi_types.Date `json:"ageOnDate"`
+	ClassCode string              `json:"classCode"`
 
 	// ClassId An active class. Applicants registered for this class in the exam's year take the exam.
 	ClassId           openapi_types.UUID `json:"classId"`
@@ -3569,7 +3571,13 @@ type EntranceExamMapping struct {
 	EntranceExamId    openapi_types.UUID `json:"entranceExamId"`
 	EntranceExamTitle string             `json:"entranceExamTitle"`
 	Id                openapi_types.UUID `json:"id"`
-	UpdatedAt         time.Time          `json:"updatedAt"`
+
+	// MaxAgeMonths Oldest age allowed, in whole completed months on ageOnDate.
+	MaxAgeMonths *int `json:"maxAgeMonths"`
+
+	// MinAgeMonths Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.
+	MinAgeMonths *int      `json:"minAgeMonths"`
+	UpdatedAt    time.Time `json:"updatedAt"`
 
 	// YearId The entrance exam's academic year.
 	YearId   openapi_types.UUID `json:"yearId"`
@@ -3578,9 +3586,18 @@ type EntranceExamMapping struct {
 
 // EntranceExamMappingInput Every field is replaced on update. Blank optional text is stored as null.
 type EntranceExamMappingInput struct {
+	// AgeOnDate The date the age is measured on. Required when an age is given, and only then.
+	AgeOnDate *openapi_types.Date `json:"ageOnDate"`
+
 	// ClassId An active class. Applicants registered for this class in the exam's year take the exam.
 	ClassId        openapi_types.UUID `json:"classId"`
 	EntranceExamId openapi_types.UUID `json:"entranceExamId"`
+
+	// MaxAgeMonths Oldest age allowed, in whole completed months on ageOnDate.
+	MaxAgeMonths *int `json:"maxAgeMonths"`
+
+	// MinAgeMonths Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.
+	MinAgeMonths *int `json:"minAgeMonths"`
 }
 
 // EntranceExamMappingPage defines model for EntranceExamMappingPage.

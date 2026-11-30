@@ -6460,6 +6460,15 @@ export interface components {
             classId: string;
             classCode: string;
             className: string;
+            /** @description Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths. */
+            minAgeMonths: number | null;
+            /** @description Oldest age allowed, in whole completed months on ageOnDate. */
+            maxAgeMonths: number | null;
+            /**
+             * Format: date
+             * @description The date the age is measured on. Required when an age is given, and only then.
+             */
+            ageOnDate: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -6478,6 +6487,15 @@ export interface components {
              * @description An active class. Applicants registered for this class in the exam's year take the exam.
              */
             classId: string;
+            /** @description Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths. */
+            minAgeMonths?: number | null;
+            /** @description Oldest age allowed, in whole completed months on ageOnDate. */
+            maxAgeMonths?: number | null;
+            /**
+             * Format: date
+             * @description The date the age is measured on. Required when an age is given, and only then.
+             */
+            ageOnDate?: string | null;
         };
         EntityConfig: {
             /** Format: uuid */
