@@ -5025,6 +5025,35 @@ type MyChildProfileRelation string
 // MyChildProfileStatus defines model for MyChildProfile.Status.
 type MyChildProfileStatus string
 
+// MyDiaryDay defines model for MyDiaryDay.
+type MyDiaryDay struct {
+	Date    openapi_types.Date `json:"date"`
+	Entries []MyDiaryEntry     `json:"entries"`
+}
+
+// MyDiaryEntry defines model for MyDiaryEntry.
+type MyDiaryEntry struct {
+	FamilyNote  *string             `json:"familyNote"`
+	Homework    string              `json:"homework"`
+	HomeworkDue *openapi_types.Date `json:"homeworkDue"`
+	Id          openapi_types.UUID  `json:"id"`
+
+	// Period null means the whole day.
+	Period      *int    `json:"period"`
+	SubjectName *string `json:"subjectName"`
+	Taught      *string `json:"taught"`
+	TeacherName *string `json:"teacherName"`
+}
+
+// MyDiaryWeek defines model for MyDiaryWeek.
+type MyDiaryWeek struct {
+	// Days Monday to Sunday, always seven.
+	Days []MyDiaryDay `json:"days"`
+
+	// WeekOf The Monday the week starts on.
+	WeekOf openapi_types.Date `json:"weekOf"`
+}
+
 // MyFeeDue defines model for MyFeeDue.
 type MyFeeDue struct {
 	DueDate      openapi_types.Date `json:"dueDate"`
@@ -8204,6 +8233,14 @@ type GetMyChildAttendanceCalendarParams struct {
 	Month string `form:"month" json:"month"`
 }
 
+// GetMyDiaryParams defines parameters for GetMyDiary.
+type GetMyDiaryParams struct {
+	StudentId string `form:"studentId" json:"studentId"`
+
+	// WeekOf Any day of the week, `YYYY-MM-DD`. Today (India time) when left out.
+	WeekOf *openapi_types.Date `form:"weekOf,omitempty" json:"weekOf,omitempty"`
+}
+
 // ListMyFeeDuesParams defines parameters for ListMyFeeDues.
 type ListMyFeeDuesParams struct {
 	StudentId openapi_types.UUID `form:"studentId" json:"studentId"`
@@ -9826,6 +9863,9 @@ type ServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx echo.Context, studentId string) error
+	// One week of a child's class diary, for the signed-in parent or student
+	// (GET /me/diary)
+	GetMyDiary(ctx echo.Context, params GetMyDiaryParams) error
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx echo.Context) error
@@ -14258,6 +14298,33 @@ func (w *ServerInterfaceWrapper) GetMyChildProfile(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetMyChildProfile(ctx, studentId)
+	return err
+}
+
+// GetMyDiary converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyDiary(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetMyDiaryParams
+	// ------------- Required query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// ------------- Optional query parameter "weekOf" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "weekOf", ctx.QueryParams(), &params.WeekOf)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter weekOf: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyDiary(ctx, params)
 	return err
 }
 
@@ -19751,6 +19818,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
 	router.GET(baseURL+"/me/children/:studentId/photo", wrapper.GetMyChildPhoto)
 	router.GET(baseURL+"/me/children/:studentId/profile", wrapper.GetMyChildProfile)
+	router.GET(baseURL+"/me/diary", wrapper.GetMyDiary)
 	router.GET(baseURL+"/me/fee-declarations", wrapper.ListMyFeeDeclarations)
 	router.POST(baseURL+"/me/fee-declarations", wrapper.DeclareFeePayment)
 	router.GET(baseURL+"/me/fee-dues", wrapper.ListMyFeeDues)
@@ -28491,6 +28559,67 @@ type GetMyChildProfile404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetMyChildProfile404ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyDiaryRequestObject struct {
+	Params GetMyDiaryParams
+}
+
+type GetMyDiaryResponseObject interface {
+	VisitGetMyDiaryResponse(w http.ResponseWriter) error
+}
+
+type GetMyDiary200JSONResponse MyDiaryWeek
+
+func (response GetMyDiary200JSONResponse) VisitGetMyDiaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyDiary400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyDiary400ApplicationProblemPlusJSONResponse) VisitGetMyDiaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyDiary401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyDiary401ApplicationProblemPlusJSONResponse) VisitGetMyDiaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyDiary403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyDiary403ApplicationProblemPlusJSONResponse) VisitGetMyDiaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyDiary404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyDiary404ApplicationProblemPlusJSONResponse) VisitGetMyDiaryResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -41927,6 +42056,9 @@ type StrictServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx context.Context, request GetMyChildProfileRequestObject) (GetMyChildProfileResponseObject, error)
+	// One week of a child's class diary, for the signed-in parent or student
+	// (GET /me/diary)
+	GetMyDiary(ctx context.Context, request GetMyDiaryRequestObject) (GetMyDiaryResponseObject, error)
 	// Declarations for the signed-in parent's children
 	// (GET /me/fee-declarations)
 	ListMyFeeDeclarations(ctx context.Context, request ListMyFeeDeclarationsRequestObject) (ListMyFeeDeclarationsResponseObject, error)
@@ -46727,6 +46859,31 @@ func (sh *strictHandler) GetMyChildProfile(ctx echo.Context, studentId string) e
 		return err
 	} else if validResponse, ok := response.(GetMyChildProfileResponseObject); ok {
 		return validResponse.VisitGetMyChildProfileResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyDiary operation middleware
+func (sh *strictHandler) GetMyDiary(ctx echo.Context, params GetMyDiaryParams) error {
+	var request GetMyDiaryRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyDiary(ctx.Request().Context(), request.(GetMyDiaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyDiary")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyDiaryResponseObject); ok {
+		return validResponse.VisitGetMyDiaryResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
