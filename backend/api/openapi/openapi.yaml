@@ -99,6 +99,10 @@ paths:
     $ref: './modules/exm-examinations.yaml#/paths/~1examinations'
   /examinations/{examinationId}:
     $ref: './modules/exm-examinations.yaml#/paths/~1examinations~1{examinationId}'
+  /entrance-exams:
+    $ref: './modules/exm-entranceexams.yaml#/paths/~1entrance-exams'
+  /entrance-exams/{entranceExamId}:
+    $ref: './modules/exm-entranceexams.yaml#/paths/~1entrance-exams~1{entranceExamId}'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:

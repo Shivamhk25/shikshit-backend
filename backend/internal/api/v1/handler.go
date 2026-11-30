@@ -59,6 +59,7 @@ type Handler struct {
 	electiveGroups      ElectiveGroupService
 
 	classSectionMappings ClassSectionMappingService
+	entranceExams        EntranceExamService
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
