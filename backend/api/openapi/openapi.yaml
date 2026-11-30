@@ -255,6 +255,10 @@ paths:
     $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules'
   /late-fee-rules/{ruleId}:
     $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules~1{ruleId}'
+  /assignments:
+    $ref: './modules/asg-assignments.yaml#/paths/~1assignments'
+  /assignments/{assignmentId}:
+    $ref: './modules/asg-assignments.yaml#/paths/~1assignments~1{assignmentId}'
   /student-absences:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:
