@@ -5,8 +5,8 @@
 //   - a parent reads only a child stuscope.ChildOfAccount allows (linked guardian, not "no access", nothing deleted,
 //     same institute); any other child, or a malformed id, is ErrNotFound, so ids cannot be probed;
 //   - nothing is returned while the Students module is off, and no calendar while Attendance is off (ErrNotFound);
-//   - contact details, the APAAR ID, remarks, teachers' notes on marks and the notes and reporter of absence reports
-//     are never read;
+//   - contact details, the APAAR ID, remarks and the notes and reporter of absence reports are never read; the
+//     teacher's note on the kept mark of a day is returned (founder A-35);
 //   - every successful read is recorded in the audit trail (personal data of a child).
 package selfservice
 

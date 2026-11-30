@@ -4875,8 +4875,11 @@ type MyAttendanceDay struct {
 	Color         string             `json:"color"`
 	Date          openapi_types.Date `json:"date"`
 	EarlyCheckout bool               `json:"earlyCheckout"`
-	ShortName     *string            `json:"shortName"`
-	StatusName    string             `json:"statusName"`
+
+	// Note The teacher's note on the kept mark of that day; null when there is none.
+	Note       *string `json:"note"`
+	ShortName  *string `json:"shortName"`
+	StatusName string  `json:"statusName"`
 }
 
 // MyAttendanceDayCategory defines model for MyAttendanceDay.Category.

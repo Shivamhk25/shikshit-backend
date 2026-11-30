@@ -33,7 +33,8 @@ paths:
       summary: One month of a child's attendance, for the signed-in parent
       description: |
         Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
-        day), the absence reports overlapping the month, and counts by category. Teachers' notes are not returned.
+        day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
+        The office's note and the reporter of an absence report are not returned.
         404 for a child not linked to the account and while the Students or Attendance module is off. The read is
         audited.
       tags: [slf]
@@ -90,7 +91,7 @@ components:
             - $ref: '#/components/schemas/MyChildEnrollment'
     MyAttendanceDay:
       type: object
-      required: [date, statusName, shortName, category, color, earlyCheckout]
+      required: [date, statusName, shortName, category, color, earlyCheckout, note]
       properties:
         date: { type: string, format: date }
         statusName: { type: string }
@@ -98,6 +99,10 @@ components:
         category: { type: string, enum: [present, absent, late, excused, half_day, holiday] }
         color: { type: string, description: '#RRGGBB' }
         earlyCheckout: { type: boolean }
+        note:
+          type: string
+          nullable: true
+          description: The teacher's note on the kept mark of that day; null when there is none.
     MyAbsenceReport:
       type: object
       required: [code, reason, firstDayAway, lastDayAway, stage]

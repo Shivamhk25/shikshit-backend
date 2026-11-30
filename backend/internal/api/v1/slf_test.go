@@ -83,10 +83,12 @@ func (s usersStack) slfFixture(t *testing.T) slfFixture {
 			VALUES ($1, $2::uuid, $3::uuid, $4::uuid, $5::date, CASE WHEN $6 THEN now() END) RETURNING id::text`,
 			alpha, f.year["2025"], class, section, day, deleted)
 	}
+	// each mark carries the teacher's note "note <day> <section>" except where noted
 	mark := func(register, student, status string, early bool, updated string) {
 		t.Helper()
 		exec(`INSERT INTO attendance_entries (tenant_id, register_id, student_id, status_id, early_checkout, note, updated_at)
-			VALUES ($1, $2::uuid, $3::uuid, $4::uuid, $5, 'teacher secret note', $6::timestamptz)`,
+			SELECT $1, r.id, $3::uuid, $4::uuid, $5, 'note ' || r.attendance_date::text || ' ' || sec.code, $6::timestamptz
+			FROM attendance_registers r JOIN sections sec ON sec.id = r.section_id WHERE r.id = $2::uuid`,
 			alpha, register, f.student[student], status, early, updated)
 	}
 	mark(register("2025-05-31", c5, secB, false), "asha", absent, false, "2025-05-31 09:00+05:30")
@@ -97,6 +99,7 @@ func (s usersStack) slfFixture(t *testing.T) slfFixture {
 	mark(register("2025-06-04", c5, secB, false), "asha", present, false, "2025-06-04 09:00+05:30")
 	mark(register("2025-06-05", c6, secA, true), "asha", absent, false, "2025-06-05 09:00+05:30") // deleted register
 	mark(register("2025-06-30", c5, secB, false), "asha", holiday, true, "2025-06-30 09:00+05:30")
+	exec(`UPDATE attendance_entries SET note = NULL WHERE student_id = $1::uuid AND note = 'note 2025-06-30 B'`, f.student["asha"])
 	mark(register("2025-07-01", c5, secB, false), "asha", absent, false, "2025-07-01 09:00+05:30")
 	mark(register("2025-06-10", c4, secA, false), "ravi", absent, false, "2025-06-10 09:00+05:30")
 
@@ -129,7 +132,7 @@ type myCalendarOut struct {
 	StudentID, Month string
 	Days             []struct {
 		Date, StatusName, Category, Color string
-		ShortName                         *string
+		ShortName, Note                   *string
 		EarlyCheckout                     bool
 	}
 	Absences []struct{ Code, Reason, FirstDayAway, LastDayAway, Stage string }
@@ -263,10 +266,30 @@ func TestAParentSeesOneMonthOfTheirChildsAttendance(t *testing.T) {
 	if got := strings.Join(reports, " "); got != "Fever:2025-05-28..2025-06-02:excused Wedding:2025-06-20..2025-06-21:reported Trip:2025-06-30..2025-07-03:not_excused" {
 		t.Fatalf("absences = %s", got)
 	}
-	for _, leak := range []string{"note", "teacher secret", "reportedBy", "Grandma", "private office"} {
+	// the teacher's note of the kept mark of each day (founder A-35): the later section-A mark on the 4th, null when
+	// the teacher left none
+	var notes []string
+	for _, d := range c.Days {
+		n := "<null>"
+		if d.Note != nil {
+			n = *d.Note
+		}
+		notes = append(notes, n)
+	}
+	if got := strings.Join(notes, "|"); got != "note 2025-06-02 B|note 2025-06-03 B|note 2025-06-04 A|<null>" {
+		t.Errorf("day notes = %s", got)
+	}
+	if !strings.Contains(rec.Body.String(), `"note":null`) {
+		t.Errorf("a day without a note must carry note null: %s", rec.Body)
+	}
+	// absence reports still carry neither the office's note nor who reported
+	for _, leak := range []string{"reportedBy", "reported_by", "Grandma", "private office", "note 2025-06-04 B"} {
 		if strings.Contains(rec.Body.String(), leak) {
 			t.Errorf("calendar carries %q: %s", leak, rec.Body)
 		}
+	}
+	if strings.Count(rec.Body.String(), `"note"`) != len(c.Days) {
+		t.Errorf("only days may carry a note: %s", rec.Body)
 	}
 	if n := s.audits(t, "slf.attendance_calendar.read", "parent1", f.student["asha"]); n != 1 {
 		t.Errorf("audit rows = %d, want 1", n)

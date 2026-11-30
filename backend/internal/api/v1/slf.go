@@ -88,7 +88,7 @@ func (h *Handler) GetMyChildAttendanceCalendar(ctx context.Context, req gen.GetM
 			Late: c.Summary.Late, Excused: c.Summary.Excused, HalfDay: c.Summary.HalfDay, Holiday: c.Summary.Holiday}}
 	for i, d := range c.Days {
 		out.Days[i] = gen.MyAttendanceDay{Date: openapi_types.Date{Time: d.Date}, StatusName: d.StatusName, ShortName: d.ShortName,
-			Category: gen.MyAttendanceDayCategory(d.Category), Color: d.Color, EarlyCheckout: d.EarlyCheckout}
+			Category: gen.MyAttendanceDayCategory(d.Category), Color: d.Color, EarlyCheckout: d.EarlyCheckout, Note: d.Note}
 	}
 	for i, a := range c.Absences {
 		out.Absences[i] = gen.MyAbsenceReport{Code: a.Code, Reason: a.Reason, FirstDayAway: openapi_types.Date{Time: a.FirstDayAway},

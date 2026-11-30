@@ -12530,7 +12530,8 @@ export const getMyChildProfileResponse = zod.object({
 
 /**
  * Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
-day), the absence reports overlapping the month, and counts by category. Teachers' notes are not returned.
+day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
+The office's note and the reporter of an absence report are not returned.
 404 for a child not linked to the account and while the Students or Attendance module is off. The read is
 audited.
 
@@ -12553,7 +12554,8 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
   "shortName": zod.string().nullable(),
   "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']),
   "color": zod.string().describe('#RRGGBB'),
-  "earlyCheckout": zod.boolean()
+  "earlyCheckout": zod.boolean(),
+  "note": zod.string().nullable().describe('The teacher\'s note on the kept mark of that day; null when there is none.')
 })).describe('Ascending by date.'),
   "absences": zod.array(zod.object({
   "code": zod.string(),

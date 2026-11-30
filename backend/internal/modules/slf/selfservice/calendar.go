@@ -16,7 +16,7 @@ import (
 type Day struct {
 	Date                        time.Time
 	StatusName, Category, Color string
-	ShortName                   *string
+	ShortName, Note             *string
 	EarlyCheckout               bool
 }
 
@@ -74,7 +74,7 @@ func (s Service) AttendanceCalendar(ctx context.Context, a audit.Actor, userID, 
 			return ErrNotFound
 		}
 		// one mark per day: when the child is on two registers that day (moved section), the latest-updated mark wins
-		rows, err := tx.Query(ctx, `SELECT DISTINCT ON (r.attendance_date) r.attendance_date, st.name, st.short_name, st.category, st.color, e.early_checkout
+		rows, err := tx.Query(ctx, `SELECT DISTINCT ON (r.attendance_date) r.attendance_date, st.name, st.short_name, st.category, st.color, e.early_checkout, e.note
 			FROM attendance_entries e
 			JOIN attendance_registers r ON r.tenant_id = e.tenant_id AND r.id = e.register_id AND r.deleted_at IS NULL
 			JOIN attendance_statuses st ON st.tenant_id = e.tenant_id AND st.id = e.status_id
@@ -85,7 +85,7 @@ func (s Service) AttendanceCalendar(ctx context.Context, a audit.Actor, userID, 
 		}
 		for rows.Next() {
 			var d Day
-			if err := rows.Scan(&d.Date, &d.StatusName, &d.ShortName, &d.Category, &d.Color, &d.EarlyCheckout); err != nil {
+			if err := rows.Scan(&d.Date, &d.StatusName, &d.ShortName, &d.Category, &d.Color, &d.EarlyCheckout, &d.Note); err != nil {
 				rows.Close()
 				return err
 			}
