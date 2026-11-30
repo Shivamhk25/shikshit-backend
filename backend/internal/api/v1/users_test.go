@@ -422,7 +422,7 @@ func TestUsersUpdateAndPersonLink(t *testing.T) {
 
 // TestUsersStaffType: a staff account may be marked teaching or non-teaching (ACA-19), the API returns it, an unknown
 // value or one on a student or guardian account is refused, and another institute's user is not reachable. An empty
-// value on update means "leave as is" like every other field, so a set staff type can be changed but not cleared.
+// value on update means "leave as is" like every other field; `not_set` clears a set staff type (founder, 2026-11-30).
 func TestUsersStaffType(t *testing.T) {
 	s := newUsersStack(t)
 	admin := s.signIn(t, alphaHost, "admin", password)
@@ -466,6 +466,29 @@ func TestUsersStaffType(t *testing.T) {
 	if got := decode[out](t, patch(created.ID, `{"displayName":"Renamed"}`)).StaffType; got == nil || *got != "non_teaching" {
 		t.Errorf("an update that does not mention staffType changed it to %v", got)
 	}
+	// not_set clears it; leaving it out or sending nothing never does; it is not a value to create an account with
+	want(t, s.do(http.MethodPost, alphaHost, "/users", admin, `{"username":"notset","displayName":"X","staffType":"not_set"}`), http.StatusBadRequest, "validation_failed")
+	rec = patch(created.ID, `{"staffType":"not_set"}`)
+	want(t, rec, http.StatusOK, "")
+	if got := decode[out](t, rec).StaffType; got != nil {
+		t.Errorf("staffType after not_set = %v, want null", *got)
+	}
+	var stored *string
+	if err := s.adm.QueryRow(bg, `SELECT staff_type FROM users WHERE id = $1`, created.ID).Scan(&stored); err != nil || stored != nil {
+		t.Errorf("stored staff_type after not_set = %v (%v), want NULL", stored, err)
+	}
+	want(t, patch(created.ID, `{"staffType":"teaching"}`), http.StatusOK, "")
+	// clearing and linking in one request works; a type cannot then be set on the linked account
+	rec = s.do(http.MethodPost, alphaHost, "/users", admin, `{"username":"switcher","displayName":"Switcher","staffType":"teaching"}`)
+	want(t, rec, http.StatusCreated, "")
+	switcher := decode[out](t, rec).ID
+	var student2 string
+	if err := s.adm.QueryRow(bg, `INSERT INTO students (tenant_id, registration_code, first_name, gender, date_of_birth)
+		VALUES ($1, 'S-2', 'Ravi', 'male', DATE '2015-05-01') RETURNING id::text`, s.tenant["alpha"]).Scan(&student2); err != nil {
+		t.Fatal(err)
+	}
+	want(t, patch(switcher, `{"staffType":"not_set","personType":"student","personId":"`+student2+`"}`), http.StatusOK, "")
+	want(t, patch(switcher, `{"staffType":"teaching"}`), http.StatusBadRequest, "validation_failed")
 	// an account linked to a student or guardian never has a staff type, whether the link comes before or in the same request
 	linked := s.ids["plain"]
 	want(t, patch(linked, `{"personType":"student","personId":"`+student+`"}`), http.StatusOK, "")

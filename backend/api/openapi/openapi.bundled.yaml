@@ -23575,7 +23575,7 @@ components:
           enum:
             - teaching
             - non_teaching
-          description: Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+          description: Refused on a student or guardian account. Clear it on update with `not_set`.
     UserWithInviteLink:
       allOf:
         - $ref: '#/components/schemas/User'
@@ -23623,7 +23623,8 @@ components:
           enum:
             - teaching
             - non_teaching
-          description: Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+            - not_set
+          description: Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.
     UserWithResetLink:
       allOf:
         - $ref: '#/components/schemas/User'

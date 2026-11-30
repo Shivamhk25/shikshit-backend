@@ -9714,7 +9714,7 @@ export interface components {
             /** Format: uuid */
             personId?: string | null;
             /**
-             * @description Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+             * @description Refused on a student or guardian account. Clear it on update with `not_set`.
              * @enum {string|null}
              */
             staffType?: "teaching" | "non_teaching" | null;
@@ -9738,10 +9738,10 @@ export interface components {
             /** Format: uuid */
             personId?: string | null;
             /**
-             * @description Refused on a student or guardian account. Once set it can be changed but not cleared (an empty value on update means leave as is).
+             * @description Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.
              * @enum {string|null}
              */
-            staffType?: "teaching" | "non_teaching" | null;
+            staffType?: "teaching" | "non_teaching" | "not_set" | null;
         };
         UserWithResetLink: components["schemas"]["User"] & {
             /** @description One-time password reset link (valid 24 hours). Only returned once. */
