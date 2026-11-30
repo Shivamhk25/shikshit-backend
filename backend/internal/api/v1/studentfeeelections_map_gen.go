@@ -21,6 +21,8 @@ func toGenStudentFeeElection(d studentfeeelections.Election) gen.StudentFeeElect
 		FeeTypeName:      d.FeeTypeName,
 		YearId:           mustUUID(d.YearID),
 		YearName:         d.YearName,
+		ScheduleId:       uuidPtr(d.ScheduleID),
+		ScheduleName:     d.ScheduleName,
 		ElectedOn:        apiDate(d.ElectedOn),
 		Note:             d.Note,
 		Status:           gen.StudentFeeElectionStatus(d.Status),
@@ -30,12 +32,13 @@ func toGenStudentFeeElection(d studentfeeelections.Election) gen.StudentFeeElect
 
 func studentFeeElectionInput(b gen.StudentFeeElectionInput) studentfeeelections.Input {
 	return studentfeeelections.Input{
-		StudentID: b.StudentId.String(),
-		FeeTypeID: b.FeeTypeId.String(),
-		YearID:    b.YearId.String(),
-		ElectedOn: domainDate(b.ElectedOn),
-		Note:      b.Note,
-		Status:    str(b.Status),
+		StudentID:  b.StudentId.String(),
+		FeeTypeID:  b.FeeTypeId.String(),
+		YearID:     b.YearId.String(),
+		ScheduleID: uuidStrPtr(b.ScheduleId),
+		ElectedOn:  domainDate(b.ElectedOn),
+		Note:       b.Note,
+		Status:     str(b.Status),
 	}
 }
 
@@ -50,6 +53,9 @@ func studentFeeElectionFilter(p gen.ListStudentFeeElectionsParams) (studentfeeel
 	}
 	if p.YearId != nil {
 		f.YearID = p.YearId.String()
+	}
+	if p.ScheduleId != nil {
+		f.ScheduleID = p.ScheduleId.String()
 	}
 	f.Status = str(p.Status)
 	oneOf(&errs, "status", f.Status, "active", "inactive")

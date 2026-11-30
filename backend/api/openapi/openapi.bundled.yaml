@@ -4342,6 +4342,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: scheduleId
+          in: query
+          schema:
+            type: string
+            format: uuid
         - name: status
           in: query
           schema:
@@ -4468,6 +4473,55 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /fee-settings:
+    get:
+      operationId: getFeeSettings
+      summary: The school's fee settings
+      description: '`electionScope`: elections per academic year (default) or per fee schedule. `locked` is true once elections exist: the scope can no longer change.'
+      tags:
+        - fee
+      x-permission: fee.student_fee_elections.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: setFeeSettings
+      summary: Choose how elections are recorded
+      description: Admin only (`iam.institute_settings.manage`). Refused with `elections_exist` once the school has elections, unless the scope stays the same.
+      tags:
+        - fee
+      x-permission: iam.institute_settings.manage
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeSettingsInput'
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /payments:
     get:
       operationId: listPayments
@@ -15861,6 +15915,8 @@ components:
         - feeTypeName
         - yearId
         - yearName
+        - scheduleId
+        - scheduleName
         - electedOn
         - note
         - status
@@ -15888,9 +15944,17 @@ components:
         yearId:
           type: string
           format: uuid
-          description: The academic year the student opts in for. One election per student, fee type and year.
+          description: The academic year the student opts in for. One election per student, fee type and year (or schedule).
         yearName:
           type: string
+        scheduleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'
+        scheduleName:
+          type: string
+          nullable: true
         electedOn:
           type: string
           format: date
@@ -15940,7 +16004,12 @@ components:
         yearId:
           type: string
           format: uuid
-          description: The academic year the student opts in for. One election per student, fee type and year.
+          description: The academic year the student opts in for. One election per student, fee type and year (or schedule).
+        scheduleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'
         electedOn:
           type: string
           format: date
@@ -15954,6 +16023,30 @@ components:
             - active
             - inactive
           default: active
+    FeeSettings:
+      type: object
+      required:
+        - electionScope
+        - locked
+      properties:
+        electionScope:
+          type: string
+          enum:
+            - year
+            - schedule
+        locked:
+          type: boolean
+          description: Elections exist, so the scope can no longer change.
+    FeeSettingsInput:
+      type: object
+      required:
+        - electionScope
+      properties:
+        electionScope:
+          type: string
+          enum:
+            - year
+            - schedule
     FeePayment:
       type: object
       required:
@@ -16300,6 +16393,8 @@ components:
         - currency
         - billingFrequency
         - appliesTo
+        - appliesToRef
+        - studentCodes
         - effectiveFrom
         - effectiveUntil
         - remarks
@@ -16348,6 +16443,21 @@ components:
             - all
             - new_students
             - existing_students
+            - transport_users
+            - route
+            - stop
+            - chosen_students
+          description: Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+        appliesToRef:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The route or stop name; required for route and stop, ignored otherwise.
+        studentCodes:
+          type: string
+          nullable: true
+          maxLength: 6000
+          description: Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.
         effectiveFrom:
           type: string
           format: date
@@ -16430,6 +16540,21 @@ components:
             - all
             - new_students
             - existing_students
+            - transport_users
+            - route
+            - stop
+            - chosen_students
+          description: Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+        appliesToRef:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The route or stop name; required for route and stop, ignored otherwise.
+        studentCodes:
+          type: string
+          nullable: true
+          maxLength: 6000
+          description: Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.
         effectiveFrom:
           type: string
           format: date

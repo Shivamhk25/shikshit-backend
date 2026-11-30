@@ -104,6 +104,38 @@ func TestTransportFees(t *testing.T) {
 	if r := f.s.call("GET", "/transport-fees", f.tina, ""); r.Code != http.StatusForbidden {
 		t.Errorf("teacher = %d, want 403", r.Code)
 	}
+	// applies to: a route or stop needs its name; chosen students need codes of the school's students
+	group := func(code, appliesTo, extra string) string {
+		return fmt.Sprintf(`{"code":%q,"chargeType":"fixed","transportType":"van","amount":90000,"billingFrequency":"monthly","appliesTo":%q,"effectiveFrom":"2026-04-01"%s}`, code, appliesTo, extra)
+	}
+	type rate struct {
+		ID, AppliesTo              string
+		AppliesToRef, StudentCodes *string
+	}
+	r = f.s.call("POST", "/transport-fees", f.acct, group("R1", "route", ""))
+	wantCode(t, "route without a name", r, r.Body.String(), http.StatusBadRequest, "appliesToRef")
+	r = f.s.call("POST", "/transport-fees", f.acct, group("R1", "route", `,"appliesToRef":" North loop ","studentCodes":"1"`))
+	if x := decode[rate](t, r); r.Code != http.StatusCreated || x.AppliesToRef == nil || *x.AppliesToRef != "North loop" || x.StudentCodes != nil {
+		t.Errorf("route = %d %s", r.Code, r.Body)
+	}
+	r = f.s.call("POST", "/transport-fees", f.acct, group("C1", "chosen_students", ""))
+	wantCode(t, "chosen without codes", r, r.Body.String(), http.StatusBadRequest, "studentCodes")
+	r = f.s.call("POST", "/transport-fees", f.acct, group("C1", "chosen_students", `,"studentCodes":"2, NOPE"`))
+	wantCode(t, "an unknown code", r, r.Body.String(), http.StatusBadRequest, "NOPE")
+	r = f.s.call("POST", "/transport-fees", f.acct, group("C1", "chosen_students", `,"studentCodes":"2\n1, 2","appliesToRef":"ignored"`))
+	chosen := decode[rate](t, r)
+	if r.Code != http.StatusCreated || chosen.StudentCodes == nil || *chosen.StudentCodes != "1, 2" || chosen.AppliesToRef != nil {
+		t.Fatalf("chosen students = %d %s", r.Code, r.Body)
+	}
+	r = f.s.call("PUT", "/transport-fees/"+chosen.ID, f.acct, group("C1", "transport_users", `,"studentCodes":"1"`))
+	if x := decode[rate](t, r); r.Code != http.StatusOK || x.AppliesTo != "transport_users" || x.StudentCodes != nil {
+		t.Errorf("to transport users = %d %s, want the chosen students cleared", r.Code, r.Body)
+	}
+	var linked int
+	_ = f.s.adm.QueryRow(bg, `SELECT count(*) FROM transport_fee_rate_students`).Scan(&linked)
+	if linked != 0 {
+		t.Errorf("links left = %d, want 0", linked)
+	}
 }
 
 // TestRegistrationPayments: one paid fee per registration, numbered and idempotent; cancelling with a reason frees it;

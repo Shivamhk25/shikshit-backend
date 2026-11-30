@@ -142,7 +142,7 @@ components:
   schemas:
     TransportFee:
       type: object
-      required: [id, code, chargeType, transportType, amount, currency, billingFrequency, appliesTo, effectiveFrom, effectiveUntil, remarks, status, createdAt, updatedAt]
+      required: [id, code, chargeType, transportType, amount, currency, billingFrequency, appliesTo, appliesToRef, studentCodes, effectiveFrom, effectiveUntil, remarks, status, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         code: { type: string, maxLength: 20 }
@@ -151,7 +151,9 @@ components:
         amount: { type: integer, minimum: 1, maximum: 1000000000, description: "Paise (₹1 = 100); per kilometre when the charge type is per_km." }
         currency: { type: string, description: "Always INR." }
         billingFrequency: { type: string, enum: [once, monthly, quarterly, half_yearly, annually] }
-        appliesTo: { type: string, enum: [all, new_students, existing_students] }
+        appliesTo: { type: string, enum: [all, new_students, existing_students, transport_users, route, stop, chosen_students], description: "Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes." }
+        appliesToRef: { type: string, nullable: true, maxLength: 100, description: "The route or stop name; required for route and stop, ignored otherwise." }
+        studentCodes: { type: string, nullable: true, maxLength: 6000, description: "Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated." }
         effectiveFrom: { type: string, format: date }
         effectiveUntil: { type: string, format: date, nullable: true, description: "Not before the start; null = open-ended." }
         remarks: { type: string, nullable: true, maxLength: 500 }
@@ -168,7 +170,9 @@ components:
         transportType: { type: string, enum: [bus, van, auto, other] }
         amount: { type: integer, minimum: 1, maximum: 1000000000, description: "Paise (₹1 = 100); per kilometre when the charge type is per_km." }
         billingFrequency: { type: string, enum: [once, monthly, quarterly, half_yearly, annually] }
-        appliesTo: { type: string, enum: [all, new_students, existing_students] }
+        appliesTo: { type: string, enum: [all, new_students, existing_students, transport_users, route, stop, chosen_students], description: "Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes." }
+        appliesToRef: { type: string, nullable: true, maxLength: 100, description: "The route or stop name; required for route and stop, ignored otherwise." }
+        studentCodes: { type: string, nullable: true, maxLength: 6000, description: "Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated." }
         effectiveFrom: { type: string, format: date }
         effectiveUntil: { type: string, format: date, nullable: true, description: "Not before the start; null = open-ended." }
         remarks: { type: string, nullable: true, maxLength: 500 }

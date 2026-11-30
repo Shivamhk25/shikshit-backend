@@ -1527,6 +1527,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fee-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The school's fee settings
+         * @description `electionScope`: elections per academic year (default) or per fee schedule. `locked` is true once elections exist: the scope can no longer change.
+         */
+        get: operations["getFeeSettings"];
+        /**
+         * Choose how elections are recorded
+         * @description Admin only (`iam.institute_settings.manage`). Refused with `elections_exist` once the school has elections, unless the scope stays the same.
+         */
+        put: operations["setFeeSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments": {
         parameters: {
             query?: never;
@@ -6549,10 +6573,16 @@ export interface components {
             feeTypeName: string;
             /**
              * Format: uuid
-             * @description The academic year the student opts in for. One election per student, fee type and year.
+             * @description The academic year the student opts in for. One election per student, fee type and year (or schedule).
              */
             yearId: string;
             yearName: string;
+            /**
+             * Format: uuid
+             * @description Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.
+             */
+            scheduleId: string | null;
+            scheduleName: string | null;
             /** Format: date */
             electedOn: string;
             note: string | null;
@@ -6578,9 +6608,14 @@ export interface components {
             feeTypeId: string;
             /**
              * Format: uuid
-             * @description The academic year the student opts in for. One election per student, fee type and year.
+             * @description The academic year the student opts in for. One election per student, fee type and year (or schedule).
              */
             yearId: string;
+            /**
+             * Format: uuid
+             * @description Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.
+             */
+            scheduleId?: string | null;
             /** Format: date */
             electedOn: string;
             note?: string | null;
@@ -6589,6 +6624,16 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        FeeSettings: {
+            /** @enum {string} */
+            electionScope: "year" | "schedule";
+            /** @description Elections exist, so the scope can no longer change. */
+            locked: boolean;
+        };
+        FeeSettingsInput: {
+            /** @enum {string} */
+            electionScope: "year" | "schedule";
         };
         FeePayment: {
             /** Format: uuid */
@@ -6746,8 +6791,15 @@ export interface components {
             currency: string;
             /** @enum {string} */
             billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
-            /** @enum {string} */
-            appliesTo: "all" | "new_students" | "existing_students";
+            /**
+             * @description Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+             * @enum {string}
+             */
+            appliesTo: "all" | "new_students" | "existing_students" | "transport_users" | "route" | "stop" | "chosen_students";
+            /** @description The route or stop name; required for route and stop, ignored otherwise. */
+            appliesToRef: string | null;
+            /** @description Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated. */
+            studentCodes: string | null;
             /** Format: date */
             effectiveFrom: string;
             /**
@@ -6781,8 +6833,15 @@ export interface components {
             amount: number;
             /** @enum {string} */
             billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
-            /** @enum {string} */
-            appliesTo: "all" | "new_students" | "existing_students";
+            /**
+             * @description Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+             * @enum {string}
+             */
+            appliesTo: "all" | "new_students" | "existing_students" | "transport_users" | "route" | "stop" | "chosen_students";
+            /** @description The route or stop name; required for route and stop, ignored otherwise. */
+            appliesToRef?: string | null;
+            /** @description Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated. */
+            studentCodes?: string | null;
             /** Format: date */
             effectiveFrom: string;
             /**
@@ -13207,6 +13266,7 @@ export interface operations {
                 studentId?: string;
                 feeTypeId?: string;
                 yearId?: string;
+                scheduleId?: string;
                 status?: "active" | "inactive";
             };
             header?: never;
@@ -13334,6 +13394,55 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getFeeSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeSettings"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    setFeeSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listPayments: {

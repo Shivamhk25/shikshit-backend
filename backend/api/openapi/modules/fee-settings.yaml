@@ -1,0 +1,63 @@
+# Fee settings of a school. Written by hand. electionScope (founder): elections are recorded per academic year (the
+# default) or per fee schedule; the Admin chooses, and only while the school has no elections.
+paths:
+  /fee-settings:
+    get:
+      operationId: getFeeSettings
+      summary: The school's fee settings
+      description: "`electionScope`: elections per academic year (default) or per fee schedule. `locked` is true once elections exist: the scope can no longer change."
+      tags: [fee]
+      x-permission: fee.student_fee_elections.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeSettings'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+    put:
+      operationId: setFeeSettings
+      summary: Choose how elections are recorded
+      description: Admin only (`iam.institute_settings.manage`). Refused with `elections_exist` once the school has elections, unless the scope stays the same.
+      tags: [fee]
+      x-permission: iam.institute_settings.manage
+      x-module: fee
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeSettingsInput'
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeSettings'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+components:
+  schemas:
+    FeeSettings:
+      type: object
+      required: [electionScope, locked]
+      properties:
+        electionScope: { type: string, enum: [year, schedule] }
+        locked: { type: boolean, description: "Elections exist, so the scope can no longer change." }
+    FeeSettingsInput:
+      type: object
+      required: [electionScope]
+      properties:
+        electionScope: { type: string, enum: [year, schedule] }

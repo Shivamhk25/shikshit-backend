@@ -1,0 +1,11 @@
+DROP FUNCTION IF EXISTS set_fee_election_scope(text);
+UPDATE tenants SET settings = settings - 'feeElectionScope';
+DROP INDEX IF EXISTS student_fee_elections_once_schedule_uq;
+DROP INDEX student_fee_elections_once_uq;
+DELETE FROM student_fee_elections WHERE schedule_id IS NOT NULL;
+CREATE UNIQUE INDEX student_fee_elections_once_uq ON student_fee_elections (tenant_id, student_id, fee_type_id, year_id) WHERE deleted_at IS NULL;
+ALTER TABLE student_fee_elections DROP CONSTRAINT student_fee_elections_schedule_fk;
+ALTER TABLE student_fee_elections DROP COLUMN schedule_id;
+DELETE FROM role_permissions WHERE permission_code IN ('iam.institute_settings.view', 'iam.institute_settings.manage');
+DELETE FROM role_template_permissions WHERE permission_code IN ('iam.institute_settings.view', 'iam.institute_settings.manage');
+DELETE FROM permissions WHERE code IN ('iam.institute_settings.view', 'iam.institute_settings.manage');

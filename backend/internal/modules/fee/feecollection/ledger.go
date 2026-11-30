@@ -9,7 +9,8 @@ import (
 // in one query with the same rules as a counter's dues (dues.go), so the register (FEE-17) and the insights (FEE-07) add
 // up to what the counter shows:
 //   - only active schedules of the year; each schedule fee type is billed at the class amount (FEE-11), by applicability
-//     (new students: admitted on or after the year began; optional: an active election, FEE-05);
+//     (new students: admitted on or after the year began; optional: an active election for the year or for that
+//     schedule, FEE-05);
 //   - concessions in force on the schedule's due date: fixed paise plus a percentage of the gross (rounded down, at most
 //     100%), never above the gross;
 //   - paid: fee-head lines of receipts for that schedule, leaving out cancelled receipts (FEE-16). Refunds keep a fee
@@ -43,7 +44,7 @@ base AS (
 		WHEN 'new_students' THEN COALESCE(e.admission_date >= s.year_start, FALSE)
 		WHEN 'existing_students' THEN NOT COALESCE(e.admission_date >= s.year_start, FALSE)
 		WHEN 'optional' THEN EXISTS (SELECT 1 FROM student_fee_elections el WHERE el.tenant_id = e.tenant_id AND el.student_id = e.student_id
-			AND el.fee_type_id = ft.id AND el.year_id = s.year_id AND el.status = 'active' AND el.deleted_at IS NULL)
+			AND el.fee_type_id = ft.id AND el.year_id = s.year_id AND (el.schedule_id IS NULL OR el.schedule_id = s.id) AND el.status = 'active' AND el.deleted_at IS NULL)
 		ELSE FALSE END
 ),
 ledger AS (

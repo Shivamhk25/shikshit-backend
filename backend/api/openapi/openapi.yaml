@@ -175,6 +175,8 @@ paths:
     $ref: './modules/fee-studentfeeelections.yaml#/paths/~1student-fee-elections'
   /student-fee-elections/{electionId}:
     $ref: './modules/fee-studentfeeelections.yaml#/paths/~1student-fee-elections~1{electionId}'
+  /fee-settings:
+    $ref: './modules/fee-settings.yaml#/paths/~1fee-settings'
   /payments:
     $ref: './modules/fee-payments.yaml#/paths/~1payments'
   /payments/{paymentId}:

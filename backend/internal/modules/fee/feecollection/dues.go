@@ -89,7 +89,7 @@ func compute(ctx context.Context, tx pgx.Tx, s schedule, studentID, paidOn strin
 				WHERE r.student_id::text = $3 AND r.schedule_id = x.schedule_id AND l.kind = 'fee' AND l.fee_type_id = ft.id
 				AND NOT EXISTS (SELECT 1 FROM fee_refunds f WHERE f.tenant_id = r.tenant_id AND f.receipt_id = r.id AND f.kind = 'cancellation' AND f.status = 'approved')), 0),
 			EXISTS (SELECT 1 FROM student_fee_elections el WHERE el.tenant_id = ft.tenant_id AND el.student_id::text = $3 AND el.fee_type_id = ft.id
-				AND el.year_id::text = $2 AND el.status = 'active' AND el.deleted_at IS NULL)
+				AND el.year_id::text = $2 AND (el.schedule_id IS NULL OR el.schedule_id = x.schedule_id) AND el.status = 'active' AND el.deleted_at IS NULL)
 		FROM fee_schedule_fee_types x
 		JOIN fee_types ft ON ft.tenant_id = x.tenant_id AND ft.id = x.fee_type_id AND ft.deleted_at IS NULL
 		JOIN fee_categories c ON c.tenant_id = ft.tenant_id AND c.id = ft.category_id

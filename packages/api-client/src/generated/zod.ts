@@ -5996,6 +5996,7 @@ export const ListStudentFeeElectionsQueryParams = zod.object({
   "studentId": zod.string().uuid().optional(),
   "feeTypeId": zod.string().uuid().optional(),
   "yearId": zod.string().uuid().optional(),
+  "scheduleId": zod.string().uuid().optional(),
   "status": zod.enum(['active', 'inactive']).optional()
 })
 
@@ -6019,8 +6020,10 @@ export const ListStudentFeeElectionsResponse = zod.object({
   "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
   "feeTypeCode": zod.string(),
   "feeTypeName": zod.string(),
-  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year (or schedule).'),
   "yearName": zod.string(),
+  "scheduleId": zod.string().uuid().nullable().describe('Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'),
+  "scheduleName": zod.string().nullable(),
   "electedOn": zod.string().date(),
   "note": zod.string().max(listStudentFeeElectionsResponseItemsItemNoteMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
@@ -6045,7 +6048,8 @@ export const createStudentFeeElectionBodyStatusDefault = `active`;
 export const CreateStudentFeeElectionBody = zod.object({
   "studentId": zod.string().uuid(),
   "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
-  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year (or schedule).'),
+  "scheduleId": zod.string().uuid().nullish().describe('Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'),
   "electedOn": zod.string().date(),
   "note": zod.string().max(createStudentFeeElectionBodyNoteMax).nullish(),
   "status": zod.enum(['active', 'inactive']).default(createStudentFeeElectionBodyStatusDefault)
@@ -6063,8 +6067,10 @@ export const CreateStudentFeeElectionResponse = zod.object({
   "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
   "feeTypeCode": zod.string(),
   "feeTypeName": zod.string(),
-  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year (or schedule).'),
   "yearName": zod.string(),
+  "scheduleId": zod.string().uuid().nullable().describe('Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'),
+  "scheduleName": zod.string().nullable(),
   "electedOn": zod.string().date(),
   "note": zod.string().max(createStudentFeeElectionResponseNoteMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
@@ -6092,8 +6098,10 @@ export const GetStudentFeeElectionResponse = zod.object({
   "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
   "feeTypeCode": zod.string(),
   "feeTypeName": zod.string(),
-  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year (or schedule).'),
   "yearName": zod.string(),
+  "scheduleId": zod.string().uuid().nullable().describe('Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'),
+  "scheduleName": zod.string().nullable(),
   "electedOn": zod.string().date(),
   "note": zod.string().max(getStudentFeeElectionResponseNoteMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
@@ -6116,7 +6124,8 @@ export const updateStudentFeeElectionBodyStatusDefault = `active`;
 export const UpdateStudentFeeElectionBody = zod.object({
   "studentId": zod.string().uuid(),
   "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
-  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year (or schedule).'),
+  "scheduleId": zod.string().uuid().nullish().describe('Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'),
   "electedOn": zod.string().date(),
   "note": zod.string().max(updateStudentFeeElectionBodyNoteMax).nullish(),
   "status": zod.enum(['active', 'inactive']).default(updateStudentFeeElectionBodyStatusDefault)
@@ -6134,8 +6143,10 @@ export const UpdateStudentFeeElectionResponse = zod.object({
   "feeTypeId": zod.string().uuid().describe('An active fee type whose applicability is optional.'),
   "feeTypeCode": zod.string(),
   "feeTypeName": zod.string(),
-  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year.'),
+  "yearId": zod.string().uuid().describe('The academic year the student opts in for. One election per student, fee type and year (or schedule).'),
   "yearName": zod.string(),
+  "scheduleId": zod.string().uuid().nullable().describe('Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.'),
+  "scheduleName": zod.string().nullable(),
   "electedOn": zod.string().date(),
   "note": zod.string().max(updateStudentFeeElectionResponseNoteMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
@@ -6152,6 +6163,30 @@ export const DeleteStudentFeeElectionParams = zod.object({
 })
 
 export const DeleteStudentFeeElectionResponse = zod.void()
+
+
+/**
+ * `electionScope`: elections per academic year (default) or per fee schedule. `locked` is true once elections exist: the scope can no longer change.
+ * @summary The school's fee settings
+ */
+export const GetFeeSettingsResponse = zod.object({
+  "electionScope": zod.enum(['year', 'schedule']),
+  "locked": zod.boolean().describe('Elections exist, so the scope can no longer change.')
+})
+
+
+/**
+ * Admin only (`iam.institute_settings.manage`). Refused with `elections_exist` once the school has elections, unless the scope stays the same.
+ * @summary Choose how elections are recorded
+ */
+export const SetFeeSettingsBody = zod.object({
+  "electionScope": zod.enum(['year', 'schedule'])
+})
+
+export const SetFeeSettingsResponse = zod.object({
+  "electionScope": zod.enum(['year', 'schedule']),
+  "locked": zod.boolean().describe('Elections exist, so the scope can no longer change.')
+})
 
 
 /**
@@ -6502,6 +6537,10 @@ export const listTransportFeesResponseItemsItemCodeMax = 20;
 export const listTransportFeesResponseItemsItemAmountMin = 1;
 export const listTransportFeesResponseItemsItemAmountMax = 1000000000;
 
+export const listTransportFeesResponseItemsItemAppliesToRefMax = 100;
+
+export const listTransportFeesResponseItemsItemStudentCodesMax = 6000;
+
 export const listTransportFeesResponseItemsItemRemarksMax = 500;
 
 export const listTransportFeesResponsePageNumberMin = 1;
@@ -6522,7 +6561,9 @@ export const ListTransportFeesResponse = zod.object({
   "amount": zod.number().int().min(listTransportFeesResponseItemsItemAmountMin).max(listTransportFeesResponseItemsItemAmountMax).describe('Paise (₹1 = 100); per kilometre when the charge type is per_km.'),
   "currency": zod.string().describe('Always INR.'),
   "billingFrequency": zod.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'annually']),
-  "appliesTo": zod.enum(['all', 'new_students', 'existing_students']),
+  "appliesTo": zod.enum(['all', 'new_students', 'existing_students', 'transport_users', 'route', 'stop', 'chosen_students']).describe('Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.'),
+  "appliesToRef": zod.string().max(listTransportFeesResponseItemsItemAppliesToRefMax).nullable().describe('The route or stop name; required for route and stop, ignored otherwise.'),
+  "studentCodes": zod.string().max(listTransportFeesResponseItemsItemStudentCodesMax).nullable().describe('Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.'),
   "effectiveFrom": zod.string().date(),
   "effectiveUntil": zod.string().date().nullable().describe('Not before the start; null = open-ended.'),
   "remarks": zod.string().max(listTransportFeesResponseItemsItemRemarksMax).nullable(),
@@ -6546,6 +6587,10 @@ export const createTransportFeeBodyCodeMax = 20;
 export const createTransportFeeBodyAmountMin = 1;
 export const createTransportFeeBodyAmountMax = 1000000000;
 
+export const createTransportFeeBodyAppliesToRefMax = 100;
+
+export const createTransportFeeBodyStudentCodesMax = 6000;
+
 export const createTransportFeeBodyRemarksMax = 500;
 
 export const createTransportFeeBodyStatusDefault = `active`;
@@ -6556,7 +6601,9 @@ export const CreateTransportFeeBody = zod.object({
   "transportType": zod.enum(['bus', 'van', 'auto', 'other']),
   "amount": zod.number().int().min(createTransportFeeBodyAmountMin).max(createTransportFeeBodyAmountMax).describe('Paise (₹1 = 100); per kilometre when the charge type is per_km.'),
   "billingFrequency": zod.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'annually']),
-  "appliesTo": zod.enum(['all', 'new_students', 'existing_students']),
+  "appliesTo": zod.enum(['all', 'new_students', 'existing_students', 'transport_users', 'route', 'stop', 'chosen_students']).describe('Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.'),
+  "appliesToRef": zod.string().max(createTransportFeeBodyAppliesToRefMax).nullish().describe('The route or stop name; required for route and stop, ignored otherwise.'),
+  "studentCodes": zod.string().max(createTransportFeeBodyStudentCodesMax).nullish().describe('Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.'),
   "effectiveFrom": zod.string().date(),
   "effectiveUntil": zod.string().date().nullish().describe('Not before the start; null = open-ended.'),
   "remarks": zod.string().max(createTransportFeeBodyRemarksMax).nullish(),
@@ -6567,6 +6614,10 @@ export const createTransportFeeResponseCodeMax = 20;
 
 export const createTransportFeeResponseAmountMin = 1;
 export const createTransportFeeResponseAmountMax = 1000000000;
+
+export const createTransportFeeResponseAppliesToRefMax = 100;
+
+export const createTransportFeeResponseStudentCodesMax = 6000;
 
 export const createTransportFeeResponseRemarksMax = 500;
 
@@ -6580,7 +6631,9 @@ export const CreateTransportFeeResponse = zod.object({
   "amount": zod.number().int().min(createTransportFeeResponseAmountMin).max(createTransportFeeResponseAmountMax).describe('Paise (₹1 = 100); per kilometre when the charge type is per_km.'),
   "currency": zod.string().describe('Always INR.'),
   "billingFrequency": zod.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'annually']),
-  "appliesTo": zod.enum(['all', 'new_students', 'existing_students']),
+  "appliesTo": zod.enum(['all', 'new_students', 'existing_students', 'transport_users', 'route', 'stop', 'chosen_students']).describe('Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.'),
+  "appliesToRef": zod.string().max(createTransportFeeResponseAppliesToRefMax).nullable().describe('The route or stop name; required for route and stop, ignored otherwise.'),
+  "studentCodes": zod.string().max(createTransportFeeResponseStudentCodesMax).nullable().describe('Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.'),
   "effectiveFrom": zod.string().date(),
   "effectiveUntil": zod.string().date().nullable().describe('Not before the start; null = open-ended.'),
   "remarks": zod.string().max(createTransportFeeResponseRemarksMax).nullable(),
@@ -6602,6 +6655,10 @@ export const getTransportFeeResponseCodeMax = 20;
 export const getTransportFeeResponseAmountMin = 1;
 export const getTransportFeeResponseAmountMax = 1000000000;
 
+export const getTransportFeeResponseAppliesToRefMax = 100;
+
+export const getTransportFeeResponseStudentCodesMax = 6000;
+
 export const getTransportFeeResponseRemarksMax = 500;
 
 
@@ -6614,7 +6671,9 @@ export const GetTransportFeeResponse = zod.object({
   "amount": zod.number().int().min(getTransportFeeResponseAmountMin).max(getTransportFeeResponseAmountMax).describe('Paise (₹1 = 100); per kilometre when the charge type is per_km.'),
   "currency": zod.string().describe('Always INR.'),
   "billingFrequency": zod.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'annually']),
-  "appliesTo": zod.enum(['all', 'new_students', 'existing_students']),
+  "appliesTo": zod.enum(['all', 'new_students', 'existing_students', 'transport_users', 'route', 'stop', 'chosen_students']).describe('Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.'),
+  "appliesToRef": zod.string().max(getTransportFeeResponseAppliesToRefMax).nullable().describe('The route or stop name; required for route and stop, ignored otherwise.'),
+  "studentCodes": zod.string().max(getTransportFeeResponseStudentCodesMax).nullable().describe('Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.'),
   "effectiveFrom": zod.string().date(),
   "effectiveUntil": zod.string().date().nullable().describe('Not before the start; null = open-ended.'),
   "remarks": zod.string().max(getTransportFeeResponseRemarksMax).nullable(),
@@ -6636,6 +6695,10 @@ export const updateTransportFeeBodyCodeMax = 20;
 export const updateTransportFeeBodyAmountMin = 1;
 export const updateTransportFeeBodyAmountMax = 1000000000;
 
+export const updateTransportFeeBodyAppliesToRefMax = 100;
+
+export const updateTransportFeeBodyStudentCodesMax = 6000;
+
 export const updateTransportFeeBodyRemarksMax = 500;
 
 export const updateTransportFeeBodyStatusDefault = `active`;
@@ -6646,7 +6709,9 @@ export const UpdateTransportFeeBody = zod.object({
   "transportType": zod.enum(['bus', 'van', 'auto', 'other']),
   "amount": zod.number().int().min(updateTransportFeeBodyAmountMin).max(updateTransportFeeBodyAmountMax).describe('Paise (₹1 = 100); per kilometre when the charge type is per_km.'),
   "billingFrequency": zod.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'annually']),
-  "appliesTo": zod.enum(['all', 'new_students', 'existing_students']),
+  "appliesTo": zod.enum(['all', 'new_students', 'existing_students', 'transport_users', 'route', 'stop', 'chosen_students']).describe('Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.'),
+  "appliesToRef": zod.string().max(updateTransportFeeBodyAppliesToRefMax).nullish().describe('The route or stop name; required for route and stop, ignored otherwise.'),
+  "studentCodes": zod.string().max(updateTransportFeeBodyStudentCodesMax).nullish().describe('Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.'),
   "effectiveFrom": zod.string().date(),
   "effectiveUntil": zod.string().date().nullish().describe('Not before the start; null = open-ended.'),
   "remarks": zod.string().max(updateTransportFeeBodyRemarksMax).nullish(),
@@ -6657,6 +6722,10 @@ export const updateTransportFeeResponseCodeMax = 20;
 
 export const updateTransportFeeResponseAmountMin = 1;
 export const updateTransportFeeResponseAmountMax = 1000000000;
+
+export const updateTransportFeeResponseAppliesToRefMax = 100;
+
+export const updateTransportFeeResponseStudentCodesMax = 6000;
 
 export const updateTransportFeeResponseRemarksMax = 500;
 
@@ -6670,7 +6739,9 @@ export const UpdateTransportFeeResponse = zod.object({
   "amount": zod.number().int().min(updateTransportFeeResponseAmountMin).max(updateTransportFeeResponseAmountMax).describe('Paise (₹1 = 100); per kilometre when the charge type is per_km.'),
   "currency": zod.string().describe('Always INR.'),
   "billingFrequency": zod.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'annually']),
-  "appliesTo": zod.enum(['all', 'new_students', 'existing_students']),
+  "appliesTo": zod.enum(['all', 'new_students', 'existing_students', 'transport_users', 'route', 'stop', 'chosen_students']).describe('Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.'),
+  "appliesToRef": zod.string().max(updateTransportFeeResponseAppliesToRefMax).nullable().describe('The route or stop name; required for route and stop, ignored otherwise.'),
+  "studentCodes": zod.string().max(updateTransportFeeResponseStudentCodesMax).nullable().describe('Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.'),
   "effectiveFrom": zod.string().date(),
   "effectiveUntil": zod.string().date().nullable().describe('Not before the start; null = open-ended.'),
   "remarks": zod.string().max(updateTransportFeeResponseRemarksMax).nullable(),

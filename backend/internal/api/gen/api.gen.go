@@ -457,6 +457,18 @@ const (
 	FeeScheduleInputStatusInactive FeeScheduleInputStatus = "inactive"
 )
 
+// Defines values for FeeSettingsElectionScope.
+const (
+	FeeSettingsElectionScopeSchedule FeeSettingsElectionScope = "schedule"
+	FeeSettingsElectionScopeYear     FeeSettingsElectionScope = "year"
+)
+
+// Defines values for FeeSettingsInputElectionScope.
+const (
+	FeeSettingsInputElectionScopeSchedule FeeSettingsInputElectionScope = "schedule"
+	FeeSettingsInputElectionScopeYear     FeeSettingsInputElectionScope = "year"
+)
+
 // Defines values for FeeStructureRowFrequency.
 const (
 	FeeStructureRowFrequencyAnnually   FeeStructureRowFrequency = "annually"
@@ -1318,8 +1330,12 @@ const (
 // Defines values for TransportFeeAppliesTo.
 const (
 	TransportFeeAppliesToAll              TransportFeeAppliesTo = "all"
+	TransportFeeAppliesToChosenStudents   TransportFeeAppliesTo = "chosen_students"
 	TransportFeeAppliesToExistingStudents TransportFeeAppliesTo = "existing_students"
 	TransportFeeAppliesToNewStudents      TransportFeeAppliesTo = "new_students"
+	TransportFeeAppliesToRoute            TransportFeeAppliesTo = "route"
+	TransportFeeAppliesToStop             TransportFeeAppliesTo = "stop"
+	TransportFeeAppliesToTransportUsers   TransportFeeAppliesTo = "transport_users"
 )
 
 // Defines values for TransportFeeBillingFrequency.
@@ -1354,8 +1370,12 @@ const (
 // Defines values for TransportFeeInputAppliesTo.
 const (
 	TransportFeeInputAppliesToAll              TransportFeeInputAppliesTo = "all"
+	TransportFeeInputAppliesToChosenStudents   TransportFeeInputAppliesTo = "chosen_students"
 	TransportFeeInputAppliesToExistingStudents TransportFeeInputAppliesTo = "existing_students"
 	TransportFeeInputAppliesToNewStudents      TransportFeeInputAppliesTo = "new_students"
+	TransportFeeInputAppliesToRoute            TransportFeeInputAppliesTo = "route"
+	TransportFeeInputAppliesToStop             TransportFeeInputAppliesTo = "stop"
+	TransportFeeInputAppliesToTransportUsers   TransportFeeInputAppliesTo = "transport_users"
 )
 
 // Defines values for TransportFeeInputBillingFrequency.
@@ -3547,6 +3567,25 @@ type FeeSchedulePage struct {
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
 }
+
+// FeeSettings defines model for FeeSettings.
+type FeeSettings struct {
+	ElectionScope FeeSettingsElectionScope `json:"electionScope"`
+
+	// Locked Elections exist, so the scope can no longer change.
+	Locked bool `json:"locked"`
+}
+
+// FeeSettingsElectionScope defines model for FeeSettings.ElectionScope.
+type FeeSettingsElectionScope string
+
+// FeeSettingsInput defines model for FeeSettingsInput.
+type FeeSettingsInput struct {
+	ElectionScope FeeSettingsInputElectionScope `json:"electionScope"`
+}
+
+// FeeSettingsInputElectionScope defines model for FeeSettingsInput.ElectionScope.
+type FeeSettingsInputElectionScope string
 
 // FeeSlice defines model for FeeSlice.
 type FeeSlice struct {
@@ -5790,17 +5829,21 @@ type StudentFeeElection struct {
 	FeeTypeCode string             `json:"feeTypeCode"`
 
 	// FeeTypeId An active fee type whose applicability is optional.
-	FeeTypeId        openapi_types.UUID       `json:"feeTypeId"`
-	FeeTypeName      string                   `json:"feeTypeName"`
-	Id               openapi_types.UUID       `json:"id"`
-	Note             *string                  `json:"note"`
-	RegistrationCode string                   `json:"registrationCode"`
-	Status           StudentFeeElectionStatus `json:"status"`
-	StudentId        openapi_types.UUID       `json:"studentId"`
-	StudentName      string                   `json:"studentName"`
-	UpdatedAt        time.Time                `json:"updatedAt"`
+	FeeTypeId        openapi_types.UUID `json:"feeTypeId"`
+	FeeTypeName      string             `json:"feeTypeName"`
+	Id               openapi_types.UUID `json:"id"`
+	Note             *string            `json:"note"`
+	RegistrationCode string             `json:"registrationCode"`
 
-	// YearId The academic year the student opts in for. One election per student, fee type and year.
+	// ScheduleId Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.
+	ScheduleId   *openapi_types.UUID      `json:"scheduleId"`
+	ScheduleName *string                  `json:"scheduleName"`
+	Status       StudentFeeElectionStatus `json:"status"`
+	StudentId    openapi_types.UUID       `json:"studentId"`
+	StudentName  string                   `json:"studentName"`
+	UpdatedAt    time.Time                `json:"updatedAt"`
+
+	// YearId The academic year the student opts in for. One election per student, fee type and year (or schedule).
 	YearId   openapi_types.UUID `json:"yearId"`
 	YearName string             `json:"yearName"`
 }
@@ -5813,12 +5856,15 @@ type StudentFeeElectionInput struct {
 	ElectedOn openapi_types.Date `json:"electedOn"`
 
 	// FeeTypeId An active fee type whose applicability is optional.
-	FeeTypeId openapi_types.UUID             `json:"feeTypeId"`
-	Note      *string                        `json:"note"`
-	Status    *StudentFeeElectionInputStatus `json:"status,omitempty"`
-	StudentId openapi_types.UUID             `json:"studentId"`
+	FeeTypeId openapi_types.UUID `json:"feeTypeId"`
+	Note      *string            `json:"note"`
 
-	// YearId The academic year the student opts in for. One election per student, fee type and year.
+	// ScheduleId Required when the school records elections per fee schedule (GET /fee-settings): a schedule of the year that bills the fee type. Not allowed otherwise.
+	ScheduleId *openapi_types.UUID            `json:"scheduleId"`
+	Status     *StudentFeeElectionInputStatus `json:"status,omitempty"`
+	StudentId  openapi_types.UUID             `json:"studentId"`
+
+	// YearId The academic year the student opts in for. One election per student, fee type and year (or schedule).
 	YearId openapi_types.UUID `json:"yearId"`
 }
 
@@ -6604,8 +6650,13 @@ type TokenResponse struct {
 // TransportFee defines model for TransportFee.
 type TransportFee struct {
 	// Amount Paise (₹1 = 100); per kilometre when the charge type is per_km.
-	Amount           int                          `json:"amount"`
-	AppliesTo        TransportFeeAppliesTo        `json:"appliesTo"`
+	Amount int `json:"amount"`
+
+	// AppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+	AppliesTo TransportFeeAppliesTo `json:"appliesTo"`
+
+	// AppliesToRef The route or stop name; required for route and stop, ignored otherwise.
+	AppliesToRef     *string                      `json:"appliesToRef"`
 	BillingFrequency TransportFeeBillingFrequency `json:"billingFrequency"`
 
 	// ChargeType A fixed amount, or an amount per kilometre.
@@ -6618,15 +6669,18 @@ type TransportFee struct {
 	EffectiveFrom openapi_types.Date `json:"effectiveFrom"`
 
 	// EffectiveUntil Not before the start; null = open-ended.
-	EffectiveUntil *openapi_types.Date       `json:"effectiveUntil"`
-	Id             openapi_types.UUID        `json:"id"`
-	Remarks        *string                   `json:"remarks"`
-	Status         TransportFeeStatus        `json:"status"`
-	TransportType  TransportFeeTransportType `json:"transportType"`
-	UpdatedAt      time.Time                 `json:"updatedAt"`
+	EffectiveUntil *openapi_types.Date `json:"effectiveUntil"`
+	Id             openapi_types.UUID  `json:"id"`
+	Remarks        *string             `json:"remarks"`
+	Status         TransportFeeStatus  `json:"status"`
+
+	// StudentCodes Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.
+	StudentCodes  *string                   `json:"studentCodes"`
+	TransportType TransportFeeTransportType `json:"transportType"`
+	UpdatedAt     time.Time                 `json:"updatedAt"`
 }
 
-// TransportFeeAppliesTo defines model for TransportFee.AppliesTo.
+// TransportFeeAppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
 type TransportFeeAppliesTo string
 
 // TransportFeeBillingFrequency defines model for TransportFee.BillingFrequency.
@@ -6644,8 +6698,13 @@ type TransportFeeTransportType string
 // TransportFeeInput Every field is replaced on update. Blank optional text is stored as null.
 type TransportFeeInput struct {
 	// Amount Paise (₹1 = 100); per kilometre when the charge type is per_km.
-	Amount           int                               `json:"amount"`
-	AppliesTo        TransportFeeInputAppliesTo        `json:"appliesTo"`
+	Amount int `json:"amount"`
+
+	// AppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+	AppliesTo TransportFeeInputAppliesTo `json:"appliesTo"`
+
+	// AppliesToRef The route or stop name; required for route and stop, ignored otherwise.
+	AppliesToRef     *string                           `json:"appliesToRef"`
 	BillingFrequency TransportFeeInputBillingFrequency `json:"billingFrequency"`
 
 	// ChargeType A fixed amount, or an amount per kilometre.
@@ -6654,13 +6713,16 @@ type TransportFeeInput struct {
 	EffectiveFrom openapi_types.Date          `json:"effectiveFrom"`
 
 	// EffectiveUntil Not before the start; null = open-ended.
-	EffectiveUntil *openapi_types.Date            `json:"effectiveUntil"`
-	Remarks        *string                        `json:"remarks"`
-	Status         *TransportFeeInputStatus       `json:"status,omitempty"`
-	TransportType  TransportFeeInputTransportType `json:"transportType"`
+	EffectiveUntil *openapi_types.Date      `json:"effectiveUntil"`
+	Remarks        *string                  `json:"remarks"`
+	Status         *TransportFeeInputStatus `json:"status,omitempty"`
+
+	// StudentCodes Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.
+	StudentCodes  *string                        `json:"studentCodes"`
+	TransportType TransportFeeInputTransportType `json:"transportType"`
 }
 
-// TransportFeeInputAppliesTo defines model for TransportFeeInput.AppliesTo.
+// TransportFeeInputAppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
 type TransportFeeInputAppliesTo string
 
 // TransportFeeInputBillingFrequency defines model for TransportFeeInput.BillingFrequency.
@@ -7780,12 +7842,13 @@ type ListStudentFeeElectionsParams struct {
 	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 
 	// Sort Comma-separated keys, `-` prefix for descending. Allowed `studentName, feeTypeName, electedOn, createdAt`.
-	Sort      *string                              `form:"sort,omitempty" json:"sort,omitempty"`
-	Q         *Search                              `form:"q,omitempty" json:"q,omitempty"`
-	StudentId *openapi_types.UUID                  `form:"studentId,omitempty" json:"studentId,omitempty"`
-	FeeTypeId *openapi_types.UUID                  `form:"feeTypeId,omitempty" json:"feeTypeId,omitempty"`
-	YearId    *openapi_types.UUID                  `form:"yearId,omitempty" json:"yearId,omitempty"`
-	Status    *ListStudentFeeElectionsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	Sort       *string                              `form:"sort,omitempty" json:"sort,omitempty"`
+	Q          *Search                              `form:"q,omitempty" json:"q,omitempty"`
+	StudentId  *openapi_types.UUID                  `form:"studentId,omitempty" json:"studentId,omitempty"`
+	FeeTypeId  *openapi_types.UUID                  `form:"feeTypeId,omitempty" json:"feeTypeId,omitempty"`
+	YearId     *openapi_types.UUID                  `form:"yearId,omitempty" json:"yearId,omitempty"`
+	ScheduleId *openapi_types.UUID                  `form:"scheduleId,omitempty" json:"scheduleId,omitempty"`
+	Status     *ListStudentFeeElectionsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
 // ListStudentFeeElectionsParamsStatus defines parameters for ListStudentFeeElections.
@@ -8140,6 +8203,9 @@ type CreateFeeScheduleJSONRequestBody = FeeScheduleInput
 
 // UpdateFeeScheduleJSONRequestBody defines body for UpdateFeeSchedule for application/json ContentType.
 type UpdateFeeScheduleJSONRequestBody = FeeScheduleInput
+
+// SetFeeSettingsJSONRequestBody defines body for SetFeeSettings for application/json ContentType.
+type SetFeeSettingsJSONRequestBody = FeeSettingsInput
 
 // SaveFeeStructureJSONRequestBody defines body for SaveFeeStructure for application/json ContentType.
 type SaveFeeStructureJSONRequestBody = FeeStructureSave
@@ -8728,6 +8794,12 @@ type ServerInterface interface {
 	// Replace a fee schedule and its fee types
 	// (PUT /fee-schedules/{scheduleId})
 	UpdateFeeSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
+	// The school's fee settings
+	// (GET /fee-settings)
+	GetFeeSettings(ctx echo.Context) error
+	// Choose how elections are recorded
+	// (PUT /fee-settings)
+	SetFeeSettings(ctx echo.Context) error
 	// The amount of every fee type for one class in one academic year
 	// (GET /fee-structures)
 	GetFeeStructure(ctx echo.Context, params GetFeeStructureParams) error
@@ -11877,6 +11949,28 @@ func (w *ServerInterfaceWrapper) UpdateFeeSchedule(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateFeeSchedule(ctx, scheduleId)
+	return err
+}
+
+// GetFeeSettings converts echo context to params.
+func (w *ServerInterfaceWrapper) GetFeeSettings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetFeeSettings(ctx)
+	return err
+}
+
+// SetFeeSettings converts echo context to params.
+func (w *ServerInterfaceWrapper) SetFeeSettings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SetFeeSettings(ctx)
 	return err
 }
 
@@ -15667,6 +15761,13 @@ func (w *ServerInterfaceWrapper) ListStudentFeeElections(ctx echo.Context) error
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
 	}
 
+	// ------------- Optional query parameter "scheduleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "scheduleId", ctx.QueryParams(), &params.ScheduleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
 	// ------------- Optional query parameter "status" -------------
 
 	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
@@ -17806,6 +17907,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-schedules/:scheduleId", wrapper.DeleteFeeSchedule)
 	router.GET(baseURL+"/fee-schedules/:scheduleId", wrapper.GetFeeSchedule)
 	router.PUT(baseURL+"/fee-schedules/:scheduleId", wrapper.UpdateFeeSchedule)
+	router.GET(baseURL+"/fee-settings", wrapper.GetFeeSettings)
+	router.PUT(baseURL+"/fee-settings", wrapper.SetFeeSettings)
 	router.GET(baseURL+"/fee-structures", wrapper.GetFeeStructure)
 	router.PUT(baseURL+"/fee-structures", wrapper.SaveFeeStructure)
 	router.GET(baseURL+"/fee-types", wrapper.ListFeeTypes)
@@ -23407,6 +23510,94 @@ type UpdateFeeSchedule404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateFeeSchedule404ApplicationProblemPlusJSONResponse) VisitUpdateFeeScheduleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeSettingsRequestObject struct {
+}
+
+type GetFeeSettingsResponseObject interface {
+	VisitGetFeeSettingsResponse(w http.ResponseWriter) error
+}
+
+type GetFeeSettings200JSONResponse FeeSettings
+
+func (response GetFeeSettings200JSONResponse) VisitGetFeeSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeSettings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeSettings401ApplicationProblemPlusJSONResponse) VisitGetFeeSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetFeeSettings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetFeeSettings403ApplicationProblemPlusJSONResponse) VisitGetFeeSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetFeeSettingsRequestObject struct {
+	Body *SetFeeSettingsJSONRequestBody
+}
+
+type SetFeeSettingsResponseObject interface {
+	VisitSetFeeSettingsResponse(w http.ResponseWriter) error
+}
+
+type SetFeeSettings200JSONResponse FeeSettings
+
+func (response SetFeeSettings200JSONResponse) VisitSetFeeSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetFeeSettings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SetFeeSettings400ApplicationProblemPlusJSONResponse) VisitSetFeeSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetFeeSettings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SetFeeSettings401ApplicationProblemPlusJSONResponse) VisitSetFeeSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetFeeSettings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SetFeeSettings403ApplicationProblemPlusJSONResponse) VisitSetFeeSettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -37821,6 +38012,12 @@ type StrictServerInterface interface {
 	// Replace a fee schedule and its fee types
 	// (PUT /fee-schedules/{scheduleId})
 	UpdateFeeSchedule(ctx context.Context, request UpdateFeeScheduleRequestObject) (UpdateFeeScheduleResponseObject, error)
+	// The school's fee settings
+	// (GET /fee-settings)
+	GetFeeSettings(ctx context.Context, request GetFeeSettingsRequestObject) (GetFeeSettingsResponseObject, error)
+	// Choose how elections are recorded
+	// (PUT /fee-settings)
+	SetFeeSettings(ctx context.Context, request SetFeeSettingsRequestObject) (SetFeeSettingsResponseObject, error)
 	// The amount of every fee type for one class in one academic year
 	// (GET /fee-structures)
 	GetFeeStructure(ctx context.Context, request GetFeeStructureRequestObject) (GetFeeStructureResponseObject, error)
@@ -41172,6 +41369,58 @@ func (sh *strictHandler) UpdateFeeSchedule(ctx echo.Context, scheduleId openapi_
 		return err
 	} else if validResponse, ok := response.(UpdateFeeScheduleResponseObject); ok {
 		return validResponse.VisitUpdateFeeScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetFeeSettings operation middleware
+func (sh *strictHandler) GetFeeSettings(ctx echo.Context) error {
+	var request GetFeeSettingsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetFeeSettings(ctx.Request().Context(), request.(GetFeeSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetFeeSettings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetFeeSettingsResponseObject); ok {
+		return validResponse.VisitGetFeeSettingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SetFeeSettings operation middleware
+func (sh *strictHandler) SetFeeSettings(ctx echo.Context) error {
+	var request SetFeeSettingsRequestObject
+
+	var body SetFeeSettingsJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SetFeeSettings(ctx.Request().Context(), request.(SetFeeSettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetFeeSettings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SetFeeSettingsResponseObject); ok {
+		return validResponse.VisitSetFeeSettingsResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

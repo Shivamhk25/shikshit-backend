@@ -1,11 +1,16 @@
 // Package transportfees implements FEE-12 Transport Fees: the rates a school charges for transport, fixed or per
-// kilometre, in paise. Billing them to students needs routes and distances (TRN); until then they are reference rates.
+// kilometre, in paise, for a group of students: all, new or existing students, students who use transport, one route,
+// one stop (named until TRN has routes) or chosen students (by student code). Billing them to students needs routes and
+// distances (TRN); until then they are reference rates.
 package transportfees
 
 import (
 	"context"
+	"sort"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
@@ -29,6 +34,8 @@ type Rate struct {
 	Currency         string    `json:"currency"`
 	BillingFrequency string    `json:"billingFrequency"`
 	AppliesTo        string    `json:"appliesTo"`
+	AppliesToRef     *string   `json:"appliesToRef"`
+	StudentCodes     *string   `json:"studentCodes"`
 	EffectiveFrom    string    `json:"effectiveFrom"`
 	EffectiveUntil   *string   `json:"effectiveUntil"`
 	Remarks          *string   `json:"remarks"`
@@ -37,12 +44,36 @@ type Rate struct {
 	UpdatedAt        time.Time `json:"updatedAt"`
 }
 
-// Input is what create and replace accept.
+// AppliesTo are the groups a rate can apply to.
+var AppliesTo = []string{"all", "new_students", "existing_students", "transport_users", "route", "stop", "chosen_students"}
+
+// MaxStudents is the most students one rate may list.
+const MaxStudents = 500
+
+// Input is what create and replace accept. AppliesToRef names the route or stop; StudentCodes lists the chosen
+// students' codes, separated by commas, spaces or new lines.
 type Input struct {
 	Code, ChargeType, TransportType, BillingFrequency, AppliesTo, EffectiveFrom string
 	Amount                                                                      int
-	EffectiveUntil, Remarks                                                     *string
+	EffectiveUntil, Remarks, AppliesToRef, StudentCodes                         *string
 	Status                                                                      string
+}
+
+// codes splits a list of student codes, dropping repeats (case-insensitive) and keeping the first spelling.
+func codes(v *string) []string {
+	if v == nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	out := []string{}
+	for _, c := range strings.FieldsFunc(*v, func(r rune) bool { return r == ',' || r == ';' || r == ' ' || r == '\n' || r == '\r' || r == '\t' }) {
+		if k := strings.ToLower(c); !seen[k] {
+			seen[k] = true
+			out = append(out, c)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // Filter narrows a list.
@@ -56,7 +87,7 @@ const DefaultSort = "code"
 
 func scan(r resource.Scanner) (Rate, error) {
 	var x Rate
-	err := r.Scan(&x.ID, &x.Code, &x.ChargeType, &x.TransportType, &x.Amount, &x.BillingFrequency, &x.AppliesTo, &x.EffectiveFrom, &x.EffectiveUntil, &x.Remarks, &x.Status, &x.CreatedAt, &x.UpdatedAt)
+	err := r.Scan(&x.ID, &x.Code, &x.ChargeType, &x.TransportType, &x.Amount, &x.BillingFrequency, &x.AppliesTo, &x.AppliesToRef, &x.StudentCodes, &x.EffectiveFrom, &x.EffectiveUntil, &x.Remarks, &x.Status, &x.CreatedAt, &x.UpdatedAt)
 	x.Currency = "INR"
 	return x, err
 }
@@ -72,7 +103,25 @@ func Normalise(in Input) (Input, error) {
 	errs.Choice("chargeType", in.ChargeType, "fixed", "per_km")
 	errs.Choice("transportType", in.TransportType, "bus", "van", "auto", "other")
 	errs.Choice("billingFrequency", in.BillingFrequency, "once", "monthly", "quarterly", "half_yearly", "annually")
-	errs.Choice("appliesTo", in.AppliesTo, "all", "new_students", "existing_students")
+	errs.Choice("appliesTo", in.AppliesTo, AppliesTo...)
+	in.AppliesToRef = crud.TrimPtr(in.AppliesToRef)
+	if in.AppliesTo == "route" || in.AppliesTo == "stop" {
+		errs.Required("appliesToRef", "the "+in.AppliesTo+" name", derefOr(in.AppliesToRef), 100)
+	} else {
+		in.AppliesToRef = nil
+	}
+	list := codes(in.StudentCodes)
+	in.StudentCodes = nil
+	switch {
+	case in.AppliesTo != "chosen_students":
+	case len(list) == 0:
+		errs.Add("studentCodes", "required", "Enter the codes of the chosen students.")
+	case len(list) > MaxStudents:
+		errs.Add("studentCodes", "too_many", "Choose at most 500 students.")
+	default:
+		joined := strings.Join(list, ", ")
+		in.StudentCodes = &joined
+	}
 	if in.Amount <= 0 || in.Amount > MaxPaise {
 		errs.Add("amount", "out_of_range", "Enter an amount above zero (at most ₹1 crore).")
 	}
@@ -94,11 +143,45 @@ func Normalise(in Input) (Input, error) {
 
 var spec = resource.Spec[Rate, Input]{
 	Table: "transport_fee_rates", Action: "transport_fees", ResourceType: "transport_fee",
-	Columns: `id::text, code, charge_type, transport_type, amount, billing_frequency, applies_to, effective_from::text, effective_until::text, remarks, status, created_at, updated_at`,
-	Scan:    scan, ID: func(x Rate) string { return x.ID },
-	WriteColumns: []string{"code", "charge_type", "transport_type", "amount", "billing_frequency", "applies_to", "effective_from", "effective_until", "remarks", "status"},
+	Columns: `id::text, code, charge_type, transport_type, amount, billing_frequency, applies_to, applies_to_ref, ` + studentCodesColumn + `,
+		effective_from::text, effective_until::text, remarks, status, created_at, updated_at`,
+	Scan: scan, ID: func(x Rate) string { return x.ID },
+	WriteColumns: []string{"code", "charge_type", "transport_type", "amount", "billing_frequency", "applies_to", "applies_to_ref", "effective_from", "effective_until", "remarks", "status"},
 	Args: func(in Input) []any {
-		return []any{in.Code, in.ChargeType, in.TransportType, in.Amount, in.BillingFrequency, in.AppliesTo, in.EffectiveFrom, in.EffectiveUntil, in.Remarks, in.Status}
+		return []any{in.Code, in.ChargeType, in.TransportType, in.Amount, in.BillingFrequency, in.AppliesTo, in.AppliesToRef, in.EffectiveFrom, in.EffectiveUntil, in.Remarks, in.Status}
+	},
+	// every chosen code must be a student of the school
+	Check: func(ctx context.Context, tx pgx.Tx, _ string, in Input) error {
+		list := codes(in.StudentCodes)
+		if len(list) == 0 {
+			return nil
+		}
+		rows, err := tx.Query(ctx, `SELECT c FROM unnest($1::text[]) c WHERE NOT EXISTS (SELECT 1 FROM students s WHERE lower(s.registration_code) = lower(c) AND s.deleted_at IS NULL) ORDER BY c LIMIT 5`, list)
+		if err != nil {
+			return err
+		}
+		missing, err := pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil {
+			return err
+		}
+		if len(missing) > 0 {
+			return crud.FieldErrors{{Field: "studentCodes", Code: "not_found", Message: "No student has the code " + strings.Join(missing, ", ") + "."}}
+		}
+		return nil
+	},
+	AfterWrite: func(ctx context.Context, tx pgx.Tx, a audit.Actor, id string, in Input) error {
+		if _, err := tx.Exec(ctx, `DELETE FROM transport_fee_rate_students WHERE rate_id::text = $1`, id); err != nil {
+			return err
+		}
+		list := codes(in.StudentCodes)
+		if len(list) == 0 {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO transport_fee_rate_students (tenant_id, rate_id, student_id)
+			SELECT s.tenant_id, $1::uuid, s.id FROM students s WHERE lower(s.registration_code) = ANY($2::text[]) AND s.deleted_at IS NULL`, id, lowered(list)); err != nil {
+			return err
+		}
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "transport_fees.students", ResourceType: "transport_fee", ResourceID: id, After: map[string]any{"studentCodes": list}})
 	},
 	SearchColumns: []string{"code", "remarks"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
@@ -106,7 +189,28 @@ var spec = resource.Spec[Rate, Input]{
 	Constraints: map[string]crud.FieldError{
 		"transport_fee_rates_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another transport fee already uses this code."},
 		"transport_fee_rates_dates_ck":       {Field: "effectiveUntil", Code: "before_start", Message: "The end date cannot be before the start date."},
+		"transport_fee_rates_ref_ck":         {Field: "appliesToRef", Code: "required", Message: "Name the route or stop."},
 	},
+}
+
+// studentCodesColumn is the rate's chosen students' codes, in order, or null when none.
+const studentCodesColumn = `(SELECT string_agg(st.registration_code, ', ' ORDER BY st.registration_code)
+	FROM transport_fee_rate_students x JOIN students st ON st.tenant_id = x.tenant_id AND st.id = x.student_id
+	WHERE x.tenant_id = transport_fee_rates.tenant_id AND x.rate_id = transport_fee_rates.id)`
+
+func lowered(list []string) []string {
+	out := make([]string, len(list))
+	for i, c := range list {
+		out[i] = strings.ToLower(c)
+	}
+	return out
+}
+
+func derefOr(v *string) string {
+	if v == nil {
+		return ""
+	}
+	return *v
 }
 
 // Service reads and writes transport fee rates.
@@ -132,12 +236,20 @@ func (s Service) Get(ctx context.Context, id string) (Rate, error) { return s.st
 
 // Create adds a rate.
 func (s Service) Create(ctx context.Context, a audit.Actor, in Input) (Rate, error) {
-	return s.store().Create(ctx, a, in)
+	x, err := s.store().Create(ctx, a, in)
+	if err != nil {
+		return x, err
+	}
+	return s.Get(ctx, x.ID) // read again: the chosen students are linked after the row is written
 }
 
 // Update replaces a rate.
 func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input) (Rate, error) {
-	return s.store().Update(ctx, a, id, in)
+	x, err := s.store().Update(ctx, a, id, in)
+	if err != nil {
+		return x, err
+	}
+	return s.Get(ctx, x.ID)
 }
 
 // Delete soft-deletes a rate.
