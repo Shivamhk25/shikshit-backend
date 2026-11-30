@@ -109,6 +109,8 @@ paths:
     $ref: './modules/exm-entranceexammappings.yaml#/paths/~1entrance-exam-mappings~1{mappingId}'
   /entrance-exam-registrations:
     $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations'
+  /entrance-exam-registrations/export.csv:
+    $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations~1export.csv'
   /entrance-exam-registrations/{entranceRegistrationId}:
     $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations~1{entranceRegistrationId}'
   /entrance-exam-registrations/{entranceRegistrationId}/withdraw:

@@ -889,6 +889,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/entrance-exam-registrations/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the entrance exam candidates as a CSV file
+         * @description Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
+         *     list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+         *     date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+         *     that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+         *     run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+         *     audited with the filters and the row count, never the search text.
+         */
+        get: operations["exportEntranceExamRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entrance-exam-registrations/{entranceRegistrationId}": {
         parameters: {
             query?: never;
@@ -13181,6 +13206,48 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    exportEntranceExamRegistrations: {
+        parameters: {
+            query?: {
+                /** @description As in the list. Default `entranceExamCode,rollNumber`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                status?: components["schemas"]["EntranceExamRegistrationStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CSV file. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="entrance-exam-candidates-<YYYY-MM-DD>.csv"` (the date in India). */
+                    "Content-Disposition"?: string;
+                    /** @description `no-store` */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description More than 5000 candidates match (code `export_too_large`); narrow the filters and export again. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     getEntranceExamRegistration: {

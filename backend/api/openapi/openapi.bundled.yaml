@@ -2818,6 +2818,67 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+  /entrance-exam-registrations/export.csv:
+    get:
+      operationId: exportEntranceExamRegistrations
+      summary: Download the entrance exam candidates as a CSV file
+      description: |
+        Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
+        list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+        date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+        that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+        run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+        audited with the filters and the row count, never the search text.
+      tags:
+        - exm
+      x-permission: exm.entrance_exam_registrations.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - name: sort
+          in: query
+          description: As in the list. Default `entranceExamCode,rollNumber`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: entranceExamId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/EntranceExamRegistrationStatus'
+      responses:
+        '200':
+          description: The CSV file.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: '`attachment; filename="entrance-exam-candidates-<YYYY-MM-DD>.csv"` (the date in India).'
+            Cache-Control:
+              schema:
+                type: string
+              description: '`no-store`'
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: More than 5000 candidates match (code `export_too_large`); narrow the filters and export again.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /entrance-exam-registrations/{entranceRegistrationId}:
     parameters:
       - $ref: '#/components/parameters/EntranceRegistrationIdPath'

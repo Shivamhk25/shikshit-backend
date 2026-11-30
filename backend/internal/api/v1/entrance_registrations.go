@@ -1,12 +1,18 @@
 package apiv1
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"time"
+
+	openapi_types "github.com/oapi-codegen/runtime/types"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/api/gen"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/registrations"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/entranceregistrations"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
@@ -17,6 +23,7 @@ import (
 // satisfies it).
 type EntranceRegistrationService interface {
 	ListAudited(ctx context.Context, a audit.Actor, q crud.ListQuery, f entranceregistrations.Filter) (crud.Page[entranceregistrations.Registration], error)
+	Export(ctx context.Context, a audit.Actor, q crud.ListQuery, f entranceregistrations.Filter) ([]entranceregistrations.Registration, error)
 	View(ctx context.Context, a audit.Actor, id string) (entranceregistrations.Registration, error)
 	Register(ctx context.Context, a audit.Actor, examID string, applicantIDs []string) (entranceregistrations.Result, error)
 	Withdraw(ctx context.Context, a audit.Actor, id string) (entranceregistrations.Registration, error)
@@ -30,6 +37,7 @@ func WithEntranceRegistrations(s EntranceRegistrationService) Option {
 func init() {
 	for op, perm := range map[string]string{
 		"ListEntranceExamRegistrations": "exm.entrance_exam_registrations.view", "GetEntranceExamRegistration": "exm.entrance_exam_registrations.view",
+		"ExportEntranceExamRegistrations": "exm.entrance_exam_registrations.view",
 		"CreateEntranceExamRegistrations": "exm.entrance_exam_registrations.create", "WithdrawEntranceExamRegistration": "exm.entrance_exam_registrations.edit",
 	} {
 		operationAccess[op] = struct{ Permission, Module string }{perm, "exm"}
@@ -45,6 +53,9 @@ func (f entranceRegFail) write(w http.ResponseWriter) error {
 	return json.NewEncoder(w).Encode(f)
 }
 func (f entranceRegFail) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	return f.write(w)
+}
+func (f entranceRegFail) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
 	return f.write(w)
 }
 func (f entranceRegFail) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
@@ -81,6 +92,20 @@ func toGenEntranceReg(x entranceregistrations.Registration) gen.EntranceExamRegi
 	}
 }
 
+// entranceRegFilter reads the list's filters; the export uses the same, so both show the same rows.
+func entranceRegFilter(examID *openapi_types.UUID, status *gen.EntranceExamRegistrationStatus) (entranceregistrations.Filter, crud.FieldErrors) {
+	f := entranceregistrations.Filter{EntranceExamID: derefString(uuidStrPtr(examID))}
+	if status != nil {
+		f.Status = string(*status)
+		var fe crud.FieldErrors
+		oneOf(&fe, "status", f.Status, entranceregistrations.StatusRegistered, entranceregistrations.StatusWithdrawn)
+		if len(fe) > 0 {
+			return f, fe
+		}
+	}
+	return f, nil
+}
+
 // ListEntranceExamRegistrations implements GET /entrance-exam-registrations.
 func (h *Handler) ListEntranceExamRegistrations(ctx context.Context, req gen.ListEntranceExamRegistrationsRequestObject) (gen.ListEntranceExamRegistrationsResponseObject, error) {
 	if h.entranceRegistrations == nil {
@@ -90,14 +115,9 @@ func (h *Handler) ListEntranceExamRegistrations(ctx context.Context, req gen.Lis
 	if qerr != nil {
 		return entranceRegFail(validationProblem(qerr)), nil
 	}
-	f := entranceregistrations.Filter{EntranceExamID: derefString(uuidStrPtr(req.Params.EntranceExamId))}
-	if req.Params.Status != nil {
-		f.Status = string(*req.Params.Status)
-		var fe crud.FieldErrors
-		oneOf(&fe, "status", f.Status, entranceregistrations.StatusRegistered, entranceregistrations.StatusWithdrawn)
-		if len(fe) > 0 {
-			return entranceRegFail(validationProblem(fe)), nil
-		}
+	f, ferr := entranceRegFilter(req.Params.EntranceExamId, req.Params.Status)
+	if ferr != nil {
+		return entranceRegFail(validationProblem(ferr)), nil
 	}
 	p, err := h.entranceRegistrations.ListAudited(ctx, actorFrom(ctx), q, f)
 	if err != nil {
@@ -108,6 +128,38 @@ func (h *Handler) ListEntranceExamRegistrations(ctx context.Context, req gen.Lis
 		out.Items[i] = toGenEntranceReg(it)
 	}
 	return gen.ListEntranceExamRegistrations200JSONResponse(out), nil
+}
+
+// ExportEntranceExamRegistrations implements GET /entrance-exam-registrations/export.csv: the list's rows for the same
+// search, filters and sort, as a CSV file (A-35 d). More than entranceregistrations.MaxExport rows answer 422.
+func (h *Handler) ExportEntranceExamRegistrations(ctx context.Context, req gen.ExportEntranceExamRegistrationsRequestObject) (gen.ExportEntranceExamRegistrationsResponseObject, error) {
+	if h.entranceRegistrations == nil {
+		return nil, errNotConfigured
+	}
+	q, qerr := listQuery(nil, nil, req.Params.Sort, req.Params.Q, entranceregistrations.SortKeys, entranceregistrations.DefaultSort)
+	if qerr != nil {
+		return entranceRegFail(validationProblem(qerr)), nil
+	}
+	f, ferr := entranceRegFilter(req.Params.EntranceExamId, req.Params.Status)
+	if ferr != nil {
+		return entranceRegFail(validationProblem(ferr)), nil
+	}
+	items, err := h.entranceRegistrations.Export(ctx, actorFrom(ctx), q, f)
+	var tm entranceregistrations.TooManyError
+	if errors.As(err, &tm) {
+		return entranceRegFail(problemBody(http.StatusUnprocessableEntity, "export_too_large",
+			fmt.Sprintf("%d candidates match; an export holds at most %d. Narrow the filters (exam, status or search) and export again.", tm.Total, tm.Limit))), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	if err := entranceregistrations.WriteCSV(&buf, items); err != nil {
+		return nil, err
+	}
+	name := "entrance-exam-candidates-" + registrations.Today(time.Now()) + ".csv"
+	return gen.ExportEntranceExamRegistrations200TextcsvResponse{Body: &buf, ContentLength: int64(buf.Len()),
+		Headers: gen.ExportEntranceExamRegistrations200ResponseHeaders{ContentDisposition: `attachment; filename="` + name + `"`, CacheControl: "no-store"}}, nil
 }
 
 // CreateEntranceExamRegistrations implements POST /entrance-exam-registrations.

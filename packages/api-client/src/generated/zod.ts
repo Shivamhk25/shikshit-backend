@@ -3250,6 +3250,24 @@ export const createEntranceExamRegistrationsResponse = zod.object({
 
 
 /**
+ * Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
+list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+audited with the filters and the row count, never the search text.
+
+ * @summary Download the entrance exam candidates as a CSV file
+ */
+export const exportEntranceExamRegistrationsQueryParams = zod.object({
+  "sort": zod.string().optional().describe('As in the list. Default `entranceExamCode,rollNumber`.'),
+  "q": zod.string().optional(),
+  "entranceExamId": zod.string().uuid().optional(),
+  "status": zod.enum(['registered', 'withdrawn']).optional()
+})
+
+
+/**
  * Needs `exm.entrance_exam_registrations.view` institute-wide. The read is audited.
  * @summary One entrance exam candidate
  */

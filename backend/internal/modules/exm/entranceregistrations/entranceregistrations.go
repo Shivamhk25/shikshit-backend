@@ -6,7 +6,9 @@ package entranceregistrations
 
 import (
 	"context"
+	"encoding/csv"
 	"errors"
+	"io"
 	"strconv"
 	"strings"
 	"time"
@@ -113,16 +115,68 @@ func (s Service) store() resource.Store[Registration, struct{}] {
 	return resource.Store[Registration, struct{}]{DB: s.DB, Spec: spec}
 }
 
-// ListAudited returns one page. The read is audited with the paging and filters, never the search text.
-func (s Service) ListAudited(ctx context.Context, a audit.Actor, q crud.ListQuery, f Filter) (crud.Page[Registration], error) {
+// filterConds turns a Filter into conditions; the list and the export use the same ones, so they show the same rows.
+func filterConds(f Filter) []resource.Cond {
 	var conds []resource.Cond
 	for _, c := range []struct{ col, v string }{{"entrance_exam_id::text", f.EntranceExamID}, {"status", f.Status}} {
 		if c.v != "" {
 			conds = append(conds, resource.Cond{SQL: c.col + " = ?", Args: []any{c.v}})
 		}
 	}
+	return conds
+}
+
+// ListAudited returns one page. The read is audited with the paging and filters, never the search text.
+func (s Service) ListAudited(ctx context.Context, a audit.Actor, q crud.ListQuery, f Filter) (crud.Page[Registration], error) {
 	return s.store().ListAudited(ctx, a, map[string]any{"page": q.Page, "size": q.Size, "searched": q.Search != "",
-		"entranceExamId": f.EntranceExamID, "status": f.Status}, q, conds...)
+		"entranceExamId": f.EntranceExamID, "status": f.Status}, q, filterConds(f)...)
+}
+
+// MaxExport is the most candidates one CSV export may hold; more answer TooManyError so the user narrows the filters
+// instead of getting a silently cut file.
+const MaxExport = 5000
+
+// TooManyError means more candidates match than MaxExport.
+type TooManyError = resource.TooManyError
+
+// Export returns every candidate the list would show for the same search, filters and sort (paging ignored), at most
+// MaxExport. The export is audited as "entrance_exam_registrations.export" with the filters and the row count, never
+// the search text or a name.
+func (s Service) Export(ctx context.Context, a audit.Actor, q crud.ListQuery, f Filter) ([]Registration, error) {
+	return s.store().ExportAudited(ctx, a, map[string]any{"searched": q.Search != "", "entranceExamId": f.EntranceExamID, "status": f.Status},
+		q, MaxExport, filterConds(f)...)
+}
+
+// CSVHeader is the export's header row.
+var CSVHeader = []string{"Exam code", "Exam title", "Exam date", "Roll number", "Application number", "Applicant name", "Class", "Status"}
+
+// WriteCSV writes the candidates as CSV (RFC 4180 quoting, header row). Cells a spreadsheet would run as a formula are
+// neutralised by safeCell.
+func WriteCSV(w io.Writer, items []Registration) error {
+	cw := csv.NewWriter(w)
+	if err := cw.Write(CSVHeader); err != nil {
+		return err
+	}
+	for _, x := range items {
+		row := []string{x.EntranceExamCode, x.EntranceExamTitle, x.ExamDate, strconv.Itoa(x.RollNumber), x.ApplicationNumber, x.ApplicantName, x.ClassName, x.Status}
+		for i := range row {
+			row[i] = safeCell(row[i])
+		}
+		if err := cw.Write(row); err != nil {
+			return err
+		}
+	}
+	cw.Flush()
+	return cw.Error()
+}
+
+// safeCell prefixes a cell starting with =, +, -, @, a tab or a carriage return with a single quote, so a spreadsheet
+// shows it as text instead of running it as a formula (CSV injection).
+func safeCell(v string) string {
+	if v != "" && strings.ContainsRune("=+-@\t\r", rune(v[0])) {
+		return "'" + v
+	}
+	return v
 }
 
 // View returns one registration; the read is audited.
