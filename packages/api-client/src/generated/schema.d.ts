@@ -817,6 +817,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/entrance-exam-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List entrance exam mappings */
+        get: operations["listEntranceExamMappings"];
+        put?: never;
+        /** Add a entrance exam mapping */
+        post: operations["createEntranceExamMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a entrance exam mapping */
+        get: operations["getEntranceExamMapping"];
+        /** Replace a entrance exam mapping's fields */
+        put: operations["updateEntranceExamMapping"];
+        post?: never;
+        /** Delete a entrance exam mapping (soft delete; its code can be reused) */
+        delete: operations["deleteEntranceExamMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -6366,6 +6405,8 @@ export interface components {
             /** @description Not above maxMarks. */
             passingMarks: number;
             instructions: string | null;
+            /** @description Classes the exam is mapped to (GET /entrance-exam-mappings). */
+            classCount: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -6398,6 +6439,45 @@ export interface components {
             /** @description Not above maxMarks. */
             passingMarks: number;
             instructions?: string | null;
+        };
+        EntranceExamMapping: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entranceExamId: string;
+            entranceExamCode: string;
+            entranceExamTitle: string;
+            /**
+             * Format: uuid
+             * @description The entrance exam's academic year.
+             */
+            yearId: string;
+            yearName: string;
+            /**
+             * Format: uuid
+             * @description An active class. Applicants registered for this class in the exam's year take the exam.
+             */
+            classId: string;
+            classCode: string;
+            className: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntranceExamMappingPage: {
+            items: components["schemas"]["EntranceExamMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        EntranceExamMappingInput: {
+            /** Format: uuid */
+            entranceExamId: string;
+            /**
+             * Format: uuid
+             * @description An active class. Applicants registered for this class in the exam's year take the exam.
+             */
+            classId: string;
         };
         EntityConfig: {
             /** Format: uuid */
@@ -12772,6 +12852,145 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listEntranceExamMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `className, entranceExamCode, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                yearId?: string;
+                classId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entrance exam mapping. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listEntityConfigs: {

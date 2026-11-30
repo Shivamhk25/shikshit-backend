@@ -60,6 +60,7 @@ type Handler struct {
 
 	classSectionMappings ClassSectionMappingService
 	entranceExams        EntranceExamService
+	entranceExamMappings EntranceExamMappingService
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService

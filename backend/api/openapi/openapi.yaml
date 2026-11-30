@@ -103,6 +103,10 @@ paths:
     $ref: './modules/exm-entranceexams.yaml#/paths/~1entrance-exams'
   /entrance-exams/{entranceExamId}:
     $ref: './modules/exm-entranceexams.yaml#/paths/~1entrance-exams~1{entranceExamId}'
+  /entrance-exam-mappings:
+    $ref: './modules/exm-entranceexammappings.yaml#/paths/~1entrance-exam-mappings'
+  /entrance-exam-mappings/{mappingId}:
+    $ref: './modules/exm-entranceexammappings.yaml#/paths/~1entrance-exam-mappings~1{mappingId}'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:

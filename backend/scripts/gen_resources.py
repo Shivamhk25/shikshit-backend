@@ -818,7 +818,7 @@ RESOURCES += [
 ]
 
 
-# EXM-03 entrance exams: admission tests for applicants to an academic year.
+# EXM-03 entrance exams (admission tests for applicants) and EXM-08 the classes each one is for.
 RESOURCES += [
     dict(
         stem="entranceexams", nouns="entrance exams", module="exm", name="EntranceExam", plural="EntranceExams", path="/entrance-exams", idParam="entranceExamId",
@@ -837,6 +837,23 @@ RESOURCES += [
             dict(n="maxMarks", k="int", req=True, lo=1, hi=1000),
             dict(n="passingMarks", k="int", req=True, lo=0, hi=1000, desc="Not above maxMarks."),
             dict(n="instructions", k="string?", max=2000),
+            dict(n="classCount", k="int", ro=True, desc="Classes the exam is mapped to (GET /entrance-exam-mappings)."),
+        ],
+    ),
+    dict(
+        stem="entranceexammappings", nouns="entrance exam mappings", module="exm", name="EntranceExamMapping", plural="EntranceExamMappings", path="/entrance-exam-mappings", idParam="mappingId",
+        perm="exm.entrance_exam_mapping", pkg="entranceexammappings", domain="Mapping", field="entranceExamMappings", noun="entrance exam mapping", in_use=False,
+        sort="className, entranceExamCode, createdAt",
+        filters=[dict(n="entranceExamId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classId", k="uuid")],
+        fields=[
+            dict(n="entranceExamId", k="uuid", req=True),
+            dict(n="entranceExamCode", k="string", ro=True),
+            dict(n="entranceExamTitle", k="string", ro=True),
+            dict(n="yearId", k="uuid", ro=True, desc="The entrance exam's academic year."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="classId", k="uuid", req=True, desc="An active class. Applicants registered for this class in the exam's year take the exam."),
+            dict(n="classCode", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
         ],
     ),
 ]
