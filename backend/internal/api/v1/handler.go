@@ -60,7 +60,8 @@ type Handler struct {
 	textbookChapters     TextbookChapterService
 
 	// transport route mappings (TRN-19, TRN-16)
-	transportRouteStopMappings TransportRouteStopMappingService
+	transportRouteStopMappings    TransportRouteStopMappingService
+	transportRouteVehicleMappings TransportRouteVehicleMappingService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService

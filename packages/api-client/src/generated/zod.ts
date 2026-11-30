@@ -7317,6 +7317,182 @@ export const deleteTransportRouteStopMappingParams = zod.object({
 
 
 /**
+ * @summary List route vehicles
+ */
+export const listTransportRouteVehicleMappingsQueryPageDefault = 1;
+
+export const listTransportRouteVehicleMappingsQueryPageSizeDefault = 50;
+export const listTransportRouteVehicleMappingsQueryPageSizeMax = 200;
+
+
+
+export const listTransportRouteVehicleMappingsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listTransportRouteVehicleMappingsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listTransportRouteVehicleMappingsQueryPageSizeMax).default(listTransportRouteVehicleMappingsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`.'),
+  "q": zod.string().optional(),
+  "routeId": zod.string().uuid().optional(),
+  "vehicleId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRouteVehicleMappingsResponseItemsItemMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteVehicleMappingsResponseItemsItemEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteVehicleMappingsResponseItemsItemRemarksMax = 500;
+
+
+export const listTransportRouteVehicleMappingsResponsePageSizeMax = 200;
+
+export const listTransportRouteVehicleMappingsResponsePageTotalMin = 0;
+
+
+
+export const listTransportRouteVehicleMappingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid(),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleCode": zod.string(),
+  "registrationNumber": zod.string(),
+  "seats": zod.number().describe('The vehicle\'s seating capacity.'),
+  "vehicleStatus": zod.enum(['active', 'under_maintenance', 'inactive']).describe('A conflict when not active: the vehicle is under maintenance or out of use.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(listTransportRouteVehicleMappingsResponseItemsItemMorningTripStartRegExp).nullable().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(listTransportRouteVehicleMappingsResponseItemsItemEveningTripStartRegExp).nullable().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']),
+  "remarks": zod.string().max(listTransportRouteVehicleMappingsResponseItemsItemRemarksMax).nullable(),
+  "otherVehiclesOnRoute": zod.number().describe('A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listTransportRouteVehicleMappingsResponsePageSizeMax),
+  "total": zod.number().min(listTransportRouteVehicleMappingsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a route vehicle
+ */
+export const createTransportRouteVehicleMappingBodyMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteVehicleMappingBodyEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteVehicleMappingBodyStatusDefault = "active";export const createTransportRouteVehicleMappingBodyRemarksMax = 500;
+
+
+
+export const createTransportRouteVehicleMappingBody = zod.object({
+  "routeId": zod.string().uuid(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullish().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(createTransportRouteVehicleMappingBodyMorningTripStartRegExp).nullish().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(createTransportRouteVehicleMappingBodyEveningTripStartRegExp).nullish().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteVehicleMappingBodyStatusDefault),
+  "remarks": zod.string().max(createTransportRouteVehicleMappingBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a route vehicle
+ */
+export const getTransportRouteVehicleMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const getTransportRouteVehicleMappingResponseMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteVehicleMappingResponseEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteVehicleMappingResponseRemarksMax = 500;
+
+
+
+export const getTransportRouteVehicleMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid(),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleCode": zod.string(),
+  "registrationNumber": zod.string(),
+  "seats": zod.number().describe('The vehicle\'s seating capacity.'),
+  "vehicleStatus": zod.enum(['active', 'under_maintenance', 'inactive']).describe('A conflict when not active: the vehicle is under maintenance or out of use.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(getTransportRouteVehicleMappingResponseMorningTripStartRegExp).nullable().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(getTransportRouteVehicleMappingResponseEveningTripStartRegExp).nullable().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']),
+  "remarks": zod.string().max(getTransportRouteVehicleMappingResponseRemarksMax).nullable(),
+  "otherVehiclesOnRoute": zod.number().describe('A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a route vehicle's fields
+ */
+export const updateTransportRouteVehicleMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const updateTransportRouteVehicleMappingBodyMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingBodyEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingBodyStatusDefault = "active";export const updateTransportRouteVehicleMappingBodyRemarksMax = 500;
+
+
+
+export const updateTransportRouteVehicleMappingBody = zod.object({
+  "routeId": zod.string().uuid(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullish().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(updateTransportRouteVehicleMappingBodyMorningTripStartRegExp).nullish().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(updateTransportRouteVehicleMappingBodyEveningTripStartRegExp).nullish().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteVehicleMappingBodyStatusDefault),
+  "remarks": zod.string().max(updateTransportRouteVehicleMappingBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteVehicleMappingResponseMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingResponseEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingResponseRemarksMax = 500;
+
+
+
+export const updateTransportRouteVehicleMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid(),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'),
+  "vehicleCode": zod.string(),
+  "registrationNumber": zod.string(),
+  "seats": zod.number().describe('The vehicle\'s seating capacity.'),
+  "vehicleStatus": zod.enum(['active', 'under_maintenance', 'inactive']).describe('A conflict when not active: the vehicle is under maintenance or out of use.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(updateTransportRouteVehicleMappingResponseMorningTripStartRegExp).nullable().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(updateTransportRouteVehicleMappingResponseEveningTripStartRegExp).nullable().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']),
+  "remarks": zod.string().max(updateTransportRouteVehicleMappingResponseRemarksMax).nullable(),
+  "otherVehiclesOnRoute": zod.number().describe('A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a route vehicle (soft delete; its code can be reused)
+ */
+export const deleteTransportRouteVehicleMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+
+/**
  * @summary List registration payments
  */
 export const listRegistrationPaymentsQueryPageDefault = 1;

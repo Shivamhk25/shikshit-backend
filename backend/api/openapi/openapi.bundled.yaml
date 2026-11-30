@@ -6156,6 +6156,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /transport-route-stop-mappings:
     get:
       operationId: listTransportRouteStopMappings
@@ -6307,6 +6309,160 @@ paths:
       tags:
         - trn
       x-permission: trn.transport_route_stop_mappings.delete
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-route-vehicle-mappings:
+    get:
+      operationId: listTransportRouteVehicleMappings
+      summary: List route vehicles
+      tags:
+        - trn
+      x-permission: trn.transport_route_vehicle_mappings.view
+      x-module: trn
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: routeId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: vehicleId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteVehicleMappingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransportRouteVehicleMapping
+      summary: Add a route vehicle
+      tags:
+        - trn
+      x-permission: trn.transport_route_vehicle_mappings.create
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRouteVehicleMappingInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteVehicleMapping'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-route-vehicle-mappings/{mappingId}:
+    parameters:
+      - name: mappingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTransportRouteVehicleMapping
+      summary: Get a route vehicle
+      tags:
+        - trn
+      x-permission: trn.transport_route_vehicle_mappings.view
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '200':
+          description: The route vehicle.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteVehicleMapping'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTransportRouteVehicleMapping
+      summary: Replace a route vehicle's fields
+      tags:
+        - trn
+      x-permission: trn.transport_route_vehicle_mappings.edit
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRouteVehicleMappingInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRouteVehicleMapping'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTransportRouteVehicleMapping
+      summary: Delete a route vehicle (soft delete; its code can be reused)
+      tags:
+        - trn
+      x-permission: trn.transport_route_vehicle_mappings.delete
       x-module: trn
       x-parity: Companion
       responses:
@@ -19279,6 +19435,147 @@ components:
             - active
             - inactive
           default: active
+    TransportRouteVehicleMapping:
+      type: object
+      required:
+        - id
+        - routeId
+        - routeCode
+        - routeName
+        - vehicleId
+        - vehicleCode
+        - registrationNumber
+        - seats
+        - vehicleStatus
+        - effectiveFrom
+        - effectiveTo
+        - morningTripStart
+        - eveningTripStart
+        - status
+        - remarks
+        - otherVehiclesOnRoute
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        routeId:
+          type: string
+          format: uuid
+        routeCode:
+          type: string
+        routeName:
+          type: string
+        vehicleId:
+          type: string
+          format: uuid
+          description: 'A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'
+        vehicleCode:
+          type: string
+        registrationNumber:
+          type: string
+        seats:
+          type: integer
+          description: The vehicle's seating capacity.
+        vehicleStatus:
+          type: string
+          enum:
+            - active
+            - under_maintenance
+            - inactive
+          description: 'A conflict when not active: the vehicle is under maintenance or out of use.'
+        effectiveFrom:
+          type: string
+          format: date
+        effectiveTo:
+          type: string
+          format: date
+          nullable: true
+          description: 'The last day, included. Empty: until further notice.'
+        morningTripStart:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM.
+        eveningTripStart:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 500
+        otherVehiclesOnRoute:
+          type: integer
+          description: 'A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransportRouteVehicleMappingPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportRouteVehicleMapping'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TransportRouteVehicleMappingInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - routeId
+        - vehicleId
+        - effectiveFrom
+      properties:
+        routeId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+          description: 'A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles.'
+        effectiveFrom:
+          type: string
+          format: date
+        effectiveTo:
+          type: string
+          format: date
+          nullable: true
+          description: 'The last day, included. Empty: until further notice.'
+        morningTripStart:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM.
+        eveningTripStart:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 500
     RegistrationPayment:
       type: object
       required:
