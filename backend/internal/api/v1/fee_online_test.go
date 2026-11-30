@@ -112,9 +112,15 @@ func TestTransportFees(t *testing.T) {
 		ID, AppliesTo              string
 		AppliesToRef, StudentCodes *string
 	}
+	// (the school has the transport module: a route rate names a route by id, see TestTransportFeeRatesNameARealRouteOrStop)
 	r = f.s.call("POST", "/transport-fees", f.acct, group("R1", "route", ""))
-	wantCode(t, "route without a name", r, r.Body.String(), http.StatusBadRequest, "appliesToRef")
-	r = f.s.call("POST", "/transport-fees", f.acct, group("R1", "route", `,"appliesToRef":" North loop ","studentCodes":"1"`))
+	wantCode(t, "route without a route", r, r.Body.String(), http.StatusBadRequest, "routeId")
+	var north string
+	if err := f.s.adm.QueryRow(bg, `INSERT INTO transport_routes (tenant_id, code, name, runs, origin, destination, distance_meters, estimated_minutes)
+		VALUES ($1, 'N1', 'North loop', 'both', 'a', 'b', 1000, 10) RETURNING id::text`, f.s.tenantID).Scan(&north); err != nil {
+		t.Fatal(err)
+	}
+	r = f.s.call("POST", "/transport-fees", f.acct, group("R1", "route", `,"routeId":"`+north+`","studentCodes":"1"`))
 	if x := decode[rate](t, r); r.Code != http.StatusCreated || x.AppliesToRef == nil || *x.AppliesToRef != "North loop" || x.StudentCodes != nil {
 		t.Errorf("route = %d %s", r.Code, r.Body)
 	}

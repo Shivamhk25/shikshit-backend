@@ -7372,10 +7372,10 @@ type TransportFee struct {
 	// Amount Paise (₹1 = 100); per kilometre when the charge type is per_km.
 	Amount int `json:"amount"`
 
-	// AppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+	// AppliesTo With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
 	AppliesTo TransportFeeAppliesTo `json:"appliesTo"`
 
-	// AppliesToRef The route or stop name; required for route and stop, ignored otherwise.
+	// AppliesToRef The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true). When the school gains the transport module, rates whose text is a route's (stop's) code, or the name of exactly one, are linked.
 	AppliesToRef     *string                      `json:"appliesToRef"`
 	BillingFrequency TransportFeeBillingFrequency `json:"billingFrequency"`
 
@@ -7392,7 +7392,17 @@ type TransportFee struct {
 	EffectiveUntil *openapi_types.Date `json:"effectiveUntil"`
 	Id             openapi_types.UUID  `json:"id"`
 	Remarks        *string             `json:"remarks"`
-	Status         TransportFeeStatus  `json:"status"`
+	RouteCode      *string             `json:"routeCode"`
+
+	// RouteId A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a route made inactive later keeps it. A route a rate uses cannot be deleted.
+	RouteId   *openapi_types.UUID `json:"routeId"`
+	RouteName *string             `json:"routeName"`
+	Status    TransportFeeStatus  `json:"status"`
+	StopCode  *string             `json:"stopCode"`
+
+	// StopId A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a stop made inactive later keeps it. A stop a rate uses cannot be deleted.
+	StopId   *openapi_types.UUID `json:"stopId"`
+	StopName *string             `json:"stopName"`
 
 	// StudentCodes Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.
 	StudentCodes  *string                   `json:"studentCodes"`
@@ -7400,7 +7410,7 @@ type TransportFee struct {
 	UpdatedAt     time.Time                 `json:"updatedAt"`
 }
 
-// TransportFeeAppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+// TransportFeeAppliesTo With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
 type TransportFeeAppliesTo string
 
 // TransportFeeBillingFrequency defines model for TransportFee.BillingFrequency.
@@ -7420,10 +7430,10 @@ type TransportFeeInput struct {
 	// Amount Paise (₹1 = 100); per kilometre when the charge type is per_km.
 	Amount int `json:"amount"`
 
-	// AppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+	// AppliesTo With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
 	AppliesTo TransportFeeInputAppliesTo `json:"appliesTo"`
 
-	// AppliesToRef The route or stop name; required for route and stop, ignored otherwise.
+	// AppliesToRef The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true). When the school gains the transport module, rates whose text is a route's (stop's) code, or the name of exactly one, are linked.
 	AppliesToRef     *string                           `json:"appliesToRef"`
 	BillingFrequency TransportFeeInputBillingFrequency `json:"billingFrequency"`
 
@@ -7433,16 +7443,22 @@ type TransportFeeInput struct {
 	EffectiveFrom openapi_types.Date          `json:"effectiveFrom"`
 
 	// EffectiveUntil Not before the start; null = open-ended.
-	EffectiveUntil *openapi_types.Date      `json:"effectiveUntil"`
-	Remarks        *string                  `json:"remarks"`
-	Status         *TransportFeeInputStatus `json:"status,omitempty"`
+	EffectiveUntil *openapi_types.Date `json:"effectiveUntil"`
+	Remarks        *string             `json:"remarks"`
+
+	// RouteId A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a route made inactive later keeps it. A route a rate uses cannot be deleted.
+	RouteId *openapi_types.UUID      `json:"routeId"`
+	Status  *TransportFeeInputStatus `json:"status,omitempty"`
+
+	// StopId A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is saved as active; a rate on a stop made inactive later keeps it. A stop a rate uses cannot be deleted.
+	StopId *openapi_types.UUID `json:"stopId"`
 
 	// StudentCodes Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated.
 	StudentCodes  *string                        `json:"studentCodes"`
 	TransportType TransportFeeInputTransportType `json:"transportType"`
 }
 
-// TransportFeeInputAppliesTo Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+// TransportFeeInputAppliesTo With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
 type TransportFeeInputAppliesTo string
 
 // TransportFeeInputBillingFrequency defines model for TransportFeeInput.BillingFrequency.
@@ -9222,6 +9238,7 @@ type ListTransportFeesParams struct {
 	ChargeType    *ListTransportFeesParamsChargeType    `form:"chargeType,omitempty" json:"chargeType,omitempty"`
 	TransportType *ListTransportFeesParamsTransportType `form:"transportType,omitempty" json:"transportType,omitempty"`
 	Status        *ListTransportFeesParamsStatus        `form:"status,omitempty" json:"status,omitempty"`
+	Unlinked      *bool                                 `form:"unlinked,omitempty" json:"unlinked,omitempty"`
 }
 
 // ListTransportFeesParamsChargeType defines parameters for ListTransportFees.
@@ -19476,6 +19493,13 @@ func (w *ServerInterfaceWrapper) ListTransportFees(ctx echo.Context) error {
 	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "unlinked" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "unlinked", ctx.QueryParams(), &params.Unlinked)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter unlinked: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
