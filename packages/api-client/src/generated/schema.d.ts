@@ -2435,6 +2435,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/certificate-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List certificate templates */
+        get: operations["listCertificateTemplates"];
+        put?: never;
+        /** Add a certificate template */
+        post: operations["createCertificateTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificate-templates/placeholders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Placeholders a certificate body may use
+         * @description Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+         */
+        get: operations["listCertificatePlaceholders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificate-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a certificate template */
+        get: operations["getCertificateTemplate"];
+        /** Replace a certificate template's fields */
+        put: operations["updateCertificateTemplate"];
+        post?: never;
+        /** Delete a certificate template (soft delete; its code can be reused) */
+        delete: operations["deleteCertificateTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/print-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List print templates */
+        get: operations["listPrintTemplates"];
+        put?: never;
+        /** Add a print template */
+        post: operations["createPrintTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/print-templates/tokens/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A document kind; any other value is 404. */
+                kind: "fee_receipt" | "transfer_certificate";
+            };
+            cookie?: never;
+        };
+        /** Tokens the note and footer of a print template may use, for one document kind */
+        get: operations["listPrintTemplateTokens"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/print-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a print template */
+        get: operations["getPrintTemplate"];
+        /** Replace a print template's fields */
+        put: operations["updatePrintTemplate"];
+        post?: never;
+        /** Delete a print template (soft delete; its code can be reused) */
+        delete: operations["deletePrintTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-enrollments": {
         parameters: {
             query?: never;
@@ -7853,6 +7971,148 @@ export interface components {
             /** @description Who told the school, for example the mother. */
             reportedBy?: string | null;
             note?: string | null;
+        };
+        CertificateTemplate: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** @description For example Bonafide Certificate. */
+            title: string;
+            /** @description The label under the signature line, for example Principal. */
+            signedBy: string | null;
+            /** @description Print a QR code on the certificate. */
+            printQr: boolean;
+            /** @description For example To whom it may concern. Plain text; may use the placeholders. */
+            salutation: string | null;
+            description: string | null;
+            /** @description Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder). */
+            body: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CertificateTemplatePage: {
+            items: components["schemas"]["CertificateTemplate"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        CertificateTemplateInput: {
+            code: string;
+            /** @description For example Bonafide Certificate. */
+            title: string;
+            /** @description The label under the signature line, for example Principal. */
+            signedBy?: string | null;
+            /**
+             * @description Print a QR code on the certificate.
+             * @default false
+             */
+            printQr: boolean;
+            /** @description For example To whom it may concern. Plain text; may use the placeholders. */
+            salutation?: string | null;
+            description?: string | null;
+            /** @description Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder). */
+            body: string;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TemplatePlaceholder: {
+            /** @description Written in the text as {{name}}. */
+            name: string;
+            label: string;
+            /** @description A sample value, for previews. */
+            example: string;
+        };
+        TemplatePlaceholderList: {
+            items: components["schemas"]["TemplatePlaceholder"][];
+        };
+        PrintTemplate: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /**
+             * @description The printed document this template is for.
+             * @enum {string}
+             */
+            documentKind: "fee_receipt" | "transfer_certificate";
+            title: string;
+            /** @description Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}). */
+            note: string | null;
+            /** @description Print the note only when every token it uses has a value on that document. Needs a note. */
+            noteOnlyWhenApplies: boolean;
+            /** @description The label under the signature line, for example Cashier. */
+            signedBy: string | null;
+            /** @description Copies printed on one A4 page, for example 2 for a school copy and a parent copy. */
+            perPage: number;
+            /** @description Plain text; may use the tokens of the document kind. */
+            footerNote: string | null;
+            description: string | null;
+            /** @description Used for its document kind unless another is chosen. At most one default per document kind; it must be active. */
+            isDefault: boolean;
+            /** @description Print a QR code on the document. */
+            printQr: boolean;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PrintTemplatePage: {
+            items: components["schemas"]["PrintTemplate"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        PrintTemplateInput: {
+            code: string;
+            /**
+             * @description The printed document this template is for.
+             * @enum {string}
+             */
+            documentKind: "fee_receipt" | "transfer_certificate";
+            title: string;
+            /** @description Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}). */
+            note?: string | null;
+            /**
+             * @description Print the note only when every token it uses has a value on that document. Needs a note.
+             * @default false
+             */
+            noteOnlyWhenApplies: boolean;
+            /** @description The label under the signature line, for example Cashier. */
+            signedBy?: string | null;
+            /**
+             * @description Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+             * @default 1
+             */
+            perPage: number;
+            /** @description Plain text; may use the tokens of the document kind. */
+            footerNote?: string | null;
+            description?: string | null;
+            /**
+             * @description Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+             * @default false
+             */
+            isDefault: boolean;
+            /**
+             * @description Print a QR code on the document.
+             * @default false
+             */
+            printQr: boolean;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        PrintTemplateTokens: {
+            /** @enum {string} */
+            documentKind: "fee_receipt" | "transfer_certificate";
+            items: components["schemas"]["TemplatePlaceholder"][];
         };
         StudentEnrollment: {
             /** Format: uuid */
@@ -16002,6 +16262,331 @@ export interface operations {
             header?: never;
             path: {
                 absenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCertificateTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplatePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCertificatePlaceholders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every supported placeholder, in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatePlaceholderList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The certificate template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listPrintTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                documentKind?: "fee_receipt" | "transfer_certificate";
+                isDefault?: boolean;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplatePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createPrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listPrintTemplateTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A document kind; any other value is 404. */
+                kind: "fee_receipt" | "transfer_certificate";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every token of the kind, in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplateTokens"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getPrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The print template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updatePrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deletePrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
             };
             cookie?: never;
         };

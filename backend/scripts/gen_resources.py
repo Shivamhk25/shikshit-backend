@@ -738,6 +738,49 @@ RESOURCES += [
 ]
 
 
+CRT_KINDS = ["fee_receipt", "transfer_certificate"]
+
+RESOURCES += [
+    dict(
+        stem="certificatetemplates", nouns="certificate templates", module="crt", name="CertificateTemplate", plural="CertificateTemplates", path="/certificate-templates", idParam="templateId",
+        perm="crt.certificate_templates", pkg="certificatetemplates", domain="Template", field="certificateTemplates", noun="certificate template", in_use=False,
+        sort="code, title, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=150, desc="For example Bonafide Certificate."),
+            dict(n="signedBy", k="string?", max=100, desc="The label under the signature line, for example Principal."),
+            dict(n="printQr", k="bool", default=False, desc="Print a QR code on the certificate."),
+            dict(n="salutation", k="string?", max=200, desc="For example To whom it may concern. Plain text; may use the placeholders."),
+            dict(n="description", k="string?", max=500),
+            dict(n="body", k="string", req=True, max=10000,
+                 desc="Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder)."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="printtemplates", nouns="print templates", module="crt", name="PrintTemplate", plural="PrintTemplates", path="/print-templates", idParam="templateId",
+        perm="crt.print_templates", pkg="printtemplates", domain="Template", field="printTemplates", noun="print template", in_use=False,
+        sort="code, documentKind, title, createdAt",
+        filters=[dict(n="documentKind", k="enum", enum=CRT_KINDS), dict(n="isDefault", k="bool"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="documentKind", k="enum", enum=CRT_KINDS, req=True, desc="The printed document this template is for."),
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="note", k="string?", max=1000, desc="Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind})."),
+            dict(n="noteOnlyWhenApplies", k="bool", default=False, desc="Print the note only when every token it uses has a value on that document. Needs a note."),
+            dict(n="signedBy", k="string?", max=100, desc="The label under the signature line, for example Cashier."),
+            dict(n="perPage", k="int", default=1, lo=1, hi=4, desc="Copies printed on one A4 page, for example 2 for a school copy and a parent copy."),
+            dict(n="footerNote", k="string?", max=500, desc="Plain text; may use the tokens of the document kind."),
+            dict(n="description", k="string?", max=500),
+            dict(n="isDefault", k="bool", default=False, desc="Used for its document kind unless another is chosen. At most one default per document kind; it must be active."),
+            dict(n="printQr", k="bool", default=False, desc="Print a QR code on the document."),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 

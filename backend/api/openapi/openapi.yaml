@@ -259,6 +259,18 @@ paths:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences~1{absenceId}'
+  /certificate-templates:
+    $ref: './modules/crt-certificatetemplates.yaml#/paths/~1certificate-templates'
+  /certificate-templates/placeholders:
+    $ref: './modules/crt-placeholders.yaml#/paths/~1certificate-templates~1placeholders'
+  /certificate-templates/{templateId}:
+    $ref: './modules/crt-certificatetemplates.yaml#/paths/~1certificate-templates~1{templateId}'
+  /print-templates:
+    $ref: './modules/crt-printtemplates.yaml#/paths/~1print-templates'
+  /print-templates/tokens/{kind}:
+    $ref: './modules/crt-placeholders.yaml#/paths/~1print-templates~1tokens~1{kind}'
+  /print-templates/{templateId}:
+    $ref: './modules/crt-printtemplates.yaml#/paths/~1print-templates~1{templateId}'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:

@@ -196,6 +196,18 @@ const (
 	CaptureStatusCategoryPresent CaptureStatusCategory = "present"
 )
 
+// Defines values for CertificateTemplateStatus.
+const (
+	CertificateTemplateStatusActive   CertificateTemplateStatus = "active"
+	CertificateTemplateStatusInactive CertificateTemplateStatus = "inactive"
+)
+
+// Defines values for CertificateTemplateInputStatus.
+const (
+	CertificateTemplateInputStatusActive   CertificateTemplateInputStatus = "active"
+	CertificateTemplateInputStatusInactive CertificateTemplateInputStatus = "inactive"
+)
+
 // Defines values for ConcessionTypeStatus.
 const (
 	ConcessionTypeStatusActive   ConcessionTypeStatus = "active"
@@ -827,6 +839,36 @@ const (
 	Dark   PreferencesThemeMode = "dark"
 	Light  PreferencesThemeMode = "light"
 	System PreferencesThemeMode = "system"
+)
+
+// Defines values for PrintTemplateDocumentKind.
+const (
+	PrintTemplateDocumentKindFeeReceipt          PrintTemplateDocumentKind = "fee_receipt"
+	PrintTemplateDocumentKindTransferCertificate PrintTemplateDocumentKind = "transfer_certificate"
+)
+
+// Defines values for PrintTemplateStatus.
+const (
+	PrintTemplateStatusActive   PrintTemplateStatus = "active"
+	PrintTemplateStatusInactive PrintTemplateStatus = "inactive"
+)
+
+// Defines values for PrintTemplateInputDocumentKind.
+const (
+	PrintTemplateInputDocumentKindFeeReceipt          PrintTemplateInputDocumentKind = "fee_receipt"
+	PrintTemplateInputDocumentKindTransferCertificate PrintTemplateInputDocumentKind = "transfer_certificate"
+)
+
+// Defines values for PrintTemplateInputStatus.
+const (
+	PrintTemplateInputStatusActive   PrintTemplateInputStatus = "active"
+	PrintTemplateInputStatusInactive PrintTemplateInputStatus = "inactive"
+)
+
+// Defines values for PrintTemplateTokensDocumentKind.
+const (
+	PrintTemplateTokensDocumentKindFeeReceipt          PrintTemplateTokensDocumentKind = "fee_receipt"
+	PrintTemplateTokensDocumentKindTransferCertificate PrintTemplateTokensDocumentKind = "transfer_certificate"
 )
 
 // Defines values for PromotionBatchRollMode.
@@ -1658,6 +1700,12 @@ const (
 	ListCampusesParamsStatusInactive ListCampusesParamsStatus = "inactive"
 )
 
+// Defines values for ListCertificateTemplatesParamsStatus.
+const (
+	ListCertificateTemplatesParamsStatusActive   ListCertificateTemplatesParamsStatus = "active"
+	ListCertificateTemplatesParamsStatusInactive ListCertificateTemplatesParamsStatus = "inactive"
+)
+
 // Defines values for ListSchoolClassesParamsStatus.
 const (
 	ListSchoolClassesParamsStatusActive   ListSchoolClassesParamsStatus = "active"
@@ -1783,10 +1831,10 @@ const (
 
 // Defines values for ListFeeTypesParamsApplicability.
 const (
-	ListFeeTypesParamsApplicabilityAll              ListFeeTypesParamsApplicability = "all"
-	ListFeeTypesParamsApplicabilityExistingStudents ListFeeTypesParamsApplicability = "existing_students"
-	ListFeeTypesParamsApplicabilityNewStudents      ListFeeTypesParamsApplicability = "new_students"
-	ListFeeTypesParamsApplicabilityOptional         ListFeeTypesParamsApplicability = "optional"
+	All              ListFeeTypesParamsApplicability = "all"
+	ExistingStudents ListFeeTypesParamsApplicability = "existing_students"
+	NewStudents      ListFeeTypesParamsApplicability = "new_students"
+	Optional         ListFeeTypesParamsApplicability = "optional"
 )
 
 // Defines values for ListFeeTypesParamsStatus.
@@ -1900,6 +1948,18 @@ const (
 	Live       SetInstituteStatusJSONBodyStatus = "live"
 	Onboarding SetInstituteStatusJSONBodyStatus = "onboarding"
 	Suspended  SetInstituteStatusJSONBodyStatus = "suspended"
+)
+
+// Defines values for ListPrintTemplatesParamsDocumentKind.
+const (
+	ListPrintTemplatesParamsDocumentKindFeeReceipt          ListPrintTemplatesParamsDocumentKind = "fee_receipt"
+	ListPrintTemplatesParamsDocumentKindTransferCertificate ListPrintTemplatesParamsDocumentKind = "transfer_certificate"
+)
+
+// Defines values for ListPrintTemplatesParamsStatus.
+const (
+	ListPrintTemplatesParamsStatusActive   ListPrintTemplatesParamsStatus = "active"
+	ListPrintTemplatesParamsStatusInactive ListPrintTemplatesParamsStatus = "inactive"
 )
 
 // Defines values for ListPromotionsParamsStatus.
@@ -2947,6 +3007,65 @@ type CatalogPermission struct {
 
 	// Sensitive Touches personal or financial data; the matrix marks it.
 	Sensitive bool `json:"sensitive"`
+}
+
+// CertificateTemplate defines model for CertificateTemplate.
+type CertificateTemplate struct {
+	// Body Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+	Body        string             `json:"body"`
+	Code        string             `json:"code"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	Description *string            `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+
+	// PrintQr Print a QR code on the certificate.
+	PrintQr bool `json:"printQr"`
+
+	// Salutation For example To whom it may concern. Plain text; may use the placeholders.
+	Salutation *string `json:"salutation"`
+
+	// SignedBy The label under the signature line, for example Principal.
+	SignedBy *string                   `json:"signedBy"`
+	Status   CertificateTemplateStatus `json:"status"`
+
+	// Title For example Bonafide Certificate.
+	Title     string    `json:"title"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// CertificateTemplateStatus defines model for CertificateTemplate.Status.
+type CertificateTemplateStatus string
+
+// CertificateTemplateInput Every field is replaced on update. Blank optional text is stored as null.
+type CertificateTemplateInput struct {
+	// Body Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+	Body        string  `json:"body"`
+	Code        string  `json:"code"`
+	Description *string `json:"description"`
+
+	// PrintQr Print a QR code on the certificate.
+	PrintQr *bool `json:"printQr,omitempty"`
+
+	// Salutation For example To whom it may concern. Plain text; may use the placeholders.
+	Salutation *string `json:"salutation"`
+
+	// SignedBy The label under the signature line, for example Principal.
+	SignedBy *string                         `json:"signedBy"`
+	Status   *CertificateTemplateInputStatus `json:"status,omitempty"`
+
+	// Title For example Bonafide Certificate.
+	Title string `json:"title"`
+}
+
+// CertificateTemplateInputStatus defines model for CertificateTemplateInput.Status.
+type CertificateTemplateInputStatus string
+
+// CertificateTemplatePage defines model for CertificateTemplatePage.
+type CertificateTemplatePage struct {
+	Items []CertificateTemplate `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
 }
 
 // ClassSectionMapping defines model for ClassSectionMapping.
@@ -4982,6 +5101,102 @@ type Preferences struct {
 
 // PreferencesThemeMode system follows the device.
 type PreferencesThemeMode string
+
+// PrintTemplate defines model for PrintTemplate.
+type PrintTemplate struct {
+	Code        string    `json:"code"`
+	CreatedAt   time.Time `json:"createdAt"`
+	Description *string   `json:"description"`
+
+	// DocumentKind The printed document this template is for.
+	DocumentKind PrintTemplateDocumentKind `json:"documentKind"`
+
+	// FooterNote Plain text; may use the tokens of the document kind.
+	FooterNote *string            `json:"footerNote"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// IsDefault Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+	IsDefault bool `json:"isDefault"`
+
+	// Note Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+	Note *string `json:"note"`
+
+	// NoteOnlyWhenApplies Print the note only when every token it uses has a value on that document. Needs a note.
+	NoteOnlyWhenApplies bool `json:"noteOnlyWhenApplies"`
+
+	// PerPage Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+	PerPage int `json:"perPage"`
+
+	// PrintQr Print a QR code on the document.
+	PrintQr bool `json:"printQr"`
+
+	// SignedBy The label under the signature line, for example Cashier.
+	SignedBy  *string             `json:"signedBy"`
+	Status    PrintTemplateStatus `json:"status"`
+	Title     string              `json:"title"`
+	UpdatedAt time.Time           `json:"updatedAt"`
+}
+
+// PrintTemplateDocumentKind The printed document this template is for.
+type PrintTemplateDocumentKind string
+
+// PrintTemplateStatus defines model for PrintTemplate.Status.
+type PrintTemplateStatus string
+
+// PrintTemplateInput Every field is replaced on update. Blank optional text is stored as null.
+type PrintTemplateInput struct {
+	Code        string  `json:"code"`
+	Description *string `json:"description"`
+
+	// DocumentKind The printed document this template is for.
+	DocumentKind PrintTemplateInputDocumentKind `json:"documentKind"`
+
+	// FooterNote Plain text; may use the tokens of the document kind.
+	FooterNote *string `json:"footerNote"`
+
+	// IsDefault Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+	IsDefault *bool `json:"isDefault,omitempty"`
+
+	// Note Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+	Note *string `json:"note"`
+
+	// NoteOnlyWhenApplies Print the note only when every token it uses has a value on that document. Needs a note.
+	NoteOnlyWhenApplies *bool `json:"noteOnlyWhenApplies,omitempty"`
+
+	// PerPage Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+	PerPage *int `json:"perPage,omitempty"`
+
+	// PrintQr Print a QR code on the document.
+	PrintQr *bool `json:"printQr,omitempty"`
+
+	// SignedBy The label under the signature line, for example Cashier.
+	SignedBy *string                   `json:"signedBy"`
+	Status   *PrintTemplateInputStatus `json:"status,omitempty"`
+	Title    string                    `json:"title"`
+}
+
+// PrintTemplateInputDocumentKind The printed document this template is for.
+type PrintTemplateInputDocumentKind string
+
+// PrintTemplateInputStatus defines model for PrintTemplateInput.Status.
+type PrintTemplateInputStatus string
+
+// PrintTemplatePage defines model for PrintTemplatePage.
+type PrintTemplatePage struct {
+	Items []PrintTemplate `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// PrintTemplateTokens defines model for PrintTemplateTokens.
+type PrintTemplateTokens struct {
+	DocumentKind PrintTemplateTokensDocumentKind `json:"documentKind"`
+	Items        []TemplatePlaceholder           `json:"items"`
+}
+
+// PrintTemplateTokensDocumentKind defines model for PrintTemplateTokens.DocumentKind.
+type PrintTemplateTokensDocumentKind string
 
 // Problem RFC 9457 problem details. `code` is a stable machine-readable error code.
 type Problem struct {
@@ -7024,6 +7239,21 @@ type SupportVisitStart struct {
 	VisitId       openapi_types.UUID `json:"visitId"`
 }
 
+// TemplatePlaceholder defines model for TemplatePlaceholder.
+type TemplatePlaceholder struct {
+	// Example A sample value, for previews.
+	Example string `json:"example"`
+	Label   string `json:"label"`
+
+	// Name Written in the text as {{name}}.
+	Name string `json:"name"`
+}
+
+// TemplatePlaceholderList defines model for TemplatePlaceholderList.
+type TemplatePlaceholderList struct {
+	Items []TemplatePlaceholder `json:"items"`
+}
+
 // Textbook defines model for Textbook.
 type Textbook struct {
 	Author *string `json:"author"`
@@ -7661,6 +7891,20 @@ type GetCaptureAttendanceParams struct {
 	Date      openapi_types.Date `form:"date" json:"date"`
 }
 
+// ListCertificateTemplatesParams defines parameters for ListCertificateTemplates.
+type ListCertificateTemplatesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`.
+	Sort   *string                               `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                               `form:"q,omitempty" json:"q,omitempty"`
+	Status *ListCertificateTemplatesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListCertificateTemplatesParamsStatus defines parameters for ListCertificateTemplates.
+type ListCertificateTemplatesParamsStatus string
+
 // ListClassSectionMappingsParams defines parameters for ListClassSectionMappings.
 type ListClassSectionMappingsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -8204,6 +8448,25 @@ type CreatePlatformUserJSONBody struct {
 	Email string `json:"email"`
 	Name  string `json:"name"`
 }
+
+// ListPrintTemplatesParams defines parameters for ListPrintTemplates.
+type ListPrintTemplatesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`.
+	Sort         *string                               `form:"sort,omitempty" json:"sort,omitempty"`
+	Q            *Search                               `form:"q,omitempty" json:"q,omitempty"`
+	DocumentKind *ListPrintTemplatesParamsDocumentKind `form:"documentKind,omitempty" json:"documentKind,omitempty"`
+	IsDefault    *bool                                 `form:"isDefault,omitempty" json:"isDefault,omitempty"`
+	Status       *ListPrintTemplatesParamsStatus       `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListPrintTemplatesParamsDocumentKind defines parameters for ListPrintTemplates.
+type ListPrintTemplatesParamsDocumentKind string
+
+// ListPrintTemplatesParamsStatus defines parameters for ListPrintTemplates.
+type ListPrintTemplatesParamsStatus string
 
 // ListPromotionsParams defines parameters for ListPromotions.
 type ListPromotionsParams struct {
@@ -8756,6 +9019,12 @@ type UpdateCampusJSONRequestBody = CampusInput
 // SaveCaptureAttendanceJSONRequestBody defines body for SaveCaptureAttendance for application/json ContentType.
 type SaveCaptureAttendanceJSONRequestBody = CaptureAttendanceSave
 
+// CreateCertificateTemplateJSONRequestBody defines body for CreateCertificateTemplate for application/json ContentType.
+type CreateCertificateTemplateJSONRequestBody = CertificateTemplateInput
+
+// UpdateCertificateTemplateJSONRequestBody defines body for UpdateCertificateTemplate for application/json ContentType.
+type UpdateCertificateTemplateJSONRequestBody = CertificateTemplateInput
+
 // CreateClassSectionMappingJSONRequestBody defines body for CreateClassSectionMapping for application/json ContentType.
 type CreateClassSectionMappingJSONRequestBody = ClassSectionMappingInput
 
@@ -8932,6 +9201,12 @@ type StartSupportVisitJSONRequestBody StartSupportVisitJSONBody
 
 // CreatePlatformUserJSONRequestBody defines body for CreatePlatformUser for application/json ContentType.
 type CreatePlatformUserJSONRequestBody CreatePlatformUserJSONBody
+
+// CreatePrintTemplateJSONRequestBody defines body for CreatePrintTemplate for application/json ContentType.
+type CreatePrintTemplateJSONRequestBody = PrintTemplateInput
+
+// UpdatePrintTemplateJSONRequestBody defines body for UpdatePrintTemplate for application/json ContentType.
+type UpdatePrintTemplateJSONRequestBody = PrintTemplateInput
 
 // CreatePromotionJSONRequestBody defines body for CreatePromotion for application/json ContentType.
 type CreatePromotionJSONRequestBody = PromotionInput
@@ -9307,6 +9582,24 @@ type ServerInterface interface {
 	// Save the marks of a class section for one day in one go
 	// (PUT /capture-attendance)
 	SaveCaptureAttendance(ctx echo.Context) error
+	// List certificate templates
+	// (GET /certificate-templates)
+	ListCertificateTemplates(ctx echo.Context, params ListCertificateTemplatesParams) error
+	// Add a certificate template
+	// (POST /certificate-templates)
+	CreateCertificateTemplate(ctx echo.Context) error
+	// Placeholders a certificate body may use
+	// (GET /certificate-templates/placeholders)
+	ListCertificatePlaceholders(ctx echo.Context) error
+	// Delete a certificate template (soft delete; its code can be reused)
+	// (DELETE /certificate-templates/{templateId})
+	DeleteCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error
+	// Get a certificate template
+	// (GET /certificate-templates/{templateId})
+	GetCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error
+	// Replace a certificate template's fields
+	// (PUT /certificate-templates/{templateId})
+	UpdateCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx echo.Context, params ListClassSectionMappingsParams) error
@@ -9778,6 +10071,24 @@ type ServerInterface interface {
 	// Disable, enable, reset the authenticator or the password
 	// (POST /platform/users/{userId}/{action})
 	ChangePlatformUser(ctx echo.Context, userId openapi_types.UUID, action string) error
+	// List print templates
+	// (GET /print-templates)
+	ListPrintTemplates(ctx echo.Context, params ListPrintTemplatesParams) error
+	// Add a print template
+	// (POST /print-templates)
+	CreatePrintTemplate(ctx echo.Context) error
+	// Tokens the note and footer of a print template may use, for one document kind
+	// (GET /print-templates/tokens/{kind})
+	ListPrintTemplateTokens(ctx echo.Context, kind string) error
+	// Delete a print template (soft delete; its code can be reused)
+	// (DELETE /print-templates/{templateId})
+	DeletePrintTemplate(ctx echo.Context, templateId openapi_types.UUID) error
+	// Get a print template
+	// (GET /print-templates/{templateId})
+	GetPrintTemplate(ctx echo.Context, templateId openapi_types.UUID) error
+	// Replace a print template's fields
+	// (PUT /print-templates/{templateId})
+	UpdatePrintTemplate(ctx echo.Context, templateId openapi_types.UUID) error
 	// Promotion batches, newest first
 	// (GET /promotions)
 	ListPromotions(ctx echo.Context, params ListPromotionsParams) error
@@ -11711,6 +12022,130 @@ func (w *ServerInterfaceWrapper) SaveCaptureAttendance(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.SaveCaptureAttendance(ctx)
+	return err
+}
+
+// ListCertificateTemplates converts echo context to params.
+func (w *ServerInterfaceWrapper) ListCertificateTemplates(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListCertificateTemplatesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListCertificateTemplates(ctx, params)
+	return err
+}
+
+// CreateCertificateTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateCertificateTemplate(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateCertificateTemplate(ctx)
+	return err
+}
+
+// ListCertificatePlaceholders converts echo context to params.
+func (w *ServerInterfaceWrapper) ListCertificatePlaceholders(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListCertificatePlaceholders(ctx)
+	return err
+}
+
+// DeleteCertificateTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteCertificateTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "templateId" -------------
+	var templateId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", ctx.Param("templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter templateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteCertificateTemplate(ctx, templateId)
+	return err
+}
+
+// GetCertificateTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) GetCertificateTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "templateId" -------------
+	var templateId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", ctx.Param("templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter templateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetCertificateTemplate(ctx, templateId)
+	return err
+}
+
+// UpdateCertificateTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateCertificateTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "templateId" -------------
+	var templateId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", ctx.Param("templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter templateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateCertificateTemplate(ctx, templateId)
 	return err
 }
 
@@ -15270,6 +15705,151 @@ func (w *ServerInterfaceWrapper) ChangePlatformUser(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.ChangePlatformUser(ctx, userId, action)
+	return err
+}
+
+// ListPrintTemplates converts echo context to params.
+func (w *ServerInterfaceWrapper) ListPrintTemplates(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPrintTemplatesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "documentKind" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "documentKind", ctx.QueryParams(), &params.DocumentKind)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter documentKind: %s", err))
+	}
+
+	// ------------- Optional query parameter "isDefault" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "isDefault", ctx.QueryParams(), &params.IsDefault)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter isDefault: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListPrintTemplates(ctx, params)
+	return err
+}
+
+// CreatePrintTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) CreatePrintTemplate(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreatePrintTemplate(ctx)
+	return err
+}
+
+// ListPrintTemplateTokens converts echo context to params.
+func (w *ServerInterfaceWrapper) ListPrintTemplateTokens(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "kind" -------------
+	var kind string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kind", ctx.Param("kind"), &kind, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter kind: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListPrintTemplateTokens(ctx, kind)
+	return err
+}
+
+// DeletePrintTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) DeletePrintTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "templateId" -------------
+	var templateId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", ctx.Param("templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter templateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeletePrintTemplate(ctx, templateId)
+	return err
+}
+
+// GetPrintTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) GetPrintTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "templateId" -------------
+	var templateId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", ctx.Param("templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter templateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetPrintTemplate(ctx, templateId)
+	return err
+}
+
+// UpdatePrintTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdatePrintTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "templateId" -------------
+	var templateId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "templateId", ctx.Param("templateId"), &templateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter templateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdatePrintTemplate(ctx, templateId)
 	return err
 }
 
@@ -19195,6 +19775,12 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/campuses/:campusId", wrapper.UpdateCampus)
 	router.GET(baseURL+"/capture-attendance", wrapper.GetCaptureAttendance)
 	router.PUT(baseURL+"/capture-attendance", wrapper.SaveCaptureAttendance)
+	router.GET(baseURL+"/certificate-templates", wrapper.ListCertificateTemplates)
+	router.POST(baseURL+"/certificate-templates", wrapper.CreateCertificateTemplate)
+	router.GET(baseURL+"/certificate-templates/placeholders", wrapper.ListCertificatePlaceholders)
+	router.DELETE(baseURL+"/certificate-templates/:templateId", wrapper.DeleteCertificateTemplate)
+	router.GET(baseURL+"/certificate-templates/:templateId", wrapper.GetCertificateTemplate)
+	router.PUT(baseURL+"/certificate-templates/:templateId", wrapper.UpdateCertificateTemplate)
 	router.GET(baseURL+"/class-section-mappings", wrapper.ListClassSectionMappings)
 	router.POST(baseURL+"/class-section-mappings", wrapper.CreateClassSectionMapping)
 	router.DELETE(baseURL+"/class-section-mappings/:mappingId", wrapper.DeleteClassSectionMapping)
@@ -19352,6 +19938,12 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/platform/users", wrapper.ListPlatformUsers)
 	router.POST(baseURL+"/platform/users", wrapper.CreatePlatformUser)
 	router.POST(baseURL+"/platform/users/:userId/:action", wrapper.ChangePlatformUser)
+	router.GET(baseURL+"/print-templates", wrapper.ListPrintTemplates)
+	router.POST(baseURL+"/print-templates", wrapper.CreatePrintTemplate)
+	router.GET(baseURL+"/print-templates/tokens/:kind", wrapper.ListPrintTemplateTokens)
+	router.DELETE(baseURL+"/print-templates/:templateId", wrapper.DeletePrintTemplate)
+	router.GET(baseURL+"/print-templates/:templateId", wrapper.GetPrintTemplate)
+	router.PUT(baseURL+"/print-templates/:templateId", wrapper.UpdatePrintTemplate)
 	router.GET(baseURL+"/promotions", wrapper.ListPromotions)
 	router.POST(baseURL+"/promotions", wrapper.CreatePromotion)
 	router.GET(baseURL+"/promotions/proposal", wrapper.GetPromotionProposal)
@@ -22750,6 +23342,338 @@ type SaveCaptureAttendance409ApplicationProblemPlusJSONResponse struct {
 func (response SaveCaptureAttendance409ApplicationProblemPlusJSONResponse) VisitSaveCaptureAttendanceResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificateTemplatesRequestObject struct {
+	Params ListCertificateTemplatesParams
+}
+
+type ListCertificateTemplatesResponseObject interface {
+	VisitListCertificateTemplatesResponse(w http.ResponseWriter) error
+}
+
+type ListCertificateTemplates200JSONResponse CertificateTemplatePage
+
+func (response ListCertificateTemplates200JSONResponse) VisitListCertificateTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificateTemplates400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificateTemplates400ApplicationProblemPlusJSONResponse) VisitListCertificateTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificateTemplates401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificateTemplates401ApplicationProblemPlusJSONResponse) VisitListCertificateTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificateTemplates403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificateTemplates403ApplicationProblemPlusJSONResponse) VisitListCertificateTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificateTemplates404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificateTemplates404ApplicationProblemPlusJSONResponse) VisitListCertificateTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCertificateTemplateRequestObject struct {
+	Body *CreateCertificateTemplateJSONRequestBody
+}
+
+type CreateCertificateTemplateResponseObject interface {
+	VisitCreateCertificateTemplateResponse(w http.ResponseWriter) error
+}
+
+type CreateCertificateTemplate201JSONResponse CertificateTemplate
+
+func (response CreateCertificateTemplate201JSONResponse) VisitCreateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCertificateTemplate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCertificateTemplate400ApplicationProblemPlusJSONResponse) VisitCreateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCertificateTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCertificateTemplate401ApplicationProblemPlusJSONResponse) VisitCreateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCertificateTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCertificateTemplate403ApplicationProblemPlusJSONResponse) VisitCreateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCertificateTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCertificateTemplate404ApplicationProblemPlusJSONResponse) VisitCreateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificatePlaceholdersRequestObject struct {
+}
+
+type ListCertificatePlaceholdersResponseObject interface {
+	VisitListCertificatePlaceholdersResponse(w http.ResponseWriter) error
+}
+
+type ListCertificatePlaceholders200JSONResponse TemplatePlaceholderList
+
+func (response ListCertificatePlaceholders200JSONResponse) VisitListCertificatePlaceholdersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificatePlaceholders401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificatePlaceholders401ApplicationProblemPlusJSONResponse) VisitListCertificatePlaceholdersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificatePlaceholders403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificatePlaceholders403ApplicationProblemPlusJSONResponse) VisitListCertificatePlaceholdersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificatePlaceholders404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificatePlaceholders404ApplicationProblemPlusJSONResponse) VisitListCertificatePlaceholdersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteCertificateTemplateRequestObject struct {
+	TemplateId openapi_types.UUID `json:"templateId"`
+}
+
+type DeleteCertificateTemplateResponseObject interface {
+	VisitDeleteCertificateTemplateResponse(w http.ResponseWriter) error
+}
+
+type DeleteCertificateTemplate204Response struct {
+}
+
+func (response DeleteCertificateTemplate204Response) VisitDeleteCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteCertificateTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteCertificateTemplate401ApplicationProblemPlusJSONResponse) VisitDeleteCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteCertificateTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteCertificateTemplate403ApplicationProblemPlusJSONResponse) VisitDeleteCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteCertificateTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteCertificateTemplate404ApplicationProblemPlusJSONResponse) VisitDeleteCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificateTemplateRequestObject struct {
+	TemplateId openapi_types.UUID `json:"templateId"`
+}
+
+type GetCertificateTemplateResponseObject interface {
+	VisitGetCertificateTemplateResponse(w http.ResponseWriter) error
+}
+
+type GetCertificateTemplate200JSONResponse CertificateTemplate
+
+func (response GetCertificateTemplate200JSONResponse) VisitGetCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificateTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificateTemplate401ApplicationProblemPlusJSONResponse) VisitGetCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificateTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificateTemplate403ApplicationProblemPlusJSONResponse) VisitGetCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificateTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificateTemplate404ApplicationProblemPlusJSONResponse) VisitGetCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCertificateTemplateRequestObject struct {
+	TemplateId openapi_types.UUID `json:"templateId"`
+	Body       *UpdateCertificateTemplateJSONRequestBody
+}
+
+type UpdateCertificateTemplateResponseObject interface {
+	VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error
+}
+
+type UpdateCertificateTemplate200JSONResponse CertificateTemplate
+
+func (response UpdateCertificateTemplate200JSONResponse) VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCertificateTemplate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCertificateTemplate400ApplicationProblemPlusJSONResponse) VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCertificateTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCertificateTemplate401ApplicationProblemPlusJSONResponse) VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCertificateTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCertificateTemplate403ApplicationProblemPlusJSONResponse) VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCertificateTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCertificateTemplate404ApplicationProblemPlusJSONResponse) VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -31197,6 +32121,339 @@ type ChangePlatformUser409ApplicationProblemPlusJSONResponse struct {
 func (response ChangePlatformUser409ApplicationProblemPlusJSONResponse) VisitChangePlatformUserResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplatesRequestObject struct {
+	Params ListPrintTemplatesParams
+}
+
+type ListPrintTemplatesResponseObject interface {
+	VisitListPrintTemplatesResponse(w http.ResponseWriter) error
+}
+
+type ListPrintTemplates200JSONResponse PrintTemplatePage
+
+func (response ListPrintTemplates200JSONResponse) VisitListPrintTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplates400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListPrintTemplates400ApplicationProblemPlusJSONResponse) VisitListPrintTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplates401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListPrintTemplates401ApplicationProblemPlusJSONResponse) VisitListPrintTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplates403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListPrintTemplates403ApplicationProblemPlusJSONResponse) VisitListPrintTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplates404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListPrintTemplates404ApplicationProblemPlusJSONResponse) VisitListPrintTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePrintTemplateRequestObject struct {
+	Body *CreatePrintTemplateJSONRequestBody
+}
+
+type CreatePrintTemplateResponseObject interface {
+	VisitCreatePrintTemplateResponse(w http.ResponseWriter) error
+}
+
+type CreatePrintTemplate201JSONResponse PrintTemplate
+
+func (response CreatePrintTemplate201JSONResponse) VisitCreatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePrintTemplate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePrintTemplate400ApplicationProblemPlusJSONResponse) VisitCreatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePrintTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePrintTemplate401ApplicationProblemPlusJSONResponse) VisitCreatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePrintTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePrintTemplate403ApplicationProblemPlusJSONResponse) VisitCreatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePrintTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePrintTemplate404ApplicationProblemPlusJSONResponse) VisitCreatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplateTokensRequestObject struct {
+	Kind string `json:"kind"`
+}
+
+type ListPrintTemplateTokensResponseObject interface {
+	VisitListPrintTemplateTokensResponse(w http.ResponseWriter) error
+}
+
+type ListPrintTemplateTokens200JSONResponse PrintTemplateTokens
+
+func (response ListPrintTemplateTokens200JSONResponse) VisitListPrintTemplateTokensResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplateTokens401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListPrintTemplateTokens401ApplicationProblemPlusJSONResponse) VisitListPrintTemplateTokensResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplateTokens403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListPrintTemplateTokens403ApplicationProblemPlusJSONResponse) VisitListPrintTemplateTokensResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPrintTemplateTokens404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListPrintTemplateTokens404ApplicationProblemPlusJSONResponse) VisitListPrintTemplateTokensResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeletePrintTemplateRequestObject struct {
+	TemplateId openapi_types.UUID `json:"templateId"`
+}
+
+type DeletePrintTemplateResponseObject interface {
+	VisitDeletePrintTemplateResponse(w http.ResponseWriter) error
+}
+
+type DeletePrintTemplate204Response struct {
+}
+
+func (response DeletePrintTemplate204Response) VisitDeletePrintTemplateResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeletePrintTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeletePrintTemplate401ApplicationProblemPlusJSONResponse) VisitDeletePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeletePrintTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeletePrintTemplate403ApplicationProblemPlusJSONResponse) VisitDeletePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeletePrintTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeletePrintTemplate404ApplicationProblemPlusJSONResponse) VisitDeletePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPrintTemplateRequestObject struct {
+	TemplateId openapi_types.UUID `json:"templateId"`
+}
+
+type GetPrintTemplateResponseObject interface {
+	VisitGetPrintTemplateResponse(w http.ResponseWriter) error
+}
+
+type GetPrintTemplate200JSONResponse PrintTemplate
+
+func (response GetPrintTemplate200JSONResponse) VisitGetPrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPrintTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetPrintTemplate401ApplicationProblemPlusJSONResponse) VisitGetPrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPrintTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetPrintTemplate403ApplicationProblemPlusJSONResponse) VisitGetPrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPrintTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetPrintTemplate404ApplicationProblemPlusJSONResponse) VisitGetPrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdatePrintTemplateRequestObject struct {
+	TemplateId openapi_types.UUID `json:"templateId"`
+	Body       *UpdatePrintTemplateJSONRequestBody
+}
+
+type UpdatePrintTemplateResponseObject interface {
+	VisitUpdatePrintTemplateResponse(w http.ResponseWriter) error
+}
+
+type UpdatePrintTemplate200JSONResponse PrintTemplate
+
+func (response UpdatePrintTemplate200JSONResponse) VisitUpdatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdatePrintTemplate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdatePrintTemplate400ApplicationProblemPlusJSONResponse) VisitUpdatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdatePrintTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdatePrintTemplate401ApplicationProblemPlusJSONResponse) VisitUpdatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdatePrintTemplate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdatePrintTemplate403ApplicationProblemPlusJSONResponse) VisitUpdatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdatePrintTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdatePrintTemplate404ApplicationProblemPlusJSONResponse) VisitUpdatePrintTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -40658,6 +41915,24 @@ type StrictServerInterface interface {
 	// Save the marks of a class section for one day in one go
 	// (PUT /capture-attendance)
 	SaveCaptureAttendance(ctx context.Context, request SaveCaptureAttendanceRequestObject) (SaveCaptureAttendanceResponseObject, error)
+	// List certificate templates
+	// (GET /certificate-templates)
+	ListCertificateTemplates(ctx context.Context, request ListCertificateTemplatesRequestObject) (ListCertificateTemplatesResponseObject, error)
+	// Add a certificate template
+	// (POST /certificate-templates)
+	CreateCertificateTemplate(ctx context.Context, request CreateCertificateTemplateRequestObject) (CreateCertificateTemplateResponseObject, error)
+	// Placeholders a certificate body may use
+	// (GET /certificate-templates/placeholders)
+	ListCertificatePlaceholders(ctx context.Context, request ListCertificatePlaceholdersRequestObject) (ListCertificatePlaceholdersResponseObject, error)
+	// Delete a certificate template (soft delete; its code can be reused)
+	// (DELETE /certificate-templates/{templateId})
+	DeleteCertificateTemplate(ctx context.Context, request DeleteCertificateTemplateRequestObject) (DeleteCertificateTemplateResponseObject, error)
+	// Get a certificate template
+	// (GET /certificate-templates/{templateId})
+	GetCertificateTemplate(ctx context.Context, request GetCertificateTemplateRequestObject) (GetCertificateTemplateResponseObject, error)
+	// Replace a certificate template's fields
+	// (PUT /certificate-templates/{templateId})
+	UpdateCertificateTemplate(ctx context.Context, request UpdateCertificateTemplateRequestObject) (UpdateCertificateTemplateResponseObject, error)
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx context.Context, request ListClassSectionMappingsRequestObject) (ListClassSectionMappingsResponseObject, error)
@@ -41129,6 +42404,24 @@ type StrictServerInterface interface {
 	// Disable, enable, reset the authenticator or the password
 	// (POST /platform/users/{userId}/{action})
 	ChangePlatformUser(ctx context.Context, request ChangePlatformUserRequestObject) (ChangePlatformUserResponseObject, error)
+	// List print templates
+	// (GET /print-templates)
+	ListPrintTemplates(ctx context.Context, request ListPrintTemplatesRequestObject) (ListPrintTemplatesResponseObject, error)
+	// Add a print template
+	// (POST /print-templates)
+	CreatePrintTemplate(ctx context.Context, request CreatePrintTemplateRequestObject) (CreatePrintTemplateResponseObject, error)
+	// Tokens the note and footer of a print template may use, for one document kind
+	// (GET /print-templates/tokens/{kind})
+	ListPrintTemplateTokens(ctx context.Context, request ListPrintTemplateTokensRequestObject) (ListPrintTemplateTokensResponseObject, error)
+	// Delete a print template (soft delete; its code can be reused)
+	// (DELETE /print-templates/{templateId})
+	DeletePrintTemplate(ctx context.Context, request DeletePrintTemplateRequestObject) (DeletePrintTemplateResponseObject, error)
+	// Get a print template
+	// (GET /print-templates/{templateId})
+	GetPrintTemplate(ctx context.Context, request GetPrintTemplateRequestObject) (GetPrintTemplateResponseObject, error)
+	// Replace a print template's fields
+	// (PUT /print-templates/{templateId})
+	UpdatePrintTemplate(ctx context.Context, request UpdatePrintTemplateRequestObject) (UpdatePrintTemplateResponseObject, error)
 	// Promotion batches, newest first
 	// (GET /promotions)
 	ListPromotions(ctx context.Context, request ListPromotionsRequestObject) (ListPromotionsResponseObject, error)
@@ -43254,6 +44547,164 @@ func (sh *strictHandler) SaveCaptureAttendance(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(SaveCaptureAttendanceResponseObject); ok {
 		return validResponse.VisitSaveCaptureAttendanceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListCertificateTemplates operation middleware
+func (sh *strictHandler) ListCertificateTemplates(ctx echo.Context, params ListCertificateTemplatesParams) error {
+	var request ListCertificateTemplatesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListCertificateTemplates(ctx.Request().Context(), request.(ListCertificateTemplatesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCertificateTemplates")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListCertificateTemplatesResponseObject); ok {
+		return validResponse.VisitListCertificateTemplatesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateCertificateTemplate operation middleware
+func (sh *strictHandler) CreateCertificateTemplate(ctx echo.Context) error {
+	var request CreateCertificateTemplateRequestObject
+
+	var body CreateCertificateTemplateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateCertificateTemplate(ctx.Request().Context(), request.(CreateCertificateTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateCertificateTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateCertificateTemplateResponseObject); ok {
+		return validResponse.VisitCreateCertificateTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListCertificatePlaceholders operation middleware
+func (sh *strictHandler) ListCertificatePlaceholders(ctx echo.Context) error {
+	var request ListCertificatePlaceholdersRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListCertificatePlaceholders(ctx.Request().Context(), request.(ListCertificatePlaceholdersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCertificatePlaceholders")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListCertificatePlaceholdersResponseObject); ok {
+		return validResponse.VisitListCertificatePlaceholdersResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteCertificateTemplate operation middleware
+func (sh *strictHandler) DeleteCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error {
+	var request DeleteCertificateTemplateRequestObject
+
+	request.TemplateId = templateId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteCertificateTemplate(ctx.Request().Context(), request.(DeleteCertificateTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteCertificateTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteCertificateTemplateResponseObject); ok {
+		return validResponse.VisitDeleteCertificateTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetCertificateTemplate operation middleware
+func (sh *strictHandler) GetCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error {
+	var request GetCertificateTemplateRequestObject
+
+	request.TemplateId = templateId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCertificateTemplate(ctx.Request().Context(), request.(GetCertificateTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCertificateTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetCertificateTemplateResponseObject); ok {
+		return validResponse.VisitGetCertificateTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateCertificateTemplate operation middleware
+func (sh *strictHandler) UpdateCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error {
+	var request UpdateCertificateTemplateRequestObject
+
+	request.TemplateId = templateId
+
+	var body UpdateCertificateTemplateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateCertificateTemplate(ctx.Request().Context(), request.(UpdateCertificateTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateCertificateTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateCertificateTemplateResponseObject); ok {
+		return validResponse.VisitUpdateCertificateTemplateResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -47433,6 +48884,166 @@ func (sh *strictHandler) ChangePlatformUser(ctx echo.Context, userId openapi_typ
 		return err
 	} else if validResponse, ok := response.(ChangePlatformUserResponseObject); ok {
 		return validResponse.VisitChangePlatformUserResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListPrintTemplates operation middleware
+func (sh *strictHandler) ListPrintTemplates(ctx echo.Context, params ListPrintTemplatesParams) error {
+	var request ListPrintTemplatesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListPrintTemplates(ctx.Request().Context(), request.(ListPrintTemplatesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPrintTemplates")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListPrintTemplatesResponseObject); ok {
+		return validResponse.VisitListPrintTemplatesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreatePrintTemplate operation middleware
+func (sh *strictHandler) CreatePrintTemplate(ctx echo.Context) error {
+	var request CreatePrintTemplateRequestObject
+
+	var body CreatePrintTemplateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreatePrintTemplate(ctx.Request().Context(), request.(CreatePrintTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreatePrintTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreatePrintTemplateResponseObject); ok {
+		return validResponse.VisitCreatePrintTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListPrintTemplateTokens operation middleware
+func (sh *strictHandler) ListPrintTemplateTokens(ctx echo.Context, kind string) error {
+	var request ListPrintTemplateTokensRequestObject
+
+	request.Kind = kind
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListPrintTemplateTokens(ctx.Request().Context(), request.(ListPrintTemplateTokensRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPrintTemplateTokens")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListPrintTemplateTokensResponseObject); ok {
+		return validResponse.VisitListPrintTemplateTokensResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeletePrintTemplate operation middleware
+func (sh *strictHandler) DeletePrintTemplate(ctx echo.Context, templateId openapi_types.UUID) error {
+	var request DeletePrintTemplateRequestObject
+
+	request.TemplateId = templateId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeletePrintTemplate(ctx.Request().Context(), request.(DeletePrintTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeletePrintTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeletePrintTemplateResponseObject); ok {
+		return validResponse.VisitDeletePrintTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetPrintTemplate operation middleware
+func (sh *strictHandler) GetPrintTemplate(ctx echo.Context, templateId openapi_types.UUID) error {
+	var request GetPrintTemplateRequestObject
+
+	request.TemplateId = templateId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetPrintTemplate(ctx.Request().Context(), request.(GetPrintTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPrintTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetPrintTemplateResponseObject); ok {
+		return validResponse.VisitGetPrintTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdatePrintTemplate operation middleware
+func (sh *strictHandler) UpdatePrintTemplate(ctx echo.Context, templateId openapi_types.UUID) error {
+	var request UpdatePrintTemplateRequestObject
+
+	request.TemplateId = templateId
+
+	var body UpdatePrintTemplateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdatePrintTemplate(ctx.Request().Context(), request.(UpdatePrintTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdatePrintTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdatePrintTemplateResponseObject); ok {
+		return validResponse.VisitUpdatePrintTemplateResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
