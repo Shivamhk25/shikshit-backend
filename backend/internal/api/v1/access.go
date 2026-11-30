@@ -344,7 +344,7 @@ var scopedResources = map[string]*scopePolicy{
 	"fee.payments":                        {},
 	"fee.payment_refunds":                 {},
 	"fee.student_fee_collection_register": {},
-	"fee.fee_insights":                    {},
+	"fee.fee_insights":                    {classSections: true}, // totals, not records: a teacher sees their own sections
 	"fee.registration_payments":           {},
 	"fee.payment_declarations":            {},
 	"fee.payment_gateway_status":          {},

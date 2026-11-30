@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
 )
 
 // TestFeeElectionsAndPayments: only optional fee types can be elected, once per student, type and year; an active
@@ -154,5 +156,24 @@ func TestFeeElectionsAndPayments(t *testing.T) {
 	}
 	if r := s.call("GET", "/payments", tina, ""); r.Code != http.StatusForbidden {
 		t.Errorf("teacher lists payments = %d, want 403", r.Code)
+	}
+
+	// someone who sees payments but not the counter downloads the receipt PDF from the payment
+	hash, _ := identity.HashPassword(password)
+	var rid, uid string
+	_ = s.adm.QueryRow(bg, `INSERT INTO roles (tenant_id, code, name) VALUES ($1, 'pview', 'pview') RETURNING id::text`, s.tenantID).Scan(&rid)
+	_, _ = s.adm.Exec(bg, `INSERT INTO role_permissions (tenant_id, role_id, permission_code, scope) VALUES ($1, $2, 'fee.payments.view', 'tenant')`, s.tenantID, rid)
+	_ = s.adm.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status, password_hash) VALUES ($1, 'pview', 'pview', 'active', $2) RETURNING id::text`, s.tenantID, hash).Scan(&uid)
+	_, _ = s.adm.Exec(bg, `INSERT INTO user_roles (tenant_id, user_id, role_id) VALUES ($1, $2, $3)`, s.tenantID, uid, rid)
+	pview := s.signIn(t, "pview").AccessToken
+	if r := s.call("GET", "/payments/"+last+"/receipt.pdf", pview, ""); r.Code != http.StatusOK || !strings.HasPrefix(r.Body.String(), "%PDF") ||
+		r.Header().Get("Content-Disposition") != `attachment; filename="receipt-RCT-2026-000003.pdf"` {
+		t.Errorf("payments viewer PDF = %d %q", r.Code, r.Header().Get("Content-Disposition"))
+	}
+	if r := s.call("GET", "/fee-collection/receipts/"+last+"/receipt.pdf", pview, ""); r.Code != http.StatusForbidden {
+		t.Errorf("payments viewer on the counter's PDF = %d, want 403", r.Code)
+	}
+	if r := s.call("GET", "/payments/"+last+"/receipt.pdf", tina, ""); r.Code != http.StatusForbidden {
+		t.Errorf("teacher payment PDF = %d, want 403", r.Code)
 	}
 }

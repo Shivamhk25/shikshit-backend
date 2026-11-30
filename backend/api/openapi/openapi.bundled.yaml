@@ -4569,6 +4569,50 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /payments/{paymentId}/receipt.pdf:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPaymentReceiptPdf
+      summary: The payment's receipt as a PDF
+      description: |
+        The same PDF as `/fee-collection/receipts/{receiptId}/receipt.pdf`, for people who can see payments but not the
+        collection counter. Text the PDF fonts cannot draw is refused with 422 `pdf_unsupported_text`.
+      tags:
+        - fee
+      x-permission: fee.payments.view
+      x-module: fee
+      x-parity: Companion
+      responses:
+        '200':
+          description: The PDF.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: '`attachment; filename="receipt-<number>.pdf"`'
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /payments/{paymentId}/refund-options:
     parameters:
       - name: paymentId
@@ -5551,6 +5595,12 @@ paths:
               - paid
               - partial
               - unpaid
+        - name: asOf
+          in: query
+          description: The day late fees are worked out for (default today, India time).
+          schema:
+            type: string
+            format: date
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
         - name: sort
@@ -5580,8 +5630,8 @@ paths:
       summary: A year's fee position, by class and by schedule
       description: |
         For the year asked (the current one when left out), optionally one class. `collected` is what fee heads were
-        paid, leaving out cancelled payments; `outstanding` is what is still owed on them; `penalty` is late fees
-        paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
+        paid, leaving out cancelled payments; `outstanding` is what is still owed on them plus late fees accrued and not
+        yet paid on `asOf` (`lateFeeDue`); `penalty` is late fees paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
       tags:
         - fee
       x-permission: fee.fee_insights.view
@@ -5598,6 +5648,12 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: asOf
+          in: query
+          description: The day late fees are worked out for (default today, India time).
+          schema:
+            type: string
+            format: date
       responses:
         '200':
           description: The figures.
@@ -16831,6 +16887,7 @@ components:
         - concession
         - net
         - paid
+        - lateFee
         - due
         - status
       properties:
@@ -16856,6 +16913,9 @@ components:
           type: integer
         paid:
           type: integer
+        lateFee:
+          type: integer
+          description: Late fees accrued on asOf and not yet paid; included in due.
         due:
           type: integer
         status:
@@ -16872,6 +16932,7 @@ components:
         - concession
         - net
         - paid
+        - lateFee
         - due
       properties:
         students:
@@ -16883,6 +16944,8 @@ components:
         net:
           type: integer
         paid:
+          type: integer
+        lateFee:
           type: integer
         due:
           type: integer
@@ -16921,6 +16984,7 @@ components:
         - concession
         - net
         - collected
+        - lateFeeDue
         - outstanding
       properties:
         billed:
@@ -16931,6 +16995,9 @@ components:
           type: integer
         collected:
           type: integer
+        lateFeeDue:
+          type: integer
+          description: Late fees accrued on asOf and not yet paid; included in outstanding.
         outstanding:
           type: integer
     FeeSlice:

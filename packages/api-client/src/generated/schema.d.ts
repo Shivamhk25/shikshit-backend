@@ -1567,6 +1567,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/{paymentId}/receipt.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The payment's receipt as a PDF
+         * @description The same PDF as `/fee-collection/receipts/{receiptId}/receipt.pdf`, for people who can see payments but not the
+         *     collection counter. Text the PDF fonts cannot draw is refused with 422 `pdf_unsupported_text`.
+         */
+        get: operations["getPaymentReceiptPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/{paymentId}/refund-options": {
         parameters: {
             query?: never;
@@ -1999,8 +2022,8 @@ export interface paths {
         /**
          * A year's fee position, by class and by schedule
          * @description For the year asked (the current one when left out), optionally one class. `collected` is what fee heads were
-         *     paid, leaving out cancelled payments; `outstanding` is what is still owed on them; `penalty` is late fees
-         *     paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
+         *     paid, leaving out cancelled payments; `outstanding` is what is still owed on them plus late fees accrued and not
+         *     yet paid on `asOf` (`lateFeeDue`); `penalty` is late fees paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
          */
         get: operations["getFeeInsightsDashboard"];
         put?: never;
@@ -6945,6 +6968,8 @@ export interface components {
             concession: number;
             net: number;
             paid: number;
+            /** @description Late fees accrued on asOf and not yet paid; included in due. */
+            lateFee: number;
             due: number;
             /** @enum {string} */
             status: "paid" | "partial" | "unpaid";
@@ -6955,6 +6980,7 @@ export interface components {
             concession: number;
             net: number;
             paid: number;
+            lateFee: number;
             due: number;
         };
         FeeRegisterPage: {
@@ -6972,6 +6998,8 @@ export interface components {
             concession: number;
             net: number;
             collected: number;
+            /** @description Late fees accrued on asOf and not yet paid; included in outstanding. */
+            lateFeeDue: number;
             outstanding: number;
         };
         FeeSlice: {
@@ -13354,6 +13382,42 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getPaymentReceiptPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="receipt-<number>.pdf"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     getPaymentRefundOptions: {
         parameters: {
             query?: never;
@@ -14121,6 +14185,8 @@ export interface operations {
                 sectionId?: string;
                 /** @description paid: nothing owed; partial; unpaid: nothing paid yet. */
                 status?: "paid" | "partial" | "unpaid";
+                /** @description The day late fees are worked out for (default today, India time). */
+                asOf?: string;
                 page?: components["parameters"]["Page"];
                 pageSize?: components["parameters"]["PageSize"];
                 /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`. */
@@ -14153,6 +14219,8 @@ export interface operations {
             query?: {
                 yearId?: string;
                 classId?: string;
+                /** @description The day late fees are worked out for (default today, India time). */
+                asOf?: string;
             };
             header?: never;
             path?: never;

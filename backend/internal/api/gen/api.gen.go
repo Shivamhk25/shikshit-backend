@@ -3177,9 +3177,12 @@ type FeeDues struct {
 
 // FeeFigures defines model for FeeFigures.
 type FeeFigures struct {
-	Billed      int `json:"billed"`
-	Collected   int `json:"collected"`
-	Concession  int `json:"concession"`
+	Billed     int `json:"billed"`
+	Collected  int `json:"collected"`
+	Concession int `json:"concession"`
+
+	// LateFeeDue Late fees accrued on asOf and not yet paid; included in outstanding.
+	LateFeeDue  int `json:"lateFeeDue"`
 	Net         int `json:"net"`
 	Outstanding int `json:"outstanding"`
 }
@@ -3423,10 +3426,13 @@ type FeeRegisterPage struct {
 
 // FeeRegisterRow defines model for FeeRegisterRow.
 type FeeRegisterRow struct {
-	Billed           int                  `json:"billed"`
-	ClassName        string               `json:"className"`
-	Concession       int                  `json:"concession"`
-	Due              int                  `json:"due"`
+	Billed     int    `json:"billed"`
+	ClassName  string `json:"className"`
+	Concession int    `json:"concession"`
+	Due        int    `json:"due"`
+
+	// LateFee Late fees accrued on asOf and not yet paid; included in due.
+	LateFee          int                  `json:"lateFee"`
 	Net              int                  `json:"net"`
 	Paid             int                  `json:"paid"`
 	RegistrationCode string               `json:"registrationCode"`
@@ -3445,6 +3451,7 @@ type FeeRegisterTotals struct {
 	Billed     int `json:"billed"`
 	Concession int `json:"concession"`
 	Due        int `json:"due"`
+	LateFee    int `json:"lateFee"`
 	Net        int `json:"net"`
 	Paid       int `json:"paid"`
 	Students   int `json:"students"`
@@ -7139,9 +7146,12 @@ type GetFeeCollectionRegisterParams struct {
 	SectionId  *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
 
 	// Status paid: nothing owed; partial; unpaid: nothing paid yet.
-	Status   *GetFeeCollectionRegisterParamsStatus `form:"status,omitempty" json:"status,omitempty"`
-	Page     *Page                                 `form:"page,omitempty" json:"page,omitempty"`
-	PageSize *PageSize                             `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	Status *GetFeeCollectionRegisterParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// AsOf The day late fees are worked out for (default today, India time).
+	AsOf     *openapi_types.Date `form:"asOf,omitempty" json:"asOf,omitempty"`
+	Page     *Page               `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize           `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 
 	// Sort Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`.
 	Sort *string `form:"sort,omitempty" json:"sort,omitempty"`
@@ -7178,6 +7188,9 @@ type GetFeeCollectionRosterParams struct {
 type GetFeeInsightsDashboardParams struct {
 	YearId  *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
 	ClassId *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+
+	// AsOf The day late fees are worked out for (default today, India time).
+	AsOf *openapi_types.Date `form:"asOf,omitempty" json:"asOf,omitempty"`
 }
 
 // GetFeeInsightsTrendParams defines parameters for GetFeeInsightsTrend.
@@ -8915,6 +8928,9 @@ type ServerInterface interface {
 	// A payment with the fee heads it paid
 	// (GET /payments/{paymentId})
 	GetPayment(ctx echo.Context, paymentId openapi_types.UUID) error
+	// The payment's receipt as a PDF
+	// (GET /payments/{paymentId}/receipt.pdf)
+	GetPaymentReceiptPdf(ctx echo.Context, paymentId openapi_types.UUID) error
 	// What can still be given back on a payment
 	// (GET /payments/{paymentId}/refund-options)
 	GetPaymentRefundOptions(ctx echo.Context, paymentId openapi_types.UUID) error
@@ -11458,6 +11474,13 @@ func (w *ServerInterfaceWrapper) GetFeeCollectionRegister(ctx echo.Context) erro
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
 	}
 
+	// ------------- Optional query parameter "asOf" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "asOf", ctx.QueryParams(), &params.AsOf)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter asOf: %s", err))
+	}
+
 	// ------------- Optional query parameter "page" -------------
 
 	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
@@ -11655,6 +11678,13 @@ func (w *ServerInterfaceWrapper) GetFeeInsightsDashboard(ctx echo.Context) error
 	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "asOf" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "asOf", ctx.QueryParams(), &params.AsOf)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter asOf: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -13560,6 +13590,24 @@ func (w *ServerInterfaceWrapper) GetPayment(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetPayment(ctx, paymentId)
+	return err
+}
+
+// GetPaymentReceiptPdf converts echo context to params.
+func (w *ServerInterfaceWrapper) GetPaymentReceiptPdf(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "paymentId" -------------
+	var paymentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "paymentId", ctx.Param("paymentId"), &paymentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter paymentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetPaymentReceiptPdf(ctx, paymentId)
 	return err
 }
 
@@ -17795,6 +17843,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/payment-refunds/:refundId", wrapper.GetPaymentRefund)
 	router.GET(baseURL+"/payments", wrapper.ListPayments)
 	router.GET(baseURL+"/payments/:paymentId", wrapper.GetPayment)
+	router.GET(baseURL+"/payments/:paymentId/receipt.pdf", wrapper.GetPaymentReceiptPdf)
 	router.GET(baseURL+"/payments/:paymentId/refund-options", wrapper.GetPaymentRefundOptions)
 	router.GET(baseURL+"/permissions/catalog", wrapper.ListPermissionCatalog)
 	router.POST(baseURL+"/platform/auth/invite/accept", wrapper.PlatformAcceptInvite)
@@ -27512,6 +27561,81 @@ type GetPayment404ApplicationProblemPlusJSONResponse struct {
 func (response GetPayment404ApplicationProblemPlusJSONResponse) VisitGetPaymentResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentReceiptPdfRequestObject struct {
+	PaymentId openapi_types.UUID `json:"paymentId"`
+}
+
+type GetPaymentReceiptPdfResponseObject interface {
+	VisitGetPaymentReceiptPdfResponse(w http.ResponseWriter) error
+}
+
+type GetPaymentReceiptPdf200ResponseHeaders struct {
+	ContentDisposition string
+}
+
+type GetPaymentReceiptPdf200ApplicationpdfResponse struct {
+	Body          io.Reader
+	Headers       GetPaymentReceiptPdf200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetPaymentReceiptPdf200ApplicationpdfResponse) VisitGetPaymentReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/pdf")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprint(response.Headers.ContentDisposition))
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetPaymentReceiptPdf401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentReceiptPdf401ApplicationProblemPlusJSONResponse) VisitGetPaymentReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentReceiptPdf403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentReceiptPdf403ApplicationProblemPlusJSONResponse) VisitGetPaymentReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentReceiptPdf404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetPaymentReceiptPdf404ApplicationProblemPlusJSONResponse) VisitGetPaymentReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetPaymentReceiptPdf422ApplicationProblemPlusJSONResponse Problem
+
+func (response GetPaymentReceiptPdf422ApplicationProblemPlusJSONResponse) VisitGetPaymentReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -37890,6 +38014,9 @@ type StrictServerInterface interface {
 	// A payment with the fee heads it paid
 	// (GET /payments/{paymentId})
 	GetPayment(ctx context.Context, request GetPaymentRequestObject) (GetPaymentResponseObject, error)
+	// The payment's receipt as a PDF
+	// (GET /payments/{paymentId}/receipt.pdf)
+	GetPaymentReceiptPdf(ctx context.Context, request GetPaymentReceiptPdfRequestObject) (GetPaymentReceiptPdfResponseObject, error)
 	// What can still be given back on a payment
 	// (GET /payments/{paymentId}/refund-options)
 	GetPaymentRefundOptions(ctx context.Context, request GetPaymentRefundOptionsRequestObject) (GetPaymentRefundOptionsResponseObject, error)
@@ -43061,6 +43188,31 @@ func (sh *strictHandler) GetPayment(ctx echo.Context, paymentId openapi_types.UU
 		return err
 	} else if validResponse, ok := response.(GetPaymentResponseObject); ok {
 		return validResponse.VisitGetPaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetPaymentReceiptPdf operation middleware
+func (sh *strictHandler) GetPaymentReceiptPdf(ctx echo.Context, paymentId openapi_types.UUID) error {
+	var request GetPaymentReceiptPdfRequestObject
+
+	request.PaymentId = paymentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetPaymentReceiptPdf(ctx.Request().Context(), request.(GetPaymentReceiptPdfRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetPaymentReceiptPdf")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetPaymentReceiptPdfResponseObject); ok {
+		return validResponse.VisitGetPaymentReceiptPdfResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

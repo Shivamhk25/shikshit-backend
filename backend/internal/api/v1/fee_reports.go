@@ -9,12 +9,13 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 )
 
-// Fee collection register (FEE-17) and fee insights (FEE-07): written by hand, read-only, from one ledger.
+// Fee collection register (FEE-17) and fee insights (FEE-07): written by hand, read-only, from one ledger. Due and
+// outstanding include late fees accrued on asOf (default today) and not yet paid.
 
 // FeeReportService is what the register and insights operations need (feecollection.Service satisfies it).
 type FeeReportService interface {
 	Register(ctx context.Context, q crud.ListQuery, f feecollection.RegisterFilter) (feecollection.RegisterPage, error)
-	FeeDashboard(ctx context.Context, yearID, classID string) (feecollection.Dashboard, error)
+	FeeDashboard(ctx context.Context, yearID, classID, asOf string) (feecollection.Dashboard, error)
 	FeeTrend(ctx context.Context, yearID, classID string) (string, string, []feecollection.Month, error)
 }
 
@@ -48,7 +49,7 @@ func (h *Handler) GetFeeCollectionRegister(ctx context.Context, req gen.GetFeeCo
 	if qerr != nil {
 		return feeFail(validationProblem(qerr)), nil
 	}
-	f := feecollection.RegisterFilter{ScheduleID: p.ScheduleId.String(), ClassID: derefString(uuidStrPtr(p.ClassId)), SectionID: derefString(uuidStrPtr(p.SectionId)), Status: strOf(p.Status)}
+	f := feecollection.RegisterFilter{ScheduleID: p.ScheduleId.String(), ClassID: derefString(uuidStrPtr(p.ClassId)), SectionID: derefString(uuidStrPtr(p.SectionId)), Status: strOf(p.Status), AsOf: derefString(dateStrPtr(p.AsOf))}
 	page, err := h.feeReports.Register(ctx, q, f)
 	if fail, ok := failFee(err); ok {
 		return fail, nil
@@ -58,18 +59,18 @@ func (h *Handler) GetFeeCollectionRegister(ctx context.Context, req gen.GetFeeCo
 	}
 	t := page.Totals
 	out := gen.FeeRegisterPage{Items: make([]gen.FeeRegisterRow, len(page.Items)), Page: gen.PageInfo{Number: page.Page.Page, Size: page.Size, Total: page.Total},
-		Totals:       gen.FeeRegisterTotals{Students: t.Students, Billed: t.Billed, Concession: t.Concession, Net: t.Net, Paid: t.Paid, Due: t.Due},
+		Totals:       gen.FeeRegisterTotals{Students: t.Students, Billed: t.Billed, Concession: t.Concession, Net: t.Net, Paid: t.Paid, LateFee: t.LateFee, Due: t.Due},
 		ScheduleName: page.ScheduleName, DueDate: apiDate(page.DueDate), YearName: page.YearName, Currency: "INR"}
 	for i, r := range page.Items {
 		out.Items[i] = gen.FeeRegisterRow{StudentId: mustUUID(r.StudentID), StudentName: r.StudentName, RegistrationCode: r.RegistrationCode, ClassName: r.ClassName,
-			SectionName: r.SectionName, RollNumber: r.RollNumber, Billed: r.Billed, Concession: r.Concession, Net: r.Net, Paid: r.Paid, Due: r.Due,
+			SectionName: r.SectionName, RollNumber: r.RollNumber, Billed: r.Billed, Concession: r.Concession, Net: r.Net, Paid: r.Paid, LateFee: r.LateFee, Due: r.Due,
 			Status: gen.FeeRegisterRowStatus(r.Status)}
 	}
 	return gen.GetFeeCollectionRegister200JSONResponse(out), nil
 }
 
 func genFigures(f feecollection.Figures) gen.FeeFigures {
-	return gen.FeeFigures{Billed: f.Billed, Concession: f.Concession, Net: f.Net, Collected: f.Collected, Outstanding: f.Outstanding}
+	return gen.FeeFigures{Billed: f.Billed, Concession: f.Concession, Net: f.Net, Collected: f.Collected, LateFeeDue: f.LateFeeDue, Outstanding: f.Outstanding}
 }
 
 func genSlices(in []feecollection.Slice) []gen.FeeSlice {
@@ -85,7 +86,7 @@ func (h *Handler) GetFeeInsightsDashboard(ctx context.Context, req gen.GetFeeIns
 	if h.feeReports == nil {
 		return nil, errNotConfigured
 	}
-	d, err := h.feeReports.FeeDashboard(ctx, derefString(uuidStrPtr(req.Params.YearId)), derefString(uuidStrPtr(req.Params.ClassId)))
+	d, err := h.feeReports.FeeDashboard(ctx, derefString(uuidStrPtr(req.Params.YearId)), derefString(uuidStrPtr(req.Params.ClassId)), derefString(dateStrPtr(req.Params.AsOf)))
 	if fail, ok := failFee(err); ok {
 		return fail, nil
 	}

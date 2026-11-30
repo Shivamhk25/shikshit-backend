@@ -3,13 +3,16 @@ package apiv1_test
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 )
 
 // TestFeeRegisterAndInsights: the register bills each student by the counter's rules (new students, optional fees by
 // election, concessions) and its due equals the counter's dues; a cancelled payment counts nothing; filters, search and
 // sort work and totals cover every match. The insights equal the register's totals, by class and schedule, with late
-// fees as penalty, refunds and a month trend; the current year is the default. A Teacher is refused.
+// fees as penalty, refunds and a month trend; the current year is the default. Due and outstanding include late fees
+// accrued on asOf and not yet paid, equal to the counter's due that day. A Teacher sees the insights of the class
+// sections assigned to them only, and never the register.
 func TestFeeRegisterAndInsights(t *testing.T) {
 	s := newAccessStack(t)
 	boss, acct, pria, tina := s.signIn(t, "boss").AccessToken, s.signIn(t, "acct").AccessToken, s.signIn(t, "pria").AccessToken, s.signIn(t, "tina").AccessToken
@@ -24,8 +27,9 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 	year := mk(boss, "/academic-years", `{"code":"Y1","name":"2026-27","startDate":"2026-04-01","endDate":"2027-03-31","isCurrent":true}`)
 	class := mk(boss, "/classes", `{"code":"V","name":"Class 5","displayOrder":5}`)
 	secA, secB := mk(boss, "/sections", `{"code":"A","name":"A"}`), mk(boss, "/sections", `{"code":"B","name":"B"}`)
+	maps := map[string]string{}
 	for _, sec := range []string{secA, secB} {
-		mk(boss, "/class-section-mappings", fmt.Sprintf(`{"yearId":%q,"classId":%q,"sectionId":%q}`, year, class, sec))
+		maps[sec] = mk(boss, "/class-section-mappings", fmt.Sprintf(`{"yearId":%q,"classId":%q,"sectionId":%q}`, year, class, sec))
 	}
 	enrol := func(code, name, admitted, sec string) string {
 		kid := mk(boss, "/students", fmt.Sprintf(`{"registrationCode":%q,"firstName":%q,"gender":"female","dateOfBirth":"2015-06-01","admissionDate":%q}`, code, name, admitted))
@@ -65,11 +69,11 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 	}
 
 	type row struct {
-		StudentID                          string `json:"studentId"`
-		StudentName, Status                string
-		Billed, Concession, Net, Paid, Due int
+		StudentID                                   string `json:"studentId"`
+		StudentName, Status                         string
+		Billed, Concession, Net, Paid, LateFee, Due int
 	}
-	type totals struct{ Students, Billed, Concession, Net, Paid, Due int }
+	type totals struct{ Students, Billed, Concession, Net, Paid, LateFee, Due int }
 	type regPage struct {
 		Items  []row
 		Page   struct{ Total int }
@@ -77,6 +81,9 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 	}
 	reg := func(tok, query string) regPage {
 		t.Helper()
+		if !strings.Contains(query, "asOf=") {
+			query += "&asOf=2026-04-09" // before any late fee
+		}
 		r := s.call("GET", "/fee-collection-register?scheduleId="+schedule+query, tok, "")
 		if r.Code != http.StatusOK {
 			t.Fatalf("register%s = %d %s", query, r.Code, r.Body)
@@ -94,7 +101,7 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 	}
 	for _, r := range all.Items {
 		w := want[r.StudentID]
-		if r.Status != w.Status || r.Billed != w.Billed || r.Concession != w.Concession || r.Net != w.Net || r.Paid != w.Paid || r.Due != w.Due {
+		if r.Status != w.Status || r.Billed != w.Billed || r.Concession != w.Concession || r.Net != w.Net || r.Paid != w.Paid || r.LateFee != 0 || r.Due != w.Due {
 			t.Errorf("%s = %+v, want %+v", r.StudentName, r, w)
 		}
 		// the register's due is the counter's due on a day with no late fee
@@ -123,8 +130,32 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 		t.Errorf("no schedule = %d, want 400", r.Code)
 	}
 
+	// on 20 April the TF late fee (5000, five days after the 10 April due date) has accrued where TF is still owed: the
+	// register's due is the counter's due that day, late fee included; Kabir (nothing paid) owes it, Ravi paid his
+	late := reg(acct, "&asOf=2026-04-20")
+	lateSum := 0
+	for _, r := range late.Items {
+		d := s.call("GET", fmt.Sprintf("/fee-collection/dues?scheduleId=%s&studentId=%s&paidOn=2026-04-20", schedule, r.StudentID), acct, "")
+		if got := decode[struct{ TotalDue int }](t, d).TotalDue; got != r.Due {
+			t.Errorf("%s on 20 April: counter due %d, register due %d", r.StudentName, got, r.Due)
+		}
+		if w := want[r.StudentID]; r.Due != w.Due+r.LateFee || r.Paid != w.Paid {
+			t.Errorf("%s on 20 April = %+v, want the fees due plus the late fee", r.StudentName, r)
+		}
+		if want := map[string]int{kabir: 5000, ravi: 0}[r.StudentID]; r.StudentID != asha && r.LateFee != want {
+			t.Errorf("%s late fee = %d, want %d", r.StudentName, r.LateFee, want)
+		}
+		lateSum += r.LateFee
+	}
+	if late.Totals.LateFee != lateSum || late.Totals.Due != 700000+lateSum {
+		t.Errorf("totals on 20 April = %+v, late fees %d", late.Totals, lateSum)
+	}
+	if r := s.call("GET", "/fee-collection-register?scheduleId="+schedule+"&asOf=20-04-2026", acct, ""); r.Code != http.StatusBadRequest {
+		t.Errorf("a bad asOf = %d, want 400", r.Code)
+	}
+
 	// insights: the same figures, with penalty, refunds and the trend
-	type figures struct{ Billed, Concession, Net, Collected, Outstanding int }
+	type figures struct{ Billed, Concession, Net, Collected, LateFeeDue, Outstanding int }
 	type dash struct {
 		YearID                          string `json:"yearId"`
 		Figures                         figures
@@ -134,7 +165,7 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 			Figures figures
 		}
 	}
-	r := s.call("GET", "/fee-insights/dashboard", pria, "")
+	r := s.call("GET", "/fee-insights/dashboard?asOf=2026-04-09", pria, "")
 	if r.Code != http.StatusOK {
 		t.Fatalf("dashboard = %d %s", r.Code, r.Body)
 	}
@@ -146,6 +177,10 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 	if len(d.ByClass) != 1 || d.ByClass[0].ID != class || d.ByClass[0].Figures != wantFig || len(d.BySchedule) != 1 || d.BySchedule[0].Figures != wantFig {
 		t.Errorf("slices = %+v", d)
 	}
+	r = s.call("GET", "/fee-insights/dashboard?asOf=2026-04-20", pria, "")
+	if d := decode[dash](t, r); d.Figures.LateFeeDue != lateSum || d.Figures.Outstanding != 700000+lateSum || d.ByClass[0].Figures != d.Figures || d.BySchedule[0].Figures != d.Figures {
+		t.Errorf("dashboard on 20 April = %+v, want outstanding to include %d of late fees", d, lateSum)
+	}
 	r = s.call("GET", "/fee-insights/trend?yearId="+year+"&classId="+class, acct, "")
 	tr := decode[struct {
 		Months []struct {
@@ -156,9 +191,43 @@ func TestFeeRegisterAndInsights(t *testing.T) {
 	if r.Code != http.StatusOK || len(tr.Months) != 1 || tr.Months[0].Month != "2026-04" || tr.Months[0].Collected != 610000 || tr.Months[0].Refunded != 20000 {
 		t.Errorf("trend = %d %s", r.Code, r.Body)
 	}
-	for _, p := range []string{"/fee-insights/dashboard", "/fee-collection-register?scheduleId=" + schedule} {
-		if r := s.call("GET", p, tina, ""); r.Code != http.StatusForbidden {
-			t.Errorf("teacher %s = %d, want 403", p, r.Code)
+
+	// a teacher: never the register; the insights of their own sections only (none assigned: nothing)
+	if r := s.call("GET", "/fee-collection-register?scheduleId="+schedule, tina, ""); r.Code != http.StatusForbidden {
+		t.Errorf("teacher register = %d, want 403", r.Code)
+	}
+	teacher := func() dash {
+		t.Helper()
+		r := s.call("GET", "/fee-insights/dashboard?asOf=2026-04-20", tina, "")
+		if r.Code != http.StatusOK {
+			t.Fatalf("teacher dashboard = %d %s", r.Code, r.Body)
 		}
+		return decode[dash](t, r)
+	}
+	if d := teacher(); d.Figures != (figures{}) || len(d.ByClass) != 0 || d.Penalty != 0 || d.Refunded != 0 {
+		t.Errorf("teacher with no sections = %+v, want nothing", d)
+	}
+	var tinaID string
+	_ = s.adm.QueryRow(bg, `SELECT id::text FROM users WHERE tenant_id = $1 AND username = 'tina'`, s.tenantID).Scan(&tinaID)
+	if r := s.call("POST", "/scope-assignments", boss, fmt.Sprintf(`{"userId":%q,"scopeType":"class_section","scopeRef":%q}`, tinaID, maps[secB])); r.Code != http.StatusCreated {
+		t.Fatalf("assign = %d %s", r.Code, r.Body)
+	}
+	kabirFig := figures{Billed: 250000, Net: 250000, LateFeeDue: 5000, Outstanding: 255000}
+	if d := teacher(); d.Figures != kabirFig || len(d.ByClass) != 1 || d.ByClass[0].Figures != kabirFig || d.Penalty != 0 || d.Refunded != 0 {
+		t.Errorf("teacher of section B = %+v, want Kabir's figures only", d)
+	}
+	r = s.call("GET", "/fee-insights/trend", tina, "")
+	if r.Code != http.StatusOK || strings.Contains(r.Body.String(), "2026-04") {
+		t.Errorf("teacher trend = %d %s, want no months (Kabir's payment was cancelled)", r.Code, r.Body)
+	}
+
+	// Kabir pays TF in full before the late fee starts: no late fee later. On 15 April (due date plus five days) the
+	// late fee has not started for anyone.
+	pay(kabir, "key-kabir-002", 250000, "2026-04-12")
+	if p := reg(acct, "&asOf=2026-04-20&q=Kabir"); len(p.Items) != 1 || p.Items[0].LateFee != 0 || p.Items[0].Due != 0 {
+		t.Errorf("Kabir paid on time = %+v, want no late fee", p)
+	}
+	if p := reg(acct, "&asOf=2026-04-15"); p.Totals.LateFee != 0 {
+		t.Errorf("late fees on 15 April = %d, want 0 (they start the day after)", p.Totals.LateFee)
 	}
 }

@@ -179,6 +179,8 @@ paths:
     $ref: './modules/fee-payments.yaml#/paths/~1payments'
   /payments/{paymentId}:
     $ref: './modules/fee-payments.yaml#/paths/~1payments~1{paymentId}'
+  /payments/{paymentId}/receipt.pdf:
+    $ref: './modules/fee-payments.yaml#/paths/~1payments~1{paymentId}~1receipt.pdf'
   /payments/{paymentId}/refund-options:
     $ref: './modules/fee-refunds.yaml#/paths/~1payments~1{paymentId}~1refund-options'
   /payment-refunds:

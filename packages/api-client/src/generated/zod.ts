@@ -6256,6 +6256,18 @@ export const GetPaymentResponse = zod.object({
 
 
 /**
+ * The same PDF as `/fee-collection/receipts/{receiptId}/receipt.pdf`, for people who can see payments but not the
+ * collection counter. Text the PDF fonts cannot draw is refused with 422 `pdf_unsupported_text`.
+ * @summary The payment's receipt as a PDF
+ */
+export const GetPaymentReceiptPdfParams = zod.object({
+  "paymentId": zod.string().uuid()
+})
+
+export const GetPaymentReceiptPdfResponse = zod.unknown()
+
+
+/**
  * @summary What can still be given back on a payment
  */
 export const GetPaymentRefundOptionsParams = zod.object({
@@ -7396,6 +7408,7 @@ export const GetFeeCollectionRegisterQueryParams = zod.object({
   "classId": zod.string().uuid().optional(),
   "sectionId": zod.string().uuid().optional(),
   "status": zod.enum(['paid', 'partial', 'unpaid']).optional().describe('paid: nothing owed; partial; unpaid: nothing paid yet.'),
+  "asOf": zod.string().date().optional().describe('The day late fees are worked out for (default today, India time).'),
   "page": zod.number().int().min(getFeeCollectionRegisterQueryPageMin).default(getFeeCollectionRegisterQueryPageDefault),
   "pageSize": zod.number().int().min(getFeeCollectionRegisterQueryPageSizeMin).max(getFeeCollectionRegisterQueryPageSizeMax).default(getFeeCollectionRegisterQueryPageSizeDefault),
   "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `studentName, className, due, paid, billed`. Default `className,studentName`.'),
@@ -7423,6 +7436,7 @@ export const GetFeeCollectionRegisterResponse = zod.object({
   "concession": zod.number().int(),
   "net": zod.number().int(),
   "paid": zod.number().int(),
+  "lateFee": zod.number().int().describe('Late fees accrued on asOf and not yet paid; included in due.'),
   "due": zod.number().int(),
   "status": zod.enum(['paid', 'partial', 'unpaid'])
 })),
@@ -7437,6 +7451,7 @@ export const GetFeeCollectionRegisterResponse = zod.object({
   "concession": zod.number().int(),
   "net": zod.number().int(),
   "paid": zod.number().int(),
+  "lateFee": zod.number().int(),
   "due": zod.number().int()
 }),
   "scheduleName": zod.string(),
@@ -7448,13 +7463,14 @@ export const GetFeeCollectionRegisterResponse = zod.object({
 
 /**
  * For the year asked (the current one when left out), optionally one class. `collected` is what fee heads were
- * paid, leaving out cancelled payments; `outstanding` is what is still owed on them; `penalty` is late fees
- * paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
+ * paid, leaving out cancelled payments; `outstanding` is what is still owed on them plus late fees accrued and not
+ * yet paid on `asOf` (`lateFeeDue`); `penalty` is late fees paid; `refunded` is money given back by refunds. `efficiencyBp` is collected / net in basis points (8000 = 80%).
  * @summary A year's fee position, by class and by schedule
  */
 export const GetFeeInsightsDashboardQueryParams = zod.object({
   "yearId": zod.string().uuid().optional(),
-  "classId": zod.string().uuid().optional()
+  "classId": zod.string().uuid().optional(),
+  "asOf": zod.string().date().optional().describe('The day late fees are worked out for (default today, India time).')
 })
 
 export const GetFeeInsightsDashboardResponse = zod.object({
@@ -7465,6 +7481,7 @@ export const GetFeeInsightsDashboardResponse = zod.object({
   "concession": zod.number().int(),
   "net": zod.number().int(),
   "collected": zod.number().int(),
+  "lateFeeDue": zod.number().int().describe('Late fees accrued on asOf and not yet paid; included in outstanding.'),
   "outstanding": zod.number().int()
 }),
   "penalty": zod.number().int().describe('Late fees paid.'),
@@ -7480,6 +7497,7 @@ export const GetFeeInsightsDashboardResponse = zod.object({
   "concession": zod.number().int(),
   "net": zod.number().int(),
   "collected": zod.number().int(),
+  "lateFeeDue": zod.number().int().describe('Late fees accrued on asOf and not yet paid; included in outstanding.'),
   "outstanding": zod.number().int()
 })
 })),
@@ -7492,6 +7510,7 @@ export const GetFeeInsightsDashboardResponse = zod.object({
   "concession": zod.number().int(),
   "net": zod.number().int(),
   "collected": zod.number().int(),
+  "lateFeeDue": zod.number().int().describe('Late fees accrued on asOf and not yet paid; included in outstanding.'),
   "outstanding": zod.number().int()
 })
 }))
