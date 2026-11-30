@@ -154,7 +154,7 @@ components:
   schemas:
     Examination:
       type: object
-      required: [id, title, examinationTypeId, examinationTypeCode, examinationTypeName, termId, termTitle, yearId, yearName, classId, classCode, className, sectionId, sectionCode, sectionName, subjectId, subjectCode, subjectName, teacherId, teacherName, examDate, startTime, endTime, maxMarks, passingMarks, createdAt, updatedAt]
+      required: [id, title, examinationTypeId, examinationTypeCode, examinationTypeName, termId, termTitle, yearId, yearName, classId, classCode, className, sectionId, sectionCode, sectionName, subjectId, subjectCode, subjectName, teacherId, teacherName, examDate, startTime, endTime, maxMarks, passingMarks, gradeScaleId, gradeScaleCode, gradeScaleName, effectiveGradeScaleId, effectiveGradeScaleCode, effectiveGradeScaleName, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         title: { type: string, maxLength: 150 }
@@ -179,8 +179,14 @@ components:
         examDate: { type: string, format: date, description: "A day inside the academic term." }
         startTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "24-hour HH:MM, India time." }
         endTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "24-hour HH:MM, after the start time; needs a start time." }
-        maxMarks: { type: integer, minimum: 1, maximum: 1000 }
-        passingMarks: { type: integer, minimum: 0, maximum: 1000, description: "Not above maxMarks." }
+        maxMarks: { type: integer, minimum: 1, maximum: 1000, description: "A whole number." }
+        passingMarks: { type: number, format: double, minimum: 0, maximum: 1000, description: "Up to two decimals (32.5); not above maxMarks." }
+        gradeScaleId: { type: string, format: uuid, nullable: true, description: "Optional override of the examination type's grade scale. An active scale." }
+        gradeScaleCode: { type: string, nullable: true }
+        gradeScaleName: { type: string, nullable: true }
+        effectiveGradeScaleId: { type: string, format: uuid, nullable: true, description: "The scale that applies: gradeScaleId, else the examination type's scale, else none." }
+        effectiveGradeScaleCode: { type: string, nullable: true }
+        effectiveGradeScaleName: { type: string, nullable: true }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     ExaminationInput:
@@ -198,8 +204,9 @@ components:
         examDate: { type: string, format: date, description: "A day inside the academic term." }
         startTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "24-hour HH:MM, India time." }
         endTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: "24-hour HH:MM, after the start time; needs a start time." }
-        maxMarks: { type: integer, minimum: 1, maximum: 1000 }
-        passingMarks: { type: integer, minimum: 0, maximum: 1000, description: "Not above maxMarks." }
+        maxMarks: { type: integer, minimum: 1, maximum: 1000, description: "A whole number." }
+        passingMarks: { type: number, format: double, minimum: 0, maximum: 1000, description: "Up to two decimals (32.5); not above maxMarks." }
+        gradeScaleId: { type: string, format: uuid, nullable: true, description: "Optional override of the examination type's grade scale. An active scale." }
     ExaminationPage:
       type: object
       required: [items, page]

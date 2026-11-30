@@ -1,5 +1,6 @@
 // Package examinationtypes implements EXM-10 Examination Types: the kinds of examination a school holds (Unit test,
-// Half-yearly, Annual) and the weightage of each in a final result, in basis points.
+// Half-yearly, Annual) and the weightage of each in a final result, in basis points. A type may name the grade scale
+// its examinations use unless an examination names its own (founder answer A-30 e).
 package examinationtypes
 
 import (
@@ -9,6 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/refs"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/gradescales"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
@@ -23,22 +26,26 @@ const MaxWeightage = 10000
 
 // ExaminationType is an examination type as the API shows it. Weightage is in basis points (25% = 2500).
 type ExaminationType struct {
-	ID          string    `json:"id"`
-	Code        string    `json:"code"`
-	Name        string    `json:"name"`
-	Weightage   int       `json:"weightage"`
-	Description *string   `json:"description"`
-	Status      string    `json:"status"`
-	CreatedAt   time.Time `json:"createdAt"`
-	UpdatedAt   time.Time `json:"updatedAt"`
+	ID             string    `json:"id"`
+	Code           string    `json:"code"`
+	Name           string    `json:"name"`
+	Weightage      int       `json:"weightage"`
+	GradeScaleID   *string   `json:"gradeScaleId"`
+	GradeScaleCode *string   `json:"gradeScaleCode"`
+	GradeScaleName *string   `json:"gradeScaleName"`
+	Description    *string   `json:"description"`
+	Status         string    `json:"status"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
 }
 
 // Input is what create and replace accept.
 type Input struct {
-	Code, Name  string
-	Weightage   int
-	Description *string
-	Status      string
+	Code, Name   string
+	Weightage    int
+	GradeScaleID *string
+	Description  *string
+	Status       string
 }
 
 // Filter narrows a list.
@@ -50,9 +57,15 @@ var SortKeys = crud.Sorts{"code": "lower(code)", "name": "name", "weightage": "w
 // DefaultSort lists by code.
 const DefaultSort = "code"
 
+func scale(col string) string {
+	return `(SELECT g.` + col + ` FROM grade_scales g WHERE g.tenant_id = examination_types.tenant_id AND g.id = examination_types.grade_scale_id)`
+}
+
+var columns = `id::text, code, name, weightage, grade_scale_id::text, ` + scale("code") + `, ` + scale("name") + `, description, status, created_at, updated_at`
+
 func scan(r resource.Scanner) (ExaminationType, error) {
 	var e ExaminationType
-	err := r.Scan(&e.ID, &e.Code, &e.Name, &e.Weightage, &e.Description, &e.Status, &e.CreatedAt, &e.UpdatedAt)
+	err := r.Scan(&e.ID, &e.Code, &e.Name, &e.Weightage, &e.GradeScaleID, &e.GradeScaleCode, &e.GradeScaleName, &e.Description, &e.Status, &e.CreatedAt, &e.UpdatedAt)
 	return e, err
 }
 
@@ -60,12 +73,16 @@ func scan(r resource.Scanner) (ExaminationType, error) {
 func Normalise(in Input) (Input, error) {
 	var errs crud.FieldErrors
 	in.Code, in.Name, in.Description = strings.TrimSpace(in.Code), strings.TrimSpace(in.Name), crud.TrimPtr(in.Description)
+	in.GradeScaleID = crud.TrimPtr(in.GradeScaleID)
 	if in.Status == "" {
 		in.Status = "active"
 	}
 	errs.Required("code", "a code", in.Code, 20)
 	errs.Required("name", "a name", in.Name, 100)
 	errs.Range("weightage", "weightage", in.Weightage, 0, MaxWeightage)
+	if in.GradeScaleID != nil && !refs.IsUUID(*in.GradeScaleID) {
+		errs.Add("gradeScaleId", "invalid", "This is not a valid id.")
+	}
 	errs.Optional("description", "description", in.Description, 500)
 	errs.Choice("status", in.Status, "active", "inactive")
 	return in, errs.OrNil()
@@ -73,12 +90,24 @@ func Normalise(in Input) (Input, error) {
 
 var spec = resource.Spec[ExaminationType, Input]{
 	Table: "examination_types", Action: "examination_types", ResourceType: "examination_type",
-	Columns: `id::text, code, name, weightage, description, status, created_at, updated_at`, Scan: scan, ID: func(e ExaminationType) string { return e.ID },
-	WriteColumns:  []string{"code", "name", "weightage", "description", "status"},
-	Args:          func(in Input) []any { return []any{in.Code, in.Name, in.Weightage, in.Description, in.Status} },
+	Columns: columns, Scan: scan, ID: func(e ExaminationType) string { return e.ID },
+	WriteColumns: []string{"code", "name", "weightage", "grade_scale_id", "description", "status"},
+	Args: func(in Input) []any {
+		return []any{in.Code, in.Name, in.Weightage, in.GradeScaleID, in.Description, in.Status}
+	},
 	SearchColumns: []string{"code", "name"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
+	// a new scale must be active; the one the type already has may stay after it was made inactive
+	Check: func(ctx context.Context, tx pgx.Tx, id string, in Input) error {
+		var fe crud.FieldErrors
+		if in.GradeScaleID != nil {
+			if err := gradescales.Choose(ctx, tx, &fe, "gradeScaleId", *in.GradeScaleID, "examination_types", id); err != nil {
+				return err
+			}
+		}
+		return fe.OrNil()
+	},
 	// a type still used by a live examination cannot be deleted; make it inactive instead
 	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
 		var n int
@@ -91,7 +120,8 @@ var spec = resource.Spec[ExaminationType, Input]{
 		return nil
 	},
 	Constraints: map[string]crud.FieldError{
-		"examination_types_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another examination type already uses this code."},
+		"examination_types_tenant_code_uq":   {Field: "code", Code: "duplicate", Message: "Another examination type already uses this code."},
+		"examination_types_grade_scale_fkey": {Field: "gradeScaleId", Code: "not_found", Message: "This grade scale does not exist."},
 	},
 }
 

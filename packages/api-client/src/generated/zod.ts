@@ -2111,6 +2111,9 @@ export const listExaminationTypesResponse = zod.object({
   "code": zod.string().max(listExaminationTypesResponseItemsItemCodeMax),
   "name": zod.string().max(listExaminationTypesResponseItemsItemNameMax),
   "weightage": zod.number().min(listExaminationTypesResponseItemsItemWeightageMin).max(listExaminationTypesResponseItemsItemWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "gradeScaleId": zod.string().uuid().nullable().describe('Optional grade scale for examinations of this type, unless an examination names its own. An active scale.'),
+  "gradeScaleCode": zod.string().nullable(),
+  "gradeScaleName": zod.string().nullable(),
   "description": zod.string().max(listExaminationTypesResponseItemsItemDescriptionMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
   "createdAt": zod.string().datetime({}),
@@ -2142,6 +2145,7 @@ export const createExaminationTypeBody = zod.object({
   "code": zod.string().max(createExaminationTypeBodyCodeMax),
   "name": zod.string().max(createExaminationTypeBodyNameMax),
   "weightage": zod.number().min(createExaminationTypeBodyWeightageMin).max(createExaminationTypeBodyWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "gradeScaleId": zod.string().uuid().nullish().describe('Optional grade scale for examinations of this type, unless an examination names its own. An active scale.'),
   "description": zod.string().max(createExaminationTypeBodyDescriptionMax).nullish(),
   "status": zod.enum(['active', 'inactive']).default(createExaminationTypeBodyStatusDefault)
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
@@ -2170,6 +2174,9 @@ export const getExaminationTypeResponse = zod.object({
   "code": zod.string().max(getExaminationTypeResponseCodeMax),
   "name": zod.string().max(getExaminationTypeResponseNameMax),
   "weightage": zod.number().min(getExaminationTypeResponseWeightageMin).max(getExaminationTypeResponseWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "gradeScaleId": zod.string().uuid().nullable().describe('Optional grade scale for examinations of this type, unless an examination names its own. An active scale.'),
+  "gradeScaleCode": zod.string().nullable(),
+  "gradeScaleName": zod.string().nullable(),
   "description": zod.string().max(getExaminationTypeResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
   "createdAt": zod.string().datetime({}),
@@ -2199,6 +2206,7 @@ export const updateExaminationTypeBody = zod.object({
   "code": zod.string().max(updateExaminationTypeBodyCodeMax),
   "name": zod.string().max(updateExaminationTypeBodyNameMax),
   "weightage": zod.number().min(updateExaminationTypeBodyWeightageMin).max(updateExaminationTypeBodyWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "gradeScaleId": zod.string().uuid().nullish().describe('Optional grade scale for examinations of this type, unless an examination names its own. An active scale.'),
   "description": zod.string().max(updateExaminationTypeBodyDescriptionMax).nullish(),
   "status": zod.enum(['active', 'inactive']).default(updateExaminationTypeBodyStatusDefault)
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
@@ -2219,6 +2227,9 @@ export const updateExaminationTypeResponse = zod.object({
   "code": zod.string().max(updateExaminationTypeResponseCodeMax),
   "name": zod.string().max(updateExaminationTypeResponseNameMax),
   "weightage": zod.number().min(updateExaminationTypeResponseWeightageMin).max(updateExaminationTypeResponseWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "gradeScaleId": zod.string().uuid().nullable().describe('Optional grade scale for examinations of this type, unless an examination names its own. An active scale.'),
+  "gradeScaleCode": zod.string().nullable(),
+  "gradeScaleName": zod.string().nullable(),
   "description": zod.string().max(updateExaminationTypeResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
   "createdAt": zod.string().datetime({}),
@@ -2646,8 +2657,14 @@ export const listExaminationsResponse = zod.object({
   "examDate": zod.string().date().describe('A day inside the academic term.'),
   "startTime": zod.string().regex(listExaminationsResponseItemsItemStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(listExaminationsResponseItemsItemEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
-  "maxMarks": zod.number().min(1).max(listExaminationsResponseItemsItemMaxMarksMax),
-  "passingMarks": zod.number().min(listExaminationsResponseItemsItemPassingMarksMin).max(listExaminationsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(listExaminationsResponseItemsItemMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(listExaminationsResponseItemsItemPassingMarksMin).max(listExaminationsResponseItemsItemPassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
+  "gradeScaleId": zod.string().uuid().nullable().describe('Optional override of the examination type\'s grade scale. An active scale.'),
+  "gradeScaleCode": zod.string().nullable(),
+  "gradeScaleName": zod.string().nullable(),
+  "effectiveGradeScaleId": zod.string().uuid().nullable().describe('The scale that applies: gradeScaleId, else the examination type\'s scale, else none.'),
+  "effectiveGradeScaleCode": zod.string().nullable(),
+  "effectiveGradeScaleName": zod.string().nullable(),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })),
@@ -2684,8 +2701,9 @@ export const createExaminationBody = zod.object({
   "examDate": zod.string().date().describe('A day inside the academic term.'),
   "startTime": zod.string().regex(createExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(createExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
-  "maxMarks": zod.number().min(1).max(createExaminationBodyMaxMarksMax),
-  "passingMarks": zod.number().min(createExaminationBodyPassingMarksMin).max(createExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+  "maxMarks": zod.number().min(1).max(createExaminationBodyMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(createExaminationBodyPassingMarksMin).max(createExaminationBodyPassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
+  "gradeScaleId": zod.string().uuid().nullish().describe('Optional override of the examination type\'s grade scale. An active scale.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
 
@@ -2731,8 +2749,14 @@ export const getExaminationResponse = zod.object({
   "examDate": zod.string().date().describe('A day inside the academic term.'),
   "startTime": zod.string().regex(getExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(getExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
-  "maxMarks": zod.number().min(1).max(getExaminationResponseMaxMarksMax),
-  "passingMarks": zod.number().min(getExaminationResponsePassingMarksMin).max(getExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(getExaminationResponseMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(getExaminationResponsePassingMarksMin).max(getExaminationResponsePassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
+  "gradeScaleId": zod.string().uuid().nullable().describe('Optional override of the examination type\'s grade scale. An active scale.'),
+  "gradeScaleCode": zod.string().nullable(),
+  "gradeScaleName": zod.string().nullable(),
+  "effectiveGradeScaleId": zod.string().uuid().nullable().describe('The scale that applies: gradeScaleId, else the examination type\'s scale, else none.'),
+  "effectiveGradeScaleCode": zod.string().nullable(),
+  "effectiveGradeScaleName": zod.string().nullable(),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })
@@ -2767,8 +2791,9 @@ export const updateExaminationBody = zod.object({
   "examDate": zod.string().date().describe('A day inside the academic term.'),
   "startTime": zod.string().regex(updateExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(updateExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
-  "maxMarks": zod.number().min(1).max(updateExaminationBodyMaxMarksMax),
-  "passingMarks": zod.number().min(updateExaminationBodyPassingMarksMin).max(updateExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+  "maxMarks": zod.number().min(1).max(updateExaminationBodyMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(updateExaminationBodyPassingMarksMin).max(updateExaminationBodyPassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
+  "gradeScaleId": zod.string().uuid().nullish().describe('Optional override of the examination type\'s grade scale. An active scale.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
 export const updateExaminationResponseTitleMax = 150;
@@ -2806,8 +2831,14 @@ export const updateExaminationResponse = zod.object({
   "examDate": zod.string().date().describe('A day inside the academic term.'),
   "startTime": zod.string().regex(updateExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(updateExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
-  "maxMarks": zod.number().min(1).max(updateExaminationResponseMaxMarksMax),
-  "passingMarks": zod.number().min(updateExaminationResponsePassingMarksMin).max(updateExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(updateExaminationResponseMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(updateExaminationResponsePassingMarksMin).max(updateExaminationResponsePassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
+  "gradeScaleId": zod.string().uuid().nullable().describe('Optional override of the examination type\'s grade scale. An active scale.'),
+  "gradeScaleCode": zod.string().nullable(),
+  "gradeScaleName": zod.string().nullable(),
+  "effectiveGradeScaleId": zod.string().uuid().nullable().describe('The scale that applies: gradeScaleId, else the examination type\'s scale, else none.'),
+  "effectiveGradeScaleCode": zod.string().nullable(),
+  "effectiveGradeScaleName": zod.string().nullable(),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })
@@ -2870,8 +2901,8 @@ export const listEntranceExamsResponse = zod.object({
   "examCentre": zod.string().max(listEntranceExamsResponseItemsItemExamCentreMax).nullable().describe('Where the exam is held.'),
   "startTime": zod.string().regex(listEntranceExamsResponseItemsItemStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(listEntranceExamsResponseItemsItemEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(listEntranceExamsResponseItemsItemMaxMarksMax),
-  "passingMarks": zod.number().min(listEntranceExamsResponseItemsItemPassingMarksMin).max(listEntranceExamsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(listEntranceExamsResponseItemsItemMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(listEntranceExamsResponseItemsItemPassingMarksMin).max(listEntranceExamsResponseItemsItemPassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
   "instructions": zod.string().max(listEntranceExamsResponseItemsItemInstructionsMax).nullable(),
   "classCount": zod.number().describe('Classes the exam is mapped to (GET \/entrance-exam-mappings).'),
   "createdAt": zod.string().datetime({}),
@@ -2910,8 +2941,8 @@ export const createEntranceExamBody = zod.object({
   "examCentre": zod.string().max(createEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
   "startTime": zod.string().regex(createEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(createEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(createEntranceExamBodyMaxMarksMax),
-  "passingMarks": zod.number().min(createEntranceExamBodyPassingMarksMin).max(createEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(createEntranceExamBodyMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(createEntranceExamBodyPassingMarksMin).max(createEntranceExamBodyPassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
   "instructions": zod.string().max(createEntranceExamBodyInstructionsMax).nullish()
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
@@ -2948,8 +2979,8 @@ export const getEntranceExamResponse = zod.object({
   "examCentre": zod.string().max(getEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
   "startTime": zod.string().regex(getEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(getEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(getEntranceExamResponseMaxMarksMax),
-  "passingMarks": zod.number().min(getEntranceExamResponsePassingMarksMin).max(getEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(getEntranceExamResponseMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(getEntranceExamResponsePassingMarksMin).max(getEntranceExamResponsePassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
   "instructions": zod.string().max(getEntranceExamResponseInstructionsMax).nullable(),
   "classCount": zod.number().describe('Classes the exam is mapped to (GET \/entrance-exam-mappings).'),
   "createdAt": zod.string().datetime({}),
@@ -2986,8 +3017,8 @@ export const updateEntranceExamBody = zod.object({
   "examCentre": zod.string().max(updateEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
   "startTime": zod.string().regex(updateEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(updateEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(updateEntranceExamBodyMaxMarksMax),
-  "passingMarks": zod.number().min(updateEntranceExamBodyPassingMarksMin).max(updateEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(updateEntranceExamBodyMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(updateEntranceExamBodyPassingMarksMin).max(updateEntranceExamBodyPassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
   "instructions": zod.string().max(updateEntranceExamBodyInstructionsMax).nullish()
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
@@ -3016,8 +3047,8 @@ export const updateEntranceExamResponse = zod.object({
   "examCentre": zod.string().max(updateEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
   "startTime": zod.string().regex(updateEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(updateEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(updateEntranceExamResponseMaxMarksMax),
-  "passingMarks": zod.number().min(updateEntranceExamResponsePassingMarksMin).max(updateEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().min(1).max(updateEntranceExamResponseMaxMarksMax).describe('A whole number.'),
+  "passingMarks": zod.number().min(updateEntranceExamResponsePassingMarksMin).max(updateEntranceExamResponsePassingMarksMax).describe('Up to two decimals (32.5); not above maxMarks.'),
   "instructions": zod.string().max(updateEntranceExamResponseInstructionsMax).nullable(),
   "classCount": zod.number().describe('Classes the exam is mapped to (GET \/entrance-exam-mappings).'),
   "createdAt": zod.string().datetime({}),

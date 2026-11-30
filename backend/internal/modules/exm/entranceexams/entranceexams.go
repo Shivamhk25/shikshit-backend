@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/refs"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/marks"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
@@ -22,7 +23,7 @@ import (
 var ErrNotFound = resource.ErrNotFound
 
 // MaxMarks is the highest maximum an entrance exam may have.
-const MaxMarks = 1000
+const MaxMarks = marks.MaxMarks
 
 // EntranceExam is an entrance exam as the API shows it. Times are "HH:MM", India time.
 type EntranceExam struct {
@@ -36,7 +37,7 @@ type EntranceExam struct {
 	StartTime    string    `json:"startTime"`
 	EndTime      string    `json:"endTime"`
 	MaxMarks     int       `json:"maxMarks"`
-	PassingMarks int       `json:"passingMarks"`
+	PassingMarks float64   `json:"passingMarks"`
 	Instructions *string   `json:"instructions"`
 	ClassCount   int       `json:"classCount"`
 	CreatedAt    time.Time `json:"createdAt"`
@@ -48,7 +49,8 @@ type Input struct {
 	YearID, Title, ExamDate string
 	ExamCentre              *string
 	StartTime, EndTime      string
-	MaxMarks, PassingMarks  int
+	MaxMarks                int
+	PassingMarks            float64 // up to two decimals (founder answer A-30 d)
 	Instructions            *string
 }
 
@@ -63,7 +65,7 @@ const DefaultSort = "-examDate"
 
 const columns = `id::text, code, year_id::text,
 	(SELECT y.name FROM academic_years y WHERE y.tenant_id = entrance_exams.tenant_id AND y.id = entrance_exams.year_id) AS year_name,
-	title, exam_date::text, exam_centre, to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI'), max_marks, passing_marks, instructions,
+	title, exam_date::text, exam_centre, to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI'), max_marks, passing_marks::float8, instructions,
 	(SELECT count(*)::int FROM entrance_exam_classes m WHERE m.tenant_id = entrance_exams.tenant_id AND m.entrance_exam_id = entrance_exams.id AND m.deleted_at IS NULL) AS class_count,
 	created_at, updated_at`
 
@@ -100,10 +102,7 @@ func Normalise(in Input) (Input, error) {
 		errs.Add("endTime", "before_start", "The end time must be after the start time.")
 	}
 	errs.Range("maxMarks", "maximum marks", in.MaxMarks, 1, MaxMarks)
-	errs.Range("passingMarks", "passing marks", in.PassingMarks, 0, MaxMarks)
-	if in.PassingMarks > in.MaxMarks {
-		errs.Add("passingMarks", "above_max", "Passing marks cannot be more than the maximum marks.")
-	}
+	in.PassingMarks = marks.Passing(&errs, "passingMarks", in.PassingMarks, in.MaxMarks)
 	return in, errs.OrNil()
 }
 

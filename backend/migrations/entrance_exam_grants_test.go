@@ -112,6 +112,8 @@ func TestEntranceExamGrantsFollowFounderAnswerA34(t *testing.T) {
 	admin(t, conn, `DELETE FROM role_permissions USING roles r WHERE role_permissions.role_id = r.id AND r.tenant_id = $1
 		AND r.code = 'teacher' AND role_permissions.permission_code = 'exm.marks_collection.edit'`, edited)
 
+	// later migrations that change the same grants are undone first, in reverse order, as a real rollback would
+	runMigrationFile(t, d, "000090_exam_masters_teacher_view.down.sql")
 	runMigrationFile(t, d, "000082_entrance_exam_founder_answers.down.sql")
 	checkA34(t, "after the down migration", "template", asSet(templateGrants(t, d, "teacher")), asSet(templateGrants(t, d, "registrar")), false)
 	if s := templateGrants(t, d, "teacher")["exm.*.*"]; s != "class_section" {
@@ -130,6 +132,7 @@ func TestEntranceExamGrantsFollowFounderAnswerA34(t *testing.T) {
 
 	before := accessVersion(t, conn, tina)
 	runMigrationFile(t, d, "000082_entrance_exam_founder_answers.up.sql")
+	runMigrationFile(t, d, "000090_exam_masters_teacher_view.up.sql")
 	checkA34(t, "after the up migration", "template", asSet(templateGrants(t, d, "teacher")), asSet(templateGrants(t, d, "registrar")), true)
 	checkA34(t, "after the up migration", "existing institute's", grantsOf(t, d, tenant, "teacher"), grantsOf(t, d, tenant, "registrar"), true)
 	if after := accessVersion(t, conn, tina); after <= before {
