@@ -6635,6 +6635,7 @@ export const cancelRegistrationPaymentResponse = zod.object({
 
 /**
  * Active schedules of the years the child is enrolled in, with what is owed today (late fees included). 404 for a child not linked to the account.
+Needs `slf.fee_dues.view` (403 otherwise; linking an account to a guardian gives it the Parent role).
 
  * @summary What one of the signed-in parent's children owes, per fee schedule
  */
@@ -6655,6 +6656,7 @@ export const listMyFeeDuesResponse = zod.object({
 
 
 /**
+ * Needs `slf.fee_dues.view` (403 otherwise).
  * @summary Declarations for the signed-in parent's children
  */
 export const listMyFeeDeclarationsResponse = zod.object({
@@ -6689,7 +6691,7 @@ export const listMyFeeDeclarationsResponse = zod.object({
 
 /**
  * For a child linked to the account; at most what is owed today (`more_than_due`); one waiting declaration per
-child and schedule (`already_waiting`). Numbered ACK-NNNNNN.
+child and schedule (`already_waiting`). Numbered ACK-NNNNNN. Needs `slf.fee_dues.create` (403 otherwise).
 
  * @summary Tell the school a fee was paid outside the counter
  */
@@ -6901,6 +6903,7 @@ export const rejectPaymentDeclarationResponse = zod.object({
 
 
 /**
+ * Needs `slf.fee_dues.view` (403 otherwise).
  * @summary Online payments for the signed-in parent's children
  */
 export const listMyFeePaymentsResponse = zod.object({
@@ -6931,7 +6934,8 @@ export const listMyFeePaymentsResponse = zod.object({
 
 /**
  * For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
-request again returns the first payment (200); a different request, 409.
+request again returns the first payment (200); a different request, 409. Needs `slf.fee_dues.create` (403
+otherwise).
 
  * @summary Start an online fee payment
  */

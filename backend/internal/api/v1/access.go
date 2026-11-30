@@ -326,6 +326,13 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	// keeps as a permission with no scoped records; slf resources are not in scopedResources, so no narrowing applies.
 	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
+	// a parent's own fee screens (founder A-35): the Parent role decides whether they are on; which child is decided
+	// by the fee services (ChildOfAccount). The module stays fee: with Fees off the screens do not exist (404).
+	"ListMyFeeDues":         {"slf.fee_dues.view", "fee"},
+	"ListMyFeeDeclarations": {"slf.fee_dues.view", "fee"},
+	"ListMyFeePayments":     {"slf.fee_dues.view", "fee"},
+	"DeclareFeePayment":     {"slf.fee_dues.create", "fee"},
+	"StartFeePayment":       {"slf.fee_dues.create", "fee"},
 }
 
 // scopedResources lists resources whose records are personal data of children. A caller whose scope for the resource

@@ -28,6 +28,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/personroles"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/stuscope"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
@@ -82,51 +83,19 @@ const DefaultSort = "displayName"
 type Service struct{ DB tenancy.Beginner }
 
 // LinkReason marks a user_roles row made by linking an account to a guardian, so unlinking can tell it apart from a
-// role an admin assigned (whose reason is not this).
-const LinkReason = "parent_link"
-
-// What happened to the Parent role on link or unlink, as recorded in the audit entry.
-const (
-	roleGranted = "granted" // the link made the grant
-	roleHeld    = "held"    // the account already had a grant of the role (by hand or an earlier link): untouched
-	roleMissing = "missing" // the institute has no live role with code 'parent': linked without a role
-	roleRemoved = "removed" // unlink removed the grant the link had made
-	roleKept    = "kept"    // unlink found no link-made grant: any hand-assigned Parent role stays
-)
+// role an admin assigned (whose reason is not this). The grant and its removal live in personroles, shared with the
+// Users screen.
+const LinkReason = personroles.ParentReason
 
 // grantParentRole gives the account the institute's Parent role, marked as made by linking. It never changes an
 // existing grant of that role, whoever made it.
 func grantParentRole(ctx context.Context, tx pgx.Tx, a audit.Actor, userID string) (string, error) {
-	var tenantID, roleID string
-	err := tx.QueryRow(ctx, `SELECT tenant_id::text, id::text FROM roles WHERE code = 'parent' AND deleted_at IS NULL`).Scan(&tenantID, &roleID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return roleMissing, nil
-	}
-	if err != nil {
-		return "", err
-	}
-	tag, err := tx.Exec(ctx, `INSERT INTO user_roles (tenant_id, user_id, role_id, granted_by, reason)
-		VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5) ON CONFLICT (user_id, role_id) DO NOTHING`,
-		tenantID, userID, roleID, nullableUUID(a.UserID), LinkReason)
-	if err != nil {
-		return "", err
-	}
-	if tag.RowsAffected() == 0 {
-		return roleHeld, nil
-	}
-	return roleGranted, nil
+	return personroles.Grant(ctx, tx, a, userID, "guardian")
 }
 
-// revokeLinkRole removes the role grants that linking made, and nothing else.
+// revokeLinkRole removes the Parent role grant that linking made, and nothing else.
 func revokeLinkRole(ctx context.Context, tx pgx.Tx, userID string) (string, error) {
-	tag, err := tx.Exec(ctx, `DELETE FROM user_roles WHERE user_id = $1::uuid AND reason = $2`, userID, LinkReason)
-	if err != nil {
-		return "", err
-	}
-	if tag.RowsAffected() == 0 {
-		return roleKept, nil
-	}
-	return roleRemoved, nil
+	return personroles.Revoke(ctx, tx, userID, "guardian")
 }
 
 const accountColumns = `u.id::text, u.username::text, u.display_name, u.status, u.person_id::text, g.name, g.phone`
@@ -282,7 +251,7 @@ func (s Service) Link(ctx context.Context, a audit.Actor, userID, guardianID str
 				return err
 			}
 			role, err := grantParentRole(ctx, tx, a, userID)
-			if err != nil || role != roleGranted {
+			if err != nil || role != personroles.Granted {
 				return err
 			}
 			return audit.Record(ctx, tx, a, audit.Entry{Action: "parent_links.link", ResourceType: "user", ResourceID: userID,

@@ -1998,6 +1998,7 @@ export interface paths {
         /**
          * What one of the signed-in parent's children owes, per fee schedule
          * @description Active schedules of the years the child is enrolled in, with what is owed today (late fees included). 404 for a child not linked to the account.
+         *     Needs `slf.fee_dues.view` (403 otherwise; linking an account to a guardian gives it the Parent role).
          */
         get: operations["listMyFeeDues"];
         put?: never;
@@ -2015,13 +2016,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Declarations for the signed-in parent's children */
+        /**
+         * Declarations for the signed-in parent's children
+         * @description Needs `slf.fee_dues.view` (403 otherwise).
+         */
         get: operations["listMyFeeDeclarations"];
         put?: never;
         /**
          * Tell the school a fee was paid outside the counter
          * @description For a child linked to the account; at most what is owed today (`more_than_due`); one waiting declaration per
-         *     child and schedule (`already_waiting`). Numbered ACK-NNNNNN.
+         *     child and schedule (`already_waiting`). Numbered ACK-NNNNNN. Needs `slf.fee_dues.create` (403 otherwise).
          */
         post: operations["declareFeePayment"];
         delete?: never;
@@ -2127,13 +2131,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Online payments for the signed-in parent's children */
+        /**
+         * Online payments for the signed-in parent's children
+         * @description Needs `slf.fee_dues.view` (403 otherwise).
+         */
         get: operations["listMyFeePayments"];
         put?: never;
         /**
          * Start an online fee payment
          * @description For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
-         *     request again returns the first payment (200); a different request, 409.
+         *     request again returns the first payment (200); a different request, 409. Needs `slf.fee_dues.create` (403
+         *     otherwise).
          */
         post: operations["startFeePayment"];
         delete?: never;
@@ -15231,6 +15239,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
@@ -15253,6 +15262,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     declareFeePayment: {
@@ -15279,6 +15289,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listPaymentDeclarations: {
@@ -15414,6 +15425,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     startFeePayment: {
@@ -15452,6 +15464,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
         };
     };
