@@ -739,6 +739,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/examinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List examinations */
+        get: operations["listExaminations"];
+        put?: never;
+        /** Add a examination */
+        post: operations["createExamination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/{examinationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a examination */
+        get: operations["getExamination"];
+        /** Replace a examination's fields */
+        put: operations["updateExamination"];
+        post?: never;
+        /** Delete a examination (soft delete; its code can be reused) */
+        delete: operations["deleteExamination"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -6158,6 +6197,108 @@ export interface components {
             /** @description Hex colour such as #2E7D32. */
             color?: string | null;
             remarks?: string | null;
+        };
+        Examination: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active examination type.
+             */
+            examinationTypeId: string;
+            examinationTypeCode: string;
+            examinationTypeName: string;
+            /**
+             * Format: uuid
+             * @description The academic term; the examination belongs to the term's academic year.
+             */
+            termId: string;
+            termTitle: string;
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** Format: uuid */
+            classId: string;
+            classCode: string;
+            className: string;
+            /**
+             * Format: uuid
+             * @description A section mapped to the class in the term's academic year.
+             */
+            sectionId: string;
+            sectionCode: string;
+            sectionName: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectCode: string;
+            subjectName: string;
+            /**
+             * Format: uuid
+             * @description An active staff member (GET /colleagues).
+             */
+            teacherId: string | null;
+            teacherName: string | null;
+            /**
+             * Format: date
+             * @description A day inside the academic term.
+             */
+            examDate: string;
+            /** @description 24-hour HH:MM, India time. */
+            startTime: string | null;
+            /** @description 24-hour HH:MM, after the start time; needs a start time. */
+            endTime: string | null;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExaminationPage: {
+            items: components["schemas"]["Examination"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        ExaminationInput: {
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active examination type.
+             */
+            examinationTypeId: string;
+            /**
+             * Format: uuid
+             * @description The academic term; the examination belongs to the term's academic year.
+             */
+            termId: string;
+            /** Format: uuid */
+            classId: string;
+            /**
+             * Format: uuid
+             * @description A section mapped to the class in the term's academic year.
+             */
+            sectionId: string;
+            /** Format: uuid */
+            subjectId: string;
+            /**
+             * Format: uuid
+             * @description An active staff member (GET /colleagues).
+             */
+            teacherId?: string | null;
+            /**
+             * Format: date
+             * @description A day inside the academic term.
+             */
+            examDate: string;
+            /** @description 24-hour HH:MM, India time. */
+            startTime?: string | null;
+            /** @description 24-hour HH:MM, after the start time; needs a start time. */
+            endTime?: string | null;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
         };
         EntityConfig: {
             /** Format: uuid */
@@ -11976,6 +12117,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listGradeScales: {
@@ -12235,6 +12377,149 @@ export interface operations {
             header?: never;
             path: {
                 bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listExaminations: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                yearId?: string;
+                termId?: string;
+                examinationTypeId?: string;
+                classId?: string;
+                sectionId?: string;
+                subjectId?: string;
+                teacherId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Examination"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The examination. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Examination"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Examination"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
             };
             cookie?: never;
         };

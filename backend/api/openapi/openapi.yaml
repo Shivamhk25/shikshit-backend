@@ -95,6 +95,10 @@ paths:
     $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands'
   /grade-scale-bands/{bandId}:
     $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands~1{bandId}'
+  /examinations:
+    $ref: './modules/exm-examinations.yaml#/paths/~1examinations'
+  /examinations/{examinationId}:
+    $ref: './modules/exm-examinations.yaml#/paths/~1examinations~1{examinationId}'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:

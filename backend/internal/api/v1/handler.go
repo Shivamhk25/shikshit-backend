@@ -49,6 +49,7 @@ type Handler struct {
 	examinationTypes    ExaminationTypeService
 	gradeScales         GradeScaleService
 	gradeScaleBands     GradeScaleBandService
+	examinations        ExaminationService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
 	entityConfigs       EntityConfigService
