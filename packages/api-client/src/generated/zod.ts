@@ -12788,6 +12788,39 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
 
 
 /**
+ * The daily diary (ACA-07) of the child's current class section (the live enrollment of the current academic
+year, else the latest live one) for the Monday-to-Sunday week that contains `weekOf`: seven days, each with
+its entries, whole-day entries first, then by period. A child with no enrollment gets seven empty days. A
+student account may ask for its own studentId. Needs `slf.timetable_and.view` (403 otherwise). 404 for a
+child not linked to the account and while the Self-service, Students or Academic module is off. The read is
+audited. The timetable part comes with ACA-04.
+
+ * @summary One week of a child's class diary, for the signed-in parent or student
+ */
+export const getMyDiaryQueryParams = zod.object({
+  "studentId": zod.string(),
+  "weekOf": zod.string().date().optional().describe('Any day of the week, `YYYY-MM-DD`. Today (India time) when left out.')
+})
+
+export const getMyDiaryResponse = zod.object({
+  "weekOf": zod.string().date().describe('The Monday the week starts on.'),
+  "days": zod.array(zod.object({
+  "date": zod.string().date(),
+  "entries": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "subjectName": zod.string().nullable(),
+  "period": zod.number().nullable().describe('null means the whole day.'),
+  "taught": zod.string().nullable(),
+  "homework": zod.string(),
+  "homeworkDue": zod.string().date().nullable(),
+  "familyNote": zod.string().nullable(),
+  "teacherName": zod.string().nullable()
+}))
+})).describe('Monday to Sunday, always seven.')
+})
+
+
+/**
  * Defaults (navy, classic) when the institute has not chosen. Everyone also gets these in `/me/access` under `tenant.brand`.
  * @summary The institute's accent colour and design preset
  */

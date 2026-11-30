@@ -11354,6 +11354,49 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /me/diary:
+    get:
+      operationId: getMyDiary
+      summary: One week of a child's class diary, for the signed-in parent or student
+      description: |
+        The daily diary (ACA-07) of the child's current class section (the live enrollment of the current academic
+        year, else the latest live one) for the Monday-to-Sunday week that contains `weekOf`: seven days, each with
+        its entries, whole-day entries first, then by period. A child with no enrollment gets seven empty days. A
+        student account may ask for its own studentId. Needs `slf.timetable_and.view` (403 otherwise). 404 for a
+        child not linked to the account and while the Self-service, Students or Academic module is off. The read is
+        audited. The timetable part comes with ACA-04.
+      tags:
+        - slf
+      x-permission: slf.timetable_and.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: weekOf
+          in: query
+          description: Any day of the week, `YYYY-MM-DD`. Today (India time) when left out.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The week.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyDiaryWeek'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /institute/appearance:
     get:
       operationId: getInstituteAppearance
@@ -23612,6 +23655,71 @@ components:
             $ref: '#/components/schemas/MyAbsenceReport'
         summary:
           $ref: '#/components/schemas/MyAttendanceSummary'
+    MyDiaryEntry:
+      type: object
+      required:
+        - id
+        - subjectName
+        - period
+        - taught
+        - homework
+        - homeworkDue
+        - familyNote
+        - teacherName
+      properties:
+        id:
+          type: string
+          format: uuid
+        subjectName:
+          type: string
+          nullable: true
+        period:
+          type: integer
+          nullable: true
+          description: null means the whole day.
+        taught:
+          type: string
+          nullable: true
+        homework:
+          type: string
+        homeworkDue:
+          type: string
+          format: date
+          nullable: true
+        familyNote:
+          type: string
+          nullable: true
+        teacherName:
+          type: string
+          nullable: true
+    MyDiaryDay:
+      type: object
+      required:
+        - date
+        - entries
+      properties:
+        date:
+          type: string
+          format: date
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDiaryEntry'
+    MyDiaryWeek:
+      type: object
+      required:
+        - weekOf
+        - days
+      properties:
+        weekOf:
+          type: string
+          format: date
+          description: The Monday the week starts on.
+        days:
+          type: array
+          description: Monday to Sunday, always seven.
+          items:
+            $ref: '#/components/schemas/MyDiaryDay'
     Appearance:
       type: object
       required:

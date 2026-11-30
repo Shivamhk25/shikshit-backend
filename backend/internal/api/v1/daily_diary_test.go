@@ -18,8 +18,9 @@ type diaryPage struct{ Items []diaryEntry }
 
 // diarySetup is a year around today (India), Class 5 with sections A and B, and a subject.
 type diarySetup struct {
-	mapA, mapB, subject string
-	d                   func(int) string
+	year, class, secA, secB string
+	mapA, mapB, subject     string
+	d                       func(int) string
 }
 
 func newDiarySetup(t *testing.T, s accessStack, boss string) diarySetup {
@@ -40,6 +41,7 @@ func newDiarySetup(t *testing.T, s accessStack, boss string) diarySetup {
 	secA := mk("/sections", `{"code":"A","name":"A"}`)
 	secB := mk("/sections", `{"code":"B","name":"B"}`)
 	return diarySetup{
+		year: year, class: class, secA: secA, secB: secB,
 		mapA:    mk("/class-section-mappings", fmt.Sprintf(`{"yearId":%q,"classId":%q,"sectionId":%q}`, year, class, secA)),
 		mapB:    mk("/class-section-mappings", fmt.Sprintf(`{"yearId":%q,"classId":%q,"sectionId":%q}`, year, class, secB)),
 		subject: mk("/subjects", `{"code":"MATH","name":"Mathematics","category":"core","area":"mathematics","credits":4}`),
