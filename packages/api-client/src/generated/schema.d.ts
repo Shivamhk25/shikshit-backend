@@ -1430,6 +1430,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/duty-rosters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List duty rosters */
+        get: operations["listDutyRosters"];
+        put?: never;
+        /** Add a duty roster */
+        post: operations["createDutyRoster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-rosters/{dutyRosterId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a duty roster */
+        get: operations["getDutyRoster"];
+        /** Replace a duty roster's fields */
+        put: operations["updateDutyRoster"];
+        post?: never;
+        /** Delete a duty roster (soft delete; its code can be reused) */
+        delete: operations["deleteDutyRoster"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students": {
         parameters: {
             query?: never;
@@ -6890,6 +6929,92 @@ export interface components {
             /** @default 0 */
             displayOrder: number;
             description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        DutyRoster: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            dutyTypeName: string;
+            /** @enum {string} */
+            repeats: "daily" | "weekly" | "monthly";
+            /**
+             * @description Required when weekly; ignored (returned empty) otherwise.
+             * @enum {string|null}
+             */
+            weekday: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | null;
+            /** @description Required when monthly; ignored (returned empty) otherwise. */
+            dayOfMonth: number | null;
+            /** Format: date */
+            fromDate: string;
+            /**
+             * Format: date
+             * @description On or after fromDate; empty = no end.
+             */
+            untilDate: string | null;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime: string | null;
+            /** @description The duty also runs on holidays and other days the school is closed. */
+            includeClosedDays: boolean;
+            notes: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DutyRosterPage: {
+            items: components["schemas"]["DutyRoster"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DutyRosterInput: {
+            code: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            /** @enum {string} */
+            repeats: "daily" | "weekly" | "monthly";
+            /**
+             * @description Required when weekly; ignored (returned empty) otherwise.
+             * @enum {string|null}
+             */
+            weekday?: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | null;
+            /** @description Required when monthly; ignored (returned empty) otherwise. */
+            dayOfMonth?: number | null;
+            /** Format: date */
+            fromDate: string;
+            /**
+             * Format: date
+             * @description On or after fromDate; empty = no end.
+             */
+            untilDate?: string | null;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime?: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime?: string | null;
+            /**
+             * @description The duty also runs on holidays and other days the school is closed.
+             * @default false
+             */
+            includeClosedDays: boolean;
+            notes?: string | null;
             /**
              * @default active
              * @enum {string}
@@ -13944,6 +14069,145 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listDutyRosters: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                dutyTypeId?: string;
+                repeats?: "daily" | "weekly" | "monthly";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRosterPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyRosterInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The duty roster. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyRosterInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listStudents: {

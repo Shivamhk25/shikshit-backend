@@ -249,6 +249,54 @@ const (
 	ControlTowerStateChangeToReview ControlTowerStateChangeTo = "review"
 )
 
+// Defines values for DutyRosterRepeats.
+const (
+	DutyRosterRepeatsDaily   DutyRosterRepeats = "daily"
+	DutyRosterRepeatsMonthly DutyRosterRepeats = "monthly"
+	DutyRosterRepeatsWeekly  DutyRosterRepeats = "weekly"
+)
+
+// Defines values for DutyRosterStatus.
+const (
+	DutyRosterStatusActive   DutyRosterStatus = "active"
+	DutyRosterStatusInactive DutyRosterStatus = "inactive"
+)
+
+// Defines values for DutyRosterWeekday.
+const (
+	DutyRosterWeekdayFriday    DutyRosterWeekday = "friday"
+	DutyRosterWeekdayMonday    DutyRosterWeekday = "monday"
+	DutyRosterWeekdaySaturday  DutyRosterWeekday = "saturday"
+	DutyRosterWeekdaySunday    DutyRosterWeekday = "sunday"
+	DutyRosterWeekdayThursday  DutyRosterWeekday = "thursday"
+	DutyRosterWeekdayTuesday   DutyRosterWeekday = "tuesday"
+	DutyRosterWeekdayWednesday DutyRosterWeekday = "wednesday"
+)
+
+// Defines values for DutyRosterInputRepeats.
+const (
+	DutyRosterInputRepeatsDaily   DutyRosterInputRepeats = "daily"
+	DutyRosterInputRepeatsMonthly DutyRosterInputRepeats = "monthly"
+	DutyRosterInputRepeatsWeekly  DutyRosterInputRepeats = "weekly"
+)
+
+// Defines values for DutyRosterInputStatus.
+const (
+	DutyRosterInputStatusActive   DutyRosterInputStatus = "active"
+	DutyRosterInputStatusInactive DutyRosterInputStatus = "inactive"
+)
+
+// Defines values for DutyRosterInputWeekday.
+const (
+	DutyRosterInputWeekdayFriday    DutyRosterInputWeekday = "friday"
+	DutyRosterInputWeekdayMonday    DutyRosterInputWeekday = "monday"
+	DutyRosterInputWeekdaySaturday  DutyRosterInputWeekday = "saturday"
+	DutyRosterInputWeekdaySunday    DutyRosterInputWeekday = "sunday"
+	DutyRosterInputWeekdayThursday  DutyRosterInputWeekday = "thursday"
+	DutyRosterInputWeekdayTuesday   DutyRosterInputWeekday = "tuesday"
+	DutyRosterInputWeekdayWednesday DutyRosterInputWeekday = "wednesday"
+)
+
 // Defines values for DutyTypeStaffType.
 const (
 	DutyTypeStaffTypeAny         DutyTypeStaffType = "any"
@@ -1751,6 +1799,19 @@ const (
 	ListConcessionTypesParamsStatusInactive ListConcessionTypesParamsStatus = "inactive"
 )
 
+// Defines values for ListDutyRostersParamsRepeats.
+const (
+	ListDutyRostersParamsRepeatsDaily   ListDutyRostersParamsRepeats = "daily"
+	ListDutyRostersParamsRepeatsMonthly ListDutyRostersParamsRepeats = "monthly"
+	ListDutyRostersParamsRepeatsWeekly  ListDutyRostersParamsRepeats = "weekly"
+)
+
+// Defines values for ListDutyRostersParamsStatus.
+const (
+	ListDutyRostersParamsStatusActive   ListDutyRostersParamsStatus = "active"
+	ListDutyRostersParamsStatusInactive ListDutyRostersParamsStatus = "inactive"
+)
+
 // Defines values for ListDutyTypesParamsStaffType.
 const (
 	Any         ListDutyTypesParamsStaffType = "any"
@@ -1862,11 +1923,11 @@ const (
 
 // Defines values for ListFeeTypesParamsFrequency.
 const (
-	ListFeeTypesParamsFrequencyAnnually   ListFeeTypesParamsFrequency = "annually"
-	ListFeeTypesParamsFrequencyHalfYearly ListFeeTypesParamsFrequency = "half_yearly"
-	ListFeeTypesParamsFrequencyMonthly    ListFeeTypesParamsFrequency = "monthly"
-	ListFeeTypesParamsFrequencyOnce       ListFeeTypesParamsFrequency = "once"
-	ListFeeTypesParamsFrequencyQuarterly  ListFeeTypesParamsFrequency = "quarterly"
+	Annually   ListFeeTypesParamsFrequency = "annually"
+	HalfYearly ListFeeTypesParamsFrequency = "half_yearly"
+	Monthly    ListFeeTypesParamsFrequency = "monthly"
+	Once       ListFeeTypesParamsFrequency = "once"
+	Quarterly  ListFeeTypesParamsFrequency = "quarterly"
 )
 
 // Defines values for ListFeeTypesParamsApplicability.
@@ -2139,10 +2200,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -3236,6 +3297,98 @@ type ControlTowerStateChange struct {
 
 // ControlTowerStateChangeTo defines model for ControlTowerStateChange.To.
 type ControlTowerStateChangeTo string
+
+// DutyRoster defines model for DutyRoster.
+type DutyRoster struct {
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DayOfMonth Required when monthly; ignored (returned empty) otherwise.
+	DayOfMonth *int `json:"dayOfMonth"`
+
+	// DutyTypeId An active duty type.
+	DutyTypeId   openapi_types.UUID `json:"dutyTypeId"`
+	DutyTypeName string             `json:"dutyTypeName"`
+
+	// EndTime HH:MM, 24-hour; after startTime.
+	EndTime  *string            `json:"endTime"`
+	FromDate openapi_types.Date `json:"fromDate"`
+	Id       openapi_types.UUID `json:"id"`
+
+	// IncludeClosedDays The duty also runs on holidays and other days the school is closed.
+	IncludeClosedDays bool              `json:"includeClosedDays"`
+	Notes             *string           `json:"notes"`
+	Repeats           DutyRosterRepeats `json:"repeats"`
+
+	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
+	StartTime *string          `json:"startTime"`
+	Status    DutyRosterStatus `json:"status"`
+	Title     string           `json:"title"`
+
+	// UntilDate On or after fromDate; empty = no end.
+	UntilDate *openapi_types.Date `json:"untilDate"`
+	UpdatedAt time.Time           `json:"updatedAt"`
+
+	// Weekday Required when weekly; ignored (returned empty) otherwise.
+	Weekday *DutyRosterWeekday `json:"weekday"`
+}
+
+// DutyRosterRepeats defines model for DutyRoster.Repeats.
+type DutyRosterRepeats string
+
+// DutyRosterStatus defines model for DutyRoster.Status.
+type DutyRosterStatus string
+
+// DutyRosterWeekday Required when weekly; ignored (returned empty) otherwise.
+type DutyRosterWeekday string
+
+// DutyRosterInput Every field is replaced on update. Blank optional text is stored as null.
+type DutyRosterInput struct {
+	Code string `json:"code"`
+
+	// DayOfMonth Required when monthly; ignored (returned empty) otherwise.
+	DayOfMonth *int `json:"dayOfMonth"`
+
+	// DutyTypeId An active duty type.
+	DutyTypeId openapi_types.UUID `json:"dutyTypeId"`
+
+	// EndTime HH:MM, 24-hour; after startTime.
+	EndTime  *string            `json:"endTime"`
+	FromDate openapi_types.Date `json:"fromDate"`
+
+	// IncludeClosedDays The duty also runs on holidays and other days the school is closed.
+	IncludeClosedDays *bool                  `json:"includeClosedDays,omitempty"`
+	Notes             *string                `json:"notes"`
+	Repeats           DutyRosterInputRepeats `json:"repeats"`
+
+	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
+	StartTime *string                `json:"startTime"`
+	Status    *DutyRosterInputStatus `json:"status,omitempty"`
+	Title     string                 `json:"title"`
+
+	// UntilDate On or after fromDate; empty = no end.
+	UntilDate *openapi_types.Date `json:"untilDate"`
+
+	// Weekday Required when weekly; ignored (returned empty) otherwise.
+	Weekday *DutyRosterInputWeekday `json:"weekday"`
+}
+
+// DutyRosterInputRepeats defines model for DutyRosterInput.Repeats.
+type DutyRosterInputRepeats string
+
+// DutyRosterInputStatus defines model for DutyRosterInput.Status.
+type DutyRosterInputStatus string
+
+// DutyRosterInputWeekday Required when weekly; ignored (returned empty) otherwise.
+type DutyRosterInputWeekday string
+
+// DutyRosterPage defines model for DutyRosterPage.
+type DutyRosterPage struct {
+	Items []DutyRoster `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
 
 // DutyType defines model for DutyType.
 type DutyType struct {
@@ -7975,6 +8128,25 @@ type ListConcessionTypesParamsValueType string
 // ListConcessionTypesParamsStatus defines parameters for ListConcessionTypes.
 type ListConcessionTypesParamsStatus string
 
+// ListDutyRostersParams defines parameters for ListDutyRosters.
+type ListDutyRostersParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`.
+	Sort       *string                       `form:"sort,omitempty" json:"sort,omitempty"`
+	Q          *Search                       `form:"q,omitempty" json:"q,omitempty"`
+	DutyTypeId *openapi_types.UUID           `form:"dutyTypeId,omitempty" json:"dutyTypeId,omitempty"`
+	Repeats    *ListDutyRostersParamsRepeats `form:"repeats,omitempty" json:"repeats,omitempty"`
+	Status     *ListDutyRostersParamsStatus  `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListDutyRostersParamsRepeats defines parameters for ListDutyRosters.
+type ListDutyRostersParamsRepeats string
+
+// ListDutyRostersParamsStatus defines parameters for ListDutyRosters.
+type ListDutyRostersParamsStatus string
+
 // ListDutyTypesParams defines parameters for ListDutyTypes.
 type ListDutyTypesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9061,6 +9233,12 @@ type CreateConcessionTypeJSONRequestBody = ConcessionTypeInput
 // UpdateConcessionTypeJSONRequestBody defines body for UpdateConcessionType for application/json ContentType.
 type UpdateConcessionTypeJSONRequestBody = ConcessionTypeInput
 
+// CreateDutyRosterJSONRequestBody defines body for CreateDutyRoster for application/json ContentType.
+type CreateDutyRosterJSONRequestBody = DutyRosterInput
+
+// UpdateDutyRosterJSONRequestBody defines body for UpdateDutyRoster for application/json ContentType.
+type UpdateDutyRosterJSONRequestBody = DutyRosterInput
+
 // CreateDutyTypeJSONRequestBody defines body for CreateDutyType for application/json ContentType.
 type CreateDutyTypeJSONRequestBody = DutyTypeInput
 
@@ -9648,6 +9826,21 @@ type ServerInterface interface {
 	// Replace a concession type's fields
 	// (PUT /concession-types/{concessionTypeId})
 	UpdateConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error
+	// List duty rosters
+	// (GET /duty-rosters)
+	ListDutyRosters(ctx echo.Context, params ListDutyRostersParams) error
+	// Add a duty roster
+	// (POST /duty-rosters)
+	CreateDutyRoster(ctx echo.Context) error
+	// Delete a duty roster (soft delete; its code can be reused)
+	// (DELETE /duty-rosters/{dutyRosterId})
+	DeleteDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error
+	// Get a duty roster
+	// (GET /duty-rosters/{dutyRosterId})
+	GetDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error
+	// Replace a duty roster's fields
+	// (PUT /duty-rosters/{dutyRosterId})
+	UpdateDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error
 	// List duty types
 	// (GET /duty-types)
 	ListDutyTypes(ctx echo.Context, params ListDutyTypesParams) error
@@ -12422,6 +12615,133 @@ func (w *ServerInterfaceWrapper) UpdateConcessionType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateConcessionType(ctx, concessionTypeId)
+	return err
+}
+
+// ListDutyRosters converts echo context to params.
+func (w *ServerInterfaceWrapper) ListDutyRosters(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDutyRostersParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "dutyTypeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dutyTypeId", ctx.QueryParams(), &params.DutyTypeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyTypeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "repeats" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "repeats", ctx.QueryParams(), &params.Repeats)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter repeats: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListDutyRosters(ctx, params)
+	return err
+}
+
+// CreateDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateDutyRoster(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateDutyRoster(ctx)
+	return err
+}
+
+// DeleteDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteDutyRoster(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyRosterId" -------------
+	var dutyRosterId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyRosterId", ctx.Param("dutyRosterId"), &dutyRosterId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyRosterId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteDutyRoster(ctx, dutyRosterId)
+	return err
+}
+
+// GetDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDutyRoster(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyRosterId" -------------
+	var dutyRosterId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyRosterId", ctx.Param("dutyRosterId"), &dutyRosterId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyRosterId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDutyRoster(ctx, dutyRosterId)
+	return err
+}
+
+// UpdateDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateDutyRoster(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyRosterId" -------------
+	var dutyRosterId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyRosterId", ctx.Param("dutyRosterId"), &dutyRosterId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyRosterId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateDutyRoster(ctx, dutyRosterId)
 	return err
 }
 
@@ -19711,6 +20031,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/concession-types/:concessionTypeId", wrapper.DeleteConcessionType)
 	router.GET(baseURL+"/concession-types/:concessionTypeId", wrapper.GetConcessionType)
 	router.PUT(baseURL+"/concession-types/:concessionTypeId", wrapper.UpdateConcessionType)
+	router.GET(baseURL+"/duty-rosters", wrapper.ListDutyRosters)
+	router.POST(baseURL+"/duty-rosters", wrapper.CreateDutyRoster)
+	router.DELETE(baseURL+"/duty-rosters/:dutyRosterId", wrapper.DeleteDutyRoster)
+	router.GET(baseURL+"/duty-rosters/:dutyRosterId", wrapper.GetDutyRoster)
+	router.PUT(baseURL+"/duty-rosters/:dutyRosterId", wrapper.UpdateDutyRoster)
 	router.GET(baseURL+"/duty-types", wrapper.ListDutyTypes)
 	router.POST(baseURL+"/duty-types", wrapper.CreateDutyType)
 	router.DELETE(baseURL+"/duty-types/:dutyTypeId", wrapper.DeleteDutyType)
@@ -24177,6 +24502,289 @@ type UpdateConcessionType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateConcessionType404ApplicationProblemPlusJSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRostersRequestObject struct {
+	Params ListDutyRostersParams
+}
+
+type ListDutyRostersResponseObject interface {
+	VisitListDutyRostersResponse(w http.ResponseWriter) error
+}
+
+type ListDutyRosters200JSONResponse DutyRosterPage
+
+func (response ListDutyRosters200JSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters400ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters401ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters403ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters404ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRosterRequestObject struct {
+	Body *CreateDutyRosterJSONRequestBody
+}
+
+type CreateDutyRosterResponseObject interface {
+	VisitCreateDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type CreateDutyRoster201JSONResponse DutyRoster
+
+func (response CreateDutyRoster201JSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster400ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster401ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster403ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster404ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyRosterRequestObject struct {
+	DutyRosterId openapi_types.UUID `json:"dutyRosterId"`
+}
+
+type DeleteDutyRosterResponseObject interface {
+	VisitDeleteDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type DeleteDutyRoster204Response struct {
+}
+
+func (response DeleteDutyRoster204Response) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyRoster401ApplicationProblemPlusJSONResponse) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyRoster403ApplicationProblemPlusJSONResponse) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyRoster404ApplicationProblemPlusJSONResponse) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRosterRequestObject struct {
+	DutyRosterId openapi_types.UUID `json:"dutyRosterId"`
+}
+
+type GetDutyRosterResponseObject interface {
+	VisitGetDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type GetDutyRoster200JSONResponse DutyRoster
+
+func (response GetDutyRoster200JSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyRoster401ApplicationProblemPlusJSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyRoster403ApplicationProblemPlusJSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyRoster404ApplicationProblemPlusJSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRosterRequestObject struct {
+	DutyRosterId openapi_types.UUID `json:"dutyRosterId"`
+	Body         *UpdateDutyRosterJSONRequestBody
+}
+
+type UpdateDutyRosterResponseObject interface {
+	VisitUpdateDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type UpdateDutyRoster200JSONResponse DutyRoster
+
+func (response UpdateDutyRoster200JSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster400ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster401ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster403ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster404ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -41724,6 +42332,21 @@ type StrictServerInterface interface {
 	// Replace a concession type's fields
 	// (PUT /concession-types/{concessionTypeId})
 	UpdateConcessionType(ctx context.Context, request UpdateConcessionTypeRequestObject) (UpdateConcessionTypeResponseObject, error)
+	// List duty rosters
+	// (GET /duty-rosters)
+	ListDutyRosters(ctx context.Context, request ListDutyRostersRequestObject) (ListDutyRostersResponseObject, error)
+	// Add a duty roster
+	// (POST /duty-rosters)
+	CreateDutyRoster(ctx context.Context, request CreateDutyRosterRequestObject) (CreateDutyRosterResponseObject, error)
+	// Delete a duty roster (soft delete; its code can be reused)
+	// (DELETE /duty-rosters/{dutyRosterId})
+	DeleteDutyRoster(ctx context.Context, request DeleteDutyRosterRequestObject) (DeleteDutyRosterResponseObject, error)
+	// Get a duty roster
+	// (GET /duty-rosters/{dutyRosterId})
+	GetDutyRoster(ctx context.Context, request GetDutyRosterRequestObject) (GetDutyRosterResponseObject, error)
+	// Replace a duty roster's fields
+	// (PUT /duty-rosters/{dutyRosterId})
+	UpdateDutyRoster(ctx context.Context, request UpdateDutyRosterRequestObject) (UpdateDutyRosterResponseObject, error)
 	// List duty types
 	// (GET /duty-types)
 	ListDutyTypes(ctx context.Context, request ListDutyTypesRequestObject) (ListDutyTypesResponseObject, error)
@@ -44726,6 +45349,141 @@ func (sh *strictHandler) UpdateConcessionType(ctx echo.Context, concessionTypeId
 		return err
 	} else if validResponse, ok := response.(UpdateConcessionTypeResponseObject); ok {
 		return validResponse.VisitUpdateConcessionTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListDutyRosters operation middleware
+func (sh *strictHandler) ListDutyRosters(ctx echo.Context, params ListDutyRostersParams) error {
+	var request ListDutyRostersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListDutyRosters(ctx.Request().Context(), request.(ListDutyRostersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDutyRosters")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListDutyRostersResponseObject); ok {
+		return validResponse.VisitListDutyRostersResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateDutyRoster operation middleware
+func (sh *strictHandler) CreateDutyRoster(ctx echo.Context) error {
+	var request CreateDutyRosterRequestObject
+
+	var body CreateDutyRosterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateDutyRoster(ctx.Request().Context(), request.(CreateDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateDutyRosterResponseObject); ok {
+		return validResponse.VisitCreateDutyRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteDutyRoster operation middleware
+func (sh *strictHandler) DeleteDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error {
+	var request DeleteDutyRosterRequestObject
+
+	request.DutyRosterId = dutyRosterId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteDutyRoster(ctx.Request().Context(), request.(DeleteDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteDutyRosterResponseObject); ok {
+		return validResponse.VisitDeleteDutyRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetDutyRoster operation middleware
+func (sh *strictHandler) GetDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error {
+	var request GetDutyRosterRequestObject
+
+	request.DutyRosterId = dutyRosterId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetDutyRoster(ctx.Request().Context(), request.(GetDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetDutyRosterResponseObject); ok {
+		return validResponse.VisitGetDutyRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateDutyRoster operation middleware
+func (sh *strictHandler) UpdateDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error {
+	var request UpdateDutyRosterRequestObject
+
+	request.DutyRosterId = dutyRosterId
+
+	var body UpdateDutyRosterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateDutyRoster(ctx.Request().Context(), request.(UpdateDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateDutyRosterResponseObject); ok {
+		return validResponse.VisitUpdateDutyRosterResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

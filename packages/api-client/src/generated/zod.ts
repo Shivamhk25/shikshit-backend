@@ -4858,6 +4858,219 @@ export const deleteDutyTypeParams = zod.object({
 
 
 /**
+ * @summary List duty rosters
+ */
+export const listDutyRostersQueryPageDefault = 1;
+
+export const listDutyRostersQueryPageSizeDefault = 50;
+export const listDutyRostersQueryPageSizeMax = 200;
+
+
+
+export const listDutyRostersQueryParams = zod.object({
+  "page": zod.number().min(1).default(listDutyRostersQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listDutyRostersQueryPageSizeMax).default(listDutyRostersQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`.'),
+  "q": zod.string().optional(),
+  "dutyTypeId": zod.string().uuid().optional(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listDutyRostersResponseItemsItemCodeMax = 20;
+
+export const listDutyRostersResponseItemsItemTitleMax = 100;
+
+export const listDutyRostersResponseItemsItemDayOfMonthMax = 31;
+
+export const listDutyRostersResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyRostersResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyRostersResponseItemsItemNotesMax = 1000;
+
+
+export const listDutyRostersResponsePageSizeMax = 200;
+
+export const listDutyRostersResponsePageTotalMin = 0;
+
+
+
+export const listDutyRostersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listDutyRostersResponseItemsItemCodeMax),
+  "title": zod.string().max(listDutyRostersResponseItemsItemTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().min(1).max(listDutyRostersResponseItemsItemDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(listDutyRostersResponseItemsItemStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(listDutyRostersResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(listDutyRostersResponseItemsItemNotesMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listDutyRostersResponsePageSizeMax),
+  "total": zod.number().min(listDutyRostersResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a duty roster
+ */
+export const createDutyRosterBodyCodeMax = 20;
+
+export const createDutyRosterBodyTitleMax = 100;
+
+export const createDutyRosterBodyDayOfMonthMax = 31;
+
+export const createDutyRosterBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyRosterBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyRosterBodyIncludeClosedDaysDefault = false;export const createDutyRosterBodyNotesMax = 1000;
+
+export const createDutyRosterBodyStatusDefault = "active";
+
+export const createDutyRosterBody = zod.object({
+  "code": zod.string().max(createDutyRosterBodyCodeMax),
+  "title": zod.string().max(createDutyRosterBodyTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']).nullish().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().min(1).max(createDutyRosterBodyDayOfMonthMax).nullish().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullish().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(createDutyRosterBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().optional().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(createDutyRosterBodyNotesMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createDutyRosterBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a duty roster
+ */
+export const getDutyRosterParams = zod.object({
+  "dutyRosterId": zod.string().uuid()
+})
+
+export const getDutyRosterResponseCodeMax = 20;
+
+export const getDutyRosterResponseTitleMax = 100;
+
+export const getDutyRosterResponseDayOfMonthMax = 31;
+
+export const getDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyRosterResponseNotesMax = 1000;
+
+
+
+export const getDutyRosterResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getDutyRosterResponseCodeMax),
+  "title": zod.string().max(getDutyRosterResponseTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().min(1).max(getDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(getDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(getDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(getDutyRosterResponseNotesMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a duty roster's fields
+ */
+export const updateDutyRosterParams = zod.object({
+  "dutyRosterId": zod.string().uuid()
+})
+
+export const updateDutyRosterBodyCodeMax = 20;
+
+export const updateDutyRosterBodyTitleMax = 100;
+
+export const updateDutyRosterBodyDayOfMonthMax = 31;
+
+export const updateDutyRosterBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterBodyIncludeClosedDaysDefault = false;export const updateDutyRosterBodyNotesMax = 1000;
+
+export const updateDutyRosterBodyStatusDefault = "active";
+
+export const updateDutyRosterBody = zod.object({
+  "code": zod.string().max(updateDutyRosterBodyCodeMax),
+  "title": zod.string().max(updateDutyRosterBodyTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']).nullish().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().min(1).max(updateDutyRosterBodyDayOfMonthMax).nullish().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullish().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(updateDutyRosterBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().optional().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(updateDutyRosterBodyNotesMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateDutyRosterBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateDutyRosterResponseCodeMax = 20;
+
+export const updateDutyRosterResponseTitleMax = 100;
+
+export const updateDutyRosterResponseDayOfMonthMax = 31;
+
+export const updateDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterResponseNotesMax = 1000;
+
+
+
+export const updateDutyRosterResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateDutyRosterResponseCodeMax),
+  "title": zod.string().max(updateDutyRosterResponseTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().min(1).max(updateDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(updateDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(updateDutyRosterResponseNotesMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a duty roster (soft delete; its code can be reused)
+ */
+export const deleteDutyRosterParams = zod.object({
+  "dutyRosterId": zod.string().uuid()
+})
+
+
+/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;

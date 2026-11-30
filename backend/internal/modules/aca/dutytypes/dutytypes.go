@@ -111,7 +111,9 @@ func Normalise(in Input) (Input, error) {
 
 // dependants are the records that point at a duty type, as count queries taking the type's id as $1. A type any of
 // them still uses cannot be deleted. Rosters (ACA-09) and assignments (ACA-19) add theirs.
-var dependants []string
+var dependants = []string{
+	`SELECT count(*) FROM duty_rosters WHERE duty_type_id::text = $1 AND deleted_at IS NULL`,
+}
 
 // Usable adds a field error unless the duty type exists in this institute and is active. An inactive type is still
 // accepted when the record already uses it (keep), so other fields of an old record can be edited. It must run inside
