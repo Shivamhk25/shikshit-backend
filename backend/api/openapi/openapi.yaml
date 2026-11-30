@@ -223,6 +223,10 @@ paths:
     $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles'
   /transport-vehicles/{vehicleId}:
     $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles~1{vehicleId}'
+  /transport-route-stop-mappings:
+    $ref: './modules/trn-routestops.yaml#/paths/~1transport-route-stop-mappings'
+  /transport-route-stop-mappings/{mappingId}:
+    $ref: './modules/trn-routestops.yaml#/paths/~1transport-route-stop-mappings~1{mappingId}'
   /registration-payments:
     $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments'
   /registration-payments/{paymentId}:
