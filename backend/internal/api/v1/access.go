@@ -335,6 +335,15 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"UpdatePrintTemplate":         {"crt.print_templates.edit", "crt"},
 	"DeletePrintTemplate":         {"crt.print_templates.delete", "crt"},
 	"ListPrintTemplateTokens":     {"crt.print_templates.view", "crt"},
+
+	// CRT-04 report card templates: school data, institute-wide (not in scopedResources)
+	"ListReportCardTemplates":        {"crt.report_card_templates.view", "crt"},
+	"GetReportCardTemplate":          {"crt.report_card_templates.view", "crt"},
+	"CreateReportCardTemplate":       {"crt.report_card_templates.create", "crt"},
+	"UpdateReportCardTemplate":       {"crt.report_card_templates.edit", "crt"},
+	"DeleteReportCardTemplate":       {"crt.report_card_templates.delete", "crt"},
+	"CopyReportCardTemplate":         {"crt.report_card_templates.create", "crt"},
+	"ListReportCardSignatureOptions": {"crt.report_card_templates.view", "crt"},
 }
 
 // scopedResources lists resources whose records are personal data of children. A caller whose scope for the resource

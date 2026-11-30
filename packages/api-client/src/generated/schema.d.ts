@@ -2553,6 +2553,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/report-card-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List report card templates */
+        get: operations["listReportCardTemplates"];
+        put?: never;
+        /** Add a report card template */
+        post: operations["createReportCardTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-card-templates/signature-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who may sign a report card
+         * @description The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+         */
+        get: operations["listReportCardSignatureOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-card-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a report card template */
+        get: operations["getReportCardTemplate"];
+        /** Replace a report card template's fields */
+        put: operations["updateReportCardTemplate"];
+        post?: never;
+        /** Delete a report card template (soft delete; its code can be reused) */
+        delete: operations["deleteReportCardTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-card-templates/{templateId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy a report card template under a new code
+         * @description Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+         */
+        post: operations["copyReportCardTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-enrollments": {
         parameters: {
             query?: never;
@@ -8113,6 +8194,125 @@ export interface components {
             /** @enum {string} */
             documentKind: "fee_receipt" | "transfer_certificate";
             items: components["schemas"]["TemplatePlaceholder"][];
+        };
+        ReportCardTemplate: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** @description For example Term 1 Report Card. */
+            title: string;
+            /**
+             * Format: uuid
+             * @description The class this template is for; empty for every class.
+             */
+            classId: string | null;
+            classCode: string | null;
+            /** @description The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order. */
+            termIds: string[];
+            /** @description Codes of termIds, in the same order. */
+            termCodes: string[];
+            /** @description Print the student's attendance. */
+            showAttendance: boolean;
+            /** @description Print the legend of the grade scale. */
+            showGradeLegend: boolean;
+            showStudentPhoto: boolean;
+            /** @description Print the board's logo next to the school's. */
+            showBoardLogo: boolean;
+            /** @description Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once. */
+            signatures: string[];
+            /** @description Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures. */
+            classTeacherBlankLine: boolean;
+            /** @description Print each signer's stored signature image above their line. */
+            printDigitalSignatures: boolean;
+            /** @description Plain text, no HTML. */
+            footerNote: string | null;
+            description: string | null;
+            /** @description Heading of the marks grid, for example Scholastic Areas. Plain text. */
+            marksHeading: string | null;
+            /** @description Heading of the co-scholastic grid. Plain text. */
+            coScholasticHeading: string | null;
+            /** @description Heading of the non-scholastic grid. Plain text. */
+            nonScholasticHeading: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ReportCardTemplatePage: {
+            items: components["schemas"]["ReportCardTemplate"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        ReportCardTemplateInput: {
+            code: string;
+            /** @description For example Term 1 Report Card. */
+            title: string;
+            /**
+             * Format: uuid
+             * @description The class this template is for; empty for every class.
+             */
+            classId?: string | null;
+            /** @description The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order. */
+            termIds?: string[];
+            /**
+             * @description Print the student's attendance.
+             * @default false
+             */
+            showAttendance: boolean;
+            /**
+             * @description Print the legend of the grade scale.
+             * @default false
+             */
+            showGradeLegend: boolean;
+            /** @default false */
+            showStudentPhoto: boolean;
+            /**
+             * @description Print the board's logo next to the school's.
+             * @default false
+             */
+            showBoardLogo: boolean;
+            /** @description Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once. */
+            signatures?: string[];
+            /**
+             * @description Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+             * @default false
+             */
+            classTeacherBlankLine: boolean;
+            /**
+             * @description Print each signer's stored signature image above their line.
+             * @default false
+             */
+            printDigitalSignatures: boolean;
+            /** @description Plain text, no HTML. */
+            footerNote?: string | null;
+            description?: string | null;
+            /** @description Heading of the marks grid, for example Scholastic Areas. Plain text. */
+            marksHeading?: string | null;
+            /** @description Heading of the co-scholastic grid. Plain text. */
+            coScholasticHeading?: string | null;
+            /** @description Heading of the non-scholastic grid. Plain text. */
+            nonScholasticHeading?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        ReportCardSignatureOption: {
+            /** @description Stored in a template's signatures. */
+            code: string;
+            label: string;
+        };
+        ReportCardSignatureOptionList: {
+            items: components["schemas"]["ReportCardSignatureOption"][];
+        };
+        ReportCardTemplateCopyInput: {
+            /** @description The new template's code; unique in the institute. */
+            code: string;
+            /** @description Leave empty to keep the source's title. */
+            title?: string | null;
         };
         StudentEnrollment: {
             /** Format: uuid */
@@ -16599,6 +16799,197 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listReportCardTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, classCode, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                classId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplatePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCardTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listReportCardSignatureOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every signer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardSignatureOptionList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report card template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCardTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    copyReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCardTemplateCopyInput"];
+            };
+        };
+        responses: {
+            /** @description The copy. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

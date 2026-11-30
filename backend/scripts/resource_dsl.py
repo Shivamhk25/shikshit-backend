@@ -16,6 +16,7 @@ Kinds and the Go types they imply (API / domain):
     date     Date / string ("2026-04-01")                              uuid  UUID / string
     datetime time.Time / time.Time (RFC 3339 instant)                  datetime?  *time.Time / *time.Time
     enum     named string / string (the API type is *Named if optional)
+    uuid[]   []UUID / []string        string[]  []string / []string   (input optional, default empty; items=N caps it)
 Every resource also has id, createdAt and updatedAt. A domain field is the json name with the first letter upper-cased,
 except names ending in "Id", which end in "ID" (yearId -> YearID).
 """
@@ -36,6 +37,14 @@ def _schema(f, response):
     parts = []
     nullable = k.endswith("?")
     base = k.rstrip("?")
+    if base.endswith("[]"):
+        item = "type: string, format: uuid" if base == "uuid[]" else "type: string"
+        parts.append(f"type: array, items: {{ {item} }}")
+        if "items" in f:
+            parts.append(f"maxItems: {f['items']}")
+        if "desc" in f:
+            parts.append('description: "' + f["desc"].replace('"', "'") + '"')
+        return f"        {n}: {{ " + ", ".join(parts) + " }"
     if base == "string":
         parts.append("type: string")
     elif base == "int":
@@ -111,6 +120,10 @@ def maps(r):
         v = f"d.{dom(nm)}"
         if base == "date":
             e = f"apiDate({v})" if k == "date" else f"apiDatePtr({v})"
+        elif base == "uuid[]":
+            e = f"uuidsOf({v})"
+        elif base == "string[]":
+            e = f"strList({v})"
         elif base == "uuid":
             e = f"mustUUID({v})" if k == "uuid" else f"uuidPtr({v})"
         elif base == "enum":
@@ -128,7 +141,11 @@ def maps(r):
         base = k.rstrip("?")
         v, req = f"b.{g}", f.get("req")
         nullable = k.endswith("?")
-        if base == "string":
+        if base == "uuid[]":
+            e = f"uuidStrsOf({v})"
+        elif base == "string[]":
+            e = f"strListOf({v})"
+        elif base == "string":
             e = v
         elif base == "int":
             e = v if (req or nullable) else f"intOr({v}, {f.get('default', 0)})"
