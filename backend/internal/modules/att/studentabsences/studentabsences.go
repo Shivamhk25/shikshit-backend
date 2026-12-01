@@ -1,10 +1,11 @@
 // Package studentabsences implements ATT-04 Student Absences: a report that a student is or was away for some days.
 // The database numbers each report (ABS-000123). A report can describe an illness, so reads are audited and a
-// class-section grant only reaches the students of its own sections.
+// class-section grant only reaches the students of its own sections, for reads and writes alike (A-33).
 package studentabsences
 
 import (
 	"context"
+	"strconv"
 	"strings"
 	"time"
 
@@ -131,21 +132,61 @@ var spec = resource.Spec[Absence, Input]{
 	SearchColumns: []string{"code", "reason", student("x.registration_code"), nameExpr},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
-	Check: func(ctx context.Context, tx pgx.Tx, _ string, in Input) error {
-		var n int
-		if err := tx.QueryRow(ctx, `SELECT count(*) FROM students WHERE id::text = $1 AND deleted_at IS NULL`, in.StudentID).Scan(&n); err != nil {
+	Check: func(ctx context.Context, tx pgx.Tx, id string, in Input) error {
+		if id != "" {
+			if err := storedVisible(ctx, tx, id); err != nil {
+				return err
+			}
+		}
+		ok, err := within(ctx, tx, "students", "id", in.StudentID, studentInScope)
+		if err != nil {
 			return err
 		}
-		if n == 0 {
+		if !ok {
 			return crud.FieldErrors{{Field: "studentId", Code: "not_found", Message: "This student does not exist."}}
 		}
 		return nil
 	},
-	Restrict: stuscope.Student(t, "student_id"),
+	BeforeDelete: storedVisible,
+	Restrict:     reportInScope,
 	Constraints: map[string]crud.FieldError{
 		"student_absence_reports_tenant_id_student_id_fkey": {Field: "studentId", Code: "not_found", Message: "This student does not exist."},
 		"student_absence_reports_days_ck":                   {Field: "lastDayAway", Code: "before_first_day", Message: "The last day away cannot be before the first day."},
 	},
+}
+
+var (
+	reportInScope  = stuscope.Student(t, "student_id")
+	studentInScope = stuscope.Student("students", "id")
+)
+
+// within reports whether the live row id of table exists and, when the caller has a class-section limit, falls inside
+// it (inScope is the table's stuscope condition).
+func within(ctx context.Context, tx pgx.Tx, table, idCol, id string, inScope func(context.Context) (resource.Cond, bool)) (bool, error) {
+	args := []any{id}
+	where := idCol + "::text = $1 AND deleted_at IS NULL"
+	if c, limited := inScope(ctx); limited {
+		sql := c.SQL
+		for _, a := range c.Args {
+			args = append(args, a)
+			sql = strings.Replace(sql, "?", "$"+strconv.Itoa(len(args)), 1)
+		}
+		where += " AND " + sql
+	}
+	var ok bool
+	// table and idCol are constants of this package, never request text
+	err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM "+table+" WHERE "+where+")", args...).Scan(&ok)
+	return ok, err
+}
+
+// storedVisible refuses a change or delete of a report the caller may not see: a teacher limited to class sections
+// writes only the reports of students enrolled in them, and any other report is not found (404), as on a read.
+func storedVisible(ctx context.Context, tx pgx.Tx, id string) error {
+	ok, err := within(ctx, tx, t, "id", id, reportInScope)
+	if err == nil && !ok {
+		err = ErrNotFound
+	}
+	return err
 }
 
 // Service reads and writes absence reports.

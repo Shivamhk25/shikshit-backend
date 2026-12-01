@@ -370,8 +370,11 @@ var scopedResources = map[string]*scopePolicy{
 	// the student did not exist otherwise.
 	// capture attendance: a teacher marks the class sections they are assigned to; the service answers 404 for any other
 	// attendance insights: figures over the same marks, narrowed to a teacher's class sections (read only)
+	// absence reports can name an illness: a teacher reads, records, changes and deletes only those of students enrolled
+	// in their class sections; the service checks the stored report and the student named (ATT-04, A-33)
 	"att.attendance_insights":        {classSections: true},
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
+	"att.student_absences":           {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
