@@ -235,6 +235,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTransportFee":        {"fee.transport_fees.create", "fee"},
 	"UpdateTransportFee":        {"fee.transport_fees.edit", "fee"},
 	"DeleteTransportFee":        {"fee.transport_fees.delete", "fee"},
+	"ListTransportStops":        {"trn.transport_stops.view", "trn"},
+	"GetTransportStop":          {"trn.transport_stops.view", "trn"},
+	"CreateTransportStop":       {"trn.transport_stops.create", "trn"},
+	"UpdateTransportStop":       {"trn.transport_stops.edit", "trn"},
+	"DeleteTransportStop":       {"trn.transport_stops.delete", "trn"},
 	"ListPayments":              {"fee.payments.view", "fee"},
 	"GetPayment":                {"fee.payments.view", "fee"},
 	"ListStudentAbsences":       {"att.student_absences.view", "att"},
@@ -387,6 +392,10 @@ var scopedResources = map[string]*scopePolicy{
 	"fee.payment_declarations":            {},
 	"fee.payment_gateway_status":          {},
 	"adm.admissions":                      {},
+	// transport masters are not personal data, but drivers and caretakers hold their trn grants for their assigned
+	// route only. Until route-vehicle mappings (TRN-16) let these services apply that scope, only school-wide grants may
+	// use them: a driver must not read or edit the whole fleet (TRN-13, TRN-14, TRN-15).
+	"trn.transport_stops": {},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those

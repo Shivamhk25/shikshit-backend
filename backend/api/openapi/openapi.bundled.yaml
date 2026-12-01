@@ -5681,6 +5681,154 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /transport-stops:
+    get:
+      operationId: listTransportStops
+      summary: List transport stops
+      tags:
+        - trn
+      x-permission: trn.transport_stops.view
+      x-module: trn
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, zone, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: zone
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStopPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransportStop
+      summary: Add a transport stop
+      tags:
+        - trn
+      x-permission: trn.transport_stops.create
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportStopInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStop'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-stops/{stopId}:
+    parameters:
+      - name: stopId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTransportStop
+      summary: Get a transport stop
+      tags:
+        - trn
+      x-permission: trn.transport_stops.view
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '200':
+          description: The transport stop.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStop'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTransportStop
+      summary: Replace a transport stop's fields
+      tags:
+        - trn
+      x-permission: trn.transport_stops.edit
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportStopInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStop'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTransportStop
+      summary: Delete a transport stop (soft delete; its code can be reused)
+      tags:
+        - trn
+      x-permission: trn.transport_stops.delete
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /registration-payments:
     get:
       operationId: listRegistrationPayments
@@ -18191,6 +18339,124 @@ components:
           nullable: true
           description: Not before the start; null = open-ended.
         remarks:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    TransportStop:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - zone
+        - landmark
+        - latitude
+        - longitude
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        zone:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Free text, for example North or Sector 21; used to group stops.
+        landmark:
+          type: string
+          nullable: true
+          maxLength: 200
+        latitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -180
+          maximum: 180
+          description: Set together with latitude or leave both empty.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransportStopPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportStop'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TransportStopInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        zone:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Free text, for example North or Sector 21; used to group stops.
+        landmark:
+          type: string
+          nullable: true
+          maxLength: 200
+        latitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -180
+          maximum: 180
+          description: Set together with latitude or leave both empty.
+        description:
           type: string
           nullable: true
           maxLength: 500

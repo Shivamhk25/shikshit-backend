@@ -738,6 +738,28 @@ RESOURCES += [
 ]
 
 
+# Transport masters (TRN-13, TRN-14, TRN-15). Plain master data: which stops a route serves (TRN-19) and which vehicle
+# runs it (TRN-16) are separate mappings, and drivers (TRN-11) carry the personal data, not vehicles.
+RESOURCES += [
+    dict(
+        stem="transportstops", nouns="transport stops", module="trn", name="TransportStop", plural="TransportStops", path="/transport-stops", idParam="stopId",
+        perm="trn.transport_stops", pkg="transportstops", domain="Stop", field="transportStops", noun="transport stop", in_use=False,
+        sort="code, name, zone, createdAt",
+        filters=[dict(n="zone", k="string"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="zone", k="string?", max=100, desc="Free text, for example North or Sector 21; used to group stops."),
+            dict(n="landmark", k="string?", max=200),
+            dict(n="latitude", k="number?", lo=-90, hi=90),
+            dict(n="longitude", k="number?", lo=-180, hi=180, desc="Set together with latitude or leave both empty."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 
