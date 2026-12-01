@@ -1998,6 +1998,7 @@ export interface paths {
         /**
          * What one of the signed-in parent's children owes, per fee schedule
          * @description Active schedules of the years the child is enrolled in, with what is owed today (late fees included). 404 for a child not linked to the account.
+         *     Needs `slf.fee_dues.view` (403 otherwise; linking an account to a guardian gives it the Parent role).
          */
         get: operations["listMyFeeDues"];
         put?: never;
@@ -2015,13 +2016,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Declarations for the signed-in parent's children */
+        /**
+         * Declarations for the signed-in parent's children
+         * @description Needs `slf.fee_dues.view` (403 otherwise).
+         */
         get: operations["listMyFeeDeclarations"];
         put?: never;
         /**
          * Tell the school a fee was paid outside the counter
          * @description For a child linked to the account; at most what is owed today (`more_than_due`); one waiting declaration per
-         *     child and schedule (`already_waiting`). Numbered ACK-NNNNNN.
+         *     child and schedule (`already_waiting`). Numbered ACK-NNNNNN. Needs `slf.fee_dues.create` (403 otherwise).
          */
         post: operations["declareFeePayment"];
         delete?: never;
@@ -2127,13 +2131,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Online payments for the signed-in parent's children */
+        /**
+         * Online payments for the signed-in parent's children
+         * @description Needs `slf.fee_dues.view` (403 otherwise).
+         */
         get: operations["listMyFeePayments"];
         put?: never;
         /**
          * Start an online fee payment
          * @description For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
-         *     request again returns the first payment (200); a different request, 409.
+         *     request again returns the first payment (200); a different request, 409. Needs `slf.fee_dues.create` (403
+         *     otherwise).
          */
         post: operations["startFeePayment"];
         delete?: never;
@@ -4286,6 +4294,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/children/{studentId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The profile of one of the signed-in parent's children, or of the signed-in student
+         * @description Name, registration code, the account's relation, date of birth, admission date, status and the current
+         *     enrollment. Contact details, the APAAR ID, remarks and the photo are not returned. A student account may ask
+         *     for its own studentId (relation is then null). Needs `slf.child_switcher.view` (403 otherwise). 404 for a
+         *     child not linked to the account and while the Self-service or Students module is off. The read is audited.
+         */
+        get: operations["getMyChildProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/children/{studentId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A short-lived link to the photo of one of the signed-in parent's children, or of the signed-in student
+         * @description Same child rule as the profile (a student account may ask for its own studentId). The link lasts 5 minutes,
+         *     made like getStudentPhoto; every view is audited. Needs `slf.child_switcher.view` (403 otherwise). 404 when
+         *     the student has no photo, for a child not linked to the account, and while the Self-service or Students
+         *     module is off.
+         */
+        get: operations["getMyChildPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/attendance-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One month of a child's attendance, for the signed-in parent or student
+         * @description Every register day of the month the child has a mark on (the latest-updated mark when two registers share a
+         *     day) with the teacher's note on that mark, the absence reports overlapping the month, and counts by category.
+         *     The office's note and the reporter of an absence report are not returned. A student account may ask for its
+         *     own studentId. Needs
+         *     `slf.attendance_calendar.view` (403 otherwise). 404 for a child not linked to the account and while the
+         *     Self-service, Students or Attendance module is off. The read is audited.
+         */
+        get: operations["getMyChildAttendanceCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -5206,6 +5285,16 @@ export interface components {
             name: string;
             /** @enum {string} */
             tier: "tenant" | "platform";
+            /**
+             * @description The person record the account is linked to; null for an account with no link.
+             * @enum {string|null}
+             */
+            personType?: "student" | "guardian" | "staff" | null;
+            /**
+             * Format: uuid
+             * @description The account's own student record; set only when personType is student.
+             */
+            studentId?: string | null;
         };
         /** @description The institute the session is bound to. Absent for platform-tier users who have not entered an institute. */
         AccessTenant: {
@@ -9807,6 +9896,83 @@ export interface components {
             /** @enum {string} */
             relation: "father" | "mother" | "guardian" | "grandparent" | "sibling" | "other";
         };
+        MyChildEnrollment: {
+            yearName: string;
+            className: string;
+            sectionName: string;
+            rollNumber: string | null;
+        };
+        MyChildProfile: {
+            /** Format: uuid */
+            studentId: string;
+            /** @description First, middle and last name, single spaces. */
+            name: string;
+            registrationCode: string;
+            /**
+             * @description null when a student reads their own profile.
+             * @enum {string|null}
+             */
+            relation: "father" | "mother" | "guardian" | "grandparent" | "sibling" | "other" | null;
+            /** @enum {string} */
+            gender: "male" | "female" | "other";
+            /** Format: date */
+            dateOfBirth: string;
+            /** Format: date */
+            admissionDate: string | null;
+            /** @enum {string} */
+            status: "active" | "paused" | "transferred" | "alumni";
+            /** @description The live enrollment of the current academic year, else the latest live one; null when there is none. */
+            enrollment: components["schemas"]["MyChildEnrollment"] | null;
+        };
+        PhotoLink: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        MyAttendanceDay: {
+            /** Format: date */
+            date: string;
+            statusName: string;
+            shortName: string | null;
+            /** @enum {string} */
+            category: "present" | "absent" | "late" | "excused" | "half_day" | "holiday";
+            /** @description #RRGGBB */
+            color: string;
+            earlyCheckout: boolean;
+            /** @description The teacher's note on the kept mark of that day; null when there is none. */
+            note: string | null;
+        };
+        MyAbsenceReport: {
+            code: string;
+            reason: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            /** @enum {string} */
+            stage: "reported" | "excused" | "not_excused";
+        };
+        MyAttendanceSummary: {
+            /** @description Number of days. */
+            marked: number;
+            present: number;
+            absent: number;
+            late: number;
+            excused: number;
+            halfDay: number;
+            holiday: number;
+        };
+        MyAttendanceCalendar: {
+            /** Format: uuid */
+            studentId: string;
+            /** @description `YYYY-MM`. */
+            month: string;
+            /** @description Ascending by date. */
+            days: components["schemas"]["MyAttendanceDay"][];
+            /** @description Live reports overlapping the month, ascending by first day away. */
+            absences: components["schemas"]["MyAbsenceReport"][];
+            summary: components["schemas"]["MyAttendanceSummary"];
+        };
         Appearance: {
             /** @example #1F3A5F */
             accent: string;
@@ -10139,11 +10305,6 @@ export interface components {
             headers: {
                 [key: string]: string;
             };
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        PhotoLink: {
-            url: string;
             /** Format: date-time */
             expiresAt: string;
         };
@@ -15407,6 +15568,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };
@@ -15429,6 +15591,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     declareFeePayment: {
@@ -15455,6 +15618,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listPaymentDeclarations: {
@@ -15590,6 +15754,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     startFeePayment: {
@@ -15628,6 +15793,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
         };
     };
@@ -19853,6 +20019,84 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    getMyChildProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyChildProfile"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyChildPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoLink"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyChildAttendanceCalendar: {
+        parameters: {
+            query: {
+                studentId: string;
+                /** @description The month, `YYYY-MM`. */
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The month. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAttendanceCalendar"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getInstituteAppearance: {
