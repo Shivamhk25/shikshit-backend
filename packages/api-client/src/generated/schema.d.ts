@@ -8192,7 +8192,7 @@ export interface components {
             items: components["schemas"]["StudentConductRecord"][];
             page: components["schemas"]["PageInfo"];
         };
-        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        /** @description Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId. */
         StudentConductRecordInput: {
             /** Format: uuid */
             studentId: string;

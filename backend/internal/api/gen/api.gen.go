@@ -6223,7 +6223,7 @@ type StudentConductRecordKind string
 // StudentConductRecordSeverity defines model for StudentConductRecord.Severity.
 type StudentConductRecordSeverity string
 
-// StudentConductRecordInput Every field is replaced on update. Blank optional text is stored as null.
+// StudentConductRecordInput Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.
 type StudentConductRecordInput struct {
 	ActionTaken *string `json:"actionTaken"`
 	Category    *string `json:"category"`

@@ -20004,7 +20004,7 @@ components:
           $ref: '#/components/schemas/PageInfo'
     StudentConductRecordInput:
       type: object
-      description: Every field is replaced on update. Blank optional text is stored as null.
+      description: Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.
       required:
         - studentId
         - kind

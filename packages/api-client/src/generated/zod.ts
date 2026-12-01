@@ -9983,7 +9983,7 @@ export const CreateStudentConductRecordBody = zod.object({
   "description": zod.string().max(createStudentConductRecordBodyDescriptionMax).nullish().describe('What happened.'),
   "actionTaken": zod.string().max(createStudentConductRecordBodyActionTakenMax).nullish(),
   "familyInformed": zod.boolean().optional().describe('True once the family has been told.')
-}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.')
 
 export const createStudentConductRecordResponseCategoryMax = 100;
 
@@ -10066,7 +10066,7 @@ export const UpdateStudentConductRecordBody = zod.object({
   "description": zod.string().max(updateStudentConductRecordBodyDescriptionMax).nullish().describe('What happened.'),
   "actionTaken": zod.string().max(updateStudentConductRecordBodyActionTakenMax).nullish(),
   "familyInformed": zod.boolean().optional().describe('True once the family has been told.')
-}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.')
 
 export const updateStudentConductRecordResponseCategoryMax = 100;
 

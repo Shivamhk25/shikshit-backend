@@ -116,8 +116,23 @@ var spec = resource.Spec[Record, Input]{
 	SearchColumns: []string{sub("x.registration_code"), sub("x.first_name || ' ' || COALESCE(x.last_name, '')"), "category"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
-	Check: func(ctx context.Context, tx pgx.Tx, _ string, in Input) error {
+	// The audit trail keeps only the ids and the classification, never the child's description, action or category.
+	AuditView: func(c Record) any {
+		return map[string]any{"id": c.ID, "studentId": c.StudentID, "kind": c.Kind, "severity": c.Severity, "happenedOn": c.HappenedOn, "familyInformed": c.FamilyInformed}
+	},
+	Check: func(ctx context.Context, tx pgx.Tx, id string, in Input) error {
 		var fe crud.FieldErrors
+		if id != "" {
+			// The row is already locked by the update; a record belongs to one student for its whole life.
+			var current string
+			if err := tx.QueryRow(ctx, `SELECT student_id::text FROM student_conduct_records WHERE id::text = $1 AND deleted_at IS NULL`, id).Scan(&current); err != nil {
+				return err
+			}
+			if current != in.StudentID {
+				fe.Add("studentId", "immutable", "The student cannot be changed. Delete this record and add a new one.")
+				return fe.OrNil()
+			}
+		}
 		if err := refs.Live(ctx, tx, &fe, "studentId", "students", in.StudentID); err != nil {
 			return err
 		}
