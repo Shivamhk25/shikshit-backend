@@ -48,13 +48,17 @@ func (h *Handler) GetStudentIdentityCardPdf(ctx context.Context, req gen.GetStud
 			"The PDF cannot show these fields correctly: "+strings.Join(fields, ", ")+
 				". Use the on-screen card or the print view, or correct the text to Latin letters.")), nil
 	}
+	name := fileSafe(c.RegistrationCode)
+	if name == "" {
+		name = "card"
+	}
 	data, err := pdf.Render(doc)
 	if err != nil {
 		return nil, err
 	}
 	return gen.GetStudentIdentityCardPdf200ApplicationpdfResponse{
 		Body: bytes.NewReader(data), ContentLength: int64(len(data)),
-		Headers: gen.GetStudentIdentityCardPdf200ResponseHeaders{ContentDisposition: `attachment; filename="id-card-` + fileSafe(c.RegistrationCode) + `.pdf"`},
+		Headers: gen.GetStudentIdentityCardPdf200ResponseHeaders{ContentDisposition: `attachment; filename="id-card-` + name + `.pdf"`},
 	}, nil
 }
 
