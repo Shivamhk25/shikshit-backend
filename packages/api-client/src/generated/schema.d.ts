@@ -622,6 +622,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/examination-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List examination types */
+        get: operations["listExaminationTypes"];
+        put?: never;
+        /** Add a examination type */
+        post: operations["createExaminationType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examination-types/{examinationTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a examination type */
+        get: operations["getExaminationType"];
+        /** Replace a examination type's fields */
+        put: operations["updateExaminationType"];
+        post?: never;
+        /** Delete a examination type (soft delete; its code can be reused) */
+        delete: operations["deleteExaminationType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -6008,6 +6047,38 @@ export interface components {
             isDefault: boolean;
             /** @default 0 */
             displayOrder: number;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        ExaminationType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** @description Share in the final result, in basis points: 25% = 2500, at most 10000. */
+            weightage: number;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExaminationTypePage: {
+            items: components["schemas"]["ExaminationType"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        ExaminationTypeInput: {
+            code: string;
+            name: string;
+            /** @description Share in the final result, in basis points: 25% = 2500, at most 10000. */
+            weightage: number;
             description?: string | null;
             /**
              * @default active
@@ -11752,6 +11823,143 @@ export interface operations {
             header?: never;
             path: {
                 statusId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listExaminationTypes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, weightage, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationTypePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The examination type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationType"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
             };
             cookie?: never;
         };

@@ -1,0 +1,119 @@
+// Package examinationtypes implements EXM-10 Examination Types: the kinds of examination a school holds (Unit test,
+// Half-yearly, Annual) and the weightage of each in a final result, in basis points.
+package examinationtypes
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
+)
+
+// ErrNotFound is returned when the examination type does not exist in this institute.
+var ErrNotFound = resource.ErrNotFound
+
+// MaxWeightage is 100% in basis points.
+const MaxWeightage = 10000
+
+// ExaminationType is an examination type as the API shows it. Weightage is in basis points (25% = 2500).
+type ExaminationType struct {
+	ID          string    `json:"id"`
+	Code        string    `json:"code"`
+	Name        string    `json:"name"`
+	Weightage   int       `json:"weightage"`
+	Description *string   `json:"description"`
+	Status      string    `json:"status"`
+	CreatedAt   time.Time `json:"createdAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+// Input is what create and replace accept.
+type Input struct {
+	Code, Name  string
+	Weightage   int
+	Description *string
+	Status      string
+}
+
+// Filter narrows a list.
+type Filter struct{ Status string }
+
+// SortKeys are the sort keys clients may use.
+var SortKeys = crud.Sorts{"code": "lower(code)", "name": "name", "weightage": "weightage", "createdAt": "created_at"}
+
+// DefaultSort lists by code.
+const DefaultSort = "code"
+
+func scan(r resource.Scanner) (ExaminationType, error) {
+	var e ExaminationType
+	err := r.Scan(&e.ID, &e.Code, &e.Name, &e.Weightage, &e.Description, &e.Status, &e.CreatedAt, &e.UpdatedAt)
+	return e, err
+}
+
+// Normalise trims, defaults and validates.
+func Normalise(in Input) (Input, error) {
+	var errs crud.FieldErrors
+	in.Code, in.Name, in.Description = strings.TrimSpace(in.Code), strings.TrimSpace(in.Name), crud.TrimPtr(in.Description)
+	if in.Status == "" {
+		in.Status = "active"
+	}
+	errs.Required("code", "a code", in.Code, 20)
+	errs.Required("name", "a name", in.Name, 100)
+	errs.Range("weightage", "weightage", in.Weightage, 0, MaxWeightage)
+	errs.Optional("description", "description", in.Description, 500)
+	errs.Choice("status", in.Status, "active", "inactive")
+	return in, errs.OrNil()
+}
+
+var spec = resource.Spec[ExaminationType, Input]{
+	Table: "examination_types", Action: "examination_types", ResourceType: "examination_type",
+	Columns: `id::text, code, name, weightage, description, status, created_at, updated_at`, Scan: scan, ID: func(e ExaminationType) string { return e.ID },
+	WriteColumns:  []string{"code", "name", "weightage", "description", "status"},
+	Args:          func(in Input) []any { return []any{in.Code, in.Name, in.Weightage, in.Description, in.Status} },
+	SearchColumns: []string{"code", "name"},
+	Sorts:         SortKeys, DefaultSort: DefaultSort,
+	Normalise: Normalise,
+	Constraints: map[string]crud.FieldError{
+		"examination_types_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another examination type already uses this code."},
+	},
+}
+
+// Service reads and writes examination types.
+type Service struct{ DB tenancy.Beginner }
+
+func (s Service) store() resource.Store[ExaminationType, Input] {
+	return resource.Store[ExaminationType, Input]{DB: s.DB, Spec: spec}
+}
+
+// List returns one page of examination types.
+func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Page[ExaminationType], error) {
+	var conds []resource.Cond
+	if f.Status != "" {
+		conds = append(conds, resource.Cond{SQL: "status = ?", Args: []any{f.Status}})
+	}
+	return s.store().List(ctx, q, conds...)
+}
+
+// Get returns one examination type.
+func (s Service) Get(ctx context.Context, id string) (ExaminationType, error) {
+	return s.store().Get(ctx, id)
+}
+
+// Create adds an examination type.
+func (s Service) Create(ctx context.Context, a audit.Actor, in Input) (ExaminationType, error) {
+	return s.store().Create(ctx, a, in)
+}
+
+// Update replaces an examination type's fields.
+func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input) (ExaminationType, error) {
+	return s.store().Update(ctx, a, id, in)
+}
+
+// Delete soft-deletes an examination type.
+func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
+	return s.store().Delete(ctx, a, id)
+}

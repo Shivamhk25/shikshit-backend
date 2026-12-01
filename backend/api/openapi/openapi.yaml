@@ -83,6 +83,10 @@ paths:
     $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses'
   /attendance-statuses/{statusId}:
     $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses~1{statusId}'
+  /examination-types:
+    $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types'
+  /examination-types/{examinationTypeId}:
+    $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types~1{examinationTypeId}'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:

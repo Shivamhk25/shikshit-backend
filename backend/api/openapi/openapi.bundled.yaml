@@ -1836,6 +1836,150 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /examination-types:
+    get:
+      operationId: listExaminationTypes
+      summary: List examination types
+      tags:
+        - exm
+      x-permission: exm.examination_types.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, weightage, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationTypePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createExaminationType
+      summary: Add a examination type
+      tags:
+        - exm
+      x-permission: exm.examination_types.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationTypeInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /examination-types/{examinationTypeId}:
+    parameters:
+      - name: examinationTypeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getExaminationType
+      summary: Get a examination type
+      tags:
+        - exm
+      x-permission: exm.examination_types.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The examination type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationType'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateExaminationType
+      summary: Replace a examination type's fields
+      tags:
+        - exm
+      x-permission: exm.examination_types.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationTypeInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteExaminationType
+      summary: Delete a examination type (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.examination_types.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /entity-configs:
     get:
       operationId: listEntityConfigs
@@ -14755,6 +14899,88 @@ components:
           minimum: 0
           maximum: 100000
           default: 0
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    ExaminationType:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - weightage
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        weightage:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: 'Share in the final result, in basis points: 25% = 2500, at most 10000.'
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ExaminationTypePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExaminationType'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    ExaminationTypeInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+        - weightage
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        weightage:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: 'Share in the final result, in basis points: 25% = 2500, at most 10000.'
         description:
           type: string
           nullable: true

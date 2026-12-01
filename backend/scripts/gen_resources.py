@@ -738,6 +738,24 @@ RESOURCES += [
 ]
 
 
+# EXM-10 examination types. Percentages are basis points.
+RESOURCES += [
+    dict(
+        stem="examinationtypes", nouns="examination types", module="exm", name="ExaminationType", plural="ExaminationTypes", path="/examination-types", idParam="examinationTypeId",
+        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=False,
+        sort="code, name, weightage, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="weightage", k="int", req=True, lo=0, hi=10000, desc="Share in the final result, in basis points: 25% = 2500, at most 10000."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 
