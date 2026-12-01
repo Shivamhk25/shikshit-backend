@@ -105,6 +105,7 @@ type Handler struct {
 	assignments            AssignmentService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
+	selfService            SelfService
 
 	platform       PlatformAuthenticator
 	institutes     InstituteService
