@@ -402,6 +402,12 @@ const (
 	EntityConfigInputStatusInactive EntityConfigInputStatus = "inactive"
 )
 
+// Defines values for EntranceExamRegistrationStatus.
+const (
+	EntranceExamRegistrationStatusRegistered EntranceExamRegistrationStatus = "registered"
+	EntranceExamRegistrationStatusWithdrawn  EntranceExamRegistrationStatus = "withdrawn"
+)
+
 // Defines values for ExaminationTypeStatus.
 const (
 	ExaminationTypeStatusActive   ExaminationTypeStatus = "active"
@@ -1956,8 +1962,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListRoomsParamsStatus.
@@ -3615,6 +3621,63 @@ type EntranceExamPage struct {
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
 }
+
+// EntranceExamRegistration defines model for EntranceExamRegistration.
+type EntranceExamRegistration struct {
+	ApplicantName string `json:"applicantName"`
+
+	// ApplicationNumber The admission registration's number, REG-000045.
+	ApplicationNumber string `json:"applicationNumber"`
+
+	// ClassId The class the applicant applied for.
+	ClassId   openapi_types.UUID `json:"classId"`
+	ClassName string             `json:"className"`
+	CreatedAt time.Time          `json:"createdAt"`
+
+	// EntranceExamCode EEX-000001
+	EntranceExamCode  string             `json:"entranceExamCode"`
+	EntranceExamId    openapi_types.UUID `json:"entranceExamId"`
+	EntranceExamTitle string             `json:"entranceExamTitle"`
+	ExamDate          openapi_types.Date `json:"examDate"`
+	Id                openapi_types.UUID `json:"id"`
+
+	// RollNumber Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.
+	RollNumber            int                            `json:"rollNumber"`
+	Status                EntranceExamRegistrationStatus `json:"status"`
+	StudentRegistrationId openapi_types.UUID             `json:"studentRegistrationId"`
+	UpdatedAt             time.Time                      `json:"updatedAt"`
+	WithdrawnAt           *time.Time                     `json:"withdrawnAt"`
+}
+
+// EntranceExamRegistrationBatch defines model for EntranceExamRegistrationBatch.
+type EntranceExamRegistrationBatch struct {
+	// AlreadyRegistered Applicants that were registered already and are returned unchanged.
+	AlreadyRegistered int `json:"alreadyRegistered"`
+
+	// Created Applicants registered for the first time by this call.
+	Created int                        `json:"created"`
+	Items   []EntranceExamRegistration `json:"items"`
+
+	// ReRegistered Withdrawn candidates registered again by this call, each keeping their roll number.
+	ReRegistered int `json:"reRegistered"`
+}
+
+// EntranceExamRegistrationCreate defines model for EntranceExamRegistrationCreate.
+type EntranceExamRegistrationCreate struct {
+	EntranceExamId         openapi_types.UUID   `json:"entranceExamId"`
+	StudentRegistrationIds []openapi_types.UUID `json:"studentRegistrationIds"`
+}
+
+// EntranceExamRegistrationPage defines model for EntranceExamRegistrationPage.
+type EntranceExamRegistrationPage struct {
+	Items []EntranceExamRegistration `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// EntranceExamRegistrationStatus defines model for EntranceExamRegistrationStatus.
+type EntranceExamRegistrationStatus string
 
 // Examination defines model for Examination.
 type Examination struct {
@@ -7761,6 +7824,9 @@ type ChoiceIdPath = openapi_types.UUID
 // DocumentIdPath defines model for DocumentIdPath.
 type DocumentIdPath = openapi_types.UUID
 
+// EntranceRegistrationIdPath defines model for EntranceRegistrationIdPath.
+type EntranceRegistrationIdPath = openapi_types.UUID
+
 // IdempotencyKey defines model for IdempotencyKey.
 type IdempotencyKey = string
 
@@ -8170,6 +8236,27 @@ type ListEntranceExamMappingsParams struct {
 	EntranceExamId *openapi_types.UUID `form:"entranceExamId,omitempty" json:"entranceExamId,omitempty"`
 	YearId         *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
 	ClassId        *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+}
+
+// ListEntranceExamRegistrationsParams defines parameters for ListEntranceExamRegistrations.
+type ListEntranceExamRegistrationsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`.
+	Sort           *string                         `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                         `form:"q,omitempty" json:"q,omitempty"`
+	EntranceExamId *openapi_types.UUID             `form:"entranceExamId,omitempty" json:"entranceExamId,omitempty"`
+	Status         *EntranceExamRegistrationStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ExportEntranceExamRegistrationsParams defines parameters for ExportEntranceExamRegistrations.
+type ExportEntranceExamRegistrationsParams struct {
+	// Sort As in the list. Default `entranceExamCode,rollNumber`.
+	Sort           *string                         `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                         `form:"q,omitempty" json:"q,omitempty"`
+	EntranceExamId *openapi_types.UUID             `form:"entranceExamId,omitempty" json:"entranceExamId,omitempty"`
+	Status         *EntranceExamRegistrationStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
 // ListEntranceExamsParams defines parameters for ListEntranceExams.
@@ -9257,6 +9344,9 @@ type CreateEntranceExamMappingJSONRequestBody = EntranceExamMappingInput
 // UpdateEntranceExamMappingJSONRequestBody defines body for UpdateEntranceExamMapping for application/json ContentType.
 type UpdateEntranceExamMappingJSONRequestBody = EntranceExamMappingInput
 
+// CreateEntranceExamRegistrationsJSONRequestBody defines body for CreateEntranceExamRegistrations for application/json ContentType.
+type CreateEntranceExamRegistrationsJSONRequestBody = EntranceExamRegistrationCreate
+
 // CreateEntranceExamJSONRequestBody defines body for CreateEntranceExam for application/json ContentType.
 type CreateEntranceExamJSONRequestBody = EntranceExamInput
 
@@ -9919,6 +10009,21 @@ type ServerInterface interface {
 	// Replace a entrance exam mapping's fields
 	// (PUT /entrance-exam-mappings/{mappingId})
 	UpdateEntranceExamMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// List entrance exam candidates
+	// (GET /entrance-exam-registrations)
+	ListEntranceExamRegistrations(ctx echo.Context, params ListEntranceExamRegistrationsParams) error
+	// Register applicants for an entrance exam
+	// (POST /entrance-exam-registrations)
+	CreateEntranceExamRegistrations(ctx echo.Context) error
+	// Download the entrance exam candidates as a CSV file
+	// (GET /entrance-exam-registrations/export.csv)
+	ExportEntranceExamRegistrations(ctx echo.Context, params ExportEntranceExamRegistrationsParams) error
+	// One entrance exam candidate
+	// (GET /entrance-exam-registrations/{entranceRegistrationId})
+	GetEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error
+	// Withdraw a candidate from the exam
+	// (POST /entrance-exam-registrations/{entranceRegistrationId}/withdraw)
+	WithdrawEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error
 	// List entrance exams
 	// (GET /entrance-exams)
 	ListEntranceExams(ctx echo.Context, params ListEntranceExamsParams) error
@@ -13327,6 +13432,149 @@ func (w *ServerInterfaceWrapper) UpdateEntranceExamMapping(ctx echo.Context) err
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateEntranceExamMapping(ctx, mappingId)
+	return err
+}
+
+// ListEntranceExamRegistrations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListEntranceExamRegistrations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListEntranceExamRegistrationsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "entranceExamId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "entranceExamId", ctx.QueryParams(), &params.EntranceExamId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListEntranceExamRegistrations(ctx, params)
+	return err
+}
+
+// CreateEntranceExamRegistrations converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateEntranceExamRegistrations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateEntranceExamRegistrations(ctx)
+	return err
+}
+
+// ExportEntranceExamRegistrations converts echo context to params.
+func (w *ServerInterfaceWrapper) ExportEntranceExamRegistrations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ExportEntranceExamRegistrationsParams
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "entranceExamId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "entranceExamId", ctx.QueryParams(), &params.EntranceExamId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ExportEntranceExamRegistrations(ctx, params)
+	return err
+}
+
+// GetEntranceExamRegistration converts echo context to params.
+func (w *ServerInterfaceWrapper) GetEntranceExamRegistration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entranceRegistrationId" -------------
+	var entranceRegistrationId EntranceRegistrationIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entranceRegistrationId", ctx.Param("entranceRegistrationId"), &entranceRegistrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceRegistrationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetEntranceExamRegistration(ctx, entranceRegistrationId)
+	return err
+}
+
+// WithdrawEntranceExamRegistration converts echo context to params.
+func (w *ServerInterfaceWrapper) WithdrawEntranceExamRegistration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entranceRegistrationId" -------------
+	var entranceRegistrationId EntranceRegistrationIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entranceRegistrationId", ctx.Param("entranceRegistrationId"), &entranceRegistrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceRegistrationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.WithdrawEntranceExamRegistration(ctx, entranceRegistrationId)
 	return err
 }
 
@@ -20547,6 +20795,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/entrance-exam-mappings/:mappingId", wrapper.DeleteEntranceExamMapping)
 	router.GET(baseURL+"/entrance-exam-mappings/:mappingId", wrapper.GetEntranceExamMapping)
 	router.PUT(baseURL+"/entrance-exam-mappings/:mappingId", wrapper.UpdateEntranceExamMapping)
+	router.GET(baseURL+"/entrance-exam-registrations", wrapper.ListEntranceExamRegistrations)
+	router.POST(baseURL+"/entrance-exam-registrations", wrapper.CreateEntranceExamRegistrations)
+	router.GET(baseURL+"/entrance-exam-registrations/export.csv", wrapper.ExportEntranceExamRegistrations)
+	router.GET(baseURL+"/entrance-exam-registrations/:entranceRegistrationId", wrapper.GetEntranceExamRegistration)
+	router.POST(baseURL+"/entrance-exam-registrations/:entranceRegistrationId/withdraw", wrapper.WithdrawEntranceExamRegistration)
 	router.GET(baseURL+"/entrance-exams", wrapper.ListEntranceExams)
 	router.POST(baseURL+"/entrance-exams", wrapper.CreateEntranceExam)
 	router.DELETE(baseURL+"/entrance-exams/:entranceExamId", wrapper.DeleteEntranceExam)
@@ -26510,6 +26763,305 @@ type UpdateEntranceExamMapping404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateEntranceExamMapping404ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamMappingResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrationsRequestObject struct {
+	Params ListEntranceExamRegistrationsParams
+}
+
+type ListEntranceExamRegistrationsResponseObject interface {
+	VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ListEntranceExamRegistrations200JSONResponse EntranceExamRegistrationPage
+
+func (response ListEntranceExamRegistrations200JSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamRegistrations400ApplicationProblemPlusJSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamRegistrations401ApplicationProblemPlusJSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamRegistrations403ApplicationProblemPlusJSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrationsRequestObject struct {
+	Body *CreateEntranceExamRegistrationsJSONRequestBody
+}
+
+type CreateEntranceExamRegistrationsResponseObject interface {
+	VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type CreateEntranceExamRegistrations200JSONResponse EntranceExamRegistrationBatch
+
+func (response CreateEntranceExamRegistrations200JSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations400ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations401ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations403ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations409ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrationsRequestObject struct {
+	Params ExportEntranceExamRegistrationsParams
+}
+
+type ExportEntranceExamRegistrationsResponseObject interface {
+	VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ExportEntranceExamRegistrations200ResponseHeaders struct {
+	CacheControl       string
+	ContentDisposition string
+}
+
+type ExportEntranceExamRegistrations200TextcsvResponse struct {
+	Body          io.Reader
+	Headers       ExportEntranceExamRegistrations200ResponseHeaders
+	ContentLength int64
+}
+
+func (response ExportEntranceExamRegistrations200TextcsvResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "text/csv")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.Header().Set("Cache-Control", fmt.Sprint(response.Headers.CacheControl))
+	w.Header().Set("Content-Disposition", fmt.Sprint(response.Headers.ContentDisposition))
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type ExportEntranceExamRegistrations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ExportEntranceExamRegistrations400ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ExportEntranceExamRegistrations401ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ExportEntranceExamRegistrations403ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrations422ApplicationProblemPlusJSONResponse Problem
+
+func (response ExportEntranceExamRegistrations422ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistrationRequestObject struct {
+	EntranceRegistrationId EntranceRegistrationIdPath `json:"entranceRegistrationId"`
+}
+
+type GetEntranceExamRegistrationResponseObject interface {
+	VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error
+}
+
+type GetEntranceExamRegistration200JSONResponse EntranceExamRegistration
+
+func (response GetEntranceExamRegistration200JSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamRegistration401ApplicationProblemPlusJSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamRegistration403ApplicationProblemPlusJSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamRegistration404ApplicationProblemPlusJSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistrationRequestObject struct {
+	EntranceRegistrationId EntranceRegistrationIdPath `json:"entranceRegistrationId"`
+}
+
+type WithdrawEntranceExamRegistrationResponseObject interface {
+	VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error
+}
+
+type WithdrawEntranceExamRegistration200JSONResponse EntranceExamRegistration
+
+func (response WithdrawEntranceExamRegistration200JSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration401ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration403ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration404ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration409ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -39507,6 +40059,17 @@ func (response DeleteStudentRegistration404ApplicationProblemPlusJSONResponse) V
 	return json.NewEncoder(w).Encode(response)
 }
 
+type DeleteStudentRegistration409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentRegistration409ApplicationProblemPlusJSONResponse) VisitDeleteStudentRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetStudentRegistrationRequestObject struct {
 	RegistrationId openapi_types.UUID `json:"registrationId"`
 }
@@ -43844,6 +44407,21 @@ type StrictServerInterface interface {
 	// Replace a entrance exam mapping's fields
 	// (PUT /entrance-exam-mappings/{mappingId})
 	UpdateEntranceExamMapping(ctx context.Context, request UpdateEntranceExamMappingRequestObject) (UpdateEntranceExamMappingResponseObject, error)
+	// List entrance exam candidates
+	// (GET /entrance-exam-registrations)
+	ListEntranceExamRegistrations(ctx context.Context, request ListEntranceExamRegistrationsRequestObject) (ListEntranceExamRegistrationsResponseObject, error)
+	// Register applicants for an entrance exam
+	// (POST /entrance-exam-registrations)
+	CreateEntranceExamRegistrations(ctx context.Context, request CreateEntranceExamRegistrationsRequestObject) (CreateEntranceExamRegistrationsResponseObject, error)
+	// Download the entrance exam candidates as a CSV file
+	// (GET /entrance-exam-registrations/export.csv)
+	ExportEntranceExamRegistrations(ctx context.Context, request ExportEntranceExamRegistrationsRequestObject) (ExportEntranceExamRegistrationsResponseObject, error)
+	// One entrance exam candidate
+	// (GET /entrance-exam-registrations/{entranceRegistrationId})
+	GetEntranceExamRegistration(ctx context.Context, request GetEntranceExamRegistrationRequestObject) (GetEntranceExamRegistrationResponseObject, error)
+	// Withdraw a candidate from the exam
+	// (POST /entrance-exam-registrations/{entranceRegistrationId}/withdraw)
+	WithdrawEntranceExamRegistration(ctx context.Context, request WithdrawEntranceExamRegistrationRequestObject) (WithdrawEntranceExamRegistrationResponseObject, error)
 	// List entrance exams
 	// (GET /entrance-exams)
 	ListEntranceExams(ctx context.Context, request ListEntranceExamsRequestObject) (ListEntranceExamsResponseObject, error)
@@ -47540,6 +48118,135 @@ func (sh *strictHandler) UpdateEntranceExamMapping(ctx echo.Context, mappingId o
 		return err
 	} else if validResponse, ok := response.(UpdateEntranceExamMappingResponseObject); ok {
 		return validResponse.VisitUpdateEntranceExamMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListEntranceExamRegistrations operation middleware
+func (sh *strictHandler) ListEntranceExamRegistrations(ctx echo.Context, params ListEntranceExamRegistrationsParams) error {
+	var request ListEntranceExamRegistrationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListEntranceExamRegistrations(ctx.Request().Context(), request.(ListEntranceExamRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListEntranceExamRegistrations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListEntranceExamRegistrationsResponseObject); ok {
+		return validResponse.VisitListEntranceExamRegistrationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateEntranceExamRegistrations operation middleware
+func (sh *strictHandler) CreateEntranceExamRegistrations(ctx echo.Context) error {
+	var request CreateEntranceExamRegistrationsRequestObject
+
+	var body CreateEntranceExamRegistrationsJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateEntranceExamRegistrations(ctx.Request().Context(), request.(CreateEntranceExamRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateEntranceExamRegistrations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateEntranceExamRegistrationsResponseObject); ok {
+		return validResponse.VisitCreateEntranceExamRegistrationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ExportEntranceExamRegistrations operation middleware
+func (sh *strictHandler) ExportEntranceExamRegistrations(ctx echo.Context, params ExportEntranceExamRegistrationsParams) error {
+	var request ExportEntranceExamRegistrationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ExportEntranceExamRegistrations(ctx.Request().Context(), request.(ExportEntranceExamRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ExportEntranceExamRegistrations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ExportEntranceExamRegistrationsResponseObject); ok {
+		return validResponse.VisitExportEntranceExamRegistrationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetEntranceExamRegistration operation middleware
+func (sh *strictHandler) GetEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error {
+	var request GetEntranceExamRegistrationRequestObject
+
+	request.EntranceRegistrationId = entranceRegistrationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetEntranceExamRegistration(ctx.Request().Context(), request.(GetEntranceExamRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetEntranceExamRegistration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetEntranceExamRegistrationResponseObject); ok {
+		return validResponse.VisitGetEntranceExamRegistrationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// WithdrawEntranceExamRegistration operation middleware
+func (sh *strictHandler) WithdrawEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error {
+	var request WithdrawEntranceExamRegistrationRequestObject
+
+	request.EntranceRegistrationId = entranceRegistrationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.WithdrawEntranceExamRegistration(ctx.Request().Context(), request.(WithdrawEntranceExamRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "WithdrawEntranceExamRegistration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(WithdrawEntranceExamRegistrationResponseObject); ok {
+		return validResponse.VisitWithdrawEntranceExamRegistrationResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

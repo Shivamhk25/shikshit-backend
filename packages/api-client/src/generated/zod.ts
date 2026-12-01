@@ -3202,6 +3202,182 @@ export const deleteEntranceExamMappingParams = zod.object({
 
 
 /**
+ * Needs `exm.entrance_exam_registrations.view` institute-wide. Every read is audited (never the search text). `q`
+matches the roll number, the exam code, the application number (REG-) or the applicant's name.
+
+ * @summary List entrance exam candidates
+ */
+export const listEntranceExamRegistrationsQueryPageDefault = 1;
+
+export const listEntranceExamRegistrationsQueryPageSizeDefault = 50;
+export const listEntranceExamRegistrationsQueryPageSizeMax = 200;
+
+
+
+export const listEntranceExamRegistrationsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listEntranceExamRegistrationsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listEntranceExamRegistrationsQueryPageSizeMax).default(listEntranceExamRegistrationsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`.'),
+  "q": zod.string().optional(),
+  "entranceExamId": zod.string().uuid().optional(),
+  "status": zod.enum(['registered', 'withdrawn']).optional()
+})
+
+
+export const listEntranceExamRegistrationsResponsePageSizeMax = 200;
+
+export const listEntranceExamRegistrationsResponsePageTotalMin = 0;
+
+
+
+export const listEntranceExamRegistrationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({}).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listEntranceExamRegistrationsResponsePageSizeMax),
+  "total": zod.number().min(listEntranceExamRegistrationsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
+transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
+reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
+candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
+roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
+with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
+or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
+is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
+candidates, not to those already registered.
+
+ * @summary Register applicants for an entrance exam
+ */
+export const createEntranceExamRegistrationsBodyStudentRegistrationIdsMax = 200;
+
+
+
+export const createEntranceExamRegistrationsBody = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "studentRegistrationIds": zod.array(zod.string().uuid()).min(1).max(createEntranceExamRegistrationsBodyStudentRegistrationIdsMax)
+})
+
+export const createEntranceExamRegistrationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({}).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "created": zod.number().describe('Applicants registered for the first time by this call.'),
+  "reRegistered": zod.number().describe('Withdrawn candidates registered again by this call, each keeping their roll number.'),
+  "alreadyRegistered": zod.number().describe('Applicants that were registered already and are returned unchanged.')
+})
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
+list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+audited with the filters and the row count, never the search text.
+
+ * @summary Download the entrance exam candidates as a CSV file
+ */
+export const exportEntranceExamRegistrationsQueryParams = zod.object({
+  "sort": zod.string().optional().describe('As in the list. Default `entranceExamCode,rollNumber`.'),
+  "q": zod.string().optional(),
+  "entranceExamId": zod.string().uuid().optional(),
+  "status": zod.enum(['registered', 'withdrawn']).optional()
+})
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.view` institute-wide. The read is audited.
+ * @summary One entrance exam candidate
+ */
+export const getEntranceExamRegistrationParams = zod.object({
+  "entranceRegistrationId": zod.string().uuid()
+})
+
+export const getEntranceExamRegistrationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({}).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
+given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
+them again with `POST /entrance-exam-registrations` (same row, same roll number).
+
+ * @summary Withdraw a candidate from the exam
+ */
+export const withdrawEntranceExamRegistrationParams = zod.object({
+  "entranceRegistrationId": zod.string().uuid()
+})
+
+export const withdrawEntranceExamRegistrationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({}).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;

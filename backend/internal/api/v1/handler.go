@@ -65,6 +65,9 @@ type Handler struct {
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
 
+	// EXM-09 candidates (personal data: audited reads)
+	entranceRegistrations EntranceRegistrationService
+
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
 	guardians              GuardianService

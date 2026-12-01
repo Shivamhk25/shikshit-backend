@@ -124,6 +124,38 @@ func (s Store[T, I]) ListAudited(ctx context.Context, actor audit.Actor, meta an
 	return page, err
 }
 
+// TooManyError is returned by ExportAudited when more rows match than the export allows. Nothing is returned or audited.
+type TooManyError struct{ Limit, Total int }
+
+func (e TooManyError) Error() string {
+	return fmt.Sprintf("resource: %d rows match, more than the %d an export allows", e.Total, e.Limit)
+}
+
+// ExportAudited is ListAudited for a file export: every row matching q's search and filters, in q's order (q's paging
+// is ignored), at most limit rows; more answer TooManyError rather than a cut list. The read and its audit row
+// (action "<action>.export", meta plus "rows", the row count) commit together. meta follows the ListAudited rule.
+func (s Store[T, I]) ExportAudited(ctx context.Context, actor audit.Actor, meta map[string]any, q crud.ListQuery, limit int, extra ...Cond) ([]T, error) {
+	q.Page, q.Size = 1, limit
+	var items []T
+	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		page, err := s.listIn(ctx, tx, q, s.restricted(ctx, extra))
+		if err != nil {
+			return err
+		}
+		if page.Total > limit {
+			return TooManyError{Limit: limit, Total: page.Total}
+		}
+		items = page.Items
+		after := make(map[string]any, len(meta)+1)
+		for k, v := range meta {
+			after[k] = v
+		}
+		after["rows"] = len(items)
+		return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".export", ResourceType: s.Spec.ResourceType, After: after})
+	})
+	return items, err
+}
+
 func (s Store[T, I]) listIn(ctx context.Context, tx pgx.Tx, q crud.ListQuery, extra []Cond) (crud.Page[T], error) {
 	page := crud.Page[T]{Items: []T{}, Page: q.Page, Size: q.Size}
 	args := []any{}
