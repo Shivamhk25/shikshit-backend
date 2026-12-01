@@ -1,6 +1,7 @@
 package apiv1_test
 
 import (
+	"bytes"
 	"net/http"
 	"net/url"
 	"strings"
@@ -77,6 +78,28 @@ func TestStudentIdentityMasksContactsAndKeepsTenants(t *testing.T) {
 		t.Errorf("without a token = %d", rec.Code)
 	}
 	want(t, s.do(http.MethodGet, alphaHost, "/student-identity?q=a", viewer, ""), http.StatusBadRequest, "")
+
+	// the card as a PDF: same permission and masking as the JSON card, file named by registration code, audited
+	pdfPath := "/student-identity/" + id + "/card.pdf"
+	rec := s.do(http.MethodGet, alphaHost, pdfPath, withContacts, "")
+	want(t, rec, http.StatusOK, "")
+	if ct, cd := rec.Header().Get("Content-Type"), rec.Header().Get("Content-Disposition"); ct != "application/pdf" || cd != `attachment; filename="id-card-ID-1.pdf"` {
+		t.Fatalf("pdf headers = %q %q", ct, cd)
+	}
+	if b := rec.Body.Bytes(); !bytes.HasPrefix(b, []byte("%PDF-")) || !bytes.Contains(b, []byte("ID-1")) || !bytes.Contains(b, []byte("9876543210")) {
+		t.Errorf("pdf with contacts = %d bytes", len(b))
+	}
+	if b := s.do(http.MethodGet, alphaHost, pdfPath, viewer, "").Body.Bytes(); !bytes.HasPrefix(b, []byte("%PDF-")) || bytes.Contains(b, []byte("9876543210")) {
+		t.Errorf("masked pdf leaks the emergency phone or is not a PDF (%d bytes)", len(b))
+	}
+	for _, tok := range []string{plain, contactsOnly} {
+		want(t, s.do(http.MethodGet, alphaHost, pdfPath, tok, ""), http.StatusForbidden, "permission_denied")
+	}
+	if rec := s.do(http.MethodGet, alphaHost, pdfPath, "", ""); rec.Code != http.StatusUnauthorized {
+		t.Errorf("pdf without a token = %d", rec.Code)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, "/student-identity/"+betaID+"/card.pdf", admin, ""), http.StatusNotFound, "not_found")
+	want(t, s.do(http.MethodGet, betaHost, pdfPath, betaAdmin, ""), http.StatusNotFound, "not_found")
 
 	// tenant isolation
 	want(t, s.do(http.MethodGet, alphaHost, "/student-identity/"+betaID, admin, ""), http.StatusNotFound, "not_found")

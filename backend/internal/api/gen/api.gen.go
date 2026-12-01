@@ -10189,6 +10189,9 @@ type ServerInterface interface {
 	// One student's identity card
 	// (GET /student-identity/{studentId})
 	GetStudentIdentity(ctx echo.Context, studentId openapi_types.UUID) error
+	// The student's ID card details as a PDF
+	// (GET /student-identity/{studentId}/card.pdf)
+	GetStudentIdentityCardPdf(ctx echo.Context, studentId openapi_types.UUID) error
 	// List student pauses
 	// (GET /student-pauses)
 	ListStudentPauses(ctx echo.Context, params ListStudentPausesParams) error
@@ -17564,6 +17567,24 @@ func (w *ServerInterfaceWrapper) GetStudentIdentity(ctx echo.Context) error {
 	return err
 }
 
+// GetStudentIdentityCardPdf converts echo context to params.
+func (w *ServerInterfaceWrapper) GetStudentIdentityCardPdf(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "studentId" -------------
+	var studentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "studentId", ctx.Param("studentId"), &studentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetStudentIdentityCardPdf(ctx, studentId)
+	return err
+}
+
 // ListStudentPauses converts echo context to params.
 func (w *ServerInterfaceWrapper) ListStudentPauses(ctx echo.Context) error {
 	var err error
@@ -19667,6 +19688,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/student-guardians/:linkId", wrapper.UpdateStudentGuardian)
 	router.GET(baseURL+"/student-identity", wrapper.SearchStudentIdentity)
 	router.GET(baseURL+"/student-identity/:studentId", wrapper.GetStudentIdentity)
+	router.GET(baseURL+"/student-identity/:studentId/card.pdf", wrapper.GetStudentIdentityCardPdf)
 	router.GET(baseURL+"/student-pauses", wrapper.ListStudentPauses)
 	router.POST(baseURL+"/student-pauses", wrapper.CreateStudentPause)
 	router.GET(baseURL+"/student-pauses/:pauseId", wrapper.GetStudentPause)
@@ -36346,6 +36368,81 @@ func (response GetStudentIdentity404ApplicationProblemPlusJSONResponse) VisitGet
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetStudentIdentityCardPdfRequestObject struct {
+	StudentId openapi_types.UUID `json:"studentId"`
+}
+
+type GetStudentIdentityCardPdfResponseObject interface {
+	VisitGetStudentIdentityCardPdfResponse(w http.ResponseWriter) error
+}
+
+type GetStudentIdentityCardPdf200ResponseHeaders struct {
+	ContentDisposition string
+}
+
+type GetStudentIdentityCardPdf200ApplicationpdfResponse struct {
+	Body          io.Reader
+	Headers       GetStudentIdentityCardPdf200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetStudentIdentityCardPdf200ApplicationpdfResponse) VisitGetStudentIdentityCardPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/pdf")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprint(response.Headers.ContentDisposition))
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetStudentIdentityCardPdf401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentIdentityCardPdf401ApplicationProblemPlusJSONResponse) VisitGetStudentIdentityCardPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentIdentityCardPdf403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentIdentityCardPdf403ApplicationProblemPlusJSONResponse) VisitGetStudentIdentityCardPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentIdentityCardPdf404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentIdentityCardPdf404ApplicationProblemPlusJSONResponse) VisitGetStudentIdentityCardPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentIdentityCardPdf422ApplicationProblemPlusJSONResponse Problem
+
+func (response GetStudentIdentityCardPdf422ApplicationProblemPlusJSONResponse) VisitGetStudentIdentityCardPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListStudentPausesRequestObject struct {
 	Params ListStudentPausesParams
 }
@@ -41831,6 +41928,9 @@ type StrictServerInterface interface {
 	// One student's identity card
 	// (GET /student-identity/{studentId})
 	GetStudentIdentity(ctx context.Context, request GetStudentIdentityRequestObject) (GetStudentIdentityResponseObject, error)
+	// The student's ID card details as a PDF
+	// (GET /student-identity/{studentId}/card.pdf)
+	GetStudentIdentityCardPdf(ctx context.Context, request GetStudentIdentityCardPdfRequestObject) (GetStudentIdentityCardPdfResponseObject, error)
 	// List student pauses
 	// (GET /student-pauses)
 	ListStudentPauses(ctx context.Context, request ListStudentPausesRequestObject) (ListStudentPausesResponseObject, error)
@@ -50152,6 +50252,31 @@ func (sh *strictHandler) GetStudentIdentity(ctx echo.Context, studentId openapi_
 		return err
 	} else if validResponse, ok := response.(GetStudentIdentityResponseObject); ok {
 		return validResponse.VisitGetStudentIdentityResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetStudentIdentityCardPdf operation middleware
+func (sh *strictHandler) GetStudentIdentityCardPdf(ctx echo.Context, studentId openapi_types.UUID) error {
+	var request GetStudentIdentityCardPdfRequestObject
+
+	request.StudentId = studentId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetStudentIdentityCardPdf(ctx.Request().Context(), request.(GetStudentIdentityCardPdfRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetStudentIdentityCardPdf")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetStudentIdentityCardPdfResponseObject); ok {
+		return validResponse.VisitGetStudentIdentityCardPdfResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

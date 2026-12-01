@@ -5017,6 +5017,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student-identity/{studentId}/card.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The student's ID card details as a PDF
+         * @description The same facts as the card's `idCard` block, on an A4 page for printing or saving. Same permission
+         *     (`stu.student_identity.view`), same scope (a teacher reaches only students of their class sections), same audit
+         *     entry, and the emergency phone is left out unless the caller also holds `stu.student_contacts.view`. The file
+         *     name is the registration code, never the student's name. Text outside Latin letters (for example Devanagari)
+         *     cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`; the message names the fields
+         *     (labels only, never the text). The on-screen card and the print view still work.
+         */
+        get: operations["getStudentIdentityCardPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/{studentId}/photo/upload": {
         parameters: {
             query?: never;
@@ -20590,6 +20617,42 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentIdentityCardPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="id-card-<registration code>.pdf"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description A field holds text the PDF fonts cannot draw (code `pdf_unsupported_text`). The detail lists the field labels. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     beginStudentPhotoUpload: {
