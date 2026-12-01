@@ -59,6 +59,7 @@ var Screens = []Screen{
 	{ID: "student_guardians", Label: "Student guardians", Icon: "link", Order: 43, Permission: "stu.students.view", Module: "stu", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "student_identity", Label: "Student identity", Icon: "id-card", Order: 44, Permission: "stu.student_identity.view", Module: "stu", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "student_addresses", Label: "Student addresses", Icon: "map-pin", Order: 44, Permission: "stu.student_addresses.view", Module: "stu", TenantWide: true},
+	{ID: "student_conduct", Label: "Student conduct", Icon: "shield-alert", Order: 44, Permission: "stu.student_conduct.view", Module: "stu", TenantWide: true},
 	{ID: "student_electives", Label: "Student electives", Icon: "list-checks", Order: 45, Permission: "stu.student_electives.view", Module: "stu", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "elective_changes", Label: "Elective changes", Icon: "repeat", Order: 46, Permission: "stu.student_elective_approvals.view", Module: "stu", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "promotions", Label: "Promotions", Icon: "trending-up", Order: 45, Permission: "stu.student_promotions.view", Module: "stu", TenantWide: true},

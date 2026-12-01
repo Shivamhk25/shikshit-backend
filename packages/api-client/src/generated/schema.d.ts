@@ -2599,6 +2599,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student-conduct-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student conduct records */
+        get: operations["listStudentConductRecords"];
+        put?: never;
+        /** Add a conduct record */
+        post: operations["createStudentConductRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-conduct-records/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a conduct record */
+        get: operations["getStudentConductRecord"];
+        /** Replace a conduct record's fields */
+        put: operations["updateStudentConductRecord"];
+        post?: never;
+        /** Delete a conduct record (soft delete; its code can be reused) */
+        delete: operations["deleteStudentConductRecord"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enquiries": {
         parameters: {
             query?: never;
@@ -8121,6 +8160,57 @@ export interface components {
             postcode?: string | null;
             /** @description Defaults to India on screens and in imports. */
             country: string;
+        };
+        StudentConductRecord: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /** @enum {string} */
+            kind: "merit" | "misconduct";
+            category: string | null;
+            /** @enum {string} */
+            severity: "minor" | "moderate" | "major";
+            /**
+             * Format: date
+             * @description Not in the future (India time).
+             */
+            happenedOn: string;
+            /** @description What happened. */
+            description: string | null;
+            actionTaken: string | null;
+            /** @description True once the family has been told. */
+            familyInformed: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StudentConductRecordPage: {
+            items: components["schemas"]["StudentConductRecord"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        StudentConductRecordInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** @enum {string} */
+            kind: "merit" | "misconduct";
+            category?: string | null;
+            /** @enum {string} */
+            severity: "minor" | "moderate" | "major";
+            /**
+             * Format: date
+             * @description Not in the future (India time).
+             */
+            happenedOn: string;
+            /** @description What happened. */
+            description?: string | null;
+            actionTaken?: string | null;
+            /** @description True once the family has been told. */
+            familyInformed?: boolean;
         };
         Enquiry: {
             /** Format: uuid */
@@ -16723,6 +16813,145 @@ export interface operations {
             header?: never;
             path: {
                 addressId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listStudentConductRecords: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, kind, severity, happenedOn, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                kind?: "merit" | "misconduct";
+                severity?: "minor" | "moderate" | "major";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecordPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConductRecordInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conduct record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConductRecordInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
             };
             cookie?: never;
         };
