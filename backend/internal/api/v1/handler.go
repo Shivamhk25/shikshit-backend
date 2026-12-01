@@ -64,6 +64,7 @@ type Handler struct {
 	guardians              GuardianService
 	studentGuardians       StudentGuardianService
 	studentAddresses       StudentAddressService
+	studentConduct         StudentConductRecordService
 	enquiries              EnquiryService
 	enquiryDiscussions     EnquiryDiscussionService
 	scopeAssignments       ScopeAssignmentService

@@ -275,6 +275,10 @@ paths:
     $ref: './modules/stu-addresses.yaml#/paths/~1student-addresses'
   /student-addresses/{addressId}:
     $ref: './modules/stu-addresses.yaml#/paths/~1student-addresses~1{addressId}'
+  /student-conduct-records:
+    $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records'
+  /student-conduct-records/{recordId}:
+    $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records~1{recordId}'
   /enquiries:
     $ref: './modules/adm-enquiries.yaml#/paths/~1enquiries'
   /enquiries/{enquiryId}:

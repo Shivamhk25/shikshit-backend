@@ -1184,6 +1184,32 @@ const (
 	StudentConcessionInputStatusInactive StudentConcessionInputStatus = "inactive"
 )
 
+// Defines values for StudentConductRecordKind.
+const (
+	StudentConductRecordKindMerit      StudentConductRecordKind = "merit"
+	StudentConductRecordKindMisconduct StudentConductRecordKind = "misconduct"
+)
+
+// Defines values for StudentConductRecordSeverity.
+const (
+	StudentConductRecordSeverityMajor    StudentConductRecordSeverity = "major"
+	StudentConductRecordSeverityMinor    StudentConductRecordSeverity = "minor"
+	StudentConductRecordSeverityModerate StudentConductRecordSeverity = "moderate"
+)
+
+// Defines values for StudentConductRecordInputKind.
+const (
+	StudentConductRecordInputKindMerit      StudentConductRecordInputKind = "merit"
+	StudentConductRecordInputKindMisconduct StudentConductRecordInputKind = "misconduct"
+)
+
+// Defines values for StudentConductRecordInputSeverity.
+const (
+	StudentConductRecordInputSeverityMajor    StudentConductRecordInputSeverity = "major"
+	StudentConductRecordInputSeverityMinor    StudentConductRecordInputSeverity = "minor"
+	StudentConductRecordInputSeverityModerate StudentConductRecordInputSeverity = "moderate"
+)
+
 // Defines values for StudentDocumentContentType.
 const (
 	StudentDocumentContentTypeApplicationpdf StudentDocumentContentType = "application/pdf"
@@ -2013,6 +2039,19 @@ const (
 const (
 	ListStudentConcessionsParamsStatusActive   ListStudentConcessionsParamsStatus = "active"
 	ListStudentConcessionsParamsStatusInactive ListStudentConcessionsParamsStatus = "inactive"
+)
+
+// Defines values for ListStudentConductRecordsParamsKind.
+const (
+	Merit      ListStudentConductRecordsParamsKind = "merit"
+	Misconduct ListStudentConductRecordsParamsKind = "misconduct"
+)
+
+// Defines values for ListStudentConductRecordsParamsSeverity.
+const (
+	Major    ListStudentConductRecordsParamsSeverity = "major"
+	Minor    ListStudentConductRecordsParamsSeverity = "minor"
+	Moderate ListStudentConductRecordsParamsSeverity = "moderate"
 )
 
 // Defines values for ListStudentEnrollmentsParamsStatus.
@@ -6155,6 +6194,67 @@ type StudentConcessionPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// StudentConductRecord defines model for StudentConductRecord.
+type StudentConductRecord struct {
+	ActionTaken *string   `json:"actionTaken"`
+	Category    *string   `json:"category"`
+	CreatedAt   time.Time `json:"createdAt"`
+
+	// Description What happened.
+	Description *string `json:"description"`
+
+	// FamilyInformed True once the family has been told.
+	FamilyInformed bool `json:"familyInformed"`
+
+	// HappenedOn Not in the future (India time).
+	HappenedOn       openapi_types.Date           `json:"happenedOn"`
+	Id               openapi_types.UUID           `json:"id"`
+	Kind             StudentConductRecordKind     `json:"kind"`
+	RegistrationCode string                       `json:"registrationCode"`
+	Severity         StudentConductRecordSeverity `json:"severity"`
+	StudentId        openapi_types.UUID           `json:"studentId"`
+	StudentName      string                       `json:"studentName"`
+	UpdatedAt        time.Time                    `json:"updatedAt"`
+}
+
+// StudentConductRecordKind defines model for StudentConductRecord.Kind.
+type StudentConductRecordKind string
+
+// StudentConductRecordSeverity defines model for StudentConductRecord.Severity.
+type StudentConductRecordSeverity string
+
+// StudentConductRecordInput Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.
+type StudentConductRecordInput struct {
+	ActionTaken *string `json:"actionTaken"`
+	Category    *string `json:"category"`
+
+	// Description What happened.
+	Description *string `json:"description"`
+
+	// FamilyInformed True once the family has been told.
+	FamilyInformed *bool `json:"familyInformed,omitempty"`
+
+	// HappenedOn Not in the future (India time).
+	HappenedOn openapi_types.Date                `json:"happenedOn"`
+	Kind       StudentConductRecordInputKind     `json:"kind"`
+	Severity   StudentConductRecordInputSeverity `json:"severity"`
+	StudentId  openapi_types.UUID                `json:"studentId"`
+}
+
+// StudentConductRecordInputKind defines model for StudentConductRecordInput.Kind.
+type StudentConductRecordInputKind string
+
+// StudentConductRecordInputSeverity defines model for StudentConductRecordInput.Severity.
+type StudentConductRecordInputSeverity string
+
+// StudentConductRecordPage defines model for StudentConductRecordPage.
+type StudentConductRecordPage struct {
+	Items []StudentConductRecord `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // StudentDocument defines model for StudentDocument.
 type StudentDocument struct {
 	ContentType  StudentDocumentContentType `json:"contentType"`
@@ -8524,6 +8624,25 @@ type ListStudentConcessionsParams struct {
 // ListStudentConcessionsParamsStatus defines parameters for ListStudentConcessions.
 type ListStudentConcessionsParamsStatus string
 
+// ListStudentConductRecordsParams defines parameters for ListStudentConductRecords.
+type ListStudentConductRecordsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `studentName, kind, severity, happenedOn, createdAt`.
+	Sort      *string                                  `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                                  `form:"q,omitempty" json:"q,omitempty"`
+	StudentId *openapi_types.UUID                      `form:"studentId,omitempty" json:"studentId,omitempty"`
+	Kind      *ListStudentConductRecordsParamsKind     `form:"kind,omitempty" json:"kind,omitempty"`
+	Severity  *ListStudentConductRecordsParamsSeverity `form:"severity,omitempty" json:"severity,omitempty"`
+}
+
+// ListStudentConductRecordsParamsKind defines parameters for ListStudentConductRecords.
+type ListStudentConductRecordsParamsKind string
+
+// ListStudentConductRecordsParamsSeverity defines parameters for ListStudentConductRecords.
+type ListStudentConductRecordsParamsSeverity string
+
 // ListStudentElectiveChangesParams defines parameters for ListStudentElectiveChanges.
 type ListStudentElectiveChangesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9154,6 +9273,12 @@ type CreateStudentConcessionJSONRequestBody = StudentConcessionInput
 
 // UpdateStudentConcessionJSONRequestBody defines body for UpdateStudentConcession for application/json ContentType.
 type UpdateStudentConcessionJSONRequestBody = StudentConcessionInput
+
+// CreateStudentConductRecordJSONRequestBody defines body for CreateStudentConductRecord for application/json ContentType.
+type CreateStudentConductRecordJSONRequestBody = StudentConductRecordInput
+
+// UpdateStudentConductRecordJSONRequestBody defines body for UpdateStudentConductRecord for application/json ContentType.
+type UpdateStudentConductRecordJSONRequestBody = StudentConductRecordInput
 
 // CreateStudentElectiveChangeJSONRequestBody defines body for CreateStudentElectiveChange for application/json ContentType.
 type CreateStudentElectiveChangeJSONRequestBody = StudentElectiveChangeCreate
@@ -10102,6 +10227,21 @@ type ServerInterface interface {
 	// Replace a student concession and its fee types
 	// (PUT /student-concessions/{concessionId})
 	UpdateStudentConcession(ctx echo.Context, concessionId openapi_types.UUID) error
+	// List student conduct records
+	// (GET /student-conduct-records)
+	ListStudentConductRecords(ctx echo.Context, params ListStudentConductRecordsParams) error
+	// Add a conduct record
+	// (POST /student-conduct-records)
+	CreateStudentConductRecord(ctx echo.Context) error
+	// Delete a conduct record (soft delete; its code can be reused)
+	// (DELETE /student-conduct-records/{recordId})
+	DeleteStudentConductRecord(ctx echo.Context, recordId openapi_types.UUID) error
+	// Get a conduct record
+	// (GET /student-conduct-records/{recordId})
+	GetStudentConductRecord(ctx echo.Context, recordId openapi_types.UUID) error
+	// Replace a conduct record's fields
+	// (PUT /student-conduct-records/{recordId})
+	UpdateStudentConductRecord(ctx echo.Context, recordId openapi_types.UUID) error
 	// List requests to change an elective subject
 	// (GET /student-elective-changes)
 	ListStudentElectiveChanges(ctx echo.Context, params ListStudentElectiveChangesParams) error
@@ -16762,6 +16902,133 @@ func (w *ServerInterfaceWrapper) UpdateStudentConcession(ctx echo.Context) error
 	return err
 }
 
+// ListStudentConductRecords converts echo context to params.
+func (w *ServerInterfaceWrapper) ListStudentConductRecords(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListStudentConductRecordsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "kind", ctx.QueryParams(), &params.Kind)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter kind: %s", err))
+	}
+
+	// ------------- Optional query parameter "severity" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "severity", ctx.QueryParams(), &params.Severity)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter severity: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListStudentConductRecords(ctx, params)
+	return err
+}
+
+// CreateStudentConductRecord converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateStudentConductRecord(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateStudentConductRecord(ctx)
+	return err
+}
+
+// DeleteStudentConductRecord converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteStudentConductRecord(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "recordId" -------------
+	var recordId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "recordId", ctx.Param("recordId"), &recordId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter recordId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteStudentConductRecord(ctx, recordId)
+	return err
+}
+
+// GetStudentConductRecord converts echo context to params.
+func (w *ServerInterfaceWrapper) GetStudentConductRecord(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "recordId" -------------
+	var recordId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "recordId", ctx.Param("recordId"), &recordId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter recordId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetStudentConductRecord(ctx, recordId)
+	return err
+}
+
+// UpdateStudentConductRecord converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateStudentConductRecord(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "recordId" -------------
+	var recordId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "recordId", ctx.Param("recordId"), &recordId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter recordId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateStudentConductRecord(ctx, recordId)
+	return err
+}
+
 // ListStudentElectiveChanges converts echo context to params.
 func (w *ServerInterfaceWrapper) ListStudentElectiveChanges(ctx echo.Context) error {
 	var err error
@@ -19638,6 +19905,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/student-concessions/:concessionId", wrapper.DeleteStudentConcession)
 	router.GET(baseURL+"/student-concessions/:concessionId", wrapper.GetStudentConcession)
 	router.PUT(baseURL+"/student-concessions/:concessionId", wrapper.UpdateStudentConcession)
+	router.GET(baseURL+"/student-conduct-records", wrapper.ListStudentConductRecords)
+	router.POST(baseURL+"/student-conduct-records", wrapper.CreateStudentConductRecord)
+	router.DELETE(baseURL+"/student-conduct-records/:recordId", wrapper.DeleteStudentConductRecord)
+	router.GET(baseURL+"/student-conduct-records/:recordId", wrapper.GetStudentConductRecord)
+	router.PUT(baseURL+"/student-conduct-records/:recordId", wrapper.UpdateStudentConductRecord)
 	router.GET(baseURL+"/student-elective-changes", wrapper.ListStudentElectiveChanges)
 	router.POST(baseURL+"/student-elective-changes", wrapper.CreateStudentElectiveChange)
 	router.GET(baseURL+"/student-elective-changes/:changeId", wrapper.GetStudentElectiveChange)
@@ -34695,6 +34967,289 @@ func (response UpdateStudentConcession404ApplicationProblemPlusJSONResponse) Vis
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListStudentConductRecordsRequestObject struct {
+	Params ListStudentConductRecordsParams
+}
+
+type ListStudentConductRecordsResponseObject interface {
+	VisitListStudentConductRecordsResponse(w http.ResponseWriter) error
+}
+
+type ListStudentConductRecords200JSONResponse StudentConductRecordPage
+
+func (response ListStudentConductRecords200JSONResponse) VisitListStudentConductRecordsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentConductRecords400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentConductRecords400ApplicationProblemPlusJSONResponse) VisitListStudentConductRecordsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentConductRecords401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentConductRecords401ApplicationProblemPlusJSONResponse) VisitListStudentConductRecordsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentConductRecords403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentConductRecords403ApplicationProblemPlusJSONResponse) VisitListStudentConductRecordsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStudentConductRecords404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListStudentConductRecords404ApplicationProblemPlusJSONResponse) VisitListStudentConductRecordsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentConductRecordRequestObject struct {
+	Body *CreateStudentConductRecordJSONRequestBody
+}
+
+type CreateStudentConductRecordResponseObject interface {
+	VisitCreateStudentConductRecordResponse(w http.ResponseWriter) error
+}
+
+type CreateStudentConductRecord201JSONResponse StudentConductRecord
+
+func (response CreateStudentConductRecord201JSONResponse) VisitCreateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentConductRecord400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentConductRecord400ApplicationProblemPlusJSONResponse) VisitCreateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentConductRecord401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentConductRecord401ApplicationProblemPlusJSONResponse) VisitCreateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentConductRecord403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentConductRecord403ApplicationProblemPlusJSONResponse) VisitCreateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateStudentConductRecord404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateStudentConductRecord404ApplicationProblemPlusJSONResponse) VisitCreateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteStudentConductRecordRequestObject struct {
+	RecordId openapi_types.UUID `json:"recordId"`
+}
+
+type DeleteStudentConductRecordResponseObject interface {
+	VisitDeleteStudentConductRecordResponse(w http.ResponseWriter) error
+}
+
+type DeleteStudentConductRecord204Response struct {
+}
+
+func (response DeleteStudentConductRecord204Response) VisitDeleteStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteStudentConductRecord401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentConductRecord401ApplicationProblemPlusJSONResponse) VisitDeleteStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteStudentConductRecord403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentConductRecord403ApplicationProblemPlusJSONResponse) VisitDeleteStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteStudentConductRecord404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentConductRecord404ApplicationProblemPlusJSONResponse) VisitDeleteStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentConductRecordRequestObject struct {
+	RecordId openapi_types.UUID `json:"recordId"`
+}
+
+type GetStudentConductRecordResponseObject interface {
+	VisitGetStudentConductRecordResponse(w http.ResponseWriter) error
+}
+
+type GetStudentConductRecord200JSONResponse StudentConductRecord
+
+func (response GetStudentConductRecord200JSONResponse) VisitGetStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentConductRecord401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentConductRecord401ApplicationProblemPlusJSONResponse) VisitGetStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentConductRecord403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentConductRecord403ApplicationProblemPlusJSONResponse) VisitGetStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStudentConductRecord404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetStudentConductRecord404ApplicationProblemPlusJSONResponse) VisitGetStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentConductRecordRequestObject struct {
+	RecordId openapi_types.UUID `json:"recordId"`
+	Body     *UpdateStudentConductRecordJSONRequestBody
+}
+
+type UpdateStudentConductRecordResponseObject interface {
+	VisitUpdateStudentConductRecordResponse(w http.ResponseWriter) error
+}
+
+type UpdateStudentConductRecord200JSONResponse StudentConductRecord
+
+func (response UpdateStudentConductRecord200JSONResponse) VisitUpdateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentConductRecord400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentConductRecord400ApplicationProblemPlusJSONResponse) VisitUpdateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentConductRecord401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentConductRecord401ApplicationProblemPlusJSONResponse) VisitUpdateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentConductRecord403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentConductRecord403ApplicationProblemPlusJSONResponse) VisitUpdateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateStudentConductRecord404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateStudentConductRecord404ApplicationProblemPlusJSONResponse) VisitUpdateStudentConductRecordResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListStudentElectiveChangesRequestObject struct {
 	Params ListStudentElectiveChangesParams
 }
@@ -41744,6 +42299,21 @@ type StrictServerInterface interface {
 	// Replace a student concession and its fee types
 	// (PUT /student-concessions/{concessionId})
 	UpdateStudentConcession(ctx context.Context, request UpdateStudentConcessionRequestObject) (UpdateStudentConcessionResponseObject, error)
+	// List student conduct records
+	// (GET /student-conduct-records)
+	ListStudentConductRecords(ctx context.Context, request ListStudentConductRecordsRequestObject) (ListStudentConductRecordsResponseObject, error)
+	// Add a conduct record
+	// (POST /student-conduct-records)
+	CreateStudentConductRecord(ctx context.Context, request CreateStudentConductRecordRequestObject) (CreateStudentConductRecordResponseObject, error)
+	// Delete a conduct record (soft delete; its code can be reused)
+	// (DELETE /student-conduct-records/{recordId})
+	DeleteStudentConductRecord(ctx context.Context, request DeleteStudentConductRecordRequestObject) (DeleteStudentConductRecordResponseObject, error)
+	// Get a conduct record
+	// (GET /student-conduct-records/{recordId})
+	GetStudentConductRecord(ctx context.Context, request GetStudentConductRecordRequestObject) (GetStudentConductRecordResponseObject, error)
+	// Replace a conduct record's fields
+	// (PUT /student-conduct-records/{recordId})
+	UpdateStudentConductRecord(ctx context.Context, request UpdateStudentConductRecordRequestObject) (UpdateStudentConductRecordResponseObject, error)
 	// List requests to change an elective subject
 	// (GET /student-elective-changes)
 	ListStudentElectiveChanges(ctx context.Context, request ListStudentElectiveChangesRequestObject) (ListStudentElectiveChangesResponseObject, error)
@@ -49373,6 +49943,141 @@ func (sh *strictHandler) UpdateStudentConcession(ctx echo.Context, concessionId 
 		return err
 	} else if validResponse, ok := response.(UpdateStudentConcessionResponseObject); ok {
 		return validResponse.VisitUpdateStudentConcessionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListStudentConductRecords operation middleware
+func (sh *strictHandler) ListStudentConductRecords(ctx echo.Context, params ListStudentConductRecordsParams) error {
+	var request ListStudentConductRecordsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListStudentConductRecords(ctx.Request().Context(), request.(ListStudentConductRecordsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListStudentConductRecords")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListStudentConductRecordsResponseObject); ok {
+		return validResponse.VisitListStudentConductRecordsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateStudentConductRecord operation middleware
+func (sh *strictHandler) CreateStudentConductRecord(ctx echo.Context) error {
+	var request CreateStudentConductRecordRequestObject
+
+	var body CreateStudentConductRecordJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateStudentConductRecord(ctx.Request().Context(), request.(CreateStudentConductRecordRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateStudentConductRecord")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateStudentConductRecordResponseObject); ok {
+		return validResponse.VisitCreateStudentConductRecordResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteStudentConductRecord operation middleware
+func (sh *strictHandler) DeleteStudentConductRecord(ctx echo.Context, recordId openapi_types.UUID) error {
+	var request DeleteStudentConductRecordRequestObject
+
+	request.RecordId = recordId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteStudentConductRecord(ctx.Request().Context(), request.(DeleteStudentConductRecordRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteStudentConductRecord")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteStudentConductRecordResponseObject); ok {
+		return validResponse.VisitDeleteStudentConductRecordResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetStudentConductRecord operation middleware
+func (sh *strictHandler) GetStudentConductRecord(ctx echo.Context, recordId openapi_types.UUID) error {
+	var request GetStudentConductRecordRequestObject
+
+	request.RecordId = recordId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetStudentConductRecord(ctx.Request().Context(), request.(GetStudentConductRecordRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetStudentConductRecord")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetStudentConductRecordResponseObject); ok {
+		return validResponse.VisitGetStudentConductRecordResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateStudentConductRecord operation middleware
+func (sh *strictHandler) UpdateStudentConductRecord(ctx echo.Context, recordId openapi_types.UUID) error {
+	var request UpdateStudentConductRecordRequestObject
+
+	request.RecordId = recordId
+
+	var body UpdateStudentConductRecordJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateStudentConductRecord(ctx.Request().Context(), request.(UpdateStudentConductRecordRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateStudentConductRecord")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateStudentConductRecordResponseObject); ok {
+		return validResponse.VisitUpdateStudentConductRecordResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
