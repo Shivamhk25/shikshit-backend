@@ -479,6 +479,8 @@ paths:
     $ref: './modules/stu-identity.yaml#/paths/~1student-identity'
   /student-identity/{studentId}:
     $ref: './modules/stu-identity.yaml#/paths/~1student-identity~1{studentId}'
+  /student-identity/{studentId}/card.pdf:
+    $ref: './modules/stu-identity.yaml#/paths/~1student-identity~1{studentId}~1card.pdf'
   /students/{studentId}/photo/upload:
     $ref: './modules/stu-photos.yaml#/paths/~1students~1{studentId}~1photo~1upload'
   /students/{studentId}/photo:
