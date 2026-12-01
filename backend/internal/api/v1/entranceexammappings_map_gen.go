@@ -21,6 +21,9 @@ func toGenEntranceExamMapping(d entranceexammappings.Mapping) gen.EntranceExamMa
 		ClassId:           mustUUID(d.ClassID),
 		ClassCode:         d.ClassCode,
 		ClassName:         d.ClassName,
+		MinAgeMonths:      d.MinAgeMonths,
+		MaxAgeMonths:      d.MaxAgeMonths,
+		AgeOnDate:         apiDatePtr(d.AgeOnDate),
 		CreatedAt:         d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
 }
@@ -29,6 +32,9 @@ func entranceExamMappingInput(b gen.EntranceExamMappingInput) entranceexammappin
 	return entranceexammappings.Input{
 		EntranceExamID: b.EntranceExamId.String(),
 		ClassID:        b.ClassId.String(),
+		MinAgeMonths:   b.MinAgeMonths,
+		MaxAgeMonths:   b.MaxAgeMonths,
+		AgeOnDate:      domainDatePtr(b.AgeOnDate),
 	}
 }
 

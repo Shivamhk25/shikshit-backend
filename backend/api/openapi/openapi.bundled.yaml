@@ -16335,6 +16335,9 @@ components:
         - classId
         - classCode
         - className
+        - minAgeMonths
+        - maxAgeMonths
+        - ageOnDate
         - createdAt
         - updatedAt
       properties:
@@ -16362,6 +16365,23 @@ components:
           type: string
         className:
           type: string
+        minAgeMonths:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 360
+          description: Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.
+        maxAgeMonths:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 360
+          description: Oldest age allowed, in whole completed months on ageOnDate.
+        ageOnDate:
+          type: string
+          format: date
+          nullable: true
+          description: The date the age is measured on. Required when an age is given, and only then.
         createdAt:
           type: string
           format: date-time
@@ -16394,6 +16414,23 @@ components:
           type: string
           format: uuid
           description: An active class. Applicants registered for this class in the exam's year take the exam.
+        minAgeMonths:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 360
+          description: Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.
+        maxAgeMonths:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 360
+          description: Oldest age allowed, in whole completed months on ageOnDate.
+        ageOnDate:
+          type: string
+          format: date
+          nullable: true
+          description: The date the age is measured on. Required when an age is given, and only then.
     EntranceExamRegistrationStatus:
       type: string
       enum:

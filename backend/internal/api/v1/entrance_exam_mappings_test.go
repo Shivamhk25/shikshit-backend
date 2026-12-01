@@ -8,9 +8,9 @@ import (
 )
 
 // TestEntranceExamMappingsFollowPermissionsAndRules: a class is mapped to an entrance exam at most once and only while
-// active; the mapping shows the exam's year. An exam or a class still mapped cannot be deleted. The Principal
-// manages mappings, the Registrar only reads, the Accountant has no access, and another institute's mappings and exams
-// are out of reach.
+// active; the mapping shows the exam's year and its optional age criteria. An exam or a class still mapped cannot be
+// deleted. The Principal and the Registrar manage mappings, the Teacher only reads (founder answer A-34, migration
+// 000082), the Accountant has no access, and another institute's mappings and exams are out of reach.
 func TestEntranceExamMappingsFollowPermissionsAndRules(t *testing.T) {
 	s := newAccessStack(t)
 	boss, principal, registrar, accountant := s.signIn(t, "boss").AccessToken, s.signIn(t, "pria").AccessToken, s.signIn(t, "clerk").AccessToken, s.signIn(t, "acct").AccessToken
@@ -33,6 +33,7 @@ func TestEntranceExamMappingsFollowPermissionsAndRules(t *testing.T) {
 	year := mk("/academic-years", `{"code":"2027","name":"2027-28","startDate":"2027-04-01","endDate":"2028-03-31"}`)
 	class := mk("/classes", `{"code":"I","name":"Class 1","displayOrder":1}`)
 	nursery := mk("/classes", `{"code":"NUR","name":"Nursery","displayOrder":0,"status":"inactive"}`)
+	classTwo := mk("/classes", `{"code":"II","name":"Class 2","displayOrder":2}`)
 	first, second := mk("/entrance-exams", entranceExamBody(year, "")), mk("/entrance-exams", entranceExamBody(year, ""))
 	firstCode := decode[struct{ Code string }](t, s.call("GET", "/entrance-exams/"+first, boss, "")).Code
 	mapping := func(e, c string) string { return fmt.Sprintf(`{"entranceExamId":%q,"classId":%q}`, e, c) }
@@ -61,7 +62,8 @@ func TestEntranceExamMappingsFollowPermissionsAndRules(t *testing.T) {
 			t.Errorf("%s = %d %s", name, r.Code, r.Body)
 		}
 	}
-	// the same class may be mapped to another exam (whether to allow it is a question for the founder)
+	// the same class may be mapped to another exam: an applicant must pass every exam of their class (founder answer
+	// A-34 (b), applied by EXM-04 results and ADM-05 admission)
 	mk("/entrance-exam-mappings", mapping(second, class))
 	// saving a mapping again keeps working after its class became inactive
 	if r := s.call("PUT", "/classes/"+class, boss, `{"code":"I","name":"Class 1","displayOrder":1,"status":"inactive"}`); r.Code != http.StatusOK {
@@ -87,10 +89,56 @@ func TestEntranceExamMappingsFollowPermissionsAndRules(t *testing.T) {
 		}
 	}
 
-	// the Registrar reads and writes nothing; the Accountant has no mapping permission
-	for _, o := range [][3]string{{"POST", "/entrance-exam-mappings", mapping(second, nursery)}, {"PUT", mapURL, mapping(first, class)}, {"DELETE", mapURL, ""}} {
-		if r := s.call(o[0], o[1], registrar, o[2]); r.Code != http.StatusForbidden {
-			t.Errorf("registrar %s = %d, want 403", o[0], r.Code)
+	// age criteria: whole months on a date, the date given exactly when an age is, the youngest not above the oldest
+	aged := func(e, c, extra string) string {
+		return fmt.Sprintf(`{"entranceExamId":%q,"classId":%q%s}`, e, c, extra)
+	}
+	rec = s.call("POST", "/entrance-exam-mappings", registrar, aged(second, classTwo, `,"minAgeMonths":72,"maxAgeMonths":83,"ageOnDate":"2027-03-31"`))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("registrar map with ages = %d %s", rec.Code, rec.Body)
+	}
+	agedMap := decode[struct {
+		ID                         string
+		MinAgeMonths, MaxAgeMonths *int
+		AgeOnDate                  *string
+	}](t, rec)
+	if agedMap.MinAgeMonths == nil || *agedMap.MinAgeMonths != 72 || agedMap.MaxAgeMonths == nil || *agedMap.MaxAgeMonths != 83 ||
+		agedMap.AgeOnDate == nil || *agedMap.AgeOnDate != "2027-03-31" {
+		t.Errorf("aged mapping = %+v", agedMap)
+	}
+	agedURL := "/entrance-exam-mappings/" + agedMap.ID
+	for name, c := range map[string]struct{ extra, code string }{
+		"oldest below youngest": {`,"minAgeMonths":48,"maxAgeMonths":47,"ageOnDate":"2027-03-31"`, "below_min"},
+		"age without a date":    {`,"minAgeMonths":48`, "required"},
+		"date without an age":   {`,"ageOnDate":"2027-03-31"`, "without_age"},
+		"age too high":          {`,"maxAgeMonths":361,"ageOnDate":"2027-03-31"`, "maxAgeMonths"},
+		"negative age":          {`,"minAgeMonths":-1,"ageOnDate":"2027-03-31"`, "minAgeMonths"},
+	} {
+		if r := s.call("PUT", agedURL, boss, aged(second, classTwo, c.extra)); r.Code != http.StatusBadRequest || !strings.Contains(r.Body.String(), c.code) {
+			t.Errorf("%s = %d %s", name, r.Code, r.Body)
+		}
+	}
+	rec = s.call("PUT", agedURL, registrar, aged(second, classTwo, `,"minAgeMonths":36`+`,"ageOnDate":"2027-03-31"`))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"maxAgeMonths":null`) {
+		t.Errorf("registrar update = %d %s", rec.Code, rec.Body)
+	}
+	if r := s.call("PUT", agedURL, registrar, aged(second, classTwo, "")); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), `"ageOnDate":null`) {
+		t.Errorf("clearing the ages = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("DELETE", agedURL, registrar, ""); r.Code != http.StatusNoContent {
+		t.Errorf("registrar unmap = %d %s", r.Code, r.Body)
+	}
+
+	// the Teacher reads and writes nothing; the Accountant has no mapping permission
+	teacher := s.signIn(t, "tina").AccessToken
+	for _, path := range []string{"/entrance-exam-mappings", mapURL} {
+		if r := s.call("GET", path, teacher, ""); r.Code != http.StatusOK {
+			t.Errorf("teacher GET %s = %d %s", path, r.Code, r.Body)
+		}
+	}
+	for _, o := range [][3]string{{"POST", "/entrance-exam-mappings", mapping(second, classTwo)}, {"PUT", mapURL, mapping(first, class)}, {"DELETE", mapURL, ""}} {
+		if r := s.call(o[0], o[1], teacher, o[2]); r.Code != http.StatusForbidden {
+			t.Errorf("teacher %s = %d, want 403", o[0], r.Code)
 		}
 	}
 	for _, path := range []string{"/entrance-exam-mappings", mapURL} {

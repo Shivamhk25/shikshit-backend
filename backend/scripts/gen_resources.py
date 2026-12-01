@@ -854,6 +854,9 @@ RESOURCES += [
             dict(n="classId", k="uuid", req=True, desc="An active class. Applicants registered for this class in the exam's year take the exam."),
             dict(n="classCode", k="string", ro=True),
             dict(n="className", k="string", ro=True),
+            dict(n="minAgeMonths", k="int?", lo=0, hi=360, desc="Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths."),
+            dict(n="maxAgeMonths", k="int?", lo=0, hi=360, desc="Oldest age allowed, in whole completed months on ageOnDate."),
+            dict(n="ageOnDate", k="date?", desc="The date the age is measured on. Required when an age is given, and only then."),
         ],
     ),
 ]

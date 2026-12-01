@@ -74,12 +74,13 @@ CREATE POLICY entrance_exam_registrations_tenant ON entrance_exam_registrations 
 -- Teachers register and withdraw entrance exam candidates for the whole school (founder, A-35 a). Applicants have no
 -- class section, so the teacher's exm.*.* class-section grant cannot reach them; these tenant-wide grants cover this
 -- resource only and widen no other exm resource. Reads stay audited. Templates (new institutes) and the unedited copies
--- of the teacher role in existing institutes.
+-- of the teacher role in existing institutes. Migration 000082 already gave the teacher these three codes at class_section
+-- scope (it expanded exm.*.*), so the grants are upserted to tenant scope; DO NOTHING would keep the narrower scope.
 INSERT INTO role_template_permissions (template_code, permission_code, scope) VALUES
     ('teacher', 'exm.entrance_exam_registrations.view',   'tenant'),
     ('teacher', 'exm.entrance_exam_registrations.create', 'tenant'),
     ('teacher', 'exm.entrance_exam_registrations.edit',   'tenant')
-ON CONFLICT DO NOTHING;
+ON CONFLICT (template_code, permission_code) DO UPDATE SET scope = EXCLUDED.scope;
 
 INSERT INTO role_permissions (tenant_id, role_id, permission_code, scope)
 SELECT r.tenant_id, r.id, tp.permission_code, tp.scope
@@ -88,4 +89,4 @@ JOIN role_template_permissions tp ON tp.template_code = r.template_code
  AND tp.permission_code IN ('exm.entrance_exam_registrations.view', 'exm.entrance_exam_registrations.create', 'exm.entrance_exam_registrations.edit')
  AND tp.scope = 'tenant'
 WHERE r.template_code = 'teacher' AND r.deleted_at IS NULL AND NOT r.is_system
-ON CONFLICT DO NOTHING;
+ON CONFLICT (role_id, permission_code) DO UPDATE SET scope = EXCLUDED.scope;
