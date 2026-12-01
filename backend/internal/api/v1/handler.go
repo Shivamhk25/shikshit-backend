@@ -106,6 +106,7 @@ type Handler struct {
 	studentElectiveChanges StudentElectiveChangeService
 	selfService            SelfService
 	today                  TodayService
+	workspace              WorkspaceService
 
 	platform       PlatformAuthenticator
 	institutes     InstituteService

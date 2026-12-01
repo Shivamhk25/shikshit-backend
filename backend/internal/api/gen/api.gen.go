@@ -5087,6 +5087,31 @@ type MyTodayStudent struct {
 	Name      string             `json:"name"`
 }
 
+// MyWorkspace defines model for MyWorkspace.
+type MyWorkspace struct {
+	AbsenceReports   *MyWorkspaceAbsences  `json:"absenceReports"`
+	ApprovalsWaiting *int                  `json:"approvalsWaiting"`
+	Date             openapi_types.Date    `json:"date"`
+	Notices          *MyTodayNotices       `json:"notices"`
+	Sections         *[]MyWorkspaceSection `json:"sections"`
+}
+
+// MyWorkspaceAbsences defines model for MyWorkspaceAbsences.
+type MyWorkspaceAbsences struct {
+	ThisWeek int `json:"thisWeek"`
+}
+
+// MyWorkspaceSection defines model for MyWorkspaceSection.
+type MyWorkspaceSection struct {
+	// AttendanceMarked Today's register has at least one mark.
+	AttendanceMarked bool               `json:"attendanceMarked"`
+	ClassSectionId   openapi_types.UUID `json:"classSectionId"`
+
+	// Name Class and section, for example "Class 5 A".
+	Name     string `json:"name"`
+	Students int    `json:"students"`
+}
+
 // NavItem One navigation entry. Paths and routes are NOT sent; each client resolves `screenId`
 // through the shared screen registry (FND-28).
 type NavItem struct {
@@ -9892,6 +9917,9 @@ type ServerInterface interface {
 	// The Today view of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/today)
 	GetMyToday(ctx echo.Context, params GetMyTodayParams) error
+	// The signed-in staff member's workspace for today
+	// (GET /me/workspace)
+	GetMyWorkspace(ctx echo.Context) error
 	// Readiness of every onboarding domain of the institute's enabled modules
 	// (GET /onboarding/control-tower)
 	GetControlTower(ctx echo.Context) error
@@ -14419,6 +14447,17 @@ func (w *ServerInterfaceWrapper) GetMyToday(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetMyToday(ctx, params)
+	return err
+}
+
+// GetMyWorkspace converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyWorkspace(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyWorkspace(ctx)
 	return err
 }
 
@@ -19709,6 +19748,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/preferences", wrapper.GetMyPreferences)
 	router.PUT(baseURL+"/me/preferences", wrapper.SetMyPreferences)
 	router.GET(baseURL+"/me/today", wrapper.GetMyToday)
+	router.GET(baseURL+"/me/workspace", wrapper.GetMyWorkspace)
 	router.GET(baseURL+"/onboarding/control-tower", wrapper.GetControlTower)
 	router.PUT(baseURL+"/onboarding/control-tower/domains/:domain", wrapper.AssignControlTowerDomain)
 	router.POST(baseURL+"/onboarding/control-tower/domains/:domain/state", wrapper.MoveControlTowerDomain)
@@ -28907,6 +28947,44 @@ type GetMyToday404ApplicationProblemPlusJSONResponse struct {
 func (response GetMyToday404ApplicationProblemPlusJSONResponse) VisitGetMyTodayResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyWorkspaceRequestObject struct {
+}
+
+type GetMyWorkspaceResponseObject interface {
+	VisitGetMyWorkspaceResponse(w http.ResponseWriter) error
+}
+
+type GetMyWorkspace200JSONResponse MyWorkspace
+
+func (response GetMyWorkspace200JSONResponse) VisitGetMyWorkspaceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyWorkspace401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyWorkspace401ApplicationProblemPlusJSONResponse) VisitGetMyWorkspaceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyWorkspace403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyWorkspace403ApplicationProblemPlusJSONResponse) VisitGetMyWorkspaceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -41806,6 +41884,9 @@ type StrictServerInterface interface {
 	// The Today view of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/today)
 	GetMyToday(ctx context.Context, request GetMyTodayRequestObject) (GetMyTodayResponseObject, error)
+	// The signed-in staff member's workspace for today
+	// (GET /me/workspace)
+	GetMyWorkspace(ctx context.Context, request GetMyWorkspaceRequestObject) (GetMyWorkspaceResponseObject, error)
 	// Readiness of every onboarding domain of the institute's enabled modules
 	// (GET /onboarding/control-tower)
 	GetControlTower(ctx context.Context, request GetControlTowerRequestObject) (GetControlTowerResponseObject, error)
@@ -46864,6 +46945,29 @@ func (sh *strictHandler) GetMyToday(ctx echo.Context, params GetMyTodayParams) e
 		return err
 	} else if validResponse, ok := response.(GetMyTodayResponseObject); ok {
 		return validResponse.VisitGetMyTodayResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyWorkspace operation middleware
+func (sh *strictHandler) GetMyWorkspace(ctx echo.Context) error {
+	var request GetMyWorkspaceRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyWorkspace(ctx.Request().Context(), request.(GetMyWorkspaceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyWorkspace")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyWorkspaceResponseObject); ok {
+		return validResponse.VisitGetMyWorkspaceResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
