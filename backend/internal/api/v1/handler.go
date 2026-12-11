@@ -103,6 +103,8 @@ type Handler struct {
 	declarations           DeclarationService
 	gateway                GatewayService
 	studentAbsences        StudentAbsenceService
+	assignments            AssignmentService
+	assignmentSubmissions  AssignmentSubmissionService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 	selfService            SelfService

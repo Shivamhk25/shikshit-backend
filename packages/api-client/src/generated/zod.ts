@@ -8928,6 +8928,513 @@ export const DeleteLateFeeRuleResponse = zod.void()
 
 
 /**
+ * @summary List assignments
+ */
+export const listAssignmentsQueryPageDefault = 1;
+export const listAssignmentsQueryPageMin = 1;
+
+export const listAssignmentsQueryPageSizeDefault = 50;
+export const listAssignmentsQueryPageSizeMin = 1;
+export const listAssignmentsQueryPageSizeMax = 200;
+
+
+
+export const ListAssignmentsQueryParams = zod.object({
+  "page": zod.number().int().min(listAssignmentsQueryPageMin).default(listAssignmentsQueryPageDefault),
+  "pageSize": zod.number().int().min(listAssignmentsQueryPageSizeMin).max(listAssignmentsQueryPageSizeMax).default(listAssignmentsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "classSectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional(),
+  "teacherId": zod.string().uuid().optional(),
+  "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']).optional(),
+  "lifecycle": zod.enum(['draft', 'published', 'closed']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listAssignmentsResponseItemsItemTitleMax = 200;
+
+export const listAssignmentsResponseItemsItemInstructionsMax = 4000;
+
+export const listAssignmentsResponseItemsItemMaxScoreMin = 0.01;
+export const listAssignmentsResponseItemsItemMaxScoreMax = 99999.99;
+
+export const listAssignmentsResponsePageNumberMin = 1;
+
+export const listAssignmentsResponsePageSizeMin = 1;
+export const listAssignmentsResponsePageSizeMax = 200;
+
+export const listAssignmentsResponsePageTotalMin = 0;
+
+
+
+export const ListAssignmentsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ASG-000045); never changes and is not reused.'),
+  "classSectionId": zod.string().uuid().describe('The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.'),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid().describe('An active subject.'),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().describe('The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'),
+  "teacherName": zod.string(),
+  "title": zod.string().max(listAssignmentsResponseItemsItemTitleMax),
+  "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']),
+  "instructions": zod.string().max(listAssignmentsResponseItemsItemInstructionsMax).nullable(),
+  "assignedOn": zod.string().date().describe('Inside the class section\'s academic year.'),
+  "dueOn": zod.string().date().describe('Not before the assigned date.'),
+  "maxScore": zod.number().min(listAssignmentsResponseItemsItemMaxScoreMin).max(listAssignmentsResponseItemsItemMaxScoreMax).nullable().describe('Highest score a submission can get, at most two decimals; empty when the work is not scored.'),
+  "allowLate": zod.boolean().describe('Students may hand in after the due date (applies to self-service submission).'),
+  "allowChanges": zod.boolean().describe('Students may change their work after submitting (applies to self-service submission).'),
+  "lifecycle": zod.enum(['draft', 'published', 'closed']).describe('Draft while it is being written, published when set for the class, closed when no more work is taken.'),
+  "submissionCount": zod.number().int().describe('Live submissions recorded for it.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listAssignmentsResponsePageNumberMin),
+  "size": zod.number().int().min(listAssignmentsResponsePageSizeMin).max(listAssignmentsResponsePageSizeMax),
+  "total": zod.number().int().min(listAssignmentsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a assignment
+ */
+export const createAssignmentBodyTitleMax = 200;
+
+export const createAssignmentBodyAssignmentTypeDefault = `homework`;
+export const createAssignmentBodyInstructionsMax = 4000;
+
+export const createAssignmentBodyMaxScoreMin = 0.01;
+export const createAssignmentBodyMaxScoreMax = 99999.99;
+
+export const createAssignmentBodyAllowLateDefault = false;
+export const createAssignmentBodyAllowChangesDefault = false;
+export const createAssignmentBodyLifecycleDefault = `draft`;
+export const createAssignmentBodyStatusDefault = `active`;
+
+export const CreateAssignmentBody = zod.object({
+  "classSectionId": zod.string().uuid().describe('The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.'),
+  "subjectId": zod.string().uuid().describe('An active subject.'),
+  "teacherId": zod.string().uuid().describe('The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'),
+  "title": zod.string().max(createAssignmentBodyTitleMax),
+  "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']).default(createAssignmentBodyAssignmentTypeDefault),
+  "instructions": zod.string().max(createAssignmentBodyInstructionsMax).nullish(),
+  "assignedOn": zod.string().date().describe('Inside the class section\'s academic year.'),
+  "dueOn": zod.string().date().describe('Not before the assigned date.'),
+  "maxScore": zod.number().min(createAssignmentBodyMaxScoreMin).max(createAssignmentBodyMaxScoreMax).nullish().describe('Highest score a submission can get, at most two decimals; empty when the work is not scored.'),
+  "allowLate": zod.boolean().default(createAssignmentBodyAllowLateDefault).describe('Students may hand in after the due date (applies to self-service submission).'),
+  "allowChanges": zod.boolean().default(createAssignmentBodyAllowChangesDefault).describe('Students may change their work after submitting (applies to self-service submission).'),
+  "lifecycle": zod.enum(['draft', 'published', 'closed']).default(createAssignmentBodyLifecycleDefault).describe('Draft while it is being written, published when set for the class, closed when no more work is taken.'),
+  "status": zod.enum(['active', 'inactive']).default(createAssignmentBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createAssignmentResponseTitleMax = 200;
+
+export const createAssignmentResponseInstructionsMax = 4000;
+
+export const createAssignmentResponseMaxScoreMin = 0.01;
+export const createAssignmentResponseMaxScoreMax = 99999.99;
+
+
+
+export const CreateAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ASG-000045); never changes and is not reused.'),
+  "classSectionId": zod.string().uuid().describe('The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.'),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid().describe('An active subject.'),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().describe('The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'),
+  "teacherName": zod.string(),
+  "title": zod.string().max(createAssignmentResponseTitleMax),
+  "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']),
+  "instructions": zod.string().max(createAssignmentResponseInstructionsMax).nullable(),
+  "assignedOn": zod.string().date().describe('Inside the class section\'s academic year.'),
+  "dueOn": zod.string().date().describe('Not before the assigned date.'),
+  "maxScore": zod.number().min(createAssignmentResponseMaxScoreMin).max(createAssignmentResponseMaxScoreMax).nullable().describe('Highest score a submission can get, at most two decimals; empty when the work is not scored.'),
+  "allowLate": zod.boolean().describe('Students may hand in after the due date (applies to self-service submission).'),
+  "allowChanges": zod.boolean().describe('Students may change their work after submitting (applies to self-service submission).'),
+  "lifecycle": zod.enum(['draft', 'published', 'closed']).describe('Draft while it is being written, published when set for the class, closed when no more work is taken.'),
+  "submissionCount": zod.number().int().describe('Live submissions recorded for it.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a assignment
+ */
+export const GetAssignmentParams = zod.object({
+  "assignmentId": zod.string().uuid()
+})
+
+export const getAssignmentResponseTitleMax = 200;
+
+export const getAssignmentResponseInstructionsMax = 4000;
+
+export const getAssignmentResponseMaxScoreMin = 0.01;
+export const getAssignmentResponseMaxScoreMax = 99999.99;
+
+
+
+export const GetAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ASG-000045); never changes and is not reused.'),
+  "classSectionId": zod.string().uuid().describe('The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.'),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid().describe('An active subject.'),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().describe('The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'),
+  "teacherName": zod.string(),
+  "title": zod.string().max(getAssignmentResponseTitleMax),
+  "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']),
+  "instructions": zod.string().max(getAssignmentResponseInstructionsMax).nullable(),
+  "assignedOn": zod.string().date().describe('Inside the class section\'s academic year.'),
+  "dueOn": zod.string().date().describe('Not before the assigned date.'),
+  "maxScore": zod.number().min(getAssignmentResponseMaxScoreMin).max(getAssignmentResponseMaxScoreMax).nullable().describe('Highest score a submission can get, at most two decimals; empty when the work is not scored.'),
+  "allowLate": zod.boolean().describe('Students may hand in after the due date (applies to self-service submission).'),
+  "allowChanges": zod.boolean().describe('Students may change their work after submitting (applies to self-service submission).'),
+  "lifecycle": zod.enum(['draft', 'published', 'closed']).describe('Draft while it is being written, published when set for the class, closed when no more work is taken.'),
+  "submissionCount": zod.number().int().describe('Live submissions recorded for it.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a assignment's fields
+ */
+export const UpdateAssignmentParams = zod.object({
+  "assignmentId": zod.string().uuid()
+})
+
+export const updateAssignmentBodyTitleMax = 200;
+
+export const updateAssignmentBodyAssignmentTypeDefault = `homework`;
+export const updateAssignmentBodyInstructionsMax = 4000;
+
+export const updateAssignmentBodyMaxScoreMin = 0.01;
+export const updateAssignmentBodyMaxScoreMax = 99999.99;
+
+export const updateAssignmentBodyAllowLateDefault = false;
+export const updateAssignmentBodyAllowChangesDefault = false;
+export const updateAssignmentBodyLifecycleDefault = `draft`;
+export const updateAssignmentBodyStatusDefault = `active`;
+
+export const UpdateAssignmentBody = zod.object({
+  "classSectionId": zod.string().uuid().describe('The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.'),
+  "subjectId": zod.string().uuid().describe('An active subject.'),
+  "teacherId": zod.string().uuid().describe('The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'),
+  "title": zod.string().max(updateAssignmentBodyTitleMax),
+  "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']).default(updateAssignmentBodyAssignmentTypeDefault),
+  "instructions": zod.string().max(updateAssignmentBodyInstructionsMax).nullish(),
+  "assignedOn": zod.string().date().describe('Inside the class section\'s academic year.'),
+  "dueOn": zod.string().date().describe('Not before the assigned date.'),
+  "maxScore": zod.number().min(updateAssignmentBodyMaxScoreMin).max(updateAssignmentBodyMaxScoreMax).nullish().describe('Highest score a submission can get, at most two decimals; empty when the work is not scored.'),
+  "allowLate": zod.boolean().default(updateAssignmentBodyAllowLateDefault).describe('Students may hand in after the due date (applies to self-service submission).'),
+  "allowChanges": zod.boolean().default(updateAssignmentBodyAllowChangesDefault).describe('Students may change their work after submitting (applies to self-service submission).'),
+  "lifecycle": zod.enum(['draft', 'published', 'closed']).default(updateAssignmentBodyLifecycleDefault).describe('Draft while it is being written, published when set for the class, closed when no more work is taken.'),
+  "status": zod.enum(['active', 'inactive']).default(updateAssignmentBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateAssignmentResponseTitleMax = 200;
+
+export const updateAssignmentResponseInstructionsMax = 4000;
+
+export const updateAssignmentResponseMaxScoreMin = 0.01;
+export const updateAssignmentResponseMaxScoreMax = 99999.99;
+
+
+
+export const UpdateAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ASG-000045); never changes and is not reused.'),
+  "classSectionId": zod.string().uuid().describe('The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.'),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid().describe('An active subject.'),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().describe('The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'),
+  "teacherName": zod.string(),
+  "title": zod.string().max(updateAssignmentResponseTitleMax),
+  "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']),
+  "instructions": zod.string().max(updateAssignmentResponseInstructionsMax).nullable(),
+  "assignedOn": zod.string().date().describe('Inside the class section\'s academic year.'),
+  "dueOn": zod.string().date().describe('Not before the assigned date.'),
+  "maxScore": zod.number().min(updateAssignmentResponseMaxScoreMin).max(updateAssignmentResponseMaxScoreMax).nullable().describe('Highest score a submission can get, at most two decimals; empty when the work is not scored.'),
+  "allowLate": zod.boolean().describe('Students may hand in after the due date (applies to self-service submission).'),
+  "allowChanges": zod.boolean().describe('Students may change their work after submitting (applies to self-service submission).'),
+  "lifecycle": zod.enum(['draft', 'published', 'closed']).describe('Draft while it is being written, published when set for the class, closed when no more work is taken.'),
+  "submissionCount": zod.number().int().describe('Live submissions recorded for it.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a assignment (soft delete; its code can be reused)
+ */
+export const DeleteAssignmentParams = zod.object({
+  "assignmentId": zod.string().uuid()
+})
+
+export const DeleteAssignmentResponse = zod.void()
+
+
+/**
+ * @summary List assignment submissions
+ */
+export const listAssignmentSubmissionsQueryPageDefault = 1;
+export const listAssignmentSubmissionsQueryPageMin = 1;
+
+export const listAssignmentSubmissionsQueryPageSizeDefault = 50;
+export const listAssignmentSubmissionsQueryPageSizeMin = 1;
+export const listAssignmentSubmissionsQueryPageSizeMax = 200;
+
+
+
+export const ListAssignmentSubmissionsQueryParams = zod.object({
+  "page": zod.number().int().min(listAssignmentSubmissionsQueryPageMin).default(listAssignmentSubmissionsQueryPageDefault),
+  "pageSize": zod.number().int().min(listAssignmentSubmissionsQueryPageSizeMin).max(listAssignmentSubmissionsQueryPageSizeMax).default(listAssignmentSubmissionsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `submittedOn, studentName, assignmentCode, stage, createdAt`.'),
+  "q": zod.string().optional(),
+  "assignmentId": zod.string().uuid().optional(),
+  "studentId": zod.string().uuid().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "classSectionId": zod.string().uuid().optional(),
+  "stage": zod.enum(['submitted', 'reviewed', 'returned']).optional(),
+  "late": zod.boolean().optional()
+})
+
+export const listAssignmentSubmissionsResponseItemsItemReferenceMax = 500;
+
+export const listAssignmentSubmissionsResponseItemsItemObtainedScoreMin = 0;
+export const listAssignmentSubmissionsResponseItemsItemObtainedScoreMax = 99999.99;
+
+export const listAssignmentSubmissionsResponseItemsItemRemarksMax = 1000;
+
+export const listAssignmentSubmissionsResponsePageNumberMin = 1;
+
+export const listAssignmentSubmissionsResponsePageSizeMin = 1;
+export const listAssignmentSubmissionsResponsePageSizeMax = 200;
+
+export const listAssignmentSubmissionsResponsePageTotalMin = 0;
+
+
+
+export const ListAssignmentSubmissionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "assignmentId": zod.string().uuid().describe('A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.'),
+  "assignmentCode": zod.string(),
+  "assignmentTitle": zod.string(),
+  "dueOn": zod.string().date(),
+  "classSectionId": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearCode": zod.string(),
+  "studentId": zod.string().uuid().describe('A student enrolled in the assignment\'s class section. One submission per student and assignment. Cannot change after creation.'),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "submittedOn": zod.string().date().describe('Not before the assignment\'s assigned date.'),
+  "late": zod.boolean().describe('Handed in after the due date.'),
+  "reference": zod.string().max(listAssignmentSubmissionsResponseItemsItemReferenceMax).nullable().describe('Where the work is, for example a notebook page or a link.'),
+  "obtainedScore": zod.number().min(listAssignmentSubmissionsResponseItemsItemObtainedScoreMin).max(listAssignmentSubmissionsResponseItemsItemObtainedScoreMax).nullable().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
+  "stage": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
+  "remarks": zod.string().max(listAssignmentSubmissionsResponseItemsItemRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listAssignmentSubmissionsResponsePageNumberMin),
+  "size": zod.number().int().min(listAssignmentSubmissionsResponsePageSizeMin).max(listAssignmentSubmissionsResponsePageSizeMax),
+  "total": zod.number().int().min(listAssignmentSubmissionsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a assignment submission
+ */
+export const createAssignmentSubmissionBodyReferenceMax = 500;
+
+export const createAssignmentSubmissionBodyObtainedScoreMin = 0;
+export const createAssignmentSubmissionBodyObtainedScoreMax = 99999.99;
+
+export const createAssignmentSubmissionBodyStageDefault = `submitted`;
+export const createAssignmentSubmissionBodyRemarksMax = 1000;
+
+
+
+export const CreateAssignmentSubmissionBody = zod.object({
+  "assignmentId": zod.string().uuid().describe('A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.'),
+  "studentId": zod.string().uuid().describe('A student enrolled in the assignment\'s class section. One submission per student and assignment. Cannot change after creation.'),
+  "submittedOn": zod.string().date().describe('Not before the assignment\'s assigned date.'),
+  "reference": zod.string().max(createAssignmentSubmissionBodyReferenceMax).nullish().describe('Where the work is, for example a notebook page or a link.'),
+  "obtainedScore": zod.number().min(createAssignmentSubmissionBodyObtainedScoreMin).max(createAssignmentSubmissionBodyObtainedScoreMax).nullish().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
+  "stage": zod.enum(['submitted', 'reviewed', 'returned']).default(createAssignmentSubmissionBodyStageDefault).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
+  "remarks": zod.string().max(createAssignmentSubmissionBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createAssignmentSubmissionResponseReferenceMax = 500;
+
+export const createAssignmentSubmissionResponseObtainedScoreMin = 0;
+export const createAssignmentSubmissionResponseObtainedScoreMax = 99999.99;
+
+export const createAssignmentSubmissionResponseRemarksMax = 1000;
+
+
+
+export const CreateAssignmentSubmissionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "assignmentId": zod.string().uuid().describe('A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.'),
+  "assignmentCode": zod.string(),
+  "assignmentTitle": zod.string(),
+  "dueOn": zod.string().date(),
+  "classSectionId": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearCode": zod.string(),
+  "studentId": zod.string().uuid().describe('A student enrolled in the assignment\'s class section. One submission per student and assignment. Cannot change after creation.'),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "submittedOn": zod.string().date().describe('Not before the assignment\'s assigned date.'),
+  "late": zod.boolean().describe('Handed in after the due date.'),
+  "reference": zod.string().max(createAssignmentSubmissionResponseReferenceMax).nullable().describe('Where the work is, for example a notebook page or a link.'),
+  "obtainedScore": zod.number().min(createAssignmentSubmissionResponseObtainedScoreMin).max(createAssignmentSubmissionResponseObtainedScoreMax).nullable().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
+  "stage": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
+  "remarks": zod.string().max(createAssignmentSubmissionResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a assignment submission
+ */
+export const GetAssignmentSubmissionParams = zod.object({
+  "submissionId": zod.string().uuid()
+})
+
+export const getAssignmentSubmissionResponseReferenceMax = 500;
+
+export const getAssignmentSubmissionResponseObtainedScoreMin = 0;
+export const getAssignmentSubmissionResponseObtainedScoreMax = 99999.99;
+
+export const getAssignmentSubmissionResponseRemarksMax = 1000;
+
+
+
+export const GetAssignmentSubmissionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "assignmentId": zod.string().uuid().describe('A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.'),
+  "assignmentCode": zod.string(),
+  "assignmentTitle": zod.string(),
+  "dueOn": zod.string().date(),
+  "classSectionId": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearCode": zod.string(),
+  "studentId": zod.string().uuid().describe('A student enrolled in the assignment\'s class section. One submission per student and assignment. Cannot change after creation.'),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "submittedOn": zod.string().date().describe('Not before the assignment\'s assigned date.'),
+  "late": zod.boolean().describe('Handed in after the due date.'),
+  "reference": zod.string().max(getAssignmentSubmissionResponseReferenceMax).nullable().describe('Where the work is, for example a notebook page or a link.'),
+  "obtainedScore": zod.number().min(getAssignmentSubmissionResponseObtainedScoreMin).max(getAssignmentSubmissionResponseObtainedScoreMax).nullable().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
+  "stage": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
+  "remarks": zod.string().max(getAssignmentSubmissionResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a assignment submission's fields
+ */
+export const UpdateAssignmentSubmissionParams = zod.object({
+  "submissionId": zod.string().uuid()
+})
+
+export const updateAssignmentSubmissionBodyReferenceMax = 500;
+
+export const updateAssignmentSubmissionBodyObtainedScoreMin = 0;
+export const updateAssignmentSubmissionBodyObtainedScoreMax = 99999.99;
+
+export const updateAssignmentSubmissionBodyStageDefault = `submitted`;
+export const updateAssignmentSubmissionBodyRemarksMax = 1000;
+
+
+
+export const UpdateAssignmentSubmissionBody = zod.object({
+  "assignmentId": zod.string().uuid().describe('A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.'),
+  "studentId": zod.string().uuid().describe('A student enrolled in the assignment\'s class section. One submission per student and assignment. Cannot change after creation.'),
+  "submittedOn": zod.string().date().describe('Not before the assignment\'s assigned date.'),
+  "reference": zod.string().max(updateAssignmentSubmissionBodyReferenceMax).nullish().describe('Where the work is, for example a notebook page or a link.'),
+  "obtainedScore": zod.number().min(updateAssignmentSubmissionBodyObtainedScoreMin).max(updateAssignmentSubmissionBodyObtainedScoreMax).nullish().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
+  "stage": zod.enum(['submitted', 'reviewed', 'returned']).default(updateAssignmentSubmissionBodyStageDefault).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
+  "remarks": zod.string().max(updateAssignmentSubmissionBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateAssignmentSubmissionResponseReferenceMax = 500;
+
+export const updateAssignmentSubmissionResponseObtainedScoreMin = 0;
+export const updateAssignmentSubmissionResponseObtainedScoreMax = 99999.99;
+
+export const updateAssignmentSubmissionResponseRemarksMax = 1000;
+
+
+
+export const UpdateAssignmentSubmissionResponse = zod.object({
+  "id": zod.string().uuid(),
+  "assignmentId": zod.string().uuid().describe('A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.'),
+  "assignmentCode": zod.string(),
+  "assignmentTitle": zod.string(),
+  "dueOn": zod.string().date(),
+  "classSectionId": zod.string().uuid(),
+  "yearId": zod.string().uuid(),
+  "yearCode": zod.string(),
+  "studentId": zod.string().uuid().describe('A student enrolled in the assignment\'s class section. One submission per student and assignment. Cannot change after creation.'),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "submittedOn": zod.string().date().describe('Not before the assignment\'s assigned date.'),
+  "late": zod.boolean().describe('Handed in after the due date.'),
+  "reference": zod.string().max(updateAssignmentSubmissionResponseReferenceMax).nullable().describe('Where the work is, for example a notebook page or a link.'),
+  "obtainedScore": zod.number().min(updateAssignmentSubmissionResponseObtainedScoreMin).max(updateAssignmentSubmissionResponseObtainedScoreMax).nullable().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
+  "stage": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
+  "remarks": zod.string().max(updateAssignmentSubmissionResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a assignment submission (soft delete; its code can be reused)
+ */
+export const DeleteAssignmentSubmissionParams = zod.object({
+  "submissionId": zod.string().uuid()
+})
+
+export const DeleteAssignmentSubmissionResponse = zod.void()
+
+
+/**
  * @summary List student absences
  */
 export const listStudentAbsencesQueryPageDefault = 1;

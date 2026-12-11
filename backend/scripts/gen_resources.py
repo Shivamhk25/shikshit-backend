@@ -738,6 +738,68 @@ RESOURCES += [
 ]
 
 
+ASSIGNMENT_TYPES = ["homework", "classwork", "project", "other"]
+LIFECYCLES = ["draft", "published", "closed"]
+
+RESOURCES += [
+    dict(
+        stem="assignments", nouns="assignments", module="asg", name="Assignment", plural="Assignments", path="/assignments", idParam="assignmentId",
+        perm="asg.assignments", pkg="assignments", domain="Assignment", field="assignments", noun="assignment", in_use=True, parity="Both",
+        sort="code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt",
+        filters=[dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="teacherId", k="uuid"),
+                 dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES), dict(n="lifecycle", k="enum", enum=LIFECYCLES), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ASG-000045); never changes and is not reused."),
+            dict(n="classSectionId", k="uuid", req=True, desc="The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded."),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="sectionName", k="string", ro=True),
+            dict(n="subjectId", k="uuid", req=True, desc="An active subject."),
+            dict(n="subjectName", k="string", ro=True),
+            dict(n="teacherId", k="uuid", req=True, desc="The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated."),
+            dict(n="teacherName", k="string", ro=True),
+            dict(n="title", k="string", req=True, max=200),
+            dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES, default="homework"),
+            dict(n="instructions", k="string?", max=4000),
+            dict(n="assignedOn", k="date", req=True, desc="Inside the class section's academic year."),
+            dict(n="dueOn", k="date", req=True, desc="Not before the assigned date."),
+            dict(n="maxScore", k="number?", lo=0.01, hi=99999.99, desc="Highest score a submission can get, at most two decimals; empty when the work is not scored."),
+            dict(n="allowLate", k="bool", default=False, desc="Students may hand in after the due date (applies to self-service submission)."),
+            dict(n="allowChanges", k="bool", default=False, desc="Students may change their work after submitting (applies to self-service submission)."),
+            dict(n="lifecycle", k="enum", enum=LIFECYCLES, default="draft", desc="Draft while it is being written, published when set for the class, closed when no more work is taken."),
+            dict(n="submissionCount", k="int", ro=True, desc="Live submissions recorded for it."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="assignmentsubmissions", nouns="assignment submissions", module="asg", name="AssignmentSubmission", plural="AssignmentSubmissions", path="/assignment-submissions", idParam="submissionId",
+        perm="asg.assignment_submissions", pkg="submissions", domain="Submission", field="assignmentSubmissions", noun="assignment submission", in_use=False, audit_read=True, parity="Both",
+        sort="submittedOn, studentName, assignmentCode, stage, createdAt",
+        filters=[dict(n="assignmentId", k="uuid"), dict(n="studentId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"),
+                 dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"]), dict(n="late", k="bool")],
+        fields=[
+            dict(n="assignmentId", k="uuid", req=True, desc="A live assignment; a teacher may only use those of their own class sections. Cannot change after creation."),
+            dict(n="assignmentCode", k="string", ro=True),
+            dict(n="assignmentTitle", k="string", ro=True),
+            dict(n="dueOn", k="date", ro=True),
+            dict(n="classSectionId", k="uuid", ro=True),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="yearCode", k="string", ro=True),
+            dict(n="studentId", k="uuid", req=True, desc="A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation."),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="submittedOn", k="date", req=True, desc="Not before the assignment's assigned date."),
+            dict(n="late", k="bool", ro=True, desc="Handed in after the due date."),
+            dict(n="reference", k="string?", max=500, desc="Where the work is, for example a notebook page or a link."),
+            dict(n="obtainedScore", k="number?", lo=0, hi=99999.99, desc="At most two decimals and not above the assignment's maximum score; only when the assignment is scored."),
+            dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"], default="submitted", desc="Submitted, reviewed by the teacher, or returned to the student to redo."),
+            dict(n="remarks", k="string?", max=1000),
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 
