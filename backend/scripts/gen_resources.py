@@ -772,6 +772,31 @@ RESOURCES += [
             STATUS,
         ],
     ),
+    dict(
+        stem="assignmentsubmissions", nouns="assignment submissions", module="asg", name="AssignmentSubmission", plural="AssignmentSubmissions", path="/assignment-submissions", idParam="submissionId",
+        perm="asg.assignment_submissions", pkg="submissions", domain="Submission", field="assignmentSubmissions", noun="assignment submission", in_use=False, audit_read=True, parity="Both",
+        sort="submittedOn, studentName, assignmentCode, stage, createdAt",
+        filters=[dict(n="assignmentId", k="uuid"), dict(n="studentId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"),
+                 dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"]), dict(n="late", k="bool")],
+        fields=[
+            dict(n="assignmentId", k="uuid", req=True, desc="A live assignment; a teacher may only use those of their own class sections. Cannot change after creation."),
+            dict(n="assignmentCode", k="string", ro=True),
+            dict(n="assignmentTitle", k="string", ro=True),
+            dict(n="dueOn", k="date", ro=True),
+            dict(n="classSectionId", k="uuid", ro=True),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="yearCode", k="string", ro=True),
+            dict(n="studentId", k="uuid", req=True, desc="A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation."),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="submittedOn", k="date", req=True, desc="Not before the assignment's assigned date."),
+            dict(n="late", k="bool", ro=True, desc="Handed in after the due date."),
+            dict(n="reference", k="string?", max=500, desc="Where the work is, for example a notebook page or a link."),
+            dict(n="obtainedScore", k="number?", lo=0, hi=99999.99, desc="At most two decimals and not above the assignment's maximum score; only when the assignment is scored."),
+            dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"], default="submitted", desc="Submitted, reviewed by the teacher, or returned to the student to redo."),
+            dict(n="remarks", k="string?", max=1000),
+        ],
+    ),
 ]
 
 
