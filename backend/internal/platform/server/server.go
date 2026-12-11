@@ -29,6 +29,8 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/enquirydiscussions"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/insights"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/registrations"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/asg/assignments"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/asg/submissions"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attendanceregisters"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attendancestatuses"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attinsights"
@@ -56,9 +58,13 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/onb/controltower"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/sad/institutes"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/sad/platformusers"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/homework"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/leave"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/selfservice"
+	stfprofile "github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stf/profile"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/addresses"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/alumni"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/conduct"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/electivechanges"
 	studentelectives "github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/electives"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/enrollments"
@@ -182,6 +188,9 @@ func approvalRegistry(db DB) (*approvals.Registry, error) {
 	if err := electivechanges.Register(reg); err != nil {
 		return nil, err
 	}
+	if err := leave.Register(reg); err != nil {
+		return nil, err
+	}
 	return reg, nil
 }
 
@@ -276,10 +285,10 @@ func New(cfg Config, db DB) (*echo.Echo, error) {
 		apiv1.WithSections(sections.Service{DB: db}), apiv1.WithSubjects(subjects.Service{DB: db}),
 		apiv1.WithSchoolDivisions(divisions.Service{DB: db}), apiv1.WithFeeCategories(feecategories.Service{DB: db}), apiv1.WithFeeTypes(feetypes.Service{DB: db}), apiv1.WithConcessionTypes(concessiontypes.Service{DB: db}), apiv1.WithFeeSchedules(feeschedules.Service{DB: db}), apiv1.WithLateFeeRules(latefeerules.Service{DB: db}), apiv1.WithFeeStructures(feestructures.Service{DB: db}), apiv1.WithStudentConcessions(studentconcessions.Service{DB: db}), apiv1.WithFeeCollection(feecollection.Service{DB: db}), apiv1.WithStudentFeeElections(studentfeeelections.Service{DB: db}), apiv1.WithFeeSettings(studentfeeelections.Service{DB: db}), apiv1.WithPayments(feecollection.Service{DB: db, Approvals: approvalSvc}), apiv1.WithFeeReports(feecollection.Service{DB: db}), apiv1.WithTransportFees(transportfees.Service{DB: db}), apiv1.WithRegistrationPayments(regpayments.Service{DB: db}), apiv1.WithDeclarations(feedeclarations.Service{DB: db, Fees: feecollection.Service{DB: db}, Approvals: approvalSvc}), apiv1.WithGateway(feegateway.Service{DB: db, Fees: feecollection.Service{DB: db}, Provider: gatewayProvider}), apiv1.WithAttendanceRegisters(attendanceregisters.Service{DB: db}), apiv1.WithAttendanceStatuses(attendancestatuses.Service{DB: db}), apiv1.WithCaptureAttendance(capture.Service{DB: db}), apiv1.WithAttendanceInsights(attinsights.Service{DB: db}), apiv1.WithEntityConfigs(entityconfigs.Service{DB: db}), apiv1.WithCampuses(campuses.Service{DB: db}), apiv1.WithHolidays(holidays.Service{DB: db}),
 		apiv1.WithCalendarEvents(events.Service{DB: db}), apiv1.WithElectiveGroups(electives.Service{DB: db}),
-		apiv1.WithClassSectionMappings(classsections.Service{DB: db}), apiv1.WithAdmissions(admissions.Service{DB: db}), apiv1.WithPromotions(promotions.Service{DB: db}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: db}), apiv1.WithTextbooks(textbooks.Service{DB: db}), apiv1.WithTextbookChapters(chapters.Service{DB: db}), apiv1.WithDailyDiaryEntries(dailydiary.Service{DB: db}), apiv1.WithStudents(students.Service{DB: db}), apiv1.WithStudentIdentity(stuidentity.Service{DB: db}), apiv1.WithStudentEnrollments(enrollments.Service{DB: db}), apiv1.WithGuardians(guardians.Service{DB: db}), apiv1.WithStudentGuardians(links.Service{DB: db}), apiv1.WithStudentAddresses(addresses.Service{DB: db}), apiv1.WithEnquiries(enquiries.Service{DB: db}), apiv1.WithScopeAssignments(scopes.Service{DB: db}), apiv1.WithUsers(users.Service{DB: db, Mail: mail}), apiv1.WithRoles(roles.Service{DB: db}), apiv1.WithParentLinks(parentlinks.Service{DB: db}), apiv1.WithSelfService(selfservice.Service{DB: db}), apiv1.WithMyDiary(selfservice.Service{DB: db}), apiv1.WithAppearance(appearance.Service{DB: db}), apiv1.WithNotifications(notify.Service{DB: db}), apiv1.WithColleagues(colleagues.Service{DB: db}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: db}), apiv1.WithApprovals(approvalSvc), apiv1.WithImports(importService(db), importreg.Registry(db)), apiv1.WithWebRefreshCookie(cookie), apiv1.WithPlatform(platformSvc, platformCookie), apiv1.WithInstitutes(institutes.Service{DB: db, Mail: mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: db, Mail: mail}), apiv1.WithStudentRegistrations(registrations.Service{DB: db}), apiv1.WithAdmissionInsights(insights.Service{DB: db}),
+		apiv1.WithClassSectionMappings(classsections.Service{DB: db}), apiv1.WithAdmissions(admissions.Service{DB: db}), apiv1.WithPromotions(promotions.Service{DB: db}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: db}), apiv1.WithTextbooks(textbooks.Service{DB: db}), apiv1.WithTextbookChapters(chapters.Service{DB: db}), apiv1.WithDailyDiaryEntries(dailydiary.Service{DB: db}), apiv1.WithStudents(students.Service{DB: db}), apiv1.WithStudentIdentity(stuidentity.Service{DB: db}), apiv1.WithStudentEnrollments(enrollments.Service{DB: db}), apiv1.WithGuardians(guardians.Service{DB: db}), apiv1.WithStudentGuardians(links.Service{DB: db}), apiv1.WithStudentAddresses(addresses.Service{DB: db}), apiv1.WithStudentConductRecords(conduct.Service{DB: db}), apiv1.WithEnquiries(enquiries.Service{DB: db}), apiv1.WithScopeAssignments(scopes.Service{DB: db}), apiv1.WithUsers(users.Service{DB: db, Mail: mail}), apiv1.WithRoles(roles.Service{DB: db}), apiv1.WithParentLinks(parentlinks.Service{DB: db}), apiv1.WithSelfService(selfservice.Service{DB: db}), apiv1.WithMyDiary(selfservice.Service{DB: db}), apiv1.WithHomework(homework.Service{DB: db}), apiv1.WithStaffProfiles(stfprofile.Service{DB: db}), apiv1.WithLeaveRequests(leave.Service{DB: db, Approvals: approvalSvc}), apiv1.WithAppearance(appearance.Service{DB: db}), apiv1.WithNotifications(notify.Service{DB: db}), apiv1.WithColleagues(colleagues.Service{DB: db}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: db}), apiv1.WithApprovals(approvalSvc), apiv1.WithImports(importService(db), importreg.Registry(db)), apiv1.WithWebRefreshCookie(cookie), apiv1.WithPlatform(platformSvc, platformCookie), apiv1.WithInstitutes(institutes.Service{DB: db, Mail: mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: db, Mail: mail}), apiv1.WithStudentRegistrations(registrations.Service{DB: db}), apiv1.WithAdmissionInsights(insights.Service{DB: db}),
 		apiv1.WithStudentTransfers(transfers.Service{DB: db, Approvals: approvalSvc}),
 		apiv1.WithStudentPauses(pauses.Service{DB: db}),
-		apiv1.WithAlumni(alumni.Service{DB: db}), apiv1.WithStudentAbsences(studentabsences.Service{DB: db}),
+		apiv1.WithAlumni(alumni.Service{DB: db}), apiv1.WithStudentAbsences(studentabsences.Service{DB: db}), apiv1.WithAssignments(assignments.Service{DB: db}), apiv1.WithAssignmentSubmissions(submissions.Service{DB: db}),
 		apiv1.WithStudentElectives(studentelectives.Service{DB: db}), apiv1.WithStudentElectiveChanges(electivechanges.Service{DB: db, Approvals: approvalSvc}))
 	for _, o := range fileOpts {
 		o(h)
