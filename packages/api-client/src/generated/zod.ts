@@ -1584,7 +1584,8 @@ export const getCaptureAttendanceResponse = zod.object({
   "statusId": zod.string().uuid().nullable().describe('The saved mark, or the default status when not marked; null when there is neither.'),
   "marked": zod.boolean().describe('False when this is only the default, not yet saved.'),
   "earlyCheckout": zod.boolean(),
-  "note": zod.string().nullable()
+  "note": zod.string().nullable(),
+  "onApprovedLeave": zod.boolean().describe('An approved leave request (SLF-08) covers the day. The mark is still the teacher\'s to give (founder A-38).')
 }))
 })
 
@@ -8956,6 +8957,177 @@ export const deleteStudentAddressParams = zod.object({
 
 
 /**
+ * @summary List student conduct records
+ */
+export const listStudentConductRecordsQueryPageDefault = 1;
+
+export const listStudentConductRecordsQueryPageSizeDefault = 50;
+export const listStudentConductRecordsQueryPageSizeMax = 200;
+
+
+
+export const listStudentConductRecordsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listStudentConductRecordsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listStudentConductRecordsQueryPageSizeMax).default(listStudentConductRecordsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `studentName, kind, severity, happenedOn, createdAt`.'),
+  "q": zod.string().optional(),
+  "studentId": zod.string().uuid().optional(),
+  "kind": zod.enum(['merit', 'misconduct']).optional(),
+  "severity": zod.enum(['minor', 'moderate', 'major']).optional()
+})
+
+export const listStudentConductRecordsResponseItemsItemCategoryMax = 100;
+
+export const listStudentConductRecordsResponseItemsItemDescriptionMax = 2000;
+
+export const listStudentConductRecordsResponseItemsItemActionTakenMax = 1000;
+
+
+export const listStudentConductRecordsResponsePageSizeMax = 200;
+
+export const listStudentConductRecordsResponsePageTotalMin = 0;
+
+
+
+export const listStudentConductRecordsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "kind": zod.enum(['merit', 'misconduct']),
+  "category": zod.string().max(listStudentConductRecordsResponseItemsItemCategoryMax).nullable(),
+  "severity": zod.enum(['minor', 'moderate', 'major']),
+  "happenedOn": zod.string().date().describe('Not in the future (India time).'),
+  "description": zod.string().max(listStudentConductRecordsResponseItemsItemDescriptionMax).nullable().describe('What happened.'),
+  "actionTaken": zod.string().max(listStudentConductRecordsResponseItemsItemActionTakenMax).nullable(),
+  "familyInformed": zod.boolean().describe('True once the family has been told.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listStudentConductRecordsResponsePageSizeMax),
+  "total": zod.number().min(listStudentConductRecordsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a conduct record
+ */
+export const createStudentConductRecordBodyCategoryMax = 100;
+
+export const createStudentConductRecordBodyDescriptionMax = 2000;
+
+export const createStudentConductRecordBodyActionTakenMax = 1000;
+
+
+
+export const createStudentConductRecordBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "kind": zod.enum(['merit', 'misconduct']),
+  "category": zod.string().max(createStudentConductRecordBodyCategoryMax).nullish(),
+  "severity": zod.enum(['minor', 'moderate', 'major']),
+  "happenedOn": zod.string().date().describe('Not in the future (India time).'),
+  "description": zod.string().max(createStudentConductRecordBodyDescriptionMax).nullish().describe('What happened.'),
+  "actionTaken": zod.string().max(createStudentConductRecordBodyActionTakenMax).nullish(),
+  "familyInformed": zod.boolean().optional().describe('True once the family has been told.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.')
+
+
+/**
+ * @summary Get a conduct record
+ */
+export const getStudentConductRecordParams = zod.object({
+  "recordId": zod.string().uuid()
+})
+
+export const getStudentConductRecordResponseCategoryMax = 100;
+
+export const getStudentConductRecordResponseDescriptionMax = 2000;
+
+export const getStudentConductRecordResponseActionTakenMax = 1000;
+
+
+
+export const getStudentConductRecordResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "kind": zod.enum(['merit', 'misconduct']),
+  "category": zod.string().max(getStudentConductRecordResponseCategoryMax).nullable(),
+  "severity": zod.enum(['minor', 'moderate', 'major']),
+  "happenedOn": zod.string().date().describe('Not in the future (India time).'),
+  "description": zod.string().max(getStudentConductRecordResponseDescriptionMax).nullable().describe('What happened.'),
+  "actionTaken": zod.string().max(getStudentConductRecordResponseActionTakenMax).nullable(),
+  "familyInformed": zod.boolean().describe('True once the family has been told.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a conduct record's fields
+ */
+export const updateStudentConductRecordParams = zod.object({
+  "recordId": zod.string().uuid()
+})
+
+export const updateStudentConductRecordBodyCategoryMax = 100;
+
+export const updateStudentConductRecordBodyDescriptionMax = 2000;
+
+export const updateStudentConductRecordBodyActionTakenMax = 1000;
+
+
+
+export const updateStudentConductRecordBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "kind": zod.enum(['merit', 'misconduct']),
+  "category": zod.string().max(updateStudentConductRecordBodyCategoryMax).nullish(),
+  "severity": zod.enum(['minor', 'moderate', 'major']),
+  "happenedOn": zod.string().date().describe('Not in the future (India time).'),
+  "description": zod.string().max(updateStudentConductRecordBodyDescriptionMax).nullish().describe('What happened.'),
+  "actionTaken": zod.string().max(updateStudentConductRecordBodyActionTakenMax).nullish(),
+  "familyInformed": zod.boolean().optional().describe('True once the family has been told.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.')
+
+export const updateStudentConductRecordResponseCategoryMax = 100;
+
+export const updateStudentConductRecordResponseDescriptionMax = 2000;
+
+export const updateStudentConductRecordResponseActionTakenMax = 1000;
+
+
+
+export const updateStudentConductRecordResponse = zod.object({
+  "id": zod.string().uuid(),
+  "studentId": zod.string().uuid(),
+  "registrationCode": zod.string(),
+  "studentName": zod.string(),
+  "kind": zod.enum(['merit', 'misconduct']),
+  "category": zod.string().max(updateStudentConductRecordResponseCategoryMax).nullable(),
+  "severity": zod.enum(['minor', 'moderate', 'major']),
+  "happenedOn": zod.string().date().describe('Not in the future (India time).'),
+  "description": zod.string().max(updateStudentConductRecordResponseDescriptionMax).nullable().describe('What happened.'),
+  "actionTaken": zod.string().max(updateStudentConductRecordResponseActionTakenMax).nullable(),
+  "familyInformed": zod.boolean().describe('True once the family has been told.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a conduct record (soft delete; its code can be reused)
+ */
+export const deleteStudentConductRecordParams = zod.object({
+  "recordId": zod.string().uuid()
+})
+
+
+/**
  * @summary List enquiries
  */
 export const listEnquiriesQueryPageDefault = 1;
@@ -13005,7 +13177,8 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
   "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']),
   "color": zod.string().describe('#RRGGBB'),
   "earlyCheckout": zod.boolean(),
-  "note": zod.string().nullable().describe('The teacher\'s note on the kept mark of that day; null when there is none.')
+  "note": zod.string().nullable().describe('The teacher\'s note on the kept mark of that day; null when there is none.'),
+  "leave": zod.enum(['pending', 'approved']).nullable().describe('A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.\nIt does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list\ngives their dates.\n')
 })).describe('Ascending by date.'),
   "absences": zod.array(zod.object({
   "code": zod.string(),
@@ -13023,6 +13196,80 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
   "halfDay": zod.number(),
   "holiday": zod.number()
 })
+})
+
+
+/**
+ * Newest first, at most 50. With `studentId`, only that child's (404 for a child not linked to the account);
+without it, every child the account may see. Needs `slf.leave_and.view` (403 otherwise). 404 while the
+Self-service, Students or Attendance module is off. The read is audited.
+
+ * @summary The leave requests of the signed-in parent's children, or of the signed-in student
+ */
+export const listMyLeaveRequestsQueryParams = zod.object({
+  "studentId": zod.string().optional()
+})
+
+export const listMyLeaveRequestsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('The number of its absence report (ABS-000123), the number the school sees.'),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "firstDayAway": zod.string().date(),
+  "lastDayAway": zod.string().date(),
+  "reason": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'withdrawn']),
+  "decisionNote": zod.string().nullable().describe('The approver\'s comment; null when none was given or not decided.'),
+  "requestedAt": zod.string().datetime({}),
+  "decidedAt": zod.string().datetime({}).nullable().describe('When it was approved, rejected or withdrawn.')
+}))
+})
+
+
+/**
+ * The first day away may be at most 7 calendar days before today in India (400, field error `too_far_back`),
+any future day is fine; the last day may not be before the first (400, field error `before_first_day`). 409
+`overlaps` when the days overlap a pending or approved request of the same child. Needs
+`slf.leave_and.create` (403 otherwise); 404 for a child not linked to the account.
+
+ * @summary Ask the school to excuse a child for some days
+ */
+export const createMyLeaveRequestBodyReasonMax = 500;
+
+
+
+export const createMyLeaveRequestBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "firstDayAway": zod.string().date(),
+  "lastDayAway": zod.string().date(),
+  "reason": zod.string().min(1).max(createMyLeaveRequestBodyReasonMax)
+})
+
+
+/**
+ * Only while pending (409 `not_pending` otherwise) and only by the account that asked (403 for another guardian
+of the same child). The approval is cancelled and the absence report removed. Needs `slf.leave_and.create`
+(403 otherwise); 404 for a request of a child not linked to the account.
+
+ * @summary Withdraw a leave request still waiting for a decision
+ */
+export const withdrawMyLeaveRequestParams = zod.object({
+  "id": zod.string()
+})
+
+export const withdrawMyLeaveRequestResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('The number of its absence report (ABS-000123), the number the school sees.'),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "firstDayAway": zod.string().date(),
+  "lastDayAway": zod.string().date(),
+  "reason": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'withdrawn']),
+  "decisionNote": zod.string().nullable().describe('The approver\'s comment; null when none was given or not decided.'),
+  "requestedAt": zod.string().datetime({}),
+  "decidedAt": zod.string().datetime({}).nullable().describe('When it was approved, rejected or withdrawn.')
 })
 
 
@@ -14258,6 +14505,21 @@ export const getStudentIdentityResponse = zod.object({
   "primaryGuardianName": zod.string().nullable(),
   "emergencyPhone": zod.string().nullable().describe('The primary guardian\'s phone. Null without stu.student_contacts.view.')
 }).describe('The fields an ID card prints. The client draws the card.')
+})
+
+
+/**
+ * The same facts as the card's `idCard` block, on an A4 page for printing or saving. Same permission
+(`stu.student_identity.view`), same scope (a teacher reaches only students of their class sections), same audit
+entry, and the emergency phone is left out unless the caller also holds `stu.student_contacts.view`. The file
+name is the registration code, never the student's name. Text outside Latin letters (for example Devanagari)
+cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`; the message names the fields
+(labels only, never the text). The on-screen card and the print view still work.
+
+ * @summary The student's ID card details as a PDF
+ */
+export const getStudentIdentityCardPdfParams = zod.object({
+  "studentId": zod.string().uuid()
 })
 
 

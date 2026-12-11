@@ -2677,6 +2677,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student-conduct-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student conduct records */
+        get: operations["listStudentConductRecords"];
+        put?: never;
+        /** Add a conduct record */
+        post: operations["createStudentConductRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-conduct-records/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a conduct record */
+        get: operations["getStudentConductRecord"];
+        /** Replace a conduct record's fields */
+        put: operations["updateStudentConductRecord"];
+        post?: never;
+        /** Delete a conduct record (soft delete; its code can be reused) */
+        delete: operations["deleteStudentConductRecord"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enquiries": {
         parameters: {
             query?: never;
@@ -4365,6 +4404,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The leave requests of the signed-in parent's children, or of the signed-in student
+         * @description Newest first, at most 50. With `studentId`, only that child's (404 for a child not linked to the account);
+         *     without it, every child the account may see. Needs `slf.leave_and.view` (403 otherwise). 404 while the
+         *     Self-service, Students or Attendance module is off. The read is audited.
+         */
+        get: operations["listMyLeaveRequests"];
+        put?: never;
+        /**
+         * Ask the school to excuse a child for some days
+         * @description The first day away may be at most 7 calendar days before today in India (400, field error `too_far_back`),
+         *     any future day is fine; the last day may not be before the first (400, field error `before_first_day`). 409
+         *     `overlaps` when the days overlap a pending or approved request of the same child. Needs
+         *     `slf.leave_and.create` (403 otherwise); 404 for a child not linked to the account.
+         */
+        post: operations["createMyLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/leave-requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a leave request still waiting for a decision
+         * @description Only while pending (409 `not_pending` otherwise) and only by the account that asked (403 for another guardian
+         *     of the same child). The approval is cancelled and the absence report removed. Needs `slf.leave_and.create`
+         *     (403 otherwise); 404 for a request of a child not linked to the account.
+         */
+        post: operations["withdrawMyLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/assignments": {
         parameters: {
             query?: never;
@@ -5164,6 +5254,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student-identity/{studentId}/card.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The student's ID card details as a PDF
+         * @description The same facts as the card's `idCard` block, on an A4 page for printing or saving. Same permission
+         *     (`stu.student_identity.view`), same scope (a teacher reaches only students of their class sections), same audit
+         *     entry, and the emergency phone is left out unless the caller also holds `stu.student_contacts.view`. The file
+         *     name is the registration code, never the student's name. Text outside Latin letters (for example Devanagari)
+         *     cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`; the message names the fields
+         *     (labels only, never the text). The on-screen card and the print view still work.
+         */
+        get: operations["getStudentIdentityCardPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/{studentId}/photo/upload": {
         parameters: {
             query?: never;
@@ -5955,6 +6072,8 @@ export interface components {
             marked: boolean;
             earlyCheckout: boolean;
             note: string | null;
+            /** @description An approved leave request (SLF-08) covers the day. The mark is still the teacher's to give (founder A-38). */
+            onApprovedLeave: boolean;
         };
         CaptureAttendance: {
             /** @description The day is past its cut-off. */
@@ -8490,6 +8609,57 @@ export interface components {
             /** @description Defaults to India on screens and in imports. */
             country: string;
         };
+        StudentConductRecord: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /** @enum {string} */
+            kind: "merit" | "misconduct";
+            category: string | null;
+            /** @enum {string} */
+            severity: "minor" | "moderate" | "major";
+            /**
+             * Format: date
+             * @description Not in the future (India time).
+             */
+            happenedOn: string;
+            /** @description What happened. */
+            description: string | null;
+            actionTaken: string | null;
+            /** @description True once the family has been told. */
+            familyInformed: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StudentConductRecordPage: {
+            items: components["schemas"]["StudentConductRecord"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId. */
+        StudentConductRecordInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** @enum {string} */
+            kind: "merit" | "misconduct";
+            category?: string | null;
+            /** @enum {string} */
+            severity: "minor" | "moderate" | "major";
+            /**
+             * Format: date
+             * @description Not in the future (India time).
+             */
+            happenedOn: string;
+            /** @description What happened. */
+            description?: string | null;
+            actionTaken?: string | null;
+            /** @description True once the family has been told. */
+            familyInformed?: boolean;
+        };
         Enquiry: {
             /** Format: uuid */
             id: string;
@@ -10017,6 +10187,13 @@ export interface components {
             earlyCheckout: boolean;
             /** @description The teacher's note on the kept mark of that day; null when there is none. */
             note: string | null;
+            /**
+             * @description A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.
+             *     It does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list
+             *     gives their dates.
+             * @enum {string|null}
+             */
+            leave: "pending" | "approved" | null;
         };
         MyAbsenceReport: {
             code: string;
@@ -10048,6 +10225,43 @@ export interface components {
             /** @description Live reports overlapping the month, ascending by first day away. */
             absences: components["schemas"]["MyAbsenceReport"][];
             summary: components["schemas"]["MyAttendanceSummary"];
+        };
+        LeaveRequest: {
+            /** Format: uuid */
+            id: string;
+            /** @description The number of its absence report (ABS-000123), the number the school sees. */
+            code: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            reason: string;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected" | "withdrawn";
+            /** @description The approver's comment; null when none was given or not decided. */
+            decisionNote: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /**
+             * Format: date-time
+             * @description When it was approved, rejected or withdrawn.
+             */
+            decidedAt: string | null;
+        };
+        LeaveRequestList: {
+            items: components["schemas"]["LeaveRequest"][];
+        };
+        LeaveRequestInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            reason: string;
         };
         MySubmission: {
             /**
@@ -17444,6 +17658,145 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listStudentConductRecords: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, kind, severity, happenedOn, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                kind?: "merit" | "misconduct";
+                severity?: "minor" | "moderate" | "major";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecordPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConductRecordInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conduct record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConductRecordInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listEnquiries: {
         parameters: {
             query?: {
@@ -20225,6 +20578,86 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listMyLeaveRequests: {
+        parameters: {
+            query?: {
+                studentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequestList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createMyLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveRequestInput"];
+            };
+        };
+        responses: {
+            /** @description The request, pending. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    withdrawMyLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The withdrawn request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     listMyAssignments: {
         parameters: {
             query: {
@@ -21379,6 +21812,42 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentIdentityCardPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="id-card-<registration code>.pdf"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description A field holds text the PDF fonts cannot draw (code `pdf_unsupported_text`). The detail lists the field labels. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     beginStudentPhotoUpload: {

@@ -283,6 +283,10 @@ paths:
     $ref: './modules/stu-addresses.yaml#/paths/~1student-addresses'
   /student-addresses/{addressId}:
     $ref: './modules/stu-addresses.yaml#/paths/~1student-addresses~1{addressId}'
+  /student-conduct-records:
+    $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records'
+  /student-conduct-records/{recordId}:
+    $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records~1{recordId}'
   /enquiries:
     $ref: './modules/adm-enquiries.yaml#/paths/~1enquiries'
   /enquiries/{enquiryId}:
@@ -419,6 +423,10 @@ paths:
     $ref: './modules/slf.yaml#/paths/~1me~1children~1{studentId}~1photo'
   /me/attendance-calendar:
     $ref: './modules/slf.yaml#/paths/~1me~1attendance-calendar'
+  /me/leave-requests:
+    $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests'
+  /me/leave-requests/{id}/withdraw:
+    $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests~1{id}~1withdraw'
   /me/assignments:
     $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments'
   /me/assignments/{assignmentId}:
@@ -493,6 +501,8 @@ paths:
     $ref: './modules/stu-identity.yaml#/paths/~1student-identity'
   /student-identity/{studentId}:
     $ref: './modules/stu-identity.yaml#/paths/~1student-identity~1{studentId}'
+  /student-identity/{studentId}/card.pdf:
+    $ref: './modules/stu-identity.yaml#/paths/~1student-identity~1{studentId}~1card.pdf'
   /students/{studentId}/photo/upload:
     $ref: './modules/stu-photos.yaml#/paths/~1students~1{studentId}~1photo~1upload'
   /students/{studentId}/photo:
