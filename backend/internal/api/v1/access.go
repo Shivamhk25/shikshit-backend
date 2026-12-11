@@ -350,6 +350,7 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
 	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
+	"GetMyDiary":                   {"slf.timetable_and.view", "slf"},
 	// SLF-05 homework: which student and assignment are decided by the homework service (SelfOrChildOfAccount and
 	// the child's current class section); it also needs the Students and Assignments modules (404 when off).
 	"ListMyAssignments":  {"slf.homework_and.view", "slf"},

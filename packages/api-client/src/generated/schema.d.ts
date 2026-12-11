@@ -4728,6 +4728,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/diary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One week of a child's class diary, for the signed-in parent or student
+         * @description The daily diary (ACA-07) of the child's current class section (the live enrollment of the current academic
+         *     year, else the latest live one) for the Monday-to-Sunday week that contains `weekOf`: seven days, each with
+         *     its entries, whole-day entries first, then by period. A child with no enrollment gets seven empty days. A
+         *     student account may ask for its own studentId. Needs `slf.timetable_and.view` (403 otherwise). 404 for a
+         *     child not linked to the account and while the Self-service, Students or Academic module is off. The read is
+         *     audited. The timetable part comes with ACA-04.
+         */
+        get: operations["getMyDiary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -10662,6 +10687,33 @@ export interface components {
             studentId: string;
             /** @description The work, as text; trimmed. */
             text: string;
+        };
+        MyDiaryEntry: {
+            /** Format: uuid */
+            id: string;
+            subjectName: string | null;
+            /** @description null means the whole day. */
+            period: number | null;
+            taught: string | null;
+            homework: string;
+            /** Format: date */
+            homeworkDue: string | null;
+            familyNote: string | null;
+            teacherName: string | null;
+        };
+        MyDiaryDay: {
+            /** Format: date */
+            date: string;
+            entries: components["schemas"]["MyDiaryEntry"][];
+        };
+        MyDiaryWeek: {
+            /**
+             * Format: date
+             * @description The Monday the week starts on.
+             */
+            weekOf: string;
+            /** @description Monday to Sunday, always seven. */
+            days: components["schemas"]["MyDiaryDay"][];
         };
         Appearance: {
             /** @example #1F3A5F */
@@ -21452,6 +21504,34 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getMyDiary: {
+        parameters: {
+            query: {
+                studentId: string;
+                /** @description Any day of the week, `YYYY-MM-DD`. Today (India time) when left out. */
+                weekOf?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The week. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDiaryWeek"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getInstituteAppearance: {
