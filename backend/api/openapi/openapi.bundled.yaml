@@ -11804,6 +11804,279 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /me/profile:
+    get:
+      operationId: getMyStaffProfile
+      summary: The signed-in staff member's profile
+      description: |
+        Read-only fields come from the account (legal name, login email, roles) and from staff records that do not exist
+        yet (staff type, employee code, joining date are null until they do). The read is audited.
+      tags:
+        - stf
+      x-permission: stf.my_profile.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateMyStaffProfile
+      summary: Change the fields a staff member owns
+      description: |
+        Only preferredName, personalPhone, personalEmail, address and emergencyContacts may be sent; any other field
+        answers 400 `read_only_field` and nothing changes. A field left out (or null) keeps its value; an empty string
+        clears it; emergencyContacts replaces the whole list (at most 3; [] clears it). Wrong values answer 400
+        `validation_failed`. The change is audited (field names only).
+      tags:
+        - stf
+      x-permission: stf.my_profile.edit
+      x-module: stf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffProfileUpdate'
+      responses:
+        '200':
+          description: The profile after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents/upload:
+    post:
+      operationId: beginMyStaffDocumentUpload
+      summary: Get a signed link to upload one of my documents
+      description: |
+        PDF, JPEG or PNG, at most 5 MB. PUT the bytes to `uploadUrl` with exactly `headers` within 10 minutes, then
+        confirm with POST /me/documents.
+      tags:
+        - stf
+      x-permission: stf.my_profile.create
+      x-module: stf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - contentType
+                - sizeBytes
+              properties:
+                contentType:
+                  type: string
+                  enum:
+                    - application/pdf
+                    - image/jpeg
+                    - image/png
+                sizeBytes:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  maximum: 5242880
+      responses:
+        '201':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDocumentUpload'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents:
+    get:
+      operationId: listMyStaffDocuments
+      summary: My documents
+      description: Newest first. Every list is audited.
+      tags:
+        - stf
+      x-permission: stf.my_profile.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDocumentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: addMyStaffDocument
+      summary: Confirm an uploaded file and keep it as one of my documents
+      description: |
+        The server reads the uploaded object back: its real type (PDF by its first bytes) and size must be allowed, or it
+        is removed and the answer is 400 `bad_upload`. A wrong title answers 400 `validation_failed` and leaves the
+        upload usable for a retry. Only the account that started the upload may confirm it.
+      tags:
+        - stf
+      x-permission: stf.my_profile.create
+      x-module: stf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fileId
+                - title
+              properties:
+                fileId:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+      responses:
+        '201':
+          description: The document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents/{documentId}/download:
+    parameters:
+      - $ref: '#/components/parameters/DocumentIdPath'
+    get:
+      operationId: getMyStaffDocumentDownload
+      summary: A short-lived link to one of my documents
+      description: |
+        The link lasts 5 minutes and pins the content type; a PDF is an attachment, an image inline. 404 for a document
+        that is not the signed-in account's. Every download is audited.
+      tags:
+        - stf
+      x-permission: stf.my_profile.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDocumentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents/{documentId}:
+    parameters:
+      - $ref: '#/components/parameters/DocumentIdPath'
+    delete:
+      operationId: deleteMyStaffDocument
+      summary: Remove one of my documents
+      description: The file is removed from storage; the record of who removed what stays in the audit trail.
+      tags:
+        - stf
+      x-permission: stf.my_profile.delete
+      x-module: stf
+      x-parity: Both
+      responses:
+        '204':
+          description: Removed.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /users/{userId}/documents:
+    parameters:
+      - $ref: '#/components/parameters/StaffUserIdPath'
+    get:
+      operationId: listUserStaffDocuments
+      summary: A staff member's documents (for admins)
+      description: Newest first. Needs `iam.users.view`. Every list is audited.
+      tags:
+        - stf
+      x-permission: iam.users.view
+      x-module: stf
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDocumentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /users/{userId}/documents/{documentId}/download:
+    parameters:
+      - $ref: '#/components/parameters/StaffUserIdPath'
+      - $ref: '#/components/parameters/DocumentIdPath'
+    get:
+      operationId: getUserStaffDocumentDownload
+      summary: A short-lived link to a staff member's document (for admins)
+      description: Same link as getMyStaffDocumentDownload. Needs `iam.users.view`. Every download is audited.
+      tags:
+        - stf
+      x-permission: iam.users.view
+      x-module: stf
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDocumentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /me/assignments:
     get:
       operationId: listMyAssignments
@@ -24683,6 +24956,200 @@ components:
           type: string
           minLength: 1
           maxLength: 500
+    EmergencyContact:
+      type: object
+      required:
+        - name
+        - relation
+        - phone
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        relation:
+          type: string
+          minLength: 1
+          maxLength: 40
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 20
+          description: Digits, spaces, +, -, ( and ); at least 7 digits.
+    StaffProfile:
+      type: object
+      required:
+        - userId
+        - legalName
+        - loginEmail
+        - roles
+        - staffType
+        - employeeCode
+        - joinedOn
+        - preferredName
+        - personalPhone
+        - personalEmail
+        - address
+        - emergencyContacts
+      properties:
+        userId:
+          type: string
+          format: uuid
+        legalName:
+          type: string
+          description: The account's name. Read-only.
+        loginEmail:
+          type: string
+          nullable: true
+          description: The account's email. Read-only.
+        roles:
+          type: array
+          description: Names of the roles the account holds now. Read-only.
+          items:
+            type: string
+        staffType:
+          type: string
+          nullable: true
+          description: Read-only; null until staff records exist.
+        employeeCode:
+          type: string
+          nullable: true
+          description: Read-only; null until staff records exist.
+        joinedOn:
+          type: string
+          format: date
+          nullable: true
+          description: Read-only; null until staff records exist.
+        preferredName:
+          type: string
+          nullable: true
+        personalPhone:
+          type: string
+          nullable: true
+        personalEmail:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        emergencyContacts:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/EmergencyContact'
+    StaffProfileUpdate:
+      type: object
+      description: The self-edit fields. Any other field is refused with 400 `read_only_field`.
+      additionalProperties: true
+      properties:
+        preferredName:
+          type: string
+          nullable: true
+          maxLength: 100
+        personalPhone:
+          type: string
+          nullable: true
+          maxLength: 20
+        personalEmail:
+          type: string
+          nullable: true
+          maxLength: 254
+        address:
+          type: string
+          nullable: true
+          maxLength: 500
+        emergencyContacts:
+          type: array
+          nullable: true
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/EmergencyContact'
+    StudentDocumentUpload:
+      type: object
+      required:
+        - fileId
+        - uploadUrl
+        - headers
+        - expiresAt
+      properties:
+        fileId:
+          type: string
+          format: uuid
+        uploadUrl:
+          type: string
+          description: PUT the bytes here.
+        headers:
+          type: object
+          description: Send exactly these headers with the PUT.
+          additionalProperties:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+    StaffDocument:
+      type: object
+      required:
+        - id
+        - userId
+        - title
+        - contentType
+        - sizeBytes
+        - uploadedAt
+        - uploadedBy
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        contentType:
+          type: string
+          enum:
+            - application/pdf
+            - image/jpeg
+            - image/png
+        sizeBytes:
+          type: integer
+          format: int64
+        uploadedAt:
+          type: string
+          format: date-time
+        uploadedBy:
+          type: string
+          nullable: true
+          description: Name of who uploaded it.
+    StaffDocumentList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDocument'
+    StudentDocumentLink:
+      type: object
+      required:
+        - url
+        - contentType
+        - disposition
+        - expiresAt
+      properties:
+        url:
+          type: string
+        contentType:
+          type: string
+        disposition:
+          type: string
+          enum:
+            - attachment
+            - inline
+        expiresAt:
+          type: string
+          format: date-time
     MySubmission:
       type: object
       required:
@@ -25587,28 +26054,6 @@ components:
         expiresAt:
           type: string
           format: date-time
-    StudentDocumentUpload:
-      type: object
-      required:
-        - fileId
-        - uploadUrl
-        - headers
-        - expiresAt
-      properties:
-        fileId:
-          type: string
-          format: uuid
-        uploadUrl:
-          type: string
-          description: PUT the bytes here.
-        headers:
-          type: object
-          description: Send exactly these headers with the PUT.
-          additionalProperties:
-            type: string
-        expiresAt:
-          type: string
-          format: date-time
     StudentDocumentType:
       type: string
       enum:
@@ -25673,26 +26118,6 @@ components:
           type: string
           nullable: true
           description: Name of who verified it; null until verified.
-    StudentDocumentLink:
-      type: object
-      required:
-        - url
-        - contentType
-        - disposition
-        - expiresAt
-      properties:
-        url:
-          type: string
-        contentType:
-          type: string
-        disposition:
-          type: string
-          enum:
-            - attachment
-            - inline
-        expiresAt:
-          type: string
-          format: date-time
   headers:
     AccessVersion:
       description: |
@@ -25850,6 +26275,20 @@ components:
       schema:
         type: string
         format: uuid
+    DocumentIdPath:
+      name: documentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    StaffUserIdPath:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     ApprovalId:
       name: id
       in: path
@@ -25859,13 +26298,6 @@ components:
         format: uuid
     StudentIdPath:
       name: studentId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    DocumentIdPath:
-      name: documentId
       in: path
       required: true
       schema:

@@ -427,6 +427,20 @@ paths:
     $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests'
   /me/leave-requests/{id}/withdraw:
     $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests~1{id}~1withdraw'
+  /me/profile:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1profile'
+  /me/documents/upload:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1upload'
+  /me/documents:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents'
+  /me/documents/{documentId}/download:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1{documentId}~1download'
+  /me/documents/{documentId}:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1{documentId}'
+  /users/{userId}/documents:
+    $ref: './modules/stf-profile.yaml#/paths/~1users~1{userId}~1documents'
+  /users/{userId}/documents/{documentId}/download:
+    $ref: './modules/stf-profile.yaml#/paths/~1users~1{userId}~1documents~1{documentId}~1download'
   /me/assignments:
     $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments'
   /me/assignments/{assignmentId}:
