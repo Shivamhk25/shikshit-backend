@@ -12498,6 +12498,44 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /me/today:
+    get:
+      operationId: getMyToday
+      summary: The Today view of one of the signed-in parent's children, or of the signed-in student
+      description: |
+        `date` is today in India. Cards: `attendance` (today's mark, as on the attendance calendar; a holiday with no
+        mark shows as holiday; null while Attendance is off or without `slf.attendance_calendar.view`), `fees` (what
+        is owed today, as /me/fee-dues; null while Fees is off, without `slf.fee_dues.view`, and for student
+        accounts), `notices` (the account's unread notifications and the latest three), `events` (holidays and
+        calendar events of the next 14 days, at most 5; null while Academic is off). A student account may omit
+        studentId. 400 when a parent omits it. 404 for a child not linked to the account and while Self-service or
+        Students is off. The read is audited.
+      tags:
+        - slf
+      x-permission: slf.today_view.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The view.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyToday'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /institute/appearance:
     get:
       operationId: getInstituteAppearance
@@ -25746,6 +25784,168 @@ components:
           description: Monday to Sunday, always seven.
           items:
             $ref: '#/components/schemas/MyDiaryDay'
+    MyTodayStudent:
+      type: object
+      required:
+        - id
+        - name
+        - className
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        className:
+          type: string
+          nullable: true
+          description: Class and section of the current enrollment.
+    MyTodayAttendance:
+      type: object
+      required:
+        - status
+        - label
+        - tone
+        - note
+      properties:
+        status:
+          type: string
+          enum:
+            - present
+            - absent
+            - late
+            - holiday
+            - not_marked
+          description: Excused counts as absent, a half day as present; the label keeps the school's status name.
+        label:
+          type: string
+        tone:
+          type: string
+          enum:
+            - success
+            - danger
+            - warning
+            - neutral
+        note:
+          type: string
+          nullable: true
+          description: The teacher's note on today's mark.
+    MyTodayDue:
+      type: object
+      required:
+        - scheduleName
+        - dueOn
+        - amount
+      properties:
+        scheduleName:
+          type: string
+        dueOn:
+          type: string
+          format: date
+        amount:
+          type: integer
+          description: Paise.
+    MyTodayFees:
+      type: object
+      required:
+        - currency
+        - overdueTotal
+        - nextDue
+      properties:
+        currency:
+          type: string
+          enum:
+            - INR
+        overdueTotal:
+          type: integer
+          description: Paise owed on schedules past their due date.
+        nextDue:
+          type: object
+          nullable: true
+          description: The earliest schedule due today or later with something owed.
+          allOf:
+            - $ref: '#/components/schemas/MyTodayDue'
+    MyTodayNotice:
+      type: object
+      required:
+        - id
+        - title
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    MyTodayNotices:
+      type: object
+      required:
+        - unread
+        - latest
+      properties:
+        unread:
+          type: integer
+        latest:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/MyTodayNotice'
+    MyTodayEvent:
+      type: object
+      required:
+        - date
+        - title
+        - kind
+      properties:
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+        kind:
+          type: string
+          enum:
+            - holiday
+            - event
+    MyToday:
+      type: object
+      required:
+        - date
+        - student
+        - attendance
+        - fees
+        - notices
+        - events
+      properties:
+        date:
+          type: string
+          format: date
+        student:
+          $ref: '#/components/schemas/MyTodayStudent'
+        attendance:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MyTodayAttendance'
+        fees:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MyTodayFees'
+        notices:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MyTodayNotices'
+        events:
+          type: array
+          nullable: true
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/MyTodayEvent'
     Appearance:
       type: object
       required:

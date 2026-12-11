@@ -781,8 +781,8 @@ const (
 
 // Defines values for ImportProblemSeverity.
 const (
-	Error   ImportProblemSeverity = "error"
-	Warning ImportProblemSeverity = "warning"
+	ImportProblemSeverityError   ImportProblemSeverity = "error"
+	ImportProblemSeverityWarning ImportProblemSeverity = "warning"
 )
 
 // Defines values for ImportRowAction.
@@ -920,6 +920,34 @@ const (
 	MySubmissionStatusReturned  MySubmissionStatus = "returned"
 	MySubmissionStatusReviewed  MySubmissionStatus = "reviewed"
 	MySubmissionStatusSubmitted MySubmissionStatus = "submitted"
+)
+
+// Defines values for MyTodayAttendanceStatus.
+const (
+	MyTodayAttendanceStatusAbsent    MyTodayAttendanceStatus = "absent"
+	MyTodayAttendanceStatusHoliday   MyTodayAttendanceStatus = "holiday"
+	MyTodayAttendanceStatusLate      MyTodayAttendanceStatus = "late"
+	MyTodayAttendanceStatusNotMarked MyTodayAttendanceStatus = "not_marked"
+	MyTodayAttendanceStatusPresent   MyTodayAttendanceStatus = "present"
+)
+
+// Defines values for MyTodayAttendanceTone.
+const (
+	MyTodayAttendanceToneDanger  MyTodayAttendanceTone = "danger"
+	MyTodayAttendanceToneNeutral MyTodayAttendanceTone = "neutral"
+	MyTodayAttendanceToneSuccess MyTodayAttendanceTone = "success"
+	MyTodayAttendanceToneWarning MyTodayAttendanceTone = "warning"
+)
+
+// Defines values for MyTodayEventKind.
+const (
+	MyTodayEventKindEvent   MyTodayEventKind = "event"
+	MyTodayEventKindHoliday MyTodayEventKind = "holiday"
+)
+
+// Defines values for MyTodayFeesCurrency.
+const (
+	INR MyTodayFeesCurrency = "INR"
 )
 
 // Defines values for ParentAccountStatus.
@@ -5562,6 +5590,87 @@ type MySubmissionInput struct {
 	Text string `json:"text"`
 }
 
+// MyToday defines model for MyToday.
+type MyToday struct {
+	Attendance *MyTodayAttendance `json:"attendance"`
+	Date       openapi_types.Date `json:"date"`
+	Events     *[]MyTodayEvent    `json:"events"`
+	Fees       *MyTodayFees       `json:"fees"`
+	Notices    *MyTodayNotices    `json:"notices"`
+	Student    MyTodayStudent     `json:"student"`
+}
+
+// MyTodayAttendance defines model for MyTodayAttendance.
+type MyTodayAttendance struct {
+	Label string `json:"label"`
+
+	// Note The teacher's note on today's mark.
+	Note *string `json:"note"`
+
+	// Status Excused counts as absent, a half day as present; the label keeps the school's status name.
+	Status MyTodayAttendanceStatus `json:"status"`
+	Tone   MyTodayAttendanceTone   `json:"tone"`
+}
+
+// MyTodayAttendanceStatus Excused counts as absent, a half day as present; the label keeps the school's status name.
+type MyTodayAttendanceStatus string
+
+// MyTodayAttendanceTone defines model for MyTodayAttendance.Tone.
+type MyTodayAttendanceTone string
+
+// MyTodayDue defines model for MyTodayDue.
+type MyTodayDue struct {
+	// Amount Paise.
+	Amount       int                `json:"amount"`
+	DueOn        openapi_types.Date `json:"dueOn"`
+	ScheduleName string             `json:"scheduleName"`
+}
+
+// MyTodayEvent defines model for MyTodayEvent.
+type MyTodayEvent struct {
+	Date  openapi_types.Date `json:"date"`
+	Kind  MyTodayEventKind   `json:"kind"`
+	Title string             `json:"title"`
+}
+
+// MyTodayEventKind defines model for MyTodayEvent.Kind.
+type MyTodayEventKind string
+
+// MyTodayFees defines model for MyTodayFees.
+type MyTodayFees struct {
+	Currency MyTodayFeesCurrency `json:"currency"`
+
+	// NextDue The earliest schedule due today or later with something owed.
+	NextDue *MyTodayDue `json:"nextDue"`
+
+	// OverdueTotal Paise owed on schedules past their due date.
+	OverdueTotal int `json:"overdueTotal"`
+}
+
+// MyTodayFeesCurrency defines model for MyTodayFees.Currency.
+type MyTodayFeesCurrency string
+
+// MyTodayNotice defines model for MyTodayNotice.
+type MyTodayNotice struct {
+	CreatedAt time.Time          `json:"createdAt"`
+	Id        openapi_types.UUID `json:"id"`
+	Title     string             `json:"title"`
+}
+
+// MyTodayNotices defines model for MyTodayNotices.
+type MyTodayNotices struct {
+	Latest []MyTodayNotice `json:"latest"`
+	Unread int             `json:"unread"`
+}
+
+// MyTodayStudent defines model for MyTodayStudent.
+type MyTodayStudent struct {
+	// ClassName Class and section of the current enrollment.
+	ClassName *string            `json:"className"`
+	Id        openapi_types.UUID `json:"id"`
+	Name      string             `json:"name"`
+}
+
 // NavItem One navigation entry. Paths and routes are NOT sent; each client resolves `screenId`
 // through the shared screen registry (FND-28).
 type NavItem struct {
@@ -8954,6 +9063,11 @@ type ListMyNotificationsParams struct {
 	Unread *bool `form:"unread,omitempty" json:"unread,omitempty"`
 }
 
+// GetMyTodayParams defines parameters for GetMyToday.
+type GetMyTodayParams struct {
+	StudentId *string `form:"studentId,omitempty" json:"studentId,omitempty"`
+}
+
 // ListImportBatchesParams defines parameters for ListImportBatches.
 type ListImportBatchesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -10856,6 +10970,9 @@ type ServerInterface interface {
 	// Change the fields a staff member owns
 	// (PATCH /me/profile)
 	UpdateMyStaffProfile(ctx echo.Context) error
+	// The Today view of one of the signed-in parent's children, or of the signed-in student
+	// (GET /me/today)
+	GetMyToday(ctx echo.Context, params GetMyTodayParams) error
 	// Readiness of every onboarding domain of the institute's enabled modules
 	// (GET /onboarding/control-tower)
 	GetControlTower(ctx echo.Context) error
@@ -16063,6 +16180,26 @@ func (w *ServerInterfaceWrapper) UpdateMyStaffProfile(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateMyStaffProfile(ctx)
+	return err
+}
+
+// GetMyToday converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyToday(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetMyTodayParams
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyToday(ctx, params)
 	return err
 }
 
@@ -21570,6 +21707,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/me/preferences", wrapper.SetMyPreferences)
 	router.GET(baseURL+"/me/profile", wrapper.GetMyStaffProfile)
 	router.PATCH(baseURL+"/me/profile", wrapper.UpdateMyStaffProfile)
+	router.GET(baseURL+"/me/today", wrapper.GetMyToday)
 	router.GET(baseURL+"/onboarding/control-tower", wrapper.GetControlTower)
 	router.PUT(baseURL+"/onboarding/control-tower/domains/:domain", wrapper.AssignControlTowerDomain)
 	router.POST(baseURL+"/onboarding/control-tower/domains/:domain/state", wrapper.MoveControlTowerDomain)
@@ -32404,6 +32542,67 @@ type UpdateMyStaffProfile404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateMyStaffProfile404ApplicationProblemPlusJSONResponse) VisitUpdateMyStaffProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyTodayRequestObject struct {
+	Params GetMyTodayParams
+}
+
+type GetMyTodayResponseObject interface {
+	VisitGetMyTodayResponse(w http.ResponseWriter) error
+}
+
+type GetMyToday200JSONResponse MyToday
+
+func (response GetMyToday200JSONResponse) VisitGetMyTodayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyToday400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyToday400ApplicationProblemPlusJSONResponse) VisitGetMyTodayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyToday401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyToday401ApplicationProblemPlusJSONResponse) VisitGetMyTodayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyToday403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyToday403ApplicationProblemPlusJSONResponse) VisitGetMyTodayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyToday404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyToday404ApplicationProblemPlusJSONResponse) VisitGetMyTodayResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -45848,6 +46047,9 @@ type StrictServerInterface interface {
 	// Change the fields a staff member owns
 	// (PATCH /me/profile)
 	UpdateMyStaffProfile(ctx context.Context, request UpdateMyStaffProfileRequestObject) (UpdateMyStaffProfileResponseObject, error)
+	// The Today view of one of the signed-in parent's children, or of the signed-in student
+	// (GET /me/today)
+	GetMyToday(ctx context.Context, request GetMyTodayRequestObject) (GetMyTodayResponseObject, error)
 	// Readiness of every onboarding domain of the institute's enabled modules
 	// (GET /onboarding/control-tower)
 	GetControlTower(ctx context.Context, request GetControlTowerRequestObject) (GetControlTowerResponseObject, error)
@@ -51679,6 +51881,31 @@ func (sh *strictHandler) UpdateMyStaffProfile(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(UpdateMyStaffProfileResponseObject); ok {
 		return validResponse.VisitUpdateMyStaffProfileResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyToday operation middleware
+func (sh *strictHandler) GetMyToday(ctx echo.Context, params GetMyTodayParams) error {
+	var request GetMyTodayRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyToday(ctx.Request().Context(), request.(GetMyTodayRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyToday")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyTodayResponseObject); ok {
+		return validResponse.VisitGetMyTodayResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
