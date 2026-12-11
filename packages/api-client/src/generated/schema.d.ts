@@ -2189,6 +2189,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/fee-receipts/{receiptId}/receipt.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The receipt of a fee paid for one of the signed-in parent's children, as a PDF
+         * @description The same PDF as `/payments/{paymentId}/receipt.pdf`. 404 when the receipt is not for one of the account's
+         *     children (or, for a student account, for the student themself) and while the Fees module is off. Needs
+         *     `slf.fee_dues.view` (403 otherwise). Text the PDF fonts cannot draw is refused with 422
+         *     `pdf_unsupported_text`. The read is audited.
+         */
+        get: operations["getMyFeeReceiptPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/fee-receipts/{receiptId}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A 5-minute link to the receipt PDF that opens without the sign-in header
+         * @description Same rules as getMyFeeReceiptPdf. The PDF is written to file storage and a signed link to it is returned, for
+         *     the phone to open in the browser; it lasts 5 minutes. 503 `storage_unavailable` when file storage is not
+         *     configured. The read is audited.
+         */
+        get: operations["getMyFeeReceiptLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payment-gateway-status": {
         parameters: {
             query?: never;
@@ -8208,6 +8257,11 @@ export interface components {
             /** @description Paise. */
             amount: number;
         };
+        PhotoLink: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
         GatewayPaymentPage: {
             items: components["schemas"]["GatewayPayment"][];
             page: components["schemas"]["PageInfo"];
@@ -10466,11 +10520,6 @@ export interface components {
             status: "active" | "paused" | "transferred" | "alumni";
             /** @description The live enrollment of the current academic year, else the latest live one; null when there is none. */
             enrollment: components["schemas"]["MyChildEnrollment"] | null;
-        };
-        PhotoLink: {
-            url: string;
-            /** Format: date-time */
-            expiresAt: string;
         };
         MyAttendanceDay: {
             /** Format: date */
@@ -16660,6 +16709,85 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getMyFeeReceiptPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="receipt-<number>.pdf"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMyFeeReceiptLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoLink"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The receipt has text the PDF fonts cannot draw (code `pdf_unsupported_text`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description File storage is not configured (code `storage_unavailable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     listGatewayPayments: {

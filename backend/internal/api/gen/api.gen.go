@@ -10808,6 +10808,12 @@ type ServerInterface interface {
 	// Start an online fee payment
 	// (POST /me/fee-payments)
 	StartFeePayment(ctx echo.Context, params StartFeePaymentParams) error
+	// A 5-minute link to the receipt PDF that opens without the sign-in header
+	// (GET /me/fee-receipts/{receiptId}/link)
+	GetMyFeeReceiptLink(ctx echo.Context, receiptId openapi_types.UUID) error
+	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
+	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
+	GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_types.UUID) error
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx echo.Context, params ListMyLeaveRequestsParams) error
@@ -15821,6 +15827,42 @@ func (w *ServerInterfaceWrapper) StartFeePayment(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.StartFeePayment(ctx, params)
+	return err
+}
+
+// GetMyFeeReceiptLink converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyFeeReceiptLink(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "receiptId" -------------
+	var receiptId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "receiptId", ctx.Param("receiptId"), &receiptId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter receiptId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyFeeReceiptLink(ctx, receiptId)
+	return err
+}
+
+// GetMyFeeReceiptPdf converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyFeeReceiptPdf(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "receiptId" -------------
+	var receiptId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "receiptId", ctx.Param("receiptId"), &receiptId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter receiptId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyFeeReceiptPdf(ctx, receiptId)
 	return err
 }
 
@@ -21512,6 +21554,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/fee-dues", wrapper.ListMyFeeDues)
 	router.GET(baseURL+"/me/fee-payments", wrapper.ListMyFeePayments)
 	router.POST(baseURL+"/me/fee-payments", wrapper.StartFeePayment)
+	router.GET(baseURL+"/me/fee-receipts/:receiptId/link", wrapper.GetMyFeeReceiptLink)
+	router.GET(baseURL+"/me/fee-receipts/:receiptId/receipt.pdf", wrapper.GetMyFeeReceiptPdf)
 	router.GET(baseURL+"/me/leave-requests", wrapper.ListMyLeaveRequests)
 	router.POST(baseURL+"/me/leave-requests", wrapper.CreateMyLeaveRequest)
 	router.POST(baseURL+"/me/leave-requests/:id/withdraw", wrapper.WithdrawMyLeaveRequest)
@@ -31602,6 +31646,149 @@ type StartFeePayment409ApplicationProblemPlusJSONResponse struct {
 func (response StartFeePayment409ApplicationProblemPlusJSONResponse) VisitStartFeePaymentResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptLinkRequestObject struct {
+	ReceiptId openapi_types.UUID `json:"receiptId"`
+}
+
+type GetMyFeeReceiptLinkResponseObject interface {
+	VisitGetMyFeeReceiptLinkResponse(w http.ResponseWriter) error
+}
+
+type GetMyFeeReceiptLink200JSONResponse PhotoLink
+
+func (response GetMyFeeReceiptLink200JSONResponse) VisitGetMyFeeReceiptLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptLink401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyFeeReceiptLink401ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptLink403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyFeeReceiptLink403ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptLink404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyFeeReceiptLink404ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptLink422ApplicationProblemPlusJSONResponse Problem
+
+func (response GetMyFeeReceiptLink422ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptLink503ApplicationProblemPlusJSONResponse Problem
+
+func (response GetMyFeeReceiptLink503ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(503)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptPdfRequestObject struct {
+	ReceiptId openapi_types.UUID `json:"receiptId"`
+}
+
+type GetMyFeeReceiptPdfResponseObject interface {
+	VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error
+}
+
+type GetMyFeeReceiptPdf200ResponseHeaders struct {
+	ContentDisposition string
+}
+
+type GetMyFeeReceiptPdf200ApplicationpdfResponse struct {
+	Body          io.Reader
+	Headers       GetMyFeeReceiptPdf200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetMyFeeReceiptPdf200ApplicationpdfResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/pdf")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprint(response.Headers.ContentDisposition))
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetMyFeeReceiptPdf401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyFeeReceiptPdf401ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptPdf403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyFeeReceiptPdf403ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptPdf404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyFeeReceiptPdf404ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse Problem
+
+func (response GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -45613,6 +45800,12 @@ type StrictServerInterface interface {
 	// Start an online fee payment
 	// (POST /me/fee-payments)
 	StartFeePayment(ctx context.Context, request StartFeePaymentRequestObject) (StartFeePaymentResponseObject, error)
+	// A 5-minute link to the receipt PDF that opens without the sign-in header
+	// (GET /me/fee-receipts/{receiptId}/link)
+	GetMyFeeReceiptLink(ctx context.Context, request GetMyFeeReceiptLinkRequestObject) (GetMyFeeReceiptLinkResponseObject, error)
+	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
+	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
+	GetMyFeeReceiptPdf(ctx context.Context, request GetMyFeeReceiptPdfRequestObject) (GetMyFeeReceiptPdfResponseObject, error)
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx context.Context, request ListMyLeaveRequestsRequestObject) (ListMyLeaveRequestsResponseObject, error)
@@ -51076,6 +51269,56 @@ func (sh *strictHandler) StartFeePayment(ctx echo.Context, params StartFeePaymen
 		return err
 	} else if validResponse, ok := response.(StartFeePaymentResponseObject); ok {
 		return validResponse.VisitStartFeePaymentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyFeeReceiptLink operation middleware
+func (sh *strictHandler) GetMyFeeReceiptLink(ctx echo.Context, receiptId openapi_types.UUID) error {
+	var request GetMyFeeReceiptLinkRequestObject
+
+	request.ReceiptId = receiptId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyFeeReceiptLink(ctx.Request().Context(), request.(GetMyFeeReceiptLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyFeeReceiptLink")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyFeeReceiptLinkResponseObject); ok {
+		return validResponse.VisitGetMyFeeReceiptLinkResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyFeeReceiptPdf operation middleware
+func (sh *strictHandler) GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_types.UUID) error {
+	var request GetMyFeeReceiptPdfRequestObject
+
+	request.ReceiptId = receiptId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyFeeReceiptPdf(ctx.Request().Context(), request.(GetMyFeeReceiptPdfRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyFeeReceiptPdf")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyFeeReceiptPdfResponseObject); ok {
+		return validResponse.VisitGetMyFeeReceiptPdfResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
