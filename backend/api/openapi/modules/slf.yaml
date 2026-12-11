@@ -128,7 +128,7 @@ components:
             - $ref: '#/components/schemas/MyChildEnrollment'
     MyAttendanceDay:
       type: object
-      required: [date, statusName, shortName, category, color, earlyCheckout, note]
+      required: [date, statusName, shortName, category, color, earlyCheckout, note, leave]
       properties:
         date: { type: string, format: date }
         statusName: { type: string }
@@ -140,6 +140,14 @@ components:
           type: string
           nullable: true
           description: The teacher's note on the kept mark of that day; null when there is none.
+        leave:
+          type: string
+          nullable: true
+          enum: [pending, approved]
+          description: |
+            A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.
+            It does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list
+            gives their dates.
     MyAbsenceReport:
       type: object
       required: [code, reason, firstDayAway, lastDayAway, stage]
