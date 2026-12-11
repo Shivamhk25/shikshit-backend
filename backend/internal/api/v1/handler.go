@@ -114,6 +114,7 @@ type Handler struct {
 	leaveRequests          LeaveRequestService
 	homework               HomeworkService
 	today                  TodayService
+	workspace              WorkspaceService
 
 	platform       PlatformAuthenticator
 	institutes     InstituteService

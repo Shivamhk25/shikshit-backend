@@ -351,7 +351,10 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
 	"GetMyToday":                   {"slf.today_view.view", "slf"}, // SLF-02; each card also needs its own permission
-	"GetMyDiary":                   {"slf.timetable_and.view", "slf"},
+	// a staff member's own workspace (STF-01): every staff template grants stf.*.* with scope self; each card also
+	// needs its own permission, checked by the handler
+	"GetMyWorkspace": {"stf.my_workspace.view", "stf"},
+	"GetMyDiary":     {"slf.timetable_and.view", "slf"},
 	// SLF-05 homework: which student and assignment are decided by the homework service (SelfOrChildOfAccount and
 	// the child's current class section); it also needs the Students and Assignments modules (404 when off).
 	"ListMyAssignments":  {"slf.homework_and.view", "slf"},
