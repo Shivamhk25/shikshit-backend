@@ -88,7 +88,7 @@ func PublicOperations() map[string]bool {
 
 // operationAccess is the permission and module each protected operation needs. A contract test keeps it equal to the
 // x-permission / x-module declared in the OpenAPI spec, so the declaration and the enforcement cannot drift apart.
-// Operations marked only x-authenticated (any signed-in user) are absent.
+// Operations marked x-authenticated (any signed-in user) are in selfOperations instead.
 var operationAccess = map[string]struct{ Permission, Module string }{
 	"ListRooms":                  {"aca.rooms.view", "aca"},
 	"GetControlTower":            {"onb.control_tower.view", "onb"},
@@ -474,7 +474,8 @@ func PrincipalFrom(ctx context.Context) (identity.Principal, bool) {
 }
 
 // authenticate requires a valid bearer token on every operation that is not public, then stores the Principal on the
-// request context and advertises the caller's access version so clients know when to refetch /me/access.
+// request context and advertises the caller's access version so clients know when to refetch /me/access. An
+// institute operation must be in operationAccess (permission checked) or selfOperations; anything else gets 403.
 func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) gen.StrictHandlerFunc {
 	if publicOperations[operationID] {
 		return next
@@ -507,6 +508,13 @@ func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) g
 			return nil, err
 		}
 		c.Response().Header().Set("X-Access-Version", itoa(p.AccessVersion))
+		// Fail closed: an operation with no access rule (not public, platform, permissioned or self) is a wiring bug.
+		// It is refused for everyone instead of being served to any signed-in user.
+		need, permissioned := operationAccess[operationID]
+		if !permissioned && !selfOperations[operationID] {
+			c.Logger().Errorf("access: operation %s has no access rule (public, platform, permission or self); refused", operationID)
+			return nil, problem.Write(c, http.StatusForbidden, "permission_denied", "You do not have permission to do this.")
+		}
 		ctx := context.WithValue(c.Request().Context(), principalKey{}, p)
 		// A support visit (SAD-05) may only read: its own access payload, ending the visit, and operations whose
 		// permission is a ".view". Everything else is refused before any handler runs.
@@ -514,7 +522,7 @@ func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) g
 			return nil, problem.Write(c, http.StatusForbidden, "read_only_visit", "This is a read-only support visit. Nothing can be changed.")
 		}
 
-		if need, ok := operationAccess[operationID]; ok {
+		if permissioned {
 			if h.access == nil {
 				return nil, errAuthNotConfigured
 			}
