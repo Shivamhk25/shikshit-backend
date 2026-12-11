@@ -7989,6 +7989,8 @@ export const listAssignmentSubmissionsResponse = zod.object({
   "obtainedScore": zod.number().min(listAssignmentSubmissionsResponseItemsItemObtainedScoreMin).max(listAssignmentSubmissionsResponseItemsItemObtainedScoreMax).nullable().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
   "stage": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
   "remarks": zod.string().max(listAssignmentSubmissionsResponseItemsItemRemarksMax).nullable(),
+  "text": zod.string().nullable().describe('The text a parent or the student handed in from home (SLF-05); null for work the school recorded.'),
+  "source": zod.enum(['school', 'family']).describe('school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05).'),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })),
@@ -8057,6 +8059,8 @@ export const getAssignmentSubmissionResponse = zod.object({
   "obtainedScore": zod.number().min(getAssignmentSubmissionResponseObtainedScoreMin).max(getAssignmentSubmissionResponseObtainedScoreMax).nullable().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
   "stage": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
   "remarks": zod.string().max(getAssignmentSubmissionResponseRemarksMax).nullable(),
+  "text": zod.string().nullable().describe('The text a parent or the student handed in from home (SLF-05); null for work the school recorded.'),
+  "source": zod.enum(['school', 'family']).describe('school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05).'),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })
@@ -8115,6 +8119,8 @@ export const updateAssignmentSubmissionResponse = zod.object({
   "obtainedScore": zod.number().min(updateAssignmentSubmissionResponseObtainedScoreMin).max(updateAssignmentSubmissionResponseObtainedScoreMax).nullable().describe('At most two decimals and not above the assignment\'s maximum score; only when the assignment is scored.'),
   "stage": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to the student to redo.'),
   "remarks": zod.string().max(updateAssignmentSubmissionResponseRemarksMax).nullable(),
+  "text": zod.string().nullable().describe('The text a parent or the student handed in from home (SLF-05); null for work the school recorded.'),
+  "source": zod.enum(['school', 'family']).describe('school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05).'),
   "createdAt": zod.string().datetime({}),
   "updatedAt": zod.string().datetime({})
 })
@@ -13487,6 +13493,121 @@ export const getUserStaffDocumentDownloadResponse = zod.object({
   "disposition": zod.enum(['attachment', 'inline']),
   "expiresAt": zod.string().datetime({})
 })
+
+
+/**
+ * Published and closed assignments of the child's current class section (the current year's enrollment, else
+the latest), latest due date first, at most 200, each with the child's submission or null. Drafts are never
+shown. `status`: `due` (nothing handed in yet), `submitted` (something is), `all` (default). Needs
+`slf.homework_and.view` (403 otherwise). The read is audited.
+
+ * @summary The homework of one of the signed-in parent's children, or of the signed-in student
+ */
+export const listMyAssignmentsQueryStatusDefault = "all";
+
+export const listMyAssignmentsQueryParams = zod.object({
+  "studentId": zod.string(),
+  "status": zod.enum(['due', 'submitted', 'all']).default(listMyAssignmentsQueryStatusDefault)
+})
+
+export const listMyAssignmentsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "subjectName": zod.string(),
+  "dueOn": zod.string().date(),
+  "allowLate": zod.boolean().describe('Work is taken after the due date (flagged late).'),
+  "allowChanges": zod.boolean().describe('Work handed in may be replaced until it is scored.'),
+  "submission": zod.object({
+  "status": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to redo.'),
+  "submittedAt": zod.string().datetime({}).describe('When it was last handed in from home; when the school recorded it, when that was entered.'),
+  "late": zod.boolean().describe('Handed in after the due date.'),
+  "score": zod.number().nullable(),
+  "maxScore": zod.number().nullable().describe('The assignment\'s maximum score; null when the work is not scored.'),
+  "feedback": zod.string().nullable().describe('The teacher\'s remarks.'),
+  "text": zod.string().nullable().describe('The text handed in from home; null when the school recorded the work.')
+}).nullable().describe('The child\'s submission; null when nothing is handed in.')
+}))
+})
+
+
+/**
+ * Same rules as listMyAssignments, plus the instructions. Needs `slf.homework_and.view` (403 otherwise). The read
+is audited.
+
+ * @summary One assignment of the child's class section, with its instructions
+ */
+export const getMyAssignmentParams = zod.object({
+  "assignmentId": zod.string()
+})
+
+export const getMyAssignmentQueryParams = zod.object({
+  "studentId": zod.string()
+})
+
+export const getMyAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "subjectName": zod.string(),
+  "dueOn": zod.string().date(),
+  "allowLate": zod.boolean().describe('Work is taken after the due date (flagged late).'),
+  "allowChanges": zod.boolean().describe('Work handed in may be replaced until it is scored.'),
+  "submission": zod.object({
+  "status": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to redo.'),
+  "submittedAt": zod.string().datetime({}).describe('When it was last handed in from home; when the school recorded it, when that was entered.'),
+  "late": zod.boolean().describe('Handed in after the due date.'),
+  "score": zod.number().nullable(),
+  "maxScore": zod.number().nullable().describe('The assignment\'s maximum score; null when the work is not scored.'),
+  "feedback": zod.string().nullable().describe('The teacher\'s remarks.'),
+  "text": zod.string().nullable().describe('The text handed in from home; null when the school recorded the work.')
+}).nullable().describe('The child\'s submission; null when nothing is handed in.')
+}).and(zod.object({
+  "instructions": zod.string().nullable()
+}))
+
+
+/**
+ * One submission per student and assignment, dated today (India). It may be replaced until the teacher scores it
+(409 `already_scored`: a score is recorded or the stage is reviewed), and only when the assignment allows
+changes or the teacher returned the work to redo (409 `changes_not_allowed`). After the due date work is taken
+only when the assignment allows late work, and it is then flagged late; otherwise, and for a closed assignment,
+409 `closed`. Replacing sets the stage back to submitted. Files are a follow-up. Needs
+`slf.homework_and.create` (403 otherwise). The write is audited.
+
+ * @summary Hand in, or replace, the child's work for one assignment
+ */
+export const submitMyAssignmentParams = zod.object({
+  "assignmentId": zod.string()
+})
+
+export const submitMyAssignmentBodyTextMax = 4000;
+
+
+
+export const submitMyAssignmentBody = zod.object({
+  "studentId": zod.string(),
+  "text": zod.string().min(1).max(submitMyAssignmentBodyTextMax).describe('The work, as text; trimmed.')
+})
+
+export const submitMyAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "subjectName": zod.string(),
+  "dueOn": zod.string().date(),
+  "allowLate": zod.boolean().describe('Work is taken after the due date (flagged late).'),
+  "allowChanges": zod.boolean().describe('Work handed in may be replaced until it is scored.'),
+  "submission": zod.object({
+  "status": zod.enum(['submitted', 'reviewed', 'returned']).describe('Submitted, reviewed by the teacher, or returned to redo.'),
+  "submittedAt": zod.string().datetime({}).describe('When it was last handed in from home; when the school recorded it, when that was entered.'),
+  "late": zod.boolean().describe('Handed in after the due date.'),
+  "score": zod.number().nullable(),
+  "maxScore": zod.number().nullable().describe('The assignment\'s maximum score; null when the work is not scored.'),
+  "feedback": zod.string().nullable().describe('The teacher\'s remarks.'),
+  "text": zod.string().nullable().describe('The text handed in from home; null when the school recorded the work.')
+}).nullable().describe('The child\'s submission; null when nothing is handed in.')
+}).and(zod.object({
+  "instructions": zod.string().nullable()
+}))
 
 
 /**

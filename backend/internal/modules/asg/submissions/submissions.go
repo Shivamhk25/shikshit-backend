@@ -46,6 +46,8 @@ type Submission struct {
 	ObtainedScore    *float64  `json:"obtainedScore"`
 	Stage            string    `json:"stage"`
 	Remarks          *string   `json:"remarks"`
+	Text             *string   `json:"text"`
+	Source           string    `json:"source"`
 	CreatedAt        time.Time `json:"createdAt"`
 	UpdatedAt        time.Time `json:"updatedAt"`
 }
@@ -92,13 +94,13 @@ var columns = `id::text, assignment_id::text, ` + assignmentCode + `, ` + assign
 	` + asg("a.class_section_id::text", "") + `, ` + asg("m.year_id::text", yearJoin) + `,
 	` + asg("y.code", yearJoin+" JOIN academic_years y ON y.tenant_id = m.tenant_id AND y.id = m.year_id") + `,
 	student_id::text, ` + registrationCode + `, ` + studentName + `, submitted_on::text, ` + lateExpr + `,
-	reference, obtained_score::float8, stage, remarks, created_at, updated_at`
+	reference, obtained_score::float8, stage, remarks, content, source, created_at, updated_at`
 
 func scan(r resource.Scanner) (Submission, error) {
 	var s Submission
 	err := r.Scan(&s.ID, &s.AssignmentID, &s.AssignmentCode, &s.AssignmentTitle, &s.DueOn, &s.ClassSectionID, &s.YearID, &s.YearCode,
 		&s.StudentID, &s.RegistrationCode, &s.StudentName, &s.SubmittedOn, &s.Late, &s.Reference, &s.ObtainedScore, &s.Stage, &s.Remarks,
-		&s.CreatedAt, &s.UpdatedAt)
+		&s.Text, &s.Source, &s.CreatedAt, &s.UpdatedAt)
 	return s, err
 }
 

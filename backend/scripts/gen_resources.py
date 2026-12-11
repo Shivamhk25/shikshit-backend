@@ -795,6 +795,8 @@ RESOURCES += [
             dict(n="obtainedScore", k="number?", lo=0, hi=99999.99, desc="At most two decimals and not above the assignment's maximum score; only when the assignment is scored."),
             dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"], default="submitted", desc="Submitted, reviewed by the teacher, or returned to the student to redo."),
             dict(n="remarks", k="string?", max=1000),
+            dict(n="text", k="string?", ro=True, desc="The text a parent or the student handed in from home (SLF-05); null for work the school recorded."),
+            dict(n="source", k="enum", enum=["school", "family"], ro=True, desc="school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05)."),
         ],
     ),
 ]
