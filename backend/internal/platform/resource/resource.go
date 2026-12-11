@@ -81,6 +81,17 @@ type Spec[T, I any] struct {
 	// Restrict narrows what a caller may read, from limits the access check put on the context (package scope).
 	// It applies to ListAudited and View, the reads the API serves. ok=false means no limit. Optional.
 	Restrict func(ctx context.Context) (c Cond, ok bool)
+	// AuditView returns what the audit trail keeps of a record on create, update and delete (Before and After). Use it
+	// when a record holds free text about a person that must not be copied into the trail. Nil keeps the whole record.
+	AuditView func(T) any
+}
+
+// auditView is the record as the audit trail stores it.
+func (s Store[T, I]) auditView(v T) any {
+	if s.Spec.AuditView != nil {
+		return s.Spec.AuditView(v)
+	}
+	return v
 }
 
 // Store runs a Spec against the database.
@@ -313,7 +324,7 @@ func (s Store[T, I]) createIn(ctx context.Context, tx pgx.Tx, actor audit.Actor,
 			return out, err
 		}
 	}
-	return out, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".create", ResourceType: s.Spec.ResourceType, ResourceID: s.Spec.ID(out), After: out})
+	return out, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".create", ResourceType: s.Spec.ResourceType, ResourceID: s.Spec.ID(out), After: s.auditView(out)})
 }
 
 // Update replaces every field and audits before and after.
@@ -383,7 +394,7 @@ func (s Store[T, I]) updateIn(ctx context.Context, tx pgx.Tx, actor audit.Actor,
 			return after, err
 		}
 	}
-	return after, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".update", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: before, After: after})
+	return after, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".update", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: s.auditView(before), After: s.auditView(after)})
 }
 
 // Delete soft-deletes a row, which frees its unique code.
@@ -419,5 +430,5 @@ func (s Store[T, I]) deleteIn(ctx context.Context, tx pgx.Tx, actor audit.Actor,
 	if _, err := tx.Exec(ctx, fmt.Sprintf(`UPDATE %s SET deleted_at = now(), updated_by = NULLIF($2, '')::uuid WHERE id = $1::uuid`, s.Spec.Table), id, actor.UserID); err != nil {
 		return err
 	}
-	return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".delete", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: before})
+	return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".delete", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: s.auditView(before)})
 }
