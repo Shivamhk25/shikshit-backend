@@ -255,6 +255,14 @@ paths:
     $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules'
   /late-fee-rules/{ruleId}:
     $ref: './modules/fee-latefeerules.yaml#/paths/~1late-fee-rules~1{ruleId}'
+  /assignments:
+    $ref: './modules/asg-assignments.yaml#/paths/~1assignments'
+  /assignments/{assignmentId}:
+    $ref: './modules/asg-assignments.yaml#/paths/~1assignments~1{assignmentId}'
+  /assignment-submissions:
+    $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions'
+  /assignment-submissions/{submissionId}:
+    $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions~1{submissionId}'
   /student-absences:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:
@@ -275,6 +283,10 @@ paths:
     $ref: './modules/stu-addresses.yaml#/paths/~1student-addresses'
   /student-addresses/{addressId}:
     $ref: './modules/stu-addresses.yaml#/paths/~1student-addresses~1{addressId}'
+  /student-conduct-records:
+    $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records'
+  /student-conduct-records/{recordId}:
+    $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records~1{recordId}'
   /enquiries:
     $ref: './modules/adm-enquiries.yaml#/paths/~1enquiries'
   /enquiries/{enquiryId}:
