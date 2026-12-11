@@ -12963,6 +12963,54 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /student-identity/{studentId}/card.pdf:
+    parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getStudentIdentityCardPdf
+      summary: The student's ID card details as a PDF
+      description: |
+        The same facts as the card's `idCard` block, on an A4 page for printing or saving. Same permission
+        (`stu.student_identity.view`), same scope (a teacher reaches only students of their class sections), same audit
+        entry, and the emergency phone is left out unless the caller also holds `stu.student_contacts.view`. The file
+        name is the registration code, never the student's name. Text outside Latin letters (for example Devanagari)
+        cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`; the message names the fields
+        (labels only, never the text). The on-screen card and the print view still work.
+      tags:
+        - stu
+      x-permission: stu.student_identity.view
+      x-module: stu
+      x-parity: Companion
+      responses:
+        '200':
+          description: The PDF.
+          headers:
+            Content-Disposition:
+              description: '`attachment; filename="id-card-<registration code>.pdf"`'
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: A field holds text the PDF fonts cannot draw (code `pdf_unsupported_text`). The detail lists the field labels.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /students/{studentId}/photo/upload:
     parameters:
       - name: studentId
