@@ -3563,6 +3563,70 @@ type ControlTowerStateChange struct {
 // ControlTowerStateChangeTo defines model for ControlTowerStateChange.To.
 type ControlTowerStateChangeTo string
 
+// DailyDiaryEntry defines model for DailyDiaryEntry.
+type DailyDiaryEntry struct {
+	// ClassName Class and section, for example 'Class 5 A'.
+	ClassName string `json:"className"`
+
+	// ClassSectionId A class-section mapping. A teacher may only use the class sections assigned to them.
+	ClassSectionId openapi_types.UUID `json:"classSectionId"`
+	CreatedAt      time.Time          `json:"createdAt"`
+
+	// Date The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+	Date openapi_types.Date `json:"date"`
+
+	// FamilyNote A note for parents and students.
+	FamilyNote *string `json:"familyNote"`
+	Homework   string  `json:"homework"`
+
+	// HomeworkDue Not before the entry's date.
+	HomeworkDue *openapi_types.Date `json:"homeworkDue"`
+	Id          openapi_types.UUID  `json:"id"`
+
+	// Period The period of the day; null means the whole day.
+	Period      *int                `json:"period"`
+	SubjectId   *openapi_types.UUID `json:"subjectId"`
+	SubjectName *string             `json:"subjectName"`
+
+	// Taught What was taught.
+	Taught *string `json:"taught"`
+
+	// TeacherName Who wrote the entry.
+	TeacherName *string   `json:"teacherName"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+// DailyDiaryEntryInput Every field is replaced on update. Blank optional text is stored as null.
+type DailyDiaryEntryInput struct {
+	// ClassSectionId A class-section mapping. A teacher may only use the class sections assigned to them.
+	ClassSectionId openapi_types.UUID `json:"classSectionId"`
+
+	// Date The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+	Date openapi_types.Date `json:"date"`
+
+	// FamilyNote A note for parents and students.
+	FamilyNote *string `json:"familyNote"`
+	Homework   string  `json:"homework"`
+
+	// HomeworkDue Not before the entry's date.
+	HomeworkDue *openapi_types.Date `json:"homeworkDue"`
+
+	// Period The period of the day; null means the whole day.
+	Period    *int                `json:"period"`
+	SubjectId *openapi_types.UUID `json:"subjectId"`
+
+	// Taught What was taught.
+	Taught *string `json:"taught"`
+}
+
+// DailyDiaryEntryPage defines model for DailyDiaryEntryPage.
+type DailyDiaryEntryPage struct {
+	Items []DailyDiaryEntry `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // ElectiveGroup defines model for ElectiveGroup.
 type ElectiveGroup struct {
 	Code         *string   `json:"code"`
@@ -8524,6 +8588,20 @@ type ListConcessionTypesParamsValueType string
 // ListConcessionTypesParamsStatus defines parameters for ListConcessionTypes.
 type ListConcessionTypesParamsStatus string
 
+// ListDailyDiaryEntriesParams defines parameters for ListDailyDiaryEntries.
+type ListDailyDiaryEntriesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `date, period, className, subjectName, createdAt`.
+	Sort           *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search             `form:"q,omitempty" json:"q,omitempty"`
+	ClassSectionId *openapi_types.UUID `form:"classSectionId,omitempty" json:"classSectionId,omitempty"`
+	Date           *openapi_types.Date `form:"date,omitempty" json:"date,omitempty"`
+	From           *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+	To             *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+}
+
 // ListElectiveGroupsParams defines parameters for ListElectiveGroups.
 type ListElectiveGroupsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9657,6 +9735,12 @@ type CreateConcessionTypeJSONRequestBody = ConcessionTypeInput
 // UpdateConcessionTypeJSONRequestBody defines body for UpdateConcessionType for application/json ContentType.
 type UpdateConcessionTypeJSONRequestBody = ConcessionTypeInput
 
+// CreateDailyDiaryEntryJSONRequestBody defines body for CreateDailyDiaryEntry for application/json ContentType.
+type CreateDailyDiaryEntryJSONRequestBody = DailyDiaryEntryInput
+
+// UpdateDailyDiaryEntryJSONRequestBody defines body for UpdateDailyDiaryEntry for application/json ContentType.
+type UpdateDailyDiaryEntryJSONRequestBody = DailyDiaryEntryInput
+
 // CreateElectiveGroupJSONRequestBody defines body for CreateElectiveGroup for application/json ContentType.
 type CreateElectiveGroupJSONRequestBody = ElectiveGroupInput
 
@@ -10417,6 +10501,21 @@ type ServerInterface interface {
 	// Replace a concession type's fields
 	// (PUT /concession-types/{concessionTypeId})
 	UpdateConcessionType(ctx echo.Context, concessionTypeId openapi_types.UUID) error
+	// List daily diary entries
+	// (GET /daily-diary-entries)
+	ListDailyDiaryEntries(ctx echo.Context, params ListDailyDiaryEntriesParams) error
+	// Add a daily diary entry
+	// (POST /daily-diary-entries)
+	CreateDailyDiaryEntry(ctx echo.Context) error
+	// Delete a daily diary entry (soft delete; its code can be reused)
+	// (DELETE /daily-diary-entries/{entryId})
+	DeleteDailyDiaryEntry(ctx echo.Context, entryId openapi_types.UUID) error
+	// Get a daily diary entry
+	// (GET /daily-diary-entries/{entryId})
+	GetDailyDiaryEntry(ctx echo.Context, entryId openapi_types.UUID) error
+	// Replace a daily diary entry's fields
+	// (PUT /daily-diary-entries/{entryId})
+	UpdateDailyDiaryEntry(ctx echo.Context, entryId openapi_types.UUID) error
 	// List elective groups
 	// (GET /elective-groups)
 	ListElectiveGroups(ctx echo.Context, params ListElectiveGroupsParams) error
@@ -13542,6 +13641,140 @@ func (w *ServerInterfaceWrapper) UpdateConcessionType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateConcessionType(ctx, concessionTypeId)
+	return err
+}
+
+// ListDailyDiaryEntries converts echo context to params.
+func (w *ServerInterfaceWrapper) ListDailyDiaryEntries(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDailyDiaryEntriesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "classSectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classSectionId", ctx.QueryParams(), &params.ClassSectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classSectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "date" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "date", ctx.QueryParams(), &params.Date)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter date: %s", err))
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListDailyDiaryEntries(ctx, params)
+	return err
+}
+
+// CreateDailyDiaryEntry converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateDailyDiaryEntry(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateDailyDiaryEntry(ctx)
+	return err
+}
+
+// DeleteDailyDiaryEntry converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteDailyDiaryEntry(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entryId" -------------
+	var entryId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entryId", ctx.Param("entryId"), &entryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entryId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteDailyDiaryEntry(ctx, entryId)
+	return err
+}
+
+// GetDailyDiaryEntry converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDailyDiaryEntry(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entryId" -------------
+	var entryId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entryId", ctx.Param("entryId"), &entryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entryId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDailyDiaryEntry(ctx, entryId)
+	return err
+}
+
+// UpdateDailyDiaryEntry converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateDailyDiaryEntry(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entryId" -------------
+	var entryId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entryId", ctx.Param("entryId"), &entryId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entryId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateDailyDiaryEntry(ctx, entryId)
 	return err
 }
 
@@ -21122,6 +21355,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/concession-types/:concessionTypeId", wrapper.DeleteConcessionType)
 	router.GET(baseURL+"/concession-types/:concessionTypeId", wrapper.GetConcessionType)
 	router.PUT(baseURL+"/concession-types/:concessionTypeId", wrapper.UpdateConcessionType)
+	router.GET(baseURL+"/daily-diary-entries", wrapper.ListDailyDiaryEntries)
+	router.POST(baseURL+"/daily-diary-entries", wrapper.CreateDailyDiaryEntry)
+	router.DELETE(baseURL+"/daily-diary-entries/:entryId", wrapper.DeleteDailyDiaryEntry)
+	router.GET(baseURL+"/daily-diary-entries/:entryId", wrapper.GetDailyDiaryEntry)
+	router.PUT(baseURL+"/daily-diary-entries/:entryId", wrapper.UpdateDailyDiaryEntry)
 	router.GET(baseURL+"/elective-groups", wrapper.ListElectiveGroups)
 	router.POST(baseURL+"/elective-groups", wrapper.CreateElectiveGroup)
 	router.DELETE(baseURL+"/elective-groups/:groupId", wrapper.DeleteElectiveGroup)
@@ -26183,6 +26421,311 @@ type UpdateConcessionType404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateConcessionType404ApplicationProblemPlusJSONResponse) VisitUpdateConcessionTypeResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDailyDiaryEntriesRequestObject struct {
+	Params ListDailyDiaryEntriesParams
+}
+
+type ListDailyDiaryEntriesResponseObject interface {
+	VisitListDailyDiaryEntriesResponse(w http.ResponseWriter) error
+}
+
+type ListDailyDiaryEntries200JSONResponse DailyDiaryEntryPage
+
+func (response ListDailyDiaryEntries200JSONResponse) VisitListDailyDiaryEntriesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDailyDiaryEntries400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListDailyDiaryEntries400ApplicationProblemPlusJSONResponse) VisitListDailyDiaryEntriesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDailyDiaryEntries401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListDailyDiaryEntries401ApplicationProblemPlusJSONResponse) VisitListDailyDiaryEntriesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDailyDiaryEntries403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListDailyDiaryEntries403ApplicationProblemPlusJSONResponse) VisitListDailyDiaryEntriesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDailyDiaryEntries404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListDailyDiaryEntries404ApplicationProblemPlusJSONResponse) VisitListDailyDiaryEntriesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDailyDiaryEntryRequestObject struct {
+	Body *CreateDailyDiaryEntryJSONRequestBody
+}
+
+type CreateDailyDiaryEntryResponseObject interface {
+	VisitCreateDailyDiaryEntryResponse(w http.ResponseWriter) error
+}
+
+type CreateDailyDiaryEntry201JSONResponse DailyDiaryEntry
+
+func (response CreateDailyDiaryEntry201JSONResponse) VisitCreateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDailyDiaryEntry400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDailyDiaryEntry400ApplicationProblemPlusJSONResponse) VisitCreateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDailyDiaryEntry401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDailyDiaryEntry401ApplicationProblemPlusJSONResponse) VisitCreateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDailyDiaryEntry403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDailyDiaryEntry403ApplicationProblemPlusJSONResponse) VisitCreateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDailyDiaryEntry404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDailyDiaryEntry404ApplicationProblemPlusJSONResponse) VisitCreateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDailyDiaryEntryRequestObject struct {
+	EntryId openapi_types.UUID `json:"entryId"`
+}
+
+type DeleteDailyDiaryEntryResponseObject interface {
+	VisitDeleteDailyDiaryEntryResponse(w http.ResponseWriter) error
+}
+
+type DeleteDailyDiaryEntry204Response struct {
+}
+
+func (response DeleteDailyDiaryEntry204Response) VisitDeleteDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteDailyDiaryEntry401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDailyDiaryEntry401ApplicationProblemPlusJSONResponse) VisitDeleteDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDailyDiaryEntry403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDailyDiaryEntry403ApplicationProblemPlusJSONResponse) VisitDeleteDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDailyDiaryEntry404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDailyDiaryEntry404ApplicationProblemPlusJSONResponse) VisitDeleteDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDailyDiaryEntry409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDailyDiaryEntry409ApplicationProblemPlusJSONResponse) VisitDeleteDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDailyDiaryEntryRequestObject struct {
+	EntryId openapi_types.UUID `json:"entryId"`
+}
+
+type GetDailyDiaryEntryResponseObject interface {
+	VisitGetDailyDiaryEntryResponse(w http.ResponseWriter) error
+}
+
+type GetDailyDiaryEntry200JSONResponse DailyDiaryEntry
+
+func (response GetDailyDiaryEntry200JSONResponse) VisitGetDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDailyDiaryEntry401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetDailyDiaryEntry401ApplicationProblemPlusJSONResponse) VisitGetDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDailyDiaryEntry403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetDailyDiaryEntry403ApplicationProblemPlusJSONResponse) VisitGetDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDailyDiaryEntry404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetDailyDiaryEntry404ApplicationProblemPlusJSONResponse) VisitGetDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDailyDiaryEntryRequestObject struct {
+	EntryId openapi_types.UUID `json:"entryId"`
+	Body    *UpdateDailyDiaryEntryJSONRequestBody
+}
+
+type UpdateDailyDiaryEntryResponseObject interface {
+	VisitUpdateDailyDiaryEntryResponse(w http.ResponseWriter) error
+}
+
+type UpdateDailyDiaryEntry200JSONResponse DailyDiaryEntry
+
+func (response UpdateDailyDiaryEntry200JSONResponse) VisitUpdateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDailyDiaryEntry400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDailyDiaryEntry400ApplicationProblemPlusJSONResponse) VisitUpdateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDailyDiaryEntry401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDailyDiaryEntry401ApplicationProblemPlusJSONResponse) VisitUpdateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDailyDiaryEntry403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDailyDiaryEntry403ApplicationProblemPlusJSONResponse) VisitUpdateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDailyDiaryEntry404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDailyDiaryEntry404ApplicationProblemPlusJSONResponse) VisitUpdateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDailyDiaryEntry409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDailyDiaryEntry409ApplicationProblemPlusJSONResponse) VisitUpdateDailyDiaryEntryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -44671,6 +45214,21 @@ type StrictServerInterface interface {
 	// Replace a concession type's fields
 	// (PUT /concession-types/{concessionTypeId})
 	UpdateConcessionType(ctx context.Context, request UpdateConcessionTypeRequestObject) (UpdateConcessionTypeResponseObject, error)
+	// List daily diary entries
+	// (GET /daily-diary-entries)
+	ListDailyDiaryEntries(ctx context.Context, request ListDailyDiaryEntriesRequestObject) (ListDailyDiaryEntriesResponseObject, error)
+	// Add a daily diary entry
+	// (POST /daily-diary-entries)
+	CreateDailyDiaryEntry(ctx context.Context, request CreateDailyDiaryEntryRequestObject) (CreateDailyDiaryEntryResponseObject, error)
+	// Delete a daily diary entry (soft delete; its code can be reused)
+	// (DELETE /daily-diary-entries/{entryId})
+	DeleteDailyDiaryEntry(ctx context.Context, request DeleteDailyDiaryEntryRequestObject) (DeleteDailyDiaryEntryResponseObject, error)
+	// Get a daily diary entry
+	// (GET /daily-diary-entries/{entryId})
+	GetDailyDiaryEntry(ctx context.Context, request GetDailyDiaryEntryRequestObject) (GetDailyDiaryEntryResponseObject, error)
+	// Replace a daily diary entry's fields
+	// (PUT /daily-diary-entries/{entryId})
+	UpdateDailyDiaryEntry(ctx context.Context, request UpdateDailyDiaryEntryRequestObject) (UpdateDailyDiaryEntryResponseObject, error)
 	// List elective groups
 	// (GET /elective-groups)
 	ListElectiveGroups(ctx context.Context, request ListElectiveGroupsRequestObject) (ListElectiveGroupsResponseObject, error)
@@ -47991,6 +48549,141 @@ func (sh *strictHandler) UpdateConcessionType(ctx echo.Context, concessionTypeId
 		return err
 	} else if validResponse, ok := response.(UpdateConcessionTypeResponseObject); ok {
 		return validResponse.VisitUpdateConcessionTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListDailyDiaryEntries operation middleware
+func (sh *strictHandler) ListDailyDiaryEntries(ctx echo.Context, params ListDailyDiaryEntriesParams) error {
+	var request ListDailyDiaryEntriesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListDailyDiaryEntries(ctx.Request().Context(), request.(ListDailyDiaryEntriesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDailyDiaryEntries")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListDailyDiaryEntriesResponseObject); ok {
+		return validResponse.VisitListDailyDiaryEntriesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateDailyDiaryEntry operation middleware
+func (sh *strictHandler) CreateDailyDiaryEntry(ctx echo.Context) error {
+	var request CreateDailyDiaryEntryRequestObject
+
+	var body CreateDailyDiaryEntryJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateDailyDiaryEntry(ctx.Request().Context(), request.(CreateDailyDiaryEntryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateDailyDiaryEntry")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateDailyDiaryEntryResponseObject); ok {
+		return validResponse.VisitCreateDailyDiaryEntryResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteDailyDiaryEntry operation middleware
+func (sh *strictHandler) DeleteDailyDiaryEntry(ctx echo.Context, entryId openapi_types.UUID) error {
+	var request DeleteDailyDiaryEntryRequestObject
+
+	request.EntryId = entryId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteDailyDiaryEntry(ctx.Request().Context(), request.(DeleteDailyDiaryEntryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteDailyDiaryEntry")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteDailyDiaryEntryResponseObject); ok {
+		return validResponse.VisitDeleteDailyDiaryEntryResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetDailyDiaryEntry operation middleware
+func (sh *strictHandler) GetDailyDiaryEntry(ctx echo.Context, entryId openapi_types.UUID) error {
+	var request GetDailyDiaryEntryRequestObject
+
+	request.EntryId = entryId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetDailyDiaryEntry(ctx.Request().Context(), request.(GetDailyDiaryEntryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDailyDiaryEntry")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetDailyDiaryEntryResponseObject); ok {
+		return validResponse.VisitGetDailyDiaryEntryResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateDailyDiaryEntry operation middleware
+func (sh *strictHandler) UpdateDailyDiaryEntry(ctx echo.Context, entryId openapi_types.UUID) error {
+	var request UpdateDailyDiaryEntryRequestObject
+
+	request.EntryId = entryId
+
+	var body UpdateDailyDiaryEntryJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateDailyDiaryEntry(ctx.Request().Context(), request.(UpdateDailyDiaryEntryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateDailyDiaryEntry")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateDailyDiaryEntryResponseObject); ok {
+		return validResponse.VisitUpdateDailyDiaryEntryResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

@@ -4648,6 +4648,191 @@ export const deleteTextbookChapterParams = zod.object({
 
 
 /**
+ * @summary List daily diary entries
+ */
+export const listDailyDiaryEntriesQueryPageDefault = 1;
+
+export const listDailyDiaryEntriesQueryPageSizeDefault = 50;
+export const listDailyDiaryEntriesQueryPageSizeMax = 200;
+
+
+
+export const listDailyDiaryEntriesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listDailyDiaryEntriesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listDailyDiaryEntriesQueryPageSizeMax).default(listDailyDiaryEntriesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `date, period, className, subjectName, createdAt`.'),
+  "q": zod.string().optional(),
+  "classSectionId": zod.string().uuid().optional(),
+  "date": zod.string().date().optional(),
+  "from": zod.string().date().optional(),
+  "to": zod.string().date().optional()
+})
+
+export const listDailyDiaryEntriesResponseItemsItemPeriodMax = 12;
+
+export const listDailyDiaryEntriesResponseItemsItemTaughtMax = 2000;
+
+export const listDailyDiaryEntriesResponseItemsItemHomeworkMax = 2000;
+
+export const listDailyDiaryEntriesResponseItemsItemFamilyNoteMax = 1000;
+
+
+export const listDailyDiaryEntriesResponsePageSizeMax = 200;
+
+export const listDailyDiaryEntriesResponsePageTotalMin = 0;
+
+
+
+export const listDailyDiaryEntriesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "classSectionId": zod.string().uuid().describe('A class-section mapping. A teacher may only use the class sections assigned to them.'),
+  "className": zod.string().describe('Class and section, for example \'Class 5 A\'.'),
+  "date": zod.string().date().describe('The school day the entry is for, inside the class section\'s academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.'),
+  "subjectId": zod.string().uuid().nullable(),
+  "subjectName": zod.string().nullable(),
+  "period": zod.number().min(1).max(listDailyDiaryEntriesResponseItemsItemPeriodMax).nullable().describe('The period of the day; null means the whole day.'),
+  "taught": zod.string().max(listDailyDiaryEntriesResponseItemsItemTaughtMax).nullable().describe('What was taught.'),
+  "homework": zod.string().max(listDailyDiaryEntriesResponseItemsItemHomeworkMax),
+  "homeworkDue": zod.string().date().nullable().describe('Not before the entry\'s date.'),
+  "familyNote": zod.string().max(listDailyDiaryEntriesResponseItemsItemFamilyNoteMax).nullable().describe('A note for parents and students.'),
+  "teacherName": zod.string().nullable().describe('Who wrote the entry.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listDailyDiaryEntriesResponsePageSizeMax),
+  "total": zod.number().min(listDailyDiaryEntriesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a daily diary entry
+ */
+export const createDailyDiaryEntryBodyPeriodMax = 12;
+
+export const createDailyDiaryEntryBodyTaughtMax = 2000;
+
+export const createDailyDiaryEntryBodyHomeworkMax = 2000;
+
+export const createDailyDiaryEntryBodyFamilyNoteMax = 1000;
+
+
+
+export const createDailyDiaryEntryBody = zod.object({
+  "classSectionId": zod.string().uuid().describe('A class-section mapping. A teacher may only use the class sections assigned to them.'),
+  "date": zod.string().date().describe('The school day the entry is for, inside the class section\'s academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.'),
+  "subjectId": zod.string().uuid().nullish(),
+  "period": zod.number().min(1).max(createDailyDiaryEntryBodyPeriodMax).nullish().describe('The period of the day; null means the whole day.'),
+  "taught": zod.string().max(createDailyDiaryEntryBodyTaughtMax).nullish().describe('What was taught.'),
+  "homework": zod.string().max(createDailyDiaryEntryBodyHomeworkMax),
+  "homeworkDue": zod.string().date().nullish().describe('Not before the entry\'s date.'),
+  "familyNote": zod.string().max(createDailyDiaryEntryBodyFamilyNoteMax).nullish().describe('A note for parents and students.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a daily diary entry
+ */
+export const getDailyDiaryEntryParams = zod.object({
+  "entryId": zod.string().uuid()
+})
+
+export const getDailyDiaryEntryResponsePeriodMax = 12;
+
+export const getDailyDiaryEntryResponseTaughtMax = 2000;
+
+export const getDailyDiaryEntryResponseHomeworkMax = 2000;
+
+export const getDailyDiaryEntryResponseFamilyNoteMax = 1000;
+
+
+
+export const getDailyDiaryEntryResponse = zod.object({
+  "id": zod.string().uuid(),
+  "classSectionId": zod.string().uuid().describe('A class-section mapping. A teacher may only use the class sections assigned to them.'),
+  "className": zod.string().describe('Class and section, for example \'Class 5 A\'.'),
+  "date": zod.string().date().describe('The school day the entry is for, inside the class section\'s academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.'),
+  "subjectId": zod.string().uuid().nullable(),
+  "subjectName": zod.string().nullable(),
+  "period": zod.number().min(1).max(getDailyDiaryEntryResponsePeriodMax).nullable().describe('The period of the day; null means the whole day.'),
+  "taught": zod.string().max(getDailyDiaryEntryResponseTaughtMax).nullable().describe('What was taught.'),
+  "homework": zod.string().max(getDailyDiaryEntryResponseHomeworkMax),
+  "homeworkDue": zod.string().date().nullable().describe('Not before the entry\'s date.'),
+  "familyNote": zod.string().max(getDailyDiaryEntryResponseFamilyNoteMax).nullable().describe('A note for parents and students.'),
+  "teacherName": zod.string().nullable().describe('Who wrote the entry.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a daily diary entry's fields
+ */
+export const updateDailyDiaryEntryParams = zod.object({
+  "entryId": zod.string().uuid()
+})
+
+export const updateDailyDiaryEntryBodyPeriodMax = 12;
+
+export const updateDailyDiaryEntryBodyTaughtMax = 2000;
+
+export const updateDailyDiaryEntryBodyHomeworkMax = 2000;
+
+export const updateDailyDiaryEntryBodyFamilyNoteMax = 1000;
+
+
+
+export const updateDailyDiaryEntryBody = zod.object({
+  "classSectionId": zod.string().uuid().describe('A class-section mapping. A teacher may only use the class sections assigned to them.'),
+  "date": zod.string().date().describe('The school day the entry is for, inside the class section\'s academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.'),
+  "subjectId": zod.string().uuid().nullish(),
+  "period": zod.number().min(1).max(updateDailyDiaryEntryBodyPeriodMax).nullish().describe('The period of the day; null means the whole day.'),
+  "taught": zod.string().max(updateDailyDiaryEntryBodyTaughtMax).nullish().describe('What was taught.'),
+  "homework": zod.string().max(updateDailyDiaryEntryBodyHomeworkMax),
+  "homeworkDue": zod.string().date().nullish().describe('Not before the entry\'s date.'),
+  "familyNote": zod.string().max(updateDailyDiaryEntryBodyFamilyNoteMax).nullish().describe('A note for parents and students.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateDailyDiaryEntryResponsePeriodMax = 12;
+
+export const updateDailyDiaryEntryResponseTaughtMax = 2000;
+
+export const updateDailyDiaryEntryResponseHomeworkMax = 2000;
+
+export const updateDailyDiaryEntryResponseFamilyNoteMax = 1000;
+
+
+
+export const updateDailyDiaryEntryResponse = zod.object({
+  "id": zod.string().uuid(),
+  "classSectionId": zod.string().uuid().describe('A class-section mapping. A teacher may only use the class sections assigned to them.'),
+  "className": zod.string().describe('Class and section, for example \'Class 5 A\'.'),
+  "date": zod.string().date().describe('The school day the entry is for, inside the class section\'s academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.'),
+  "subjectId": zod.string().uuid().nullable(),
+  "subjectName": zod.string().nullable(),
+  "period": zod.number().min(1).max(updateDailyDiaryEntryResponsePeriodMax).nullable().describe('The period of the day; null means the whole day.'),
+  "taught": zod.string().max(updateDailyDiaryEntryResponseTaughtMax).nullable().describe('What was taught.'),
+  "homework": zod.string().max(updateDailyDiaryEntryResponseHomeworkMax),
+  "homeworkDue": zod.string().date().nullable().describe('Not before the entry\'s date.'),
+  "familyNote": zod.string().max(updateDailyDiaryEntryResponseFamilyNoteMax).nullable().describe('A note for parents and students.'),
+  "teacherName": zod.string().nullable().describe('Who wrote the entry.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a daily diary entry (soft delete; its code can be reused)
+ */
+export const deleteDailyDiaryEntryParams = zod.object({
+  "entryId": zod.string().uuid()
+})
+
+
+/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;

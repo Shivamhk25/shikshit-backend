@@ -3982,6 +3982,167 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /daily-diary-entries:
+    get:
+      operationId: listDailyDiaryEntries
+      summary: List daily diary entries
+      tags:
+        - aca
+      x-permission: aca.daily_diary.view
+      x-module: aca
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `date, period, className, subjectName, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: classSectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createDailyDiaryEntry
+      summary: Add a daily diary entry
+      tags:
+        - aca
+      x-permission: aca.daily_diary.create
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DailyDiaryEntryInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /daily-diary-entries/{entryId}:
+    parameters:
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getDailyDiaryEntry
+      summary: Get a daily diary entry
+      tags:
+        - aca
+      x-permission: aca.daily_diary.view
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '200':
+          description: The daily diary entry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateDailyDiaryEntry
+      summary: Replace a daily diary entry's fields
+      tags:
+        - aca
+      x-permission: aca.daily_diary.edit
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DailyDiaryEntryInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: deleteDailyDiaryEntry
+      summary: Delete a daily diary entry (soft delete; its code can be reused)
+      tags:
+        - aca
+      x-permission: aca.daily_diary.delete
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /students:
     get:
       operationId: listStudents
@@ -17702,6 +17863,135 @@ components:
           type: string
           nullable: true
           maxLength: 1000
+    DailyDiaryEntry:
+      type: object
+      required:
+        - id
+        - classSectionId
+        - className
+        - date
+        - subjectId
+        - subjectName
+        - period
+        - taught
+        - homework
+        - homeworkDue
+        - familyNote
+        - teacherName
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        classSectionId:
+          type: string
+          format: uuid
+          description: A class-section mapping. A teacher may only use the class sections assigned to them.
+        className:
+          type: string
+          description: Class and section, for example 'Class 5 A'.
+        date:
+          type: string
+          format: date
+          description: The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+        subjectId:
+          type: string
+          format: uuid
+          nullable: true
+        subjectName:
+          type: string
+          nullable: true
+        period:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 12
+          description: The period of the day; null means the whole day.
+        taught:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: What was taught.
+        homework:
+          type: string
+          maxLength: 2000
+        homeworkDue:
+          type: string
+          format: date
+          nullable: true
+          description: Not before the entry's date.
+        familyNote:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: A note for parents and students.
+        teacherName:
+          type: string
+          nullable: true
+          description: Who wrote the entry.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DailyDiaryEntryPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyDiaryEntry'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    DailyDiaryEntryInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - classSectionId
+        - date
+        - homework
+      properties:
+        classSectionId:
+          type: string
+          format: uuid
+          description: A class-section mapping. A teacher may only use the class sections assigned to them.
+        date:
+          type: string
+          format: date
+          description: The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+        subjectId:
+          type: string
+          format: uuid
+          nullable: true
+        period:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 12
+          description: The period of the day; null means the whole day.
+        taught:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: What was taught.
+        homework:
+          type: string
+          maxLength: 2000
+        homeworkDue:
+          type: string
+          format: date
+          nullable: true
+          description: Not before the entry's date.
+        familyNote:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: A note for parents and students.
     Student:
       type: object
       required:
