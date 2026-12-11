@@ -497,6 +497,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/academic-year-calendar/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Terms, holidays, exams and events of an academic year
+         * @description Needs `aca.academic_year_calendar.view`. Only active holidays and events are listed. With `month` (YYYY-MM)
+         *     the list holds every entry that overlaps that month, otherwise the whole year. Entries are ordered by start
+         *     date, then end date, kind and title. `counts` are for the same window, over all pages. An unknown `yearId` or
+         *     a malformed `month` answers 400.
+         */
+        get: operations["getAcademicYearCalendarOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-insights": {
         parameters: {
             query?: never;
@@ -6002,6 +6025,44 @@ export interface components {
             unchanged: number;
             /** @description Parent accounts told their child was marked absent by this save. */
             notified: number;
+        };
+        CalendarEntryCounts: {
+            terms: number;
+            holidays: number;
+            events: number;
+            exams: number;
+        };
+        CalendarEntry: {
+            /** @enum {string} */
+            kind: "term" | "holiday" | "event" | "exam";
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @description Holiday type or event type; null for a term. */
+            subtype: string | null;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+        };
+        AcademicYearCalendar: {
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            /**
+             * Format: date
+             * @description First day of the window (the month or the year).
+             */
+            from: string;
+            /** Format: date */
+            to: string;
+            counts: components["schemas"]["CalendarEntryCounts"];
+            items: components["schemas"]["CalendarEntry"][];
+            page: components["schemas"]["PageInfo"];
         };
         InsightCounts: {
             present: number;
@@ -11819,6 +11880,36 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getAcademicYearCalendarOverview: {
+        parameters: {
+            query: {
+                yearId: string;
+                /** @description YYYY-MM, a month that overlaps the year. */
+                month?: string;
+                kind?: "term" | "holiday" | "event" | "exam";
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of the calendar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicYearCalendar"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getAttendanceInsights: {

@@ -205,6 +205,14 @@ const (
 	AttendanceStatusInputStatusInactive AttendanceStatusInputStatus = "inactive"
 )
 
+// Defines values for CalendarEntryKind.
+const (
+	CalendarEntryKindEvent   CalendarEntryKind = "event"
+	CalendarEntryKindExam    CalendarEntryKind = "exam"
+	CalendarEntryKindHoliday CalendarEntryKind = "holiday"
+	CalendarEntryKindTerm    CalendarEntryKind = "term"
+)
+
 // Defines values for CalendarEventEventType.
 const (
 	CalendarEventEventTypeAcademic CalendarEventEventType = "academic"
@@ -1711,6 +1719,14 @@ const (
 	XClientWeb     XClient = "web"
 )
 
+// Defines values for GetAcademicYearCalendarOverviewParamsKind.
+const (
+	GetAcademicYearCalendarOverviewParamsKindEvent   GetAcademicYearCalendarOverviewParamsKind = "event"
+	GetAcademicYearCalendarOverviewParamsKindExam    GetAcademicYearCalendarOverviewParamsKind = "exam"
+	GetAcademicYearCalendarOverviewParamsKindHoliday GetAcademicYearCalendarOverviewParamsKind = "holiday"
+	GetAcademicYearCalendarOverviewParamsKindTerm    GetAcademicYearCalendarOverviewParamsKind = "term"
+)
+
 // Defines values for ListAcademicYearsParamsStatus.
 const (
 	ListAcademicYearsParamsStatusActive   ListAcademicYearsParamsStatus = "active"
@@ -1942,10 +1958,10 @@ const (
 
 // Defines values for ListFeeTypesParamsApplicability.
 const (
-	All              ListFeeTypesParamsApplicability = "all"
-	ExistingStudents ListFeeTypesParamsApplicability = "existing_students"
-	NewStudents      ListFeeTypesParamsApplicability = "new_students"
-	Optional         ListFeeTypesParamsApplicability = "optional"
+	ListFeeTypesParamsApplicabilityAll              ListFeeTypesParamsApplicability = "all"
+	ListFeeTypesParamsApplicabilityExistingStudents ListFeeTypesParamsApplicability = "existing_students"
+	ListFeeTypesParamsApplicabilityNewStudents      ListFeeTypesParamsApplicability = "new_students"
+	ListFeeTypesParamsApplicabilityOptional         ListFeeTypesParamsApplicability = "optional"
 )
 
 // Defines values for ListFeeTypesParamsStatus.
@@ -2285,6 +2301,23 @@ type AcademicYear struct {
 
 // AcademicYearStatus defines model for AcademicYear.Status.
 type AcademicYearStatus string
+
+// AcademicYearCalendar defines model for AcademicYearCalendar.
+type AcademicYearCalendar struct {
+	Counts  CalendarEntryCounts `json:"counts"`
+	EndDate openapi_types.Date  `json:"endDate"`
+
+	// From First day of the window (the month or the year).
+	From  openapi_types.Date `json:"from"`
+	Items []CalendarEntry    `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page      PageInfo           `json:"page"`
+	StartDate openapi_types.Date `json:"startDate"`
+	To        openapi_types.Date `json:"to"`
+	YearId    openapi_types.UUID `json:"yearId"`
+	YearName  string             `json:"yearName"`
+}
 
 // AcademicYearInput Every field is replaced on update. Blank optional text is stored as null.
 type AcademicYearInput struct {
@@ -3090,6 +3123,29 @@ type AttendanceStatusPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// CalendarEntry defines model for CalendarEntry.
+type CalendarEntry struct {
+	EndDate   openapi_types.Date `json:"endDate"`
+	Id        openapi_types.UUID `json:"id"`
+	Kind      CalendarEntryKind  `json:"kind"`
+	StartDate openapi_types.Date `json:"startDate"`
+
+	// Subtype Holiday type or event type; null for a term.
+	Subtype *string `json:"subtype"`
+	Title   string  `json:"title"`
+}
+
+// CalendarEntryKind defines model for CalendarEntry.Kind.
+type CalendarEntryKind string
+
+// CalendarEntryCounts defines model for CalendarEntryCounts.
+type CalendarEntryCounts struct {
+	Events   int `json:"events"`
+	Exams    int `json:"exams"`
+	Holidays int `json:"holidays"`
+	Terms    int `json:"terms"`
 }
 
 // CalendarEvent defines model for CalendarEvent.
@@ -7973,6 +8029,20 @@ type ListAcademicTermsParams struct {
 	YearId *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
 }
 
+// GetAcademicYearCalendarOverviewParams defines parameters for GetAcademicYearCalendarOverview.
+type GetAcademicYearCalendarOverviewParams struct {
+	YearId openapi_types.UUID `form:"yearId" json:"yearId"`
+
+	// Month YYYY-MM, a month that overlaps the year.
+	Month    *string                                    `form:"month,omitempty" json:"month,omitempty"`
+	Kind     *GetAcademicYearCalendarOverviewParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+	Page     *Page                                      `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize                                  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+}
+
+// GetAcademicYearCalendarOverviewParamsKind defines parameters for GetAcademicYearCalendarOverview.
+type GetAcademicYearCalendarOverviewParamsKind string
+
 // ListAcademicYearsParams defines parameters for ListAcademicYears.
 type ListAcademicYearsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9749,6 +9819,9 @@ type ServerInterface interface {
 	// Replace a academic term's fields
 	// (PUT /academic-terms/{termId})
 	UpdateAcademicTerm(ctx echo.Context, termId openapi_types.UUID) error
+	// Terms, holidays, exams and events of an academic year
+	// (GET /academic-year-calendar/overview)
+	GetAcademicYearCalendarOverview(ctx echo.Context, params GetAcademicYearCalendarOverviewParams) error
 	// List academic years
 	// (GET /academic-years)
 	ListAcademicYears(ctx echo.Context, params ListAcademicYearsParams) error
@@ -11036,6 +11109,54 @@ func (w *ServerInterfaceWrapper) UpdateAcademicTerm(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateAcademicTerm(ctx, termId)
+	return err
+}
+
+// GetAcademicYearCalendarOverview converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAcademicYearCalendarOverview(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAcademicYearCalendarOverviewParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "month" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "month", ctx.QueryParams(), &params.Month)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter month: %s", err))
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "kind", ctx.QueryParams(), &params.Kind)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter kind: %s", err))
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAcademicYearCalendarOverview(ctx, params)
 	return err
 }
 
@@ -20315,6 +20436,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/academic-terms/:termId", wrapper.DeleteAcademicTerm)
 	router.GET(baseURL+"/academic-terms/:termId", wrapper.GetAcademicTerm)
 	router.PUT(baseURL+"/academic-terms/:termId", wrapper.UpdateAcademicTerm)
+	router.GET(baseURL+"/academic-year-calendar/overview", wrapper.GetAcademicYearCalendarOverview)
 	router.GET(baseURL+"/academic-years", wrapper.ListAcademicYears)
 	router.POST(baseURL+"/academic-years", wrapper.CreateAcademicYear)
 	router.DELETE(baseURL+"/academic-years/:yearId", wrapper.DeleteAcademicYear)
@@ -21001,6 +21123,56 @@ type UpdateAcademicTerm404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateAcademicTerm404ApplicationProblemPlusJSONResponse) VisitUpdateAcademicTermResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverviewRequestObject struct {
+	Params GetAcademicYearCalendarOverviewParams
+}
+
+type GetAcademicYearCalendarOverviewResponseObject interface {
+	VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error
+}
+
+type GetAcademicYearCalendarOverview200JSONResponse AcademicYearCalendar
+
+func (response GetAcademicYearCalendarOverview200JSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverview400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAcademicYearCalendarOverview400ApplicationProblemPlusJSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverview401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAcademicYearCalendarOverview401ApplicationProblemPlusJSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverview403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAcademicYearCalendarOverview403ApplicationProblemPlusJSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -42838,6 +43010,9 @@ type StrictServerInterface interface {
 	// Replace a academic term's fields
 	// (PUT /academic-terms/{termId})
 	UpdateAcademicTerm(ctx context.Context, request UpdateAcademicTermRequestObject) (UpdateAcademicTermResponseObject, error)
+	// Terms, holidays, exams and events of an academic year
+	// (GET /academic-year-calendar/overview)
+	GetAcademicYearCalendarOverview(ctx context.Context, request GetAcademicYearCalendarOverviewRequestObject) (GetAcademicYearCalendarOverviewResponseObject, error)
 	// List academic years
 	// (GET /academic-years)
 	ListAcademicYears(ctx context.Context, request ListAcademicYearsRequestObject) (ListAcademicYearsResponseObject, error)
@@ -44151,6 +44326,31 @@ func (sh *strictHandler) UpdateAcademicTerm(ctx echo.Context, termId openapi_typ
 		return err
 	} else if validResponse, ok := response.(UpdateAcademicTermResponseObject); ok {
 		return validResponse.VisitUpdateAcademicTermResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAcademicYearCalendarOverview operation middleware
+func (sh *strictHandler) GetAcademicYearCalendarOverview(ctx echo.Context, params GetAcademicYearCalendarOverviewParams) error {
+	var request GetAcademicYearCalendarOverviewRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAcademicYearCalendarOverview(ctx.Request().Context(), request.(GetAcademicYearCalendarOverviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAcademicYearCalendarOverview")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAcademicYearCalendarOverviewResponseObject); ok {
+		return validResponse.VisitGetAcademicYearCalendarOverviewResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

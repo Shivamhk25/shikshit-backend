@@ -1630,6 +1630,66 @@ export const saveCaptureAttendanceResponse = zod.object({
 
 
 /**
+ * Needs `aca.academic_year_calendar.view`. Only active holidays and events are listed. With `month` (YYYY-MM)
+the list holds every entry that overlaps that month, otherwise the whole year. Entries are ordered by start
+date, then end date, kind and title. `counts` are for the same window, over all pages. An unknown `yearId` or
+a malformed `month` answers 400.
+
+ * @summary Terms, holidays, exams and events of an academic year
+ */
+export const getAcademicYearCalendarOverviewQueryMonthRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])$');
+export const getAcademicYearCalendarOverviewQueryPageDefault = 1;
+
+export const getAcademicYearCalendarOverviewQueryPageSizeDefault = 50;
+export const getAcademicYearCalendarOverviewQueryPageSizeMax = 200;
+
+
+
+export const getAcademicYearCalendarOverviewQueryParams = zod.object({
+  "yearId": zod.string().uuid(),
+  "month": zod.string().regex(getAcademicYearCalendarOverviewQueryMonthRegExp).optional().describe('YYYY-MM, a month that overlaps the year.'),
+  "kind": zod.enum(['term', 'holiday', 'event', 'exam']).optional(),
+  "page": zod.number().min(1).default(getAcademicYearCalendarOverviewQueryPageDefault),
+  "pageSize": zod.number().min(1).max(getAcademicYearCalendarOverviewQueryPageSizeMax).default(getAcademicYearCalendarOverviewQueryPageSizeDefault)
+})
+
+
+export const getAcademicYearCalendarOverviewResponsePageSizeMax = 200;
+
+export const getAcademicYearCalendarOverviewResponsePageTotalMin = 0;
+
+
+
+export const getAcademicYearCalendarOverviewResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date(),
+  "from": zod.string().date().describe('First day of the window (the month or the year).'),
+  "to": zod.string().date(),
+  "counts": zod.object({
+  "terms": zod.number(),
+  "holidays": zod.number(),
+  "events": zod.number(),
+  "exams": zod.number()
+}),
+  "items": zod.array(zod.object({
+  "kind": zod.enum(['term', 'holiday', 'event', 'exam']),
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "subtype": zod.string().nullable().describe('Holiday type or event type; null for a term.'),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date()
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(getAcademicYearCalendarOverviewResponsePageSizeMax),
+  "total": zod.number().min(getAcademicYearCalendarOverviewResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
  * Needs `att.attendance_insights.view`. `from` and `to` must be inside the academic year and at most 92 days apart
 (400 otherwise). `absentees` are the students marked absent on `to`. `defaulters` are at most 50, lowest rate
 first.
