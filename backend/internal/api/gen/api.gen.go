@@ -2121,9 +2121,9 @@ const (
 
 // Defines values for ListStudentEnrollmentsParamsStatus.
 const (
-	ListStudentEnrollmentsParamsStatusCompleted ListStudentEnrollmentsParamsStatus = "completed"
-	ListStudentEnrollmentsParamsStatusEnrolled  ListStudentEnrollmentsParamsStatus = "enrolled"
-	ListStudentEnrollmentsParamsStatusWithdrawn ListStudentEnrollmentsParamsStatus = "withdrawn"
+	Completed ListStudentEnrollmentsParamsStatus = "completed"
+	Enrolled  ListStudentEnrollmentsParamsStatus = "enrolled"
+	Withdrawn ListStudentEnrollmentsParamsStatus = "withdrawn"
 )
 
 // Defines values for ListStudentFeeElectionsParamsStatus.
