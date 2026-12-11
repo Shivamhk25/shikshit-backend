@@ -23,6 +23,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scan"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/storage"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
 )
@@ -70,6 +71,43 @@ type Service struct {
 	DB    tenancy.Beginner
 	Store storage.Store
 	Now   func() time.Time
+	// Scanner is the antivirus hook. When set, every upload is scanned before it is accepted; a file with a virus is
+	// rejected and removed, and a scan that cannot run leaves the upload pending (nothing is accepted unscanned).
+	// nil means no scanning, which is for development only.
+	Scanner scan.Scanner
+}
+
+// ErrScanUnavailable is returned when scanning is on but the file could not be scanned. The upload stays pending, so
+// the client may confirm again.
+var ErrScanUnavailable = errors.New("files: the file could not be scanned")
+
+// infected scans the stored object. It reports the signature found, or "" when the file is clean or scanning is off.
+func (s Service) infected(ctx context.Context, key string) (string, error) {
+	if s.Scanner == nil {
+		return "", nil
+	}
+	op, ok := s.Store.(storage.Opener)
+	if !ok {
+		return "", ErrScanUnavailable
+	}
+	r, err := op.Open(ctx, key)
+	if err != nil {
+		return "", errors.Join(ErrScanUnavailable, err)
+	}
+	defer r.Close()
+	found, err := s.Scanner.Scan(ctx, r)
+	if err != nil {
+		return "", errors.Join(ErrScanUnavailable, err)
+	}
+	return found, nil
+}
+
+// rejectInfected marks the file rejected and records why (the signature name, never the file's content).
+func rejectInfected(ctx context.Context, tx pgx.Tx, a audit.Actor, fileID, found string) error {
+	if _, err := tx.Exec(ctx, `UPDATE files SET status = 'rejected' WHERE id = $1::uuid`, fileID); err != nil {
+		return err
+	}
+	return audit.Record(ctx, tx, a, audit.Entry{Action: "files.infected", ResourceType: "file", ResourceID: fileID, After: map[string]string{"signature": found}})
 }
 
 func (s Service) now() time.Time {
@@ -163,6 +201,12 @@ func (s Service) ConfirmStudentPhoto(ctx context.Context, a audit.Actor, student
 			rejected = true
 			_, err := tx.Exec(ctx, `UPDATE files SET status = 'rejected' WHERE id = $1::uuid`, fileID)
 			return err
+		}
+		if found, err := s.infected(ctx, key); err != nil {
+			return err
+		} else if found != "" {
+			rejected = true
+			return rejectInfected(ctx, tx, a, fileID, found)
 		}
 		var old *string
 		if err := tx.QueryRow(ctx, `SELECT f.object_key FROM students st JOIN files f ON f.tenant_id = st.tenant_id AND f.id = st.photo_file_id

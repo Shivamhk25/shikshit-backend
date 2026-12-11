@@ -227,6 +227,12 @@ func (s Service) AddStudentDocument(ctx context.Context, a audit.Actor, studentI
 			_, err := tx.Exec(ctx, `UPDATE files SET status = 'rejected' WHERE id = $1::uuid`, fileID)
 			return err
 		}
+		if found, err := s.infected(ctx, key); err != nil {
+			return err
+		} else if found != "" {
+			rejected = true
+			return rejectInfected(ctx, tx, a, fileID, found)
+		}
 		if _, err := tx.Exec(ctx, `UPDATE files SET status = 'ready', size_bytes = $2, ready_at = now() WHERE id = $1::uuid`, fileID, size); err != nil {
 			return err
 		}

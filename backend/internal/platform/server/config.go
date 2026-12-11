@@ -38,6 +38,9 @@ type Config struct {
 	// _BUCKET, _ACCESS_KEY, _SECRET_KEY, _REGION (default us-east-1), _SECURE (default true). Optional in development
 	// (file operations then fail); required in production.
 	Storage storage.Config
+	// ScanAddr is the ClamAV daemon (clamd) that checks uploads for viruses: SHIKSHIT_SCAN_CLAMD_ADDR (host:port).
+	// Empty means uploads are not scanned (development only; whether production must refuse that is a founder decision).
+	ScanAddr string
 	// Mail is the SMTP server for email (FND-19, decision 0021): SHIKSHIT_SMTP_HOST, _PORT (default 587), _USERNAME,
 	// _PASSWORD, _FROM (sender address), _FROM_NAME (default Shikshit), _TLS (starttls, tls or none; default
 	// starttls, tls on port 465). nil when SHIKSHIT_SMTP_HOST is empty: links are then only shown to the admin.
@@ -109,6 +112,7 @@ func LoadConfig(get func(string) string) (Config, error) {
 		c.MFAKey = key
 	}
 
+	c.ScanAddr = strings.TrimSpace(get("SHIKSHIT_SCAN_CLAMD_ADDR"))
 	c.Storage = storage.Config{
 		Endpoint:  strings.TrimSpace(get("SHIKSHIT_STORAGE_ENDPOINT")),
 		Bucket:    strings.TrimSpace(get("SHIKSHIT_STORAGE_BUCKET")),

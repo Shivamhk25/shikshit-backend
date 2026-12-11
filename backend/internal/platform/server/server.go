@@ -82,6 +82,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/messaging"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/notify"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/payments"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scan"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/storage"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
 )
@@ -218,7 +219,11 @@ func New(cfg Config, db DB) (*echo.Echo, error) {
 		if err != nil {
 			return nil, err
 		}
-		fileOpts = append(fileOpts, apiv1.WithFiles(files.Service{DB: db, Store: store}))
+		fs := files.Service{DB: db, Store: store}
+		if cfg.ScanAddr != "" {
+			fs.Scanner = scan.ClamAV{Addr: cfg.ScanAddr}
+		}
+		fileOpts = append(fileOpts, apiv1.WithFiles(fs))
 	}
 
 	e := echo.New()

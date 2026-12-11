@@ -1,7 +1,9 @@
 package apiv1_test
 
 import (
+	"bytes"
 	"context"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -40,6 +42,34 @@ func (f *fakeStore) Head(_ context.Context, key string, n int64) (int64, []byte,
 		return int64(len(b)), b[:n], nil
 	}
 	return int64(len(b)), b, nil
+}
+
+func (f *fakeStore) Open(_ context.Context, key string) (io.ReadCloser, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	b, ok := f.objects[key]
+	if !ok {
+		return nil, storage.ErrNotFound
+	}
+	return io.NopCloser(bytes.NewReader(b)), nil
+}
+
+// fakeScanner is the antivirus: clean unless verdict says otherwise.
+type fakeScanner struct {
+	mu      sync.Mutex
+	verdict func(content []byte) (string, error)
+	scanned int
+}
+
+func (f *fakeScanner) Scan(_ context.Context, r io.Reader) (string, error) {
+	b, _ := io.ReadAll(r)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.scanned++
+	if f.verdict == nil {
+		return "", nil
+	}
+	return f.verdict(b)
 }
 
 func (f *fakeStore) Remove(_ context.Context, key string) error {

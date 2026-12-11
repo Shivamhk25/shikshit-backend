@@ -48,6 +48,7 @@ type usersStack struct {
 	ids    map[string]string // username -> user id
 	tenant map[string]string // code -> tenant id
 	store  *fakeStore        // object storage stand-in (files)
+	scan   *fakeScanner      // antivirus stand-in (files); clean unless a test sets verdict
 	mail   *messaging.Outbox // email queue (FND-19); links use the test base domain
 	app    *pgxpool.Pool     // runtime-role pool (row-level security applies)
 	appr   *approvalsFixture // approval engine with test workflow types (FND-20)
@@ -66,7 +67,7 @@ func newUsersStackMFA(t *testing.T, requireForAdmins bool) usersStack {
 	d := dbtest.New(t)
 	adm := d.Admin(t)
 	t.Cleanup(func() { _ = adm.Close(bg) })
-	s := usersStack{adm: adm, ids: map[string]string{}, tenant: map[string]string{}, store: newFakeStore()}
+	s := usersStack{adm: adm, ids: map[string]string{}, tenant: map[string]string{}, store: newFakeStore(), scan: &fakeScanner{}}
 
 	hash, err := identity.HashPassword(password)
 	if err != nil {
@@ -169,7 +170,7 @@ func newUsersStackMFA(t *testing.T, requireForAdmins bool) usersStack {
 	}
 	apiv1.Register(s.e, apiv1.New("test", apiv1.WithAuth(auth), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}),
 		apiv1.WithUsers(users.Service{DB: pool, Mail: s.mail}), apiv1.WithRoles(roles.Service{DB: pool}), apiv1.WithParentLinks(parentlinks.Service{DB: pool}), apiv1.WithSelfService(selfservice.Service{DB: pool}), apiv1.WithAppearance(appearance.Service{DB: pool}), apiv1.WithNotifications(notify.Service{DB: pool}), apiv1.WithColleagues(colleagues.Service{DB: pool}), apiv1.WithApprovals(s.appr.svc),
-		apiv1.WithPlatform(platformSvc, apiv1.CookieConfig{Name: "shikshit_prt"}), apiv1.WithInstitutes(institutes.Service{DB: pool, Mail: s.mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: pool, Mail: s.mail}), apiv1.WithFiles(files.Service{DB: pool, Store: s.store}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentIdentity(stuidentity.Service{DB: pool}),
+		apiv1.WithPlatform(platformSvc, apiv1.CookieConfig{Name: "shikshit_prt"}), apiv1.WithInstitutes(institutes.Service{DB: pool, Mail: s.mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: pool, Mail: s.mail}), apiv1.WithFiles(files.Service{DB: pool, Store: s.store, Scanner: s.scan}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentIdentity(stuidentity.Service{DB: pool}),
 		apiv1.WithStudentTransfers(transfers.Service{DB: pool, Approvals: s.appr.svc}),
 		apiv1.WithStudentPauses(pauses.Service{DB: pool}), apiv1.WithAlumni(alumni.Service{DB: pool}),
 		apiv1.WithControlTower(controltower.Service{DB: pool}), apiv1.WithGoLive(controltower.Service{DB: pool}),

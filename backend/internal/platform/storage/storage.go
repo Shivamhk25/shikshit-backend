@@ -35,6 +35,11 @@ type DispositionStore interface {
 	PresignGetAs(ctx context.Context, key, contentType, disposition string, ttl time.Duration) (string, error)
 }
 
+// Opener is implemented by stores that can stream a whole object, for example to scan it for viruses (FND-17).
+type Opener interface {
+	Open(ctx context.Context, key string) (io.ReadCloser, error)
+}
+
 // Config describes the bucket. Region must be set so signing needs no network round trip.
 type Config struct {
 	Endpoint  string // host[:port], no scheme
@@ -123,4 +128,13 @@ func (m *MinIO) Head(ctx context.Context, key string, n int64) (int64, []byte, e
 // Remove implements Store. Removing an object that is already gone is not an error.
 func (m *MinIO) Remove(ctx context.Context, key string) error {
 	return m.client.RemoveObject(ctx, m.bucket, key, minio.RemoveObjectOptions{})
+}
+
+// Open implements Opener.
+func (m *MinIO) Open(ctx context.Context, key string) (io.ReadCloser, error) {
+	obj, err := m.client.GetObject(ctx, m.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, err
+	}
+	return obj, nil
 }
