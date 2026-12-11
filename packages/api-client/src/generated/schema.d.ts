@@ -4455,6 +4455,171 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in staff member's profile
+         * @description Read-only fields come from the account (legal name, login email, roles) and from staff records that do not exist
+         *     yet (staff type, employee code, joining date are null until they do). The read is audited.
+         */
+        get: operations["getMyStaffProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change the fields a staff member owns
+         * @description Only preferredName, personalPhone, personalEmail, address and emergencyContacts may be sent; any other field
+         *     answers 400 `read_only_field` and nothing changes. A field left out (or null) keeps its value; an empty string
+         *     clears it; emergencyContacts replaces the whole list (at most 3; [] clears it). Wrong values answer 400
+         *     `validation_failed`. The change is audited (field names only).
+         */
+        patch: operations["updateMyStaffProfile"];
+        trace?: never;
+    };
+    "/me/documents/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a signed link to upload one of my documents
+         * @description PDF, JPEG or PNG, at most 5 MB. PUT the bytes to `uploadUrl` with exactly `headers` within 10 minutes, then
+         *     confirm with POST /me/documents.
+         */
+        post: operations["beginMyStaffDocumentUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My documents
+         * @description Newest first. Every list is audited.
+         */
+        get: operations["listMyStaffDocuments"];
+        put?: never;
+        /**
+         * Confirm an uploaded file and keep it as one of my documents
+         * @description The server reads the uploaded object back: its real type (PDF by its first bytes) and size must be allowed, or it
+         *     is removed and the answer is 400 `bad_upload`. A wrong title answers 400 `validation_failed` and leaves the
+         *     upload usable for a retry. Only the account that started the upload may confirm it.
+         */
+        post: operations["addMyStaffDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/documents/{documentId}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: components["parameters"]["DocumentIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A short-lived link to one of my documents
+         * @description The link lasts 5 minutes and pins the content type; a PDF is an attachment, an image inline. 404 for a document
+         *     that is not the signed-in account's. Every download is audited.
+         */
+        get: operations["getMyStaffDocumentDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: components["parameters"]["DocumentIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove one of my documents
+         * @description The file is removed from storage; the record of who removed what stays in the audit trail.
+         */
+        delete: operations["deleteMyStaffDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{userId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["StaffUserIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A staff member's documents (for admins)
+         * @description Newest first. Needs `iam.users.view`. Every list is audited.
+         */
+        get: operations["listUserStaffDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{userId}/documents/{documentId}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["StaffUserIdPath"];
+                documentId: components["parameters"]["DocumentIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A short-lived link to a staff member's document (for admins)
+         * @description Same link as getMyStaffDocumentDownload. Needs `iam.users.view`. Every download is audited.
+         */
+        get: operations["getUserStaffDocumentDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -10187,6 +10352,84 @@ export interface components {
             lastDayAway: string;
             reason: string;
         };
+        EmergencyContact: {
+            name: string;
+            relation: string;
+            /** @description Digits, spaces, +, -, ( and ); at least 7 digits. */
+            phone: string;
+        };
+        StaffProfile: {
+            /** Format: uuid */
+            userId: string;
+            /** @description The account's name. Read-only. */
+            legalName: string;
+            /** @description The account's email. Read-only. */
+            loginEmail: string | null;
+            /** @description Names of the roles the account holds now. Read-only. */
+            roles: string[];
+            /** @description Read-only; null until staff records exist. */
+            staffType: string | null;
+            /** @description Read-only; null until staff records exist. */
+            employeeCode: string | null;
+            /**
+             * Format: date
+             * @description Read-only; null until staff records exist.
+             */
+            joinedOn: string | null;
+            preferredName: string | null;
+            personalPhone: string | null;
+            personalEmail: string | null;
+            address: string | null;
+            emergencyContacts: components["schemas"]["EmergencyContact"][];
+        };
+        /** @description The self-edit fields. Any other field is refused with 400 `read_only_field`. */
+        StaffProfileUpdate: {
+            preferredName?: string | null;
+            personalPhone?: string | null;
+            personalEmail?: string | null;
+            address?: string | null;
+            emergencyContacts?: components["schemas"]["EmergencyContact"][] | null;
+        } & {
+            [key: string]: unknown;
+        };
+        StudentDocumentUpload: {
+            /** Format: uuid */
+            fileId: string;
+            /** @description PUT the bytes here. */
+            uploadUrl: string;
+            /** @description Send exactly these headers with the PUT. */
+            headers: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        StaffDocument: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            title: string;
+            /** @enum {string} */
+            contentType: "application/pdf" | "image/jpeg" | "image/png";
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+            /** @description Name of who uploaded it. */
+            uploadedBy: string | null;
+        };
+        StaffDocumentList: {
+            items: components["schemas"]["StaffDocument"][];
+        };
+        StudentDocumentLink: {
+            url: string;
+            contentType: string;
+            /** @enum {string} */
+            disposition: "attachment" | "inline";
+            /** Format: date-time */
+            expiresAt: string;
+        };
         Appearance: {
             /** @example #1F3A5F */
             accent: string;
@@ -10522,18 +10765,6 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
-        StudentDocumentUpload: {
-            /** Format: uuid */
-            fileId: string;
-            /** @description PUT the bytes here. */
-            uploadUrl: string;
-            /** @description Send exactly these headers with the PUT. */
-            headers: {
-                [key: string]: string;
-            };
-            /** Format: date-time */
-            expiresAt: string;
-        };
         /** @enum {string} */
         StudentDocumentType: "birth_certificate" | "transfer_certificate" | "previous_marksheet" | "migration_certificate" | "medical_certificate" | "parent_id_proof" | "address_proof" | "other";
         StudentDocument: {
@@ -10557,14 +10788,6 @@ export interface components {
             verifiedAt: string | null;
             /** @description Name of who verified it; null until verified. */
             verifiedBy: string | null;
-        };
-        StudentDocumentLink: {
-            url: string;
-            contentType: string;
-            /** @enum {string} */
-            disposition: "attachment" | "inline";
-            /** Format: date-time */
-            expiresAt: string;
         };
     };
     responses: {
@@ -10648,9 +10871,10 @@ export interface components {
         PauseIdPath: string;
         ChoiceIdPath: string;
         ChangeIdPath: string;
+        DocumentIdPath: string;
+        StaffUserIdPath: string;
         ApprovalId: string;
         StudentIdPath: string;
-        DocumentIdPath: string;
     };
     requestBodies: never;
     headers: {
@@ -20530,6 +20754,244 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getMyStaffProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffProfile"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateMyStaffProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description The profile after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffProfile"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    beginMyStaffDocumentUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "application/pdf" | "image/jpeg" | "image/png";
+                    /** Format: int64 */
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The link. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDocumentUpload"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listMyStaffDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The documents. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDocumentList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addMyStaffDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    fileId: string;
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The document. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDocument"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyStaffDocumentDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: components["parameters"]["DocumentIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDocumentLink"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteMyStaffDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: components["parameters"]["DocumentIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listUserStaffDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["StaffUserIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The documents. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDocumentList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getUserStaffDocumentDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["StaffUserIdPath"];
+                documentId: components["parameters"]["DocumentIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDocumentLink"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getInstituteAppearance: {
