@@ -54,7 +54,7 @@ func diaryBody(mapping, date string, extra string) string {
 }
 
 // TestDailyDiaryFollowsPermissionsScopeAndDayRule: the Admin and Principal write any class section; the Registrar only
-// reads; the Accountant and a user with no role are refused. A teacher (the seeded Teacher role, migration 000100) reads
+// reads; the Accountant and a user with no role are refused. A teacher (the seeded Teacher role, migration 000108) reads
 // and writes only the class sections assigned to them, and any other entry answers as if it did not exist. An entry is
 // changed or deleted only on its own date (409 day_closed), and homework cannot be due before it is given.
 func TestDailyDiaryFollowsPermissionsScopeAndDayRule(t *testing.T) {

@@ -113,7 +113,7 @@ func TestLeaveRequestsFollowTheRules(t *testing.T) {
 	admin := s.signIn(t, alphaHost, "admin", password)
 	teacherC, teacherD := s.teacher(t, "teacherc", f.mapC), s.teacher(t, "teacherd", f.mapD)
 
-	// migration 000098 names the two leave permissions on the Parent and Student templates (besides slf.*.*)
+	// migration 000105 names the two leave permissions on the Parent and Student templates (besides slf.*.*)
 	var named int
 	if err := s.adm.QueryRow(bg, `SELECT count(*) FROM role_permissions rp JOIN roles r ON r.id = rp.role_id
 		WHERE r.tenant_id = $1 AND r.code IN ('parent', 'student') AND rp.permission_code IN ('slf.leave_and.view', 'slf.leave_and.create')`, s.tenant["alpha"]).Scan(&named); err != nil || named != 4 {
