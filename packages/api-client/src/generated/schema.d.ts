@@ -2404,6 +2404,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List assignments */
+        get: operations["listAssignments"];
+        put?: never;
+        /** Add a assignment */
+        post: operations["createAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a assignment */
+        get: operations["getAssignment"];
+        /** Replace a assignment's fields */
+        put: operations["updateAssignment"];
+        post?: never;
+        /** Delete a assignment (soft delete; its code can be reused) */
+        delete: operations["deleteAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignment-submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List assignment submissions */
+        get: operations["listAssignmentSubmissions"];
+        put?: never;
+        /** Add a assignment submission */
+        post: operations["createAssignmentSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignment-submissions/{submissionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a assignment submission */
+        get: operations["getAssignmentSubmission"];
+        /** Replace a assignment submission's fields */
+        put: operations["updateAssignmentSubmission"];
+        post?: never;
+        /** Delete a assignment submission (soft delete; its code can be reused) */
+        delete: operations["deleteAssignmentSubmission"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-absences": {
         parameters: {
             query?: never;
@@ -2594,6 +2672,45 @@ export interface paths {
         post?: never;
         /** Delete a student address (soft delete; its code can be reused) */
         delete: operations["deleteStudentAddress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-conduct-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student conduct records */
+        get: operations["listStudentConductRecords"];
+        put?: never;
+        /** Add a conduct record */
+        post: operations["createStudentConductRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-conduct-records/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a conduct record */
+        get: operations["getStudentConductRecord"];
+        /** Replace a conduct record's fields */
+        put: operations["updateStudentConductRecord"];
+        post?: never;
+        /** Delete a conduct record (soft delete; its code can be reused) */
+        delete: operations["deleteStudentConductRecord"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4287,6 +4404,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The leave requests of the signed-in parent's children, or of the signed-in student
+         * @description Newest first, at most 50. With `studentId`, only that child's (404 for a child not linked to the account);
+         *     without it, every child the account may see. Needs `slf.leave_and.view` (403 otherwise). 404 while the
+         *     Self-service, Students or Attendance module is off. The read is audited.
+         */
+        get: operations["listMyLeaveRequests"];
+        put?: never;
+        /**
+         * Ask the school to excuse a child for some days
+         * @description The first day away may be at most 7 calendar days before today in India (400, field error `too_far_back`),
+         *     any future day is fine; the last day may not be before the first (400, field error `before_first_day`). 409
+         *     `overlaps` when the days overlap a pending or approved request of the same child. Needs
+         *     `slf.leave_and.create` (403 otherwise); 404 for a child not linked to the account.
+         */
+        post: operations["createMyLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/leave-requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a leave request still waiting for a decision
+         * @description Only while pending (409 `not_pending` otherwise) and only by the account that asked (403 for another guardian
+         *     of the same child). The approval is cancelled and the absence report removed. Needs `slf.leave_and.create`
+         *     (403 otherwise); 404 for a request of a child not linked to the account.
+         */
+        post: operations["withdrawMyLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/profile": {
         parameters: {
             query?: never;
@@ -5182,6 +5350,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/student-identity/{studentId}/card.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The student's ID card details as a PDF
+         * @description The same facts as the card's `idCard` block, on an A4 page for printing or saving. Same permission
+         *     (`stu.student_identity.view`), same scope (a teacher reaches only students of their class sections), same audit
+         *     entry, and the emergency phone is left out unless the caller also holds `stu.student_contacts.view`. The file
+         *     name is the registration code, never the student's name. Text outside Latin letters (for example Devanagari)
+         *     cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`; the message names the fields
+         *     (labels only, never the text). The on-screen card and the print view still work.
+         */
+        get: operations["getStudentIdentityCardPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/{studentId}/photo/upload": {
         parameters: {
             query?: never;
@@ -5973,6 +6168,8 @@ export interface components {
             marked: boolean;
             earlyCheckout: boolean;
             note: string | null;
+            /** @description An approved leave request (SLF-08) covers the day. The mark is still the teacher's to give (founder A-38). */
+            onApprovedLeave: boolean;
         };
         CaptureAttendance: {
             /** @description The day is past its cut-off. */
@@ -8043,6 +8240,220 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        Assignment: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given automatically, per institute (ASG-000045); never changes and is not reused. */
+            code: string;
+            /**
+             * Format: uuid
+             * @description The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+             */
+            classSectionId: string;
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            className: string;
+            sectionName: string;
+            /**
+             * Format: uuid
+             * @description An active subject.
+             */
+            subjectId: string;
+            subjectName: string;
+            /**
+             * Format: uuid
+             * @description The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.
+             */
+            teacherId: string;
+            teacherName: string;
+            title: string;
+            /** @enum {string} */
+            assignmentType: "homework" | "classwork" | "project" | "other";
+            instructions: string | null;
+            /**
+             * Format: date
+             * @description Inside the class section's academic year.
+             */
+            assignedOn: string;
+            /**
+             * Format: date
+             * @description Not before the assigned date.
+             */
+            dueOn: string;
+            /**
+             * Format: double
+             * @description Highest score a submission can get, at most two decimals; empty when the work is not scored.
+             */
+            maxScore: number | null;
+            /** @description Students may hand in after the due date (applies to self-service submission). */
+            allowLate: boolean;
+            /** @description Students may change their work after submitting (applies to self-service submission). */
+            allowChanges: boolean;
+            /**
+             * @description Draft while it is being written, published when set for the class, closed when no more work is taken.
+             * @enum {string}
+             */
+            lifecycle: "draft" | "published" | "closed";
+            /** @description Live submissions recorded for it. */
+            submissionCount: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AssignmentPage: {
+            items: components["schemas"]["Assignment"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        AssignmentInput: {
+            /**
+             * Format: uuid
+             * @description The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+             */
+            classSectionId: string;
+            /**
+             * Format: uuid
+             * @description An active subject.
+             */
+            subjectId: string;
+            /**
+             * Format: uuid
+             * @description The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.
+             */
+            teacherId: string;
+            title: string;
+            /**
+             * @default homework
+             * @enum {string}
+             */
+            assignmentType: "homework" | "classwork" | "project" | "other";
+            instructions?: string | null;
+            /**
+             * Format: date
+             * @description Inside the class section's academic year.
+             */
+            assignedOn: string;
+            /**
+             * Format: date
+             * @description Not before the assigned date.
+             */
+            dueOn: string;
+            /**
+             * Format: double
+             * @description Highest score a submission can get, at most two decimals; empty when the work is not scored.
+             */
+            maxScore?: number | null;
+            /**
+             * @description Students may hand in after the due date (applies to self-service submission).
+             * @default false
+             */
+            allowLate: boolean;
+            /**
+             * @description Students may change their work after submitting (applies to self-service submission).
+             * @default false
+             */
+            allowChanges: boolean;
+            /**
+             * @description Draft while it is being written, published when set for the class, closed when no more work is taken.
+             * @default draft
+             * @enum {string}
+             */
+            lifecycle: "draft" | "published" | "closed";
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        AssignmentSubmission: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+             */
+            assignmentId: string;
+            assignmentCode: string;
+            assignmentTitle: string;
+            /** Format: date */
+            dueOn: string;
+            /** Format: uuid */
+            classSectionId: string;
+            /** Format: uuid */
+            yearId: string;
+            yearCode: string;
+            /**
+             * Format: uuid
+             * @description A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+             */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /**
+             * Format: date
+             * @description Not before the assignment's assigned date.
+             */
+            submittedOn: string;
+            /** @description Handed in after the due date. */
+            late: boolean;
+            /** @description Where the work is, for example a notebook page or a link. */
+            reference: string | null;
+            /**
+             * Format: double
+             * @description At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+             */
+            obtainedScore: number | null;
+            /**
+             * @description Submitted, reviewed by the teacher, or returned to the student to redo.
+             * @enum {string}
+             */
+            stage: "submitted" | "reviewed" | "returned";
+            remarks: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AssignmentSubmissionPage: {
+            items: components["schemas"]["AssignmentSubmission"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        AssignmentSubmissionInput: {
+            /**
+             * Format: uuid
+             * @description A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+             */
+            assignmentId: string;
+            /**
+             * Format: uuid
+             * @description A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+             */
+            studentId: string;
+            /**
+             * Format: date
+             * @description Not before the assignment's assigned date.
+             */
+            submittedOn: string;
+            /** @description Where the work is, for example a notebook page or a link. */
+            reference?: string | null;
+            /**
+             * Format: double
+             * @description At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+             */
+            obtainedScore?: number | null;
+            /**
+             * @description Submitted, reviewed by the teacher, or returned to the student to redo.
+             * @default submitted
+             * @enum {string}
+             */
+            stage: "submitted" | "reviewed" | "returned";
+            remarks?: string | null;
+        };
         StudentAbsence: {
             /** Format: uuid */
             id: string;
@@ -8286,6 +8697,57 @@ export interface components {
             postcode?: string | null;
             /** @description Defaults to India on screens and in imports. */
             country: string;
+        };
+        StudentConductRecord: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /** @enum {string} */
+            kind: "merit" | "misconduct";
+            category: string | null;
+            /** @enum {string} */
+            severity: "minor" | "moderate" | "major";
+            /**
+             * Format: date
+             * @description Not in the future (India time).
+             */
+            happenedOn: string;
+            /** @description What happened. */
+            description: string | null;
+            actionTaken: string | null;
+            /** @description True once the family has been told. */
+            familyInformed: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StudentConductRecordPage: {
+            items: components["schemas"]["StudentConductRecord"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId. */
+        StudentConductRecordInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** @enum {string} */
+            kind: "merit" | "misconduct";
+            category?: string | null;
+            /** @enum {string} */
+            severity: "minor" | "moderate" | "major";
+            /**
+             * Format: date
+             * @description Not in the future (India time).
+             */
+            happenedOn: string;
+            /** @description What happened. */
+            description?: string | null;
+            actionTaken?: string | null;
+            /** @description True once the family has been told. */
+            familyInformed?: boolean;
         };
         Enquiry: {
             /** Format: uuid */
@@ -9814,6 +10276,13 @@ export interface components {
             earlyCheckout: boolean;
             /** @description The teacher's note on the kept mark of that day; null when there is none. */
             note: string | null;
+            /**
+             * @description A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.
+             *     It does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list
+             *     gives their dates.
+             * @enum {string|null}
+             */
+            leave: "pending" | "approved" | null;
         };
         MyAbsenceReport: {
             code: string;
@@ -9845,6 +10314,43 @@ export interface components {
             /** @description Live reports overlapping the month, ascending by first day away. */
             absences: components["schemas"]["MyAbsenceReport"][];
             summary: components["schemas"]["MyAttendanceSummary"];
+        };
+        LeaveRequest: {
+            /** Format: uuid */
+            id: string;
+            /** @description The number of its absence report (ABS-000123), the number the school sees. */
+            code: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            reason: string;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected" | "withdrawn";
+            /** @description The approver's comment; null when none was given or not decided. */
+            decisionNote: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /**
+             * Format: date-time
+             * @description When it was approved, rejected or withdrawn.
+             */
+            decidedAt: string | null;
+        };
+        LeaveRequestList: {
+            items: components["schemas"]["LeaveRequest"][];
+        };
+        LeaveRequestInput: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: date */
+            firstDayAway: string;
+            /** Format: date */
+            lastDayAway: string;
+            reason: string;
         };
         EmergencyContact: {
             name: string;
@@ -16270,6 +16776,292 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listAssignments: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                yearId?: string;
+                classSectionId?: string;
+                subjectId?: string;
+                teacherId?: string;
+                assignmentType?: "homework" | "classwork" | "project" | "other";
+                lifecycle?: "draft" | "published" | "closed";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The assignment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listAssignmentSubmissions: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `submittedOn, studentName, assignmentCode, stage, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                assignmentId?: string;
+                studentId?: string;
+                yearId?: string;
+                classSectionId?: string;
+                stage?: "submitted" | "reviewed" | "returned";
+                late?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmissionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentSubmissionInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmission"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The assignment submission. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmission"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentSubmissionInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentSubmission"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAssignmentSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listStudentAbsences: {
         parameters: {
             query?: {
@@ -16947,6 +17739,145 @@ export interface operations {
             header?: never;
             path: {
                 addressId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listStudentConductRecords: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, kind, severity, happenedOn, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                studentId?: string;
+                kind?: "merit" | "misconduct";
+                severity?: "minor" | "moderate" | "major";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecordPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConductRecordInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The conduct record. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentConductRecordInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentConductRecord"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteStudentConductRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
             };
             cookie?: never;
         };
@@ -19745,6 +20676,86 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listMyLeaveRequests: {
+        parameters: {
+            query?: {
+                studentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequestList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createMyLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveRequestInput"];
+            };
+        };
+        responses: {
+            /** @description The request, pending. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    withdrawMyLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The withdrawn request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRequest"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     getMyStaffProfile: {
         parameters: {
             query?: never;
@@ -21052,6 +22063,42 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getStudentIdentityCardPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="id-card-<registration code>.pdf"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description A field holds text the PDF fonts cannot draw (code `pdf_unsupported_text`). The detail lists the field labels. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     beginStudentPhotoUpload: {

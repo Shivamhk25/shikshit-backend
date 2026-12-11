@@ -1,4 +1,4 @@
--- 000099_staff_profiles: a staff member's own profile and documents (STF-02, CTO defaults A-39).
+-- 000106_staff_profiles: a staff member's own profile and documents (STF-02, CTO defaults A-39).
 -- staff_profiles holds what a staff member may change about themself: preferred name, personal phone and email, home
 -- address and at most 3 emergency contacts. Legal name, login email, roles, staff type, employee code and joining date
 -- stay where they are (users, roles, later HR records) and are read-only here.

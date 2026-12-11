@@ -134,7 +134,7 @@ func (h *Handler) GetCaptureAttendance(ctx context.Context, req gen.GetCaptureAt
 	}
 	for i, s := range sh.Students {
 		out.Students[i] = gen.CaptureStudent{StudentId: mustUUID(s.StudentID), Name: s.Name, RegistrationCode: s.RegistrationCode, RollNumber: s.RollNumber,
-			StatusId: uuidPtr(s.StatusID), Marked: s.Marked, EarlyCheckout: s.EarlyCheckout, Note: s.Note}
+			StatusId: uuidPtr(s.StatusID), Marked: s.Marked, EarlyCheckout: s.EarlyCheckout, Note: s.Note, OnApprovedLeave: s.OnApprovedLeave}
 	}
 	return gen.GetCaptureAttendance200JSONResponse(out), nil
 }
