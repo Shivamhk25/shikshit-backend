@@ -240,6 +240,11 @@ var spec = resource.Spec[Registration, Input]{
 		}
 		return fe.OrNil()
 	},
+	// an applicant still registered for an entrance exam (EXM-09) keeps the application; withdraw them from it first
+	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
+		return refs.Used(ctx, tx, id, `SELECT count(*) FROM entrance_exam_registrations WHERE student_registration_id::text = $1 AND status = 'registered' AND deleted_at IS NULL`,
+			"This applicant is registered for an entrance exam. Withdraw them from it first.")
+	},
 	Constraints: map[string]crud.FieldError{
 		"student_registrations_enquiry_uq":                {Field: "enquiryId", Code: "already_converted", Message: "This enquiry already has a registration."},
 		"student_registrations_tenant_id_class_id_fkey":   {Field: "classId", Code: "not_found", Message: "This class does not exist."},

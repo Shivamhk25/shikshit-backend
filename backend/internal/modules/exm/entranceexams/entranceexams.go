@@ -126,8 +126,13 @@ var spec = resource.Spec[EntranceExam, Input]{
 	},
 	// an exam still mapped to classes cannot be deleted: applicants of those classes would lose their exam
 	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
-		return refs.Used(ctx, tx, id, `SELECT count(*) FROM entrance_exam_classes WHERE entrance_exam_id::text = $1 AND deleted_at IS NULL`,
-			"This entrance exam is still mapped to classes. Remove the mappings first.")
+		if err := refs.Used(ctx, tx, id, `SELECT count(*) FROM entrance_exam_classes WHERE entrance_exam_id::text = $1 AND deleted_at IS NULL`,
+			"This entrance exam is still mapped to classes. Remove the mappings first."); err != nil {
+			return err
+		}
+		// candidates still registered (EXM-09) would lose their exam; withdrawn ones are history and do not block
+		return refs.Used(ctx, tx, id, `SELECT count(*) FROM entrance_exam_registrations WHERE entrance_exam_id::text = $1 AND status = 'registered' AND deleted_at IS NULL`,
+			"Applicants are still registered for this entrance exam. Withdraw them first.")
 	},
 	Constraints: map[string]crud.FieldError{
 		"entrance_exams_tenant_id_year_id_fkey": {Field: "yearId", Code: "not_found", Message: "This academic year does not exist."},
