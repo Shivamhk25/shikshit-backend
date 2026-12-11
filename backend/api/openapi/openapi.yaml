@@ -457,6 +457,8 @@ paths:
     $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments~1{assignmentId}~1submission'
   /me/diary:
     $ref: './modules/slf-diary.yaml#/paths/~1me~1diary'
+  /me/today:
+    $ref: './modules/slf-today.yaml#/paths/~1me~1today'
   /institute/appearance:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:

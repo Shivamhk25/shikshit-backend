@@ -113,6 +113,7 @@ type Handler struct {
 	selfService            SelfService
 	leaveRequests          LeaveRequestService
 	homework               HomeworkService
+	today                  TodayService
 
 	platform       PlatformAuthenticator
 	institutes     InstituteService
