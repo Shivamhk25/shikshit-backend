@@ -3982,6 +3982,167 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /daily-diary-entries:
+    get:
+      operationId: listDailyDiaryEntries
+      summary: List daily diary entries
+      tags:
+        - aca
+      x-permission: aca.daily_diary.view
+      x-module: aca
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `date, period, className, subjectName, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: classSectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createDailyDiaryEntry
+      summary: Add a daily diary entry
+      tags:
+        - aca
+      x-permission: aca.daily_diary.create
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DailyDiaryEntryInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /daily-diary-entries/{entryId}:
+    parameters:
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getDailyDiaryEntry
+      summary: Get a daily diary entry
+      tags:
+        - aca
+      x-permission: aca.daily_diary.view
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '200':
+          description: The daily diary entry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateDailyDiaryEntry
+      summary: Replace a daily diary entry's fields
+      tags:
+        - aca
+      x-permission: aca.daily_diary.edit
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DailyDiaryEntryInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyDiaryEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: deleteDailyDiaryEntry
+      summary: Delete a daily diary entry (soft delete; its code can be reused)
+      tags:
+        - aca
+      x-permission: aca.daily_diary.delete
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /students:
     get:
       operationId: listStudents
@@ -6943,6 +7104,358 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /assignments:
+    get:
+      operationId: listAssignments
+      summary: List assignments
+      tags:
+        - asg
+      x-permission: asg.assignments.view
+      x-module: asg
+      x-parity: Both
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classSectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: teacherId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: assignmentType
+          in: query
+          schema:
+            type: string
+            enum:
+              - homework
+              - classwork
+              - project
+              - other
+        - name: lifecycle
+          in: query
+          schema:
+            type: string
+            enum:
+              - draft
+              - published
+              - closed
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createAssignment
+      summary: Add a assignment
+      tags:
+        - asg
+      x-permission: asg.assignments.create
+      x-module: asg
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /assignments/{assignmentId}:
+    parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getAssignment
+      summary: Get a assignment
+      tags:
+        - asg
+      x-permission: asg.assignments.view
+      x-module: asg
+      x-parity: Both
+      responses:
+        '200':
+          description: The assignment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateAssignment
+      summary: Replace a assignment's fields
+      tags:
+        - asg
+      x-permission: asg.assignments.edit
+      x-module: asg
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteAssignment
+      summary: Delete a assignment (soft delete; its code can be reused)
+      tags:
+        - asg
+      x-permission: asg.assignments.delete
+      x-module: asg
+      x-parity: Both
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /assignment-submissions:
+    get:
+      operationId: listAssignmentSubmissions
+      summary: List assignment submissions
+      tags:
+        - asg
+      x-permission: asg.assignment_submissions.view
+      x-module: asg
+      x-parity: Both
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `submittedOn, studentName, assignmentCode, stage, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: assignmentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classSectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: stage
+          in: query
+          schema:
+            type: string
+            enum:
+              - submitted
+              - reviewed
+              - returned
+        - name: late
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentSubmissionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createAssignmentSubmission
+      summary: Add a assignment submission
+      tags:
+        - asg
+      x-permission: asg.assignment_submissions.create
+      x-module: asg
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentSubmissionInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentSubmission'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /assignment-submissions/{submissionId}:
+    parameters:
+      - name: submissionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getAssignmentSubmission
+      summary: Get a assignment submission
+      tags:
+        - asg
+      x-permission: asg.assignment_submissions.view
+      x-module: asg
+      x-parity: Both
+      responses:
+        '200':
+          description: The assignment submission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentSubmission'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateAssignmentSubmission
+      summary: Replace a assignment submission's fields
+      tags:
+        - asg
+      x-permission: asg.assignment_submissions.edit
+      x-module: asg
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentSubmissionInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentSubmission'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteAssignmentSubmission
+      summary: Delete a assignment submission (soft delete; its code can be reused)
+      tags:
+        - asg
+      x-permission: asg.assignment_submissions.delete
+      x-module: asg
+      x-parity: Both
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /student-absences:
     get:
       operationId: listStudentAbsences
@@ -7690,6 +8203,163 @@ paths:
       tags:
         - stu
       x-permission: stu.student_addresses.delete
+      x-module: stu
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /student-conduct-records:
+    get:
+      operationId: listStudentConductRecords
+      summary: List student conduct records
+      tags:
+        - stu
+      x-permission: stu.student_conduct.view
+      x-module: stu
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `studentName, kind, severity, happenedOn, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - merit
+              - misconduct
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum:
+              - minor
+              - moderate
+              - major
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentConductRecordPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createStudentConductRecord
+      summary: Add a conduct record
+      tags:
+        - stu
+      x-permission: stu.student_conduct.create
+      x-module: stu
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentConductRecordInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentConductRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /student-conduct-records/{recordId}:
+    parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getStudentConductRecord
+      summary: Get a conduct record
+      tags:
+        - stu
+      x-permission: stu.student_conduct.view
+      x-module: stu
+      x-parity: Companion
+      responses:
+        '200':
+          description: The conduct record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentConductRecord'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateStudentConductRecord
+      summary: Replace a conduct record's fields
+      tags:
+        - stu
+      x-permission: stu.student_conduct.edit
+      x-module: stu
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentConductRecordInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentConductRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteStudentConductRecord
+      summary: Delete a conduct record (soft delete; its code can be reused)
+      tags:
+        - stu
+      x-permission: stu.student_conduct.delete
       x-module: stu
       x-parity: Companion
       responses:
@@ -11284,6 +11954,550 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /me/leave-requests:
+    get:
+      operationId: listMyLeaveRequests
+      summary: The leave requests of the signed-in parent's children, or of the signed-in student
+      description: |
+        Newest first, at most 50. With `studentId`, only that child's (404 for a child not linked to the account);
+        without it, every child the account may see. Needs `slf.leave_and.view` (403 otherwise). 404 while the
+        Self-service, Students or Attendance module is off. The read is audited.
+      tags:
+        - slf
+      x-permission: slf.leave_and.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The requests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequestList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createMyLeaveRequest
+      summary: Ask the school to excuse a child for some days
+      description: |
+        The first day away may be at most 7 calendar days before today in India (400, field error `too_far_back`),
+        any future day is fine; the last day may not be before the first (400, field error `before_first_day`). 409
+        `overlaps` when the days overlap a pending or approved request of the same child. Needs
+        `slf.leave_and.create` (403 otherwise); 404 for a child not linked to the account.
+      tags:
+        - slf
+      x-permission: slf.leave_and.create
+      x-module: slf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveRequestInput'
+      responses:
+        '201':
+          description: The request, pending.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /me/leave-requests/{id}/withdraw:
+    post:
+      operationId: withdrawMyLeaveRequest
+      summary: Withdraw a leave request still waiting for a decision
+      description: |
+        Only while pending (409 `not_pending` otherwise) and only by the account that asked (403 for another guardian
+        of the same child). The approval is cancelled and the absence report removed. Needs `slf.leave_and.create`
+        (403 otherwise); 404 for a request of a child not linked to the account.
+      tags:
+        - slf
+      x-permission: slf.leave_and.create
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The withdrawn request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /me/profile:
+    get:
+      operationId: getMyStaffProfile
+      summary: The signed-in staff member's profile
+      description: |
+        Read-only fields come from the account (legal name, login email, roles) and from staff records that do not exist
+        yet (staff type, employee code, joining date are null until they do). The read is audited.
+      tags:
+        - stf
+      x-permission: stf.my_profile.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateMyStaffProfile
+      summary: Change the fields a staff member owns
+      description: |
+        Only preferredName, personalPhone, personalEmail, address and emergencyContacts may be sent; any other field
+        answers 400 `read_only_field` and nothing changes. A field left out (or null) keeps its value; an empty string
+        clears it; emergencyContacts replaces the whole list (at most 3; [] clears it). Wrong values answer 400
+        `validation_failed`. The change is audited (field names only).
+      tags:
+        - stf
+      x-permission: stf.my_profile.edit
+      x-module: stf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffProfileUpdate'
+      responses:
+        '200':
+          description: The profile after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents/upload:
+    post:
+      operationId: beginMyStaffDocumentUpload
+      summary: Get a signed link to upload one of my documents
+      description: |
+        PDF, JPEG or PNG, at most 5 MB. PUT the bytes to `uploadUrl` with exactly `headers` within 10 minutes, then
+        confirm with POST /me/documents.
+      tags:
+        - stf
+      x-permission: stf.my_profile.create
+      x-module: stf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - contentType
+                - sizeBytes
+              properties:
+                contentType:
+                  type: string
+                  enum:
+                    - application/pdf
+                    - image/jpeg
+                    - image/png
+                sizeBytes:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  maximum: 5242880
+      responses:
+        '201':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDocumentUpload'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents:
+    get:
+      operationId: listMyStaffDocuments
+      summary: My documents
+      description: Newest first. Every list is audited.
+      tags:
+        - stf
+      x-permission: stf.my_profile.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDocumentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: addMyStaffDocument
+      summary: Confirm an uploaded file and keep it as one of my documents
+      description: |
+        The server reads the uploaded object back: its real type (PDF by its first bytes) and size must be allowed, or it
+        is removed and the answer is 400 `bad_upload`. A wrong title answers 400 `validation_failed` and leaves the
+        upload usable for a retry. Only the account that started the upload may confirm it.
+      tags:
+        - stf
+      x-permission: stf.my_profile.create
+      x-module: stf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fileId
+                - title
+              properties:
+                fileId:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+      responses:
+        '201':
+          description: The document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents/{documentId}/download:
+    parameters:
+      - $ref: '#/components/parameters/DocumentIdPath'
+    get:
+      operationId: getMyStaffDocumentDownload
+      summary: A short-lived link to one of my documents
+      description: |
+        The link lasts 5 minutes and pins the content type; a PDF is an attachment, an image inline. 404 for a document
+        that is not the signed-in account's. Every download is audited.
+      tags:
+        - stf
+      x-permission: stf.my_profile.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDocumentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/documents/{documentId}:
+    parameters:
+      - $ref: '#/components/parameters/DocumentIdPath'
+    delete:
+      operationId: deleteMyStaffDocument
+      summary: Remove one of my documents
+      description: The file is removed from storage; the record of who removed what stays in the audit trail.
+      tags:
+        - stf
+      x-permission: stf.my_profile.delete
+      x-module: stf
+      x-parity: Both
+      responses:
+        '204':
+          description: Removed.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /users/{userId}/documents:
+    parameters:
+      - $ref: '#/components/parameters/StaffUserIdPath'
+    get:
+      operationId: listUserStaffDocuments
+      summary: A staff member's documents (for admins)
+      description: Newest first. Needs `iam.users.view`. Every list is audited.
+      tags:
+        - stf
+      x-permission: iam.users.view
+      x-module: stf
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDocumentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /users/{userId}/documents/{documentId}/download:
+    parameters:
+      - $ref: '#/components/parameters/StaffUserIdPath'
+      - $ref: '#/components/parameters/DocumentIdPath'
+    get:
+      operationId: getUserStaffDocumentDownload
+      summary: A short-lived link to a staff member's document (for admins)
+      description: Same link as getMyStaffDocumentDownload. Needs `iam.users.view`. Every download is audited.
+      tags:
+        - stf
+      x-permission: iam.users.view
+      x-module: stf
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDocumentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/assignments:
+    get:
+      operationId: listMyAssignments
+      summary: The homework of one of the signed-in parent's children, or of the signed-in student
+      description: |
+        Published and closed assignments of the child's current class section (the current year's enrollment, else
+        the latest), latest due date first, at most 200, each with the child's submission or null. Drafts are never
+        shown. `status`: `due` (nothing handed in yet), `submitted` (something is), `all` (default). Needs
+        `slf.homework_and.view` (403 otherwise). The read is audited.
+      tags:
+        - slf
+      x-permission: slf.homework_and.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - due
+              - submitted
+              - all
+            default: all
+      responses:
+        '200':
+          description: The assignments.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyAssignments'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/assignments/{assignmentId}:
+    get:
+      operationId: getMyAssignment
+      summary: One assignment of the child's class section, with its instructions
+      description: |
+        Same rules as listMyAssignments, plus the instructions. Needs `slf.homework_and.view` (403 otherwise). The read
+        is audited.
+      tags:
+        - slf
+      x-permission: slf.homework_and.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The assignment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyAssignment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/assignments/{assignmentId}/submission:
+    put:
+      operationId: submitMyAssignment
+      summary: Hand in, or replace, the child's work for one assignment
+      description: |
+        One submission per student and assignment, dated today (India). It may be replaced until the teacher scores it
+        (409 `already_scored`: a score is recorded or the stage is reviewed), and only when the assignment allows
+        changes or the teacher returned the work to redo (409 `changes_not_allowed`). After the due date work is taken
+        only when the assignment allows late work, and it is then flagged late; otherwise, and for a closed assignment,
+        409 `closed`. Replacing sets the stage back to submitted. Files are a follow-up. Needs
+        `slf.homework_and.create` (403 otherwise). The write is audited.
+      tags:
+        - slf
+      x-permission: slf.homework_and.create
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MySubmissionInput'
+      responses:
+        '200':
+          description: The assignment with the submission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyAssignment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /me/diary:
+    get:
+      operationId: getMyDiary
+      summary: One week of a child's class diary, for the signed-in parent or student
+      description: |
+        The daily diary (ACA-07) of the child's current class section (the live enrollment of the current academic
+        year, else the latest live one) for the Monday-to-Sunday week that contains `weekOf`: seven days, each with
+        its entries, whole-day entries first, then by period. A child with no enrollment gets seven empty days. A
+        student account may ask for its own studentId. Needs `slf.timetable_and.view` (403 otherwise). 404 for a
+        child not linked to the account and while the Self-service, Students or Academic module is off. The read is
+        audited. The timetable part comes with ACA-04.
+      tags:
+        - slf
+      x-permission: slf.timetable_and.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: weekOf
+          in: query
+          description: Any day of the week, `YYYY-MM-DD`. Today (India time) when left out.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The week.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyDiaryWeek'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /institute/appearance:
     get:
       operationId: getInstituteAppearance
@@ -12545,6 +13759,54 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /student-identity/{studentId}/card.pdf:
+    parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getStudentIdentityCardPdf
+      summary: The student's ID card details as a PDF
+      description: |
+        The same facts as the card's `idCard` block, on an A4 page for printing or saving. Same permission
+        (`stu.student_identity.view`), same scope (a teacher reaches only students of their class sections), same audit
+        entry, and the emergency phone is left out unless the caller also holds `stu.student_contacts.view`. The file
+        name is the registration code, never the student's name. Text outside Latin letters (for example Devanagari)
+        cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`; the message names the fields
+        (labels only, never the text). The on-screen card and the print view still work.
+      tags:
+        - stu
+      x-permission: stu.student_identity.view
+      x-module: stu
+      x-parity: Companion
+      responses:
+        '200':
+          description: The PDF.
+          headers:
+            Content-Disposition:
+              description: '`attachment; filename="id-card-<registration code>.pdf"`'
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: A field holds text the PDF fonts cannot draw (code `pdf_unsupported_text`). The detail lists the field labels.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /students/{studentId}/photo/upload:
     parameters:
       - name: studentId
@@ -14360,6 +15622,7 @@ components:
         - marked
         - earlyCheckout
         - note
+        - onApprovedLeave
       properties:
         studentId:
           type: string
@@ -14384,6 +15647,9 @@ components:
         note:
           type: string
           nullable: true
+        onApprovedLeave:
+          type: boolean
+          description: An approved leave request (SLF-08) covers the day. The mark is still the teacher's to give (founder A-38).
     CaptureAttendance:
       type: object
       required:
@@ -16731,6 +17997,135 @@ components:
           type: string
           nullable: true
           maxLength: 1000
+    DailyDiaryEntry:
+      type: object
+      required:
+        - id
+        - classSectionId
+        - className
+        - date
+        - subjectId
+        - subjectName
+        - period
+        - taught
+        - homework
+        - homeworkDue
+        - familyNote
+        - teacherName
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        classSectionId:
+          type: string
+          format: uuid
+          description: A class-section mapping. A teacher may only use the class sections assigned to them.
+        className:
+          type: string
+          description: Class and section, for example 'Class 5 A'.
+        date:
+          type: string
+          format: date
+          description: The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+        subjectId:
+          type: string
+          format: uuid
+          nullable: true
+        subjectName:
+          type: string
+          nullable: true
+        period:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 12
+          description: The period of the day; null means the whole day.
+        taught:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: What was taught.
+        homework:
+          type: string
+          maxLength: 2000
+        homeworkDue:
+          type: string
+          format: date
+          nullable: true
+          description: Not before the entry's date.
+        familyNote:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: A note for parents and students.
+        teacherName:
+          type: string
+          nullable: true
+          description: Who wrote the entry.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DailyDiaryEntryPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyDiaryEntry'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    DailyDiaryEntryInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - classSectionId
+        - date
+        - homework
+      properties:
+        classSectionId:
+          type: string
+          format: uuid
+          description: A class-section mapping. A teacher may only use the class sections assigned to them.
+        date:
+          type: string
+          format: date
+          description: The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed.
+        subjectId:
+          type: string
+          format: uuid
+          nullable: true
+        period:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 12
+          description: The period of the day; null means the whole day.
+        taught:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: What was taught.
+        homework:
+          type: string
+          maxLength: 2000
+        homeworkDue:
+          type: string
+          format: date
+          nullable: true
+          description: Not before the entry's date.
+        familyNote:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: A note for parents and students.
     Student:
       type: object
       required:
@@ -19337,6 +20732,365 @@ components:
             - active
             - inactive
           default: active
+    Assignment:
+      type: object
+      required:
+        - id
+        - code
+        - classSectionId
+        - yearId
+        - yearName
+        - className
+        - sectionName
+        - subjectId
+        - subjectName
+        - teacherId
+        - teacherName
+        - title
+        - assignmentType
+        - instructions
+        - assignedOn
+        - dueOn
+        - maxScore
+        - allowLate
+        - allowChanges
+        - lifecycle
+        - submissionCount
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: Given automatically, per institute (ASG-000045); never changes and is not reused.
+        classSectionId:
+          type: string
+          format: uuid
+          description: The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        className:
+          type: string
+        sectionName:
+          type: string
+        subjectId:
+          type: string
+          format: uuid
+          description: An active subject.
+        subjectName:
+          type: string
+        teacherId:
+          type: string
+          format: uuid
+          description: 'The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'
+        teacherName:
+          type: string
+        title:
+          type: string
+          maxLength: 200
+        assignmentType:
+          type: string
+          enum:
+            - homework
+            - classwork
+            - project
+            - other
+        instructions:
+          type: string
+          nullable: true
+          maxLength: 4000
+        assignedOn:
+          type: string
+          format: date
+          description: Inside the class section's academic year.
+        dueOn:
+          type: string
+          format: date
+          description: Not before the assigned date.
+        maxScore:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0.01
+          maximum: 99999.99
+          description: Highest score a submission can get, at most two decimals; empty when the work is not scored.
+        allowLate:
+          type: boolean
+          description: Students may hand in after the due date (applies to self-service submission).
+        allowChanges:
+          type: boolean
+          description: Students may change their work after submitting (applies to self-service submission).
+        lifecycle:
+          type: string
+          enum:
+            - draft
+            - published
+            - closed
+          description: Draft while it is being written, published when set for the class, closed when no more work is taken.
+        submissionCount:
+          type: integer
+          description: Live submissions recorded for it.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AssignmentPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    AssignmentInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - classSectionId
+        - subjectId
+        - teacherId
+        - title
+        - assignedOn
+        - dueOn
+      properties:
+        classSectionId:
+          type: string
+          format: uuid
+          description: The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+        subjectId:
+          type: string
+          format: uuid
+          description: An active subject.
+        teacherId:
+          type: string
+          format: uuid
+          description: 'The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'
+        title:
+          type: string
+          maxLength: 200
+        assignmentType:
+          type: string
+          enum:
+            - homework
+            - classwork
+            - project
+            - other
+          default: homework
+        instructions:
+          type: string
+          nullable: true
+          maxLength: 4000
+        assignedOn:
+          type: string
+          format: date
+          description: Inside the class section's academic year.
+        dueOn:
+          type: string
+          format: date
+          description: Not before the assigned date.
+        maxScore:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0.01
+          maximum: 99999.99
+          description: Highest score a submission can get, at most two decimals; empty when the work is not scored.
+        allowLate:
+          type: boolean
+          default: false
+          description: Students may hand in after the due date (applies to self-service submission).
+        allowChanges:
+          type: boolean
+          default: false
+          description: Students may change their work after submitting (applies to self-service submission).
+        lifecycle:
+          type: string
+          enum:
+            - draft
+            - published
+            - closed
+          default: draft
+          description: Draft while it is being written, published when set for the class, closed when no more work is taken.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    AssignmentSubmission:
+      type: object
+      required:
+        - id
+        - assignmentId
+        - assignmentCode
+        - assignmentTitle
+        - dueOn
+        - classSectionId
+        - yearId
+        - yearCode
+        - studentId
+        - registrationCode
+        - studentName
+        - submittedOn
+        - late
+        - reference
+        - obtainedScore
+        - stage
+        - remarks
+        - text
+        - source
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        assignmentId:
+          type: string
+          format: uuid
+          description: A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+        assignmentCode:
+          type: string
+        assignmentTitle:
+          type: string
+        dueOn:
+          type: string
+          format: date
+        classSectionId:
+          type: string
+          format: uuid
+        yearId:
+          type: string
+          format: uuid
+        yearCode:
+          type: string
+        studentId:
+          type: string
+          format: uuid
+          description: A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+        registrationCode:
+          type: string
+        studentName:
+          type: string
+        submittedOn:
+          type: string
+          format: date
+          description: Not before the assignment's assigned date.
+        late:
+          type: boolean
+          description: Handed in after the due date.
+        reference:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Where the work is, for example a notebook page or a link.
+        obtainedScore:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 99999.99
+          description: At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+        stage:
+          type: string
+          enum:
+            - submitted
+            - reviewed
+            - returned
+          description: Submitted, reviewed by the teacher, or returned to the student to redo.
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 1000
+        text:
+          type: string
+          nullable: true
+          description: The text a parent or the student handed in from home (SLF-05); null for work the school recorded.
+        source:
+          type: string
+          enum:
+            - school
+            - family
+          description: 'school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05).'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AssignmentSubmissionPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignmentSubmission'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    AssignmentSubmissionInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - assignmentId
+        - studentId
+        - submittedOn
+      properties:
+        assignmentId:
+          type: string
+          format: uuid
+          description: A live assignment; a teacher may only use those of their own class sections. Cannot change after creation.
+        studentId:
+          type: string
+          format: uuid
+          description: A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation.
+        submittedOn:
+          type: string
+          format: date
+          description: Not before the assignment's assigned date.
+        reference:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Where the work is, for example a notebook page or a link.
+        obtainedScore:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 99999.99
+          description: At most two decimals and not above the assignment's maximum score; only when the assignment is scored.
+        stage:
+          type: string
+          enum:
+            - submitted
+            - reviewed
+            - returned
+          default: submitted
+          description: Submitted, reviewed by the teacher, or returned to the student to redo.
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 1000
     StudentAbsence:
       type: object
       required:
@@ -19871,6 +21625,125 @@ components:
           type: string
           maxLength: 100
           description: Defaults to India on screens and in imports.
+    StudentConductRecord:
+      type: object
+      required:
+        - id
+        - studentId
+        - registrationCode
+        - studentName
+        - kind
+        - category
+        - severity
+        - happenedOn
+        - description
+        - actionTaken
+        - familyInformed
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        studentId:
+          type: string
+          format: uuid
+        registrationCode:
+          type: string
+        studentName:
+          type: string
+        kind:
+          type: string
+          enum:
+            - merit
+            - misconduct
+        category:
+          type: string
+          nullable: true
+          maxLength: 100
+        severity:
+          type: string
+          enum:
+            - minor
+            - moderate
+            - major
+        happenedOn:
+          type: string
+          format: date
+          description: Not in the future (India time).
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: What happened.
+        actionTaken:
+          type: string
+          nullable: true
+          maxLength: 1000
+        familyInformed:
+          type: boolean
+          description: True once the family has been told.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    StudentConductRecordPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentConductRecord'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    StudentConductRecordInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null. The student cannot be changed after creation; a different studentId is refused with a validation error on studentId.
+      required:
+        - studentId
+        - kind
+        - severity
+        - happenedOn
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - merit
+            - misconduct
+        category:
+          type: string
+          nullable: true
+          maxLength: 100
+        severity:
+          type: string
+          enum:
+            - minor
+            - moderate
+            - major
+        happenedOn:
+          type: string
+          format: date
+          description: Not in the future (India time).
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: What happened.
+        actionTaken:
+          type: string
+          nullable: true
+          maxLength: 1000
+        familyInformed:
+          type: boolean
+          description: True once the family has been told.
     Enquiry:
       type: object
       required:
@@ -23308,6 +25181,7 @@ components:
         - color
         - earlyCheckout
         - note
+        - leave
       properties:
         date:
           type: string
@@ -23335,6 +25209,16 @@ components:
           type: string
           nullable: true
           description: The teacher's note on the kept mark of that day; null when there is none.
+        leave:
+          type: string
+          nullable: true
+          enum:
+            - pending
+            - approved
+          description: |
+            A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.
+            It does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list
+            gives their dates.
     MyAbsenceReport:
       type: object
       required:
@@ -23413,6 +25297,455 @@ components:
             $ref: '#/components/schemas/MyAbsenceReport'
         summary:
           $ref: '#/components/schemas/MyAttendanceSummary'
+    LeaveRequest:
+      type: object
+      required:
+        - id
+        - code
+        - studentId
+        - studentName
+        - firstDayAway
+        - lastDayAway
+        - reason
+        - status
+        - decisionNote
+        - requestedAt
+        - decidedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: The number of its absence report (ABS-000123), the number the school sees.
+        studentId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+        firstDayAway:
+          type: string
+          format: date
+        lastDayAway:
+          type: string
+          format: date
+        reason:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+            - withdrawn
+        decisionNote:
+          type: string
+          nullable: true
+          description: The approver's comment; null when none was given or not decided.
+        requestedAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it was approved, rejected or withdrawn.
+    LeaveRequestList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveRequest'
+    LeaveRequestInput:
+      type: object
+      required:
+        - studentId
+        - firstDayAway
+        - lastDayAway
+        - reason
+      properties:
+        studentId:
+          type: string
+          format: uuid
+        firstDayAway:
+          type: string
+          format: date
+        lastDayAway:
+          type: string
+          format: date
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    EmergencyContact:
+      type: object
+      required:
+        - name
+        - relation
+        - phone
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        relation:
+          type: string
+          minLength: 1
+          maxLength: 40
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 20
+          description: Digits, spaces, +, -, ( and ); at least 7 digits.
+    StaffProfile:
+      type: object
+      required:
+        - userId
+        - legalName
+        - loginEmail
+        - roles
+        - staffType
+        - employeeCode
+        - joinedOn
+        - preferredName
+        - personalPhone
+        - personalEmail
+        - address
+        - emergencyContacts
+      properties:
+        userId:
+          type: string
+          format: uuid
+        legalName:
+          type: string
+          description: The account's name. Read-only.
+        loginEmail:
+          type: string
+          nullable: true
+          description: The account's email. Read-only.
+        roles:
+          type: array
+          description: Names of the roles the account holds now. Read-only.
+          items:
+            type: string
+        staffType:
+          type: string
+          nullable: true
+          description: Read-only; null until staff records exist.
+        employeeCode:
+          type: string
+          nullable: true
+          description: Read-only; null until staff records exist.
+        joinedOn:
+          type: string
+          format: date
+          nullable: true
+          description: Read-only; null until staff records exist.
+        preferredName:
+          type: string
+          nullable: true
+        personalPhone:
+          type: string
+          nullable: true
+        personalEmail:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        emergencyContacts:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/EmergencyContact'
+    StaffProfileUpdate:
+      type: object
+      description: The self-edit fields. Any other field is refused with 400 `read_only_field`.
+      additionalProperties: true
+      properties:
+        preferredName:
+          type: string
+          nullable: true
+          maxLength: 100
+        personalPhone:
+          type: string
+          nullable: true
+          maxLength: 20
+        personalEmail:
+          type: string
+          nullable: true
+          maxLength: 254
+        address:
+          type: string
+          nullable: true
+          maxLength: 500
+        emergencyContacts:
+          type: array
+          nullable: true
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/EmergencyContact'
+    StudentDocumentUpload:
+      type: object
+      required:
+        - fileId
+        - uploadUrl
+        - headers
+        - expiresAt
+      properties:
+        fileId:
+          type: string
+          format: uuid
+        uploadUrl:
+          type: string
+          description: PUT the bytes here.
+        headers:
+          type: object
+          description: Send exactly these headers with the PUT.
+          additionalProperties:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+    StaffDocument:
+      type: object
+      required:
+        - id
+        - userId
+        - title
+        - contentType
+        - sizeBytes
+        - uploadedAt
+        - uploadedBy
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        contentType:
+          type: string
+          enum:
+            - application/pdf
+            - image/jpeg
+            - image/png
+        sizeBytes:
+          type: integer
+          format: int64
+        uploadedAt:
+          type: string
+          format: date-time
+        uploadedBy:
+          type: string
+          nullable: true
+          description: Name of who uploaded it.
+    StaffDocumentList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffDocument'
+    StudentDocumentLink:
+      type: object
+      required:
+        - url
+        - contentType
+        - disposition
+        - expiresAt
+      properties:
+        url:
+          type: string
+        contentType:
+          type: string
+        disposition:
+          type: string
+          enum:
+            - attachment
+            - inline
+        expiresAt:
+          type: string
+          format: date-time
+    MySubmission:
+      type: object
+      required:
+        - status
+        - submittedAt
+        - late
+        - score
+        - maxScore
+        - feedback
+        - text
+      properties:
+        status:
+          type: string
+          enum:
+            - submitted
+            - reviewed
+            - returned
+          description: Submitted, reviewed by the teacher, or returned to redo.
+        submittedAt:
+          type: string
+          format: date-time
+          description: When it was last handed in from home; when the school recorded it, when that was entered.
+        late:
+          type: boolean
+          description: Handed in after the due date.
+        score:
+          type: number
+          format: double
+          nullable: true
+        maxScore:
+          type: number
+          format: double
+          nullable: true
+          description: The assignment's maximum score; null when the work is not scored.
+        feedback:
+          type: string
+          nullable: true
+          description: The teacher's remarks.
+        text:
+          type: string
+          nullable: true
+          description: The text handed in from home; null when the school recorded the work.
+    MyAssignmentSummary:
+      type: object
+      required:
+        - id
+        - title
+        - subjectName
+        - dueOn
+        - allowLate
+        - allowChanges
+        - submission
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        subjectName:
+          type: string
+        dueOn:
+          type: string
+          format: date
+        allowLate:
+          type: boolean
+          description: Work is taken after the due date (flagged late).
+        allowChanges:
+          type: boolean
+          description: Work handed in may be replaced until it is scored.
+        submission:
+          type: object
+          nullable: true
+          description: The child's submission; null when nothing is handed in.
+          allOf:
+            - $ref: '#/components/schemas/MySubmission'
+    MyAssignments:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyAssignmentSummary'
+    MyAssignment:
+      allOf:
+        - $ref: '#/components/schemas/MyAssignmentSummary'
+        - type: object
+          required:
+            - instructions
+          properties:
+            instructions:
+              type: string
+              nullable: true
+    MySubmissionInput:
+      type: object
+      required:
+        - studentId
+        - text
+      properties:
+        studentId:
+          type: string
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: The work, as text; trimmed.
+    MyDiaryEntry:
+      type: object
+      required:
+        - id
+        - subjectName
+        - period
+        - taught
+        - homework
+        - homeworkDue
+        - familyNote
+        - teacherName
+      properties:
+        id:
+          type: string
+          format: uuid
+        subjectName:
+          type: string
+          nullable: true
+        period:
+          type: integer
+          nullable: true
+          description: null means the whole day.
+        taught:
+          type: string
+          nullable: true
+        homework:
+          type: string
+        homeworkDue:
+          type: string
+          format: date
+          nullable: true
+        familyNote:
+          type: string
+          nullable: true
+        teacherName:
+          type: string
+          nullable: true
+    MyDiaryDay:
+      type: object
+      required:
+        - date
+        - entries
+      properties:
+        date:
+          type: string
+          format: date
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDiaryEntry'
+    MyDiaryWeek:
+      type: object
+      required:
+        - weekOf
+        - days
+      properties:
+        weekOf:
+          type: string
+          format: date
+          description: The Monday the week starts on.
+        days:
+          type: array
+          description: Monday to Sunday, always seven.
+          items:
+            $ref: '#/components/schemas/MyDiaryDay'
     Appearance:
       type: object
       required:
@@ -24210,28 +26543,6 @@ components:
         expiresAt:
           type: string
           format: date-time
-    StudentDocumentUpload:
-      type: object
-      required:
-        - fileId
-        - uploadUrl
-        - headers
-        - expiresAt
-      properties:
-        fileId:
-          type: string
-          format: uuid
-        uploadUrl:
-          type: string
-          description: PUT the bytes here.
-        headers:
-          type: object
-          description: Send exactly these headers with the PUT.
-          additionalProperties:
-            type: string
-        expiresAt:
-          type: string
-          format: date-time
     StudentDocumentType:
       type: string
       enum:
@@ -24296,26 +26607,6 @@ components:
           type: string
           nullable: true
           description: Name of who verified it; null until verified.
-    StudentDocumentLink:
-      type: object
-      required:
-        - url
-        - contentType
-        - disposition
-        - expiresAt
-      properties:
-        url:
-          type: string
-        contentType:
-          type: string
-        disposition:
-          type: string
-          enum:
-            - attachment
-            - inline
-        expiresAt:
-          type: string
-          format: date-time
   headers:
     AccessVersion:
       description: |
@@ -24473,6 +26764,20 @@ components:
       schema:
         type: string
         format: uuid
+    DocumentIdPath:
+      name: documentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    StaffUserIdPath:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     ApprovalId:
       name: id
       in: path
@@ -24482,13 +26787,6 @@ components:
         format: uuid
     StudentIdPath:
       name: studentId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    DocumentIdPath:
-      name: documentId
       in: path
       required: true
       schema:
