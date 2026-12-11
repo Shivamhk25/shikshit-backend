@@ -1584,7 +1584,8 @@ export const getCaptureAttendanceResponse = zod.object({
   "statusId": zod.string().uuid().nullable().describe('The saved mark, or the default status when not marked; null when there is neither.'),
   "marked": zod.boolean().describe('False when this is only the default, not yet saved.'),
   "earlyCheckout": zod.boolean(),
-  "note": zod.string().nullable()
+  "note": zod.string().nullable(),
+  "onApprovedLeave": zod.boolean().describe('An approved leave request (SLF-08) covers the day. The mark is still the teacher\'s to give (founder A-38).')
 }))
 })
 
@@ -13170,7 +13171,8 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
   "category": zod.enum(['present', 'absent', 'late', 'excused', 'half_day', 'holiday']),
   "color": zod.string().describe('#RRGGBB'),
   "earlyCheckout": zod.boolean(),
-  "note": zod.string().nullable().describe('The teacher\'s note on the kept mark of that day; null when there is none.')
+  "note": zod.string().nullable().describe('The teacher\'s note on the kept mark of that day; null when there is none.'),
+  "leave": zod.enum(['pending', 'approved']).nullable().describe('A leave request (SLF-08) covering the day: approved when one is approved, else pending; null when none.\nIt does not change the mark (founder A-38). Days without a mark are not listed: the leave requests list\ngives their dates.\n')
 })).describe('Ascending by date.'),
   "absences": zod.array(zod.object({
   "code": zod.string(),
@@ -13188,6 +13190,80 @@ export const getMyChildAttendanceCalendarResponse = zod.object({
   "halfDay": zod.number(),
   "holiday": zod.number()
 })
+})
+
+
+/**
+ * Newest first, at most 50. With `studentId`, only that child's (404 for a child not linked to the account);
+without it, every child the account may see. Needs `slf.leave_and.view` (403 otherwise). 404 while the
+Self-service, Students or Attendance module is off. The read is audited.
+
+ * @summary The leave requests of the signed-in parent's children, or of the signed-in student
+ */
+export const listMyLeaveRequestsQueryParams = zod.object({
+  "studentId": zod.string().optional()
+})
+
+export const listMyLeaveRequestsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('The number of its absence report (ABS-000123), the number the school sees.'),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "firstDayAway": zod.string().date(),
+  "lastDayAway": zod.string().date(),
+  "reason": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'withdrawn']),
+  "decisionNote": zod.string().nullable().describe('The approver\'s comment; null when none was given or not decided.'),
+  "requestedAt": zod.string().datetime({}),
+  "decidedAt": zod.string().datetime({}).nullable().describe('When it was approved, rejected or withdrawn.')
+}))
+})
+
+
+/**
+ * The first day away may be at most 7 calendar days before today in India (400, field error `too_far_back`),
+any future day is fine; the last day may not be before the first (400, field error `before_first_day`). 409
+`overlaps` when the days overlap a pending or approved request of the same child. Needs
+`slf.leave_and.create` (403 otherwise); 404 for a child not linked to the account.
+
+ * @summary Ask the school to excuse a child for some days
+ */
+export const createMyLeaveRequestBodyReasonMax = 500;
+
+
+
+export const createMyLeaveRequestBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "firstDayAway": zod.string().date(),
+  "lastDayAway": zod.string().date(),
+  "reason": zod.string().min(1).max(createMyLeaveRequestBodyReasonMax)
+})
+
+
+/**
+ * Only while pending (409 `not_pending` otherwise) and only by the account that asked (403 for another guardian
+of the same child). The approval is cancelled and the absence report removed. Needs `slf.leave_and.create`
+(403 otherwise); 404 for a request of a child not linked to the account.
+
+ * @summary Withdraw a leave request still waiting for a decision
+ */
+export const withdrawMyLeaveRequestParams = zod.object({
+  "id": zod.string()
+})
+
+export const withdrawMyLeaveRequestResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('The number of its absence report (ABS-000123), the number the school sees.'),
+  "studentId": zod.string().uuid(),
+  "studentName": zod.string(),
+  "firstDayAway": zod.string().date(),
+  "lastDayAway": zod.string().date(),
+  "reason": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'withdrawn']),
+  "decisionNote": zod.string().nullable().describe('The approver\'s comment; null when none was given or not decided.'),
+  "requestedAt": zod.string().datetime({}),
+  "decidedAt": zod.string().datetime({}).nullable().describe('When it was approved, rejected or withdrawn.')
 })
 
 

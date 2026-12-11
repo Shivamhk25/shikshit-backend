@@ -154,7 +154,7 @@ components:
         isDefault: { type: boolean }
     CaptureStudent:
       type: object
-      required: [studentId, name, registrationCode, rollNumber, statusId, marked, earlyCheckout, note]
+      required: [studentId, name, registrationCode, rollNumber, statusId, marked, earlyCheckout, note, onApprovedLeave]
       properties:
         studentId: { type: string, format: uuid }
         name: { type: string }
@@ -164,6 +164,7 @@ components:
         marked: { type: boolean, description: "False when this is only the default, not yet saved." }
         earlyCheckout: { type: boolean }
         note: { type: string, nullable: true }
+        onApprovedLeave: { type: boolean, description: "An approved leave request (SLF-08) covers the day. The mark is still the teacher's to give (founder A-38)." }
     CaptureRegister:
       type: object
       nullable: true
