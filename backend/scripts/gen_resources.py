@@ -1057,6 +1057,28 @@ func (h *Handler) {D}(ctx context.Context, req gen.{D}RequestObject) (gen.{D}Res
 '''
 
 
+RESOURCES += [
+    dict(
+        stem="conduct", nouns="student conduct records", module="stu", name="StudentConductRecord", plural="StudentConductRecords", path="/student-conduct-records", idParam="recordId",
+        perm="stu.student_conduct", pkg="conduct", domain="Record", field="studentConduct", noun="conduct record", in_use=False, audit_read=True,
+        sort="studentName, kind, severity, happenedOn, createdAt",
+        filters=[dict(n="studentId", k="uuid"), dict(n="kind", k="enum", enum=["merit", "misconduct"]), dict(n="severity", k="enum", enum=["minor", "moderate", "major"])],
+        fields=[
+            dict(n="studentId", k="uuid", req=True),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="kind", k="enum", req=True, enum=["merit", "misconduct"]),
+            dict(n="category", k="string?", max=100),
+            dict(n="severity", k="enum", req=True, enum=["minor", "moderate", "major"]),
+            dict(n="happenedOn", k="date", req=True, desc="Not in the future (India time)."),
+            dict(n="description", k="string?", max=2000, desc="What happened."),
+            dict(n="actionTaken", k="string?", max=1000),
+            dict(n="familyInformed", k="bool", desc="True once the family has been told."),
+        ],
+    ),
+]
+
+
 def main():
     go_files = []
     for r in RESOURCES:
