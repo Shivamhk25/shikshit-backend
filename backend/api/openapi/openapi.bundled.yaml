@@ -6852,6 +6852,189 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /assignments:
+    get:
+      operationId: listAssignments
+      summary: List assignments
+      tags:
+        - asg
+      x-permission: asg.assignments.view
+      x-module: asg
+      x-parity: Both
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classSectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: teacherId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: assignmentType
+          in: query
+          schema:
+            type: string
+            enum:
+              - homework
+              - classwork
+              - project
+              - other
+        - name: lifecycle
+          in: query
+          schema:
+            type: string
+            enum:
+              - draft
+              - published
+              - closed
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createAssignment
+      summary: Add a assignment
+      tags:
+        - asg
+      x-permission: asg.assignments.create
+      x-module: asg
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /assignments/{assignmentId}:
+    parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getAssignment
+      summary: Get a assignment
+      tags:
+        - asg
+      x-permission: asg.assignments.view
+      x-module: asg
+      x-parity: Both
+      responses:
+        '200':
+          description: The assignment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateAssignment
+      summary: Replace a assignment's fields
+      tags:
+        - asg
+      x-permission: asg.assignments.edit
+      x-module: asg
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteAssignment
+      summary: Delete a assignment (soft delete; its code can be reused)
+      tags:
+        - asg
+      x-permission: asg.assignments.delete
+      x-module: asg
+      x-parity: Both
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /student-absences:
     get:
       operationId: listStudentAbsences
@@ -19229,6 +19412,208 @@ components:
             type: string
             format: uuid
           description: Active fee types; a type the record already has may stay even if inactive now.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    Assignment:
+      type: object
+      required:
+        - id
+        - code
+        - classSectionId
+        - yearId
+        - yearName
+        - className
+        - sectionName
+        - subjectId
+        - subjectName
+        - teacherId
+        - teacherName
+        - title
+        - assignmentType
+        - instructions
+        - assignedOn
+        - dueOn
+        - maxScore
+        - allowLate
+        - allowChanges
+        - lifecycle
+        - submissionCount
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          description: Given automatically, per institute (ASG-000045); never changes and is not reused.
+        classSectionId:
+          type: string
+          format: uuid
+          description: The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        className:
+          type: string
+        sectionName:
+          type: string
+        subjectId:
+          type: string
+          format: uuid
+          description: An active subject.
+        subjectName:
+          type: string
+        teacherId:
+          type: string
+          format: uuid
+          description: 'The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'
+        teacherName:
+          type: string
+        title:
+          type: string
+          maxLength: 200
+        assignmentType:
+          type: string
+          enum:
+            - homework
+            - classwork
+            - project
+            - other
+        instructions:
+          type: string
+          nullable: true
+          maxLength: 4000
+        assignedOn:
+          type: string
+          format: date
+          description: Inside the class section's academic year.
+        dueOn:
+          type: string
+          format: date
+          description: Not before the assigned date.
+        maxScore:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0.01
+          maximum: 99999.99
+          description: Highest score a submission can get, at most two decimals; empty when the work is not scored.
+        allowLate:
+          type: boolean
+          description: Students may hand in after the due date (applies to self-service submission).
+        allowChanges:
+          type: boolean
+          description: Students may change their work after submitting (applies to self-service submission).
+        lifecycle:
+          type: string
+          enum:
+            - draft
+            - published
+            - closed
+          description: Draft while it is being written, published when set for the class, closed when no more work is taken.
+        submissionCount:
+          type: integer
+          description: Live submissions recorded for it.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AssignmentPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    AssignmentInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - classSectionId
+        - subjectId
+        - teacherId
+        - title
+        - assignedOn
+        - dueOn
+      properties:
+        classSectionId:
+          type: string
+          format: uuid
+          description: The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+        subjectId:
+          type: string
+          format: uuid
+          description: An active subject.
+        teacherId:
+          type: string
+          format: uuid
+          description: 'The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.'
+        title:
+          type: string
+          maxLength: 200
+        assignmentType:
+          type: string
+          enum:
+            - homework
+            - classwork
+            - project
+            - other
+          default: homework
+        instructions:
+          type: string
+          nullable: true
+          maxLength: 4000
+        assignedOn:
+          type: string
+          format: date
+          description: Inside the class section's academic year.
+        dueOn:
+          type: string
+          format: date
+          description: Not before the assigned date.
+        maxScore:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0.01
+          maximum: 99999.99
+          description: Highest score a submission can get, at most two decimals; empty when the work is not scored.
+        allowLate:
+          type: boolean
+          default: false
+          description: Students may hand in after the due date (applies to self-service submission).
+        allowChanges:
+          type: boolean
+          default: false
+          description: Students may change their work after submitting (applies to self-service submission).
+        lifecycle:
+          type: string
+          enum:
+            - draft
+            - published
+            - closed
+          default: draft
+          description: Draft while it is being written, published when set for the class, closed when no more work is taken.
         status:
           type: string
           enum:

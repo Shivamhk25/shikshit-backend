@@ -2404,6 +2404,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List assignments */
+        get: operations["listAssignments"];
+        put?: never;
+        /** Add a assignment */
+        post: operations["createAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a assignment */
+        get: operations["getAssignment"];
+        /** Replace a assignment's fields */
+        put: operations["updateAssignment"];
+        post?: never;
+        /** Delete a assignment (soft delete; its code can be reused) */
+        delete: operations["deleteAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-absences": {
         parameters: {
             query?: never;
@@ -7872,6 +7911,135 @@ export interface components {
             description?: string | null;
             /** @description Active fee types; a type the record already has may stay even if inactive now. */
             feeTypeIds: string[];
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        Assignment: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given automatically, per institute (ASG-000045); never changes and is not reused. */
+            code: string;
+            /**
+             * Format: uuid
+             * @description The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+             */
+            classSectionId: string;
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            className: string;
+            sectionName: string;
+            /**
+             * Format: uuid
+             * @description An active subject.
+             */
+            subjectId: string;
+            subjectName: string;
+            /**
+             * Format: uuid
+             * @description The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.
+             */
+            teacherId: string;
+            teacherName: string;
+            title: string;
+            /** @enum {string} */
+            assignmentType: "homework" | "classwork" | "project" | "other";
+            instructions: string | null;
+            /**
+             * Format: date
+             * @description Inside the class section's academic year.
+             */
+            assignedOn: string;
+            /**
+             * Format: date
+             * @description Not before the assigned date.
+             */
+            dueOn: string;
+            /**
+             * Format: double
+             * @description Highest score a submission can get, at most two decimals; empty when the work is not scored.
+             */
+            maxScore: number | null;
+            /** @description Students may hand in after the due date (applies to self-service submission). */
+            allowLate: boolean;
+            /** @description Students may change their work after submitting (applies to self-service submission). */
+            allowChanges: boolean;
+            /**
+             * @description Draft while it is being written, published when set for the class, closed when no more work is taken.
+             * @enum {string}
+             */
+            lifecycle: "draft" | "published" | "closed";
+            /** @description Live submissions recorded for it. */
+            submissionCount: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AssignmentPage: {
+            items: components["schemas"]["Assignment"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        AssignmentInput: {
+            /**
+             * Format: uuid
+             * @description The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded.
+             */
+            classSectionId: string;
+            /**
+             * Format: uuid
+             * @description An active subject.
+             */
+            subjectId: string;
+            /**
+             * Format: uuid
+             * @description The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated.
+             */
+            teacherId: string;
+            title: string;
+            /**
+             * @default homework
+             * @enum {string}
+             */
+            assignmentType: "homework" | "classwork" | "project" | "other";
+            instructions?: string | null;
+            /**
+             * Format: date
+             * @description Inside the class section's academic year.
+             */
+            assignedOn: string;
+            /**
+             * Format: date
+             * @description Not before the assigned date.
+             */
+            dueOn: string;
+            /**
+             * Format: double
+             * @description Highest score a submission can get, at most two decimals; empty when the work is not scored.
+             */
+            maxScore?: number | null;
+            /**
+             * @description Students may hand in after the due date (applies to self-service submission).
+             * @default false
+             */
+            allowLate: boolean;
+            /**
+             * @description Students may change their work after submitting (applies to self-service submission).
+             * @default false
+             */
+            allowChanges: boolean;
+            /**
+             * @description Draft while it is being written, published when set for the class, closed when no more work is taken.
+             * @default draft
+             * @enum {string}
+             */
+            lifecycle: "draft" | "published" | "closed";
             /**
              * @default active
              * @enum {string}
@@ -16044,6 +16212,150 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listAssignments: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                yearId?: string;
+                classSectionId?: string;
+                subjectId?: string;
+                teacherId?: string;
+                assignmentType?: "homework" | "classwork" | "project" | "other";
+                lifecycle?: "draft" | "published" | "closed";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The assignment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listStudentAbsences: {
