@@ -235,40 +235,47 @@ func (s Service) Receipt(ctx context.Context, id string) (Receipt, error) {
 	}
 	var r Receipt
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
-		err := tx.QueryRow(ctx, `SELECT r.id::text, r.receipt_no, r.student_id::text, btrim(st.first_name || ' ' || COALESCE(st.last_name, '')), st.registration_code,
-				COALESCE((SELECT c.name FROM student_enrollments e JOIN classes c ON c.tenant_id = e.tenant_id AND c.id = e.class_id WHERE e.tenant_id = r.tenant_id AND e.student_id = r.student_id AND e.year_id = r.year_id AND e.deleted_at IS NULL LIMIT 1), ''),
-				COALESCE((SELECT sc.name FROM student_enrollments e JOIN sections sc ON sc.tenant_id = e.tenant_id AND sc.id = e.section_id WHERE e.tenant_id = r.tenant_id AND e.student_id = r.student_id AND e.year_id = r.year_id AND e.deleted_at IS NULL LIMIT 1), ''),
-				r.schedule_id::text, fs.name, y.name, r.method, r.paid_on::text, r.reference, r.note, u.display_name, r.amount, r.created_at,
-				(SELECT name FROM tenants WHERE id = app_current_tenant())
-			FROM fee_receipts r
-			JOIN students st ON st.tenant_id = r.tenant_id AND st.id = r.student_id
-			JOIN fee_schedules fs ON fs.tenant_id = r.tenant_id AND fs.id = r.schedule_id
-			JOIN academic_years y ON y.tenant_id = r.tenant_id AND y.id = r.year_id
-			LEFT JOIN users u ON u.tenant_id = r.tenant_id AND u.id = r.collected_by
-			WHERE r.id::text = $1`, id).Scan(&r.ID, &r.Number, &r.StudentID, &r.StudentName, &r.RegistrationCode, &r.ClassName, &r.SectionName,
-			&r.ScheduleID, &r.ScheduleName, &r.YearName, &r.Method, &r.PaidOn, &r.Reference, &r.Note, &r.CollectedBy, &r.Amount, &r.CreatedAt, &r.SchoolName)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrNotFound
-		}
-		if err != nil {
-			return err
-		}
-		rows, err := tx.Query(ctx, `SELECT l.kind, COALESCE(ft.name, 'Late fee (' || lr.code || ')'), l.amount FROM fee_receipt_lines l
-			LEFT JOIN fee_types ft ON ft.tenant_id = l.tenant_id AND ft.id = l.fee_type_id
-			LEFT JOIN late_fee_rules lr ON lr.tenant_id = l.tenant_id AND lr.id = l.late_fee_rule_id
-			WHERE l.receipt_id::text = $1 ORDER BY l.kind DESC, 2`, id)
-		if err != nil {
-			return err
-		}
-		defer rows.Close()
-		for rows.Next() {
-			var l ReceiptLine
-			if err := rows.Scan(&l.Kind, &l.Label, &l.Amount); err != nil {
-				return err
-			}
-			r.Lines = append(r.Lines, l)
-		}
-		return rows.Err()
+		var err error
+		r, err = loadReceipt(ctx, tx, id)
+		return err
 	})
 	return r, err
+}
+
+func loadReceipt(ctx context.Context, tx pgx.Tx, id string) (Receipt, error) {
+	var r Receipt
+	err := tx.QueryRow(ctx, `SELECT r.id::text, r.receipt_no, r.student_id::text, btrim(st.first_name || ' ' || COALESCE(st.last_name, '')), st.registration_code,
+			COALESCE((SELECT c.name FROM student_enrollments e JOIN classes c ON c.tenant_id = e.tenant_id AND c.id = e.class_id WHERE e.tenant_id = r.tenant_id AND e.student_id = r.student_id AND e.year_id = r.year_id AND e.deleted_at IS NULL LIMIT 1), ''),
+			COALESCE((SELECT sc.name FROM student_enrollments e JOIN sections sc ON sc.tenant_id = e.tenant_id AND sc.id = e.section_id WHERE e.tenant_id = r.tenant_id AND e.student_id = r.student_id AND e.year_id = r.year_id AND e.deleted_at IS NULL LIMIT 1), ''),
+			r.schedule_id::text, fs.name, y.name, r.method, r.paid_on::text, r.reference, r.note, u.display_name, r.amount, r.created_at,
+			(SELECT name FROM tenants WHERE id = app_current_tenant())
+		FROM fee_receipts r
+		JOIN students st ON st.tenant_id = r.tenant_id AND st.id = r.student_id
+		JOIN fee_schedules fs ON fs.tenant_id = r.tenant_id AND fs.id = r.schedule_id
+		JOIN academic_years y ON y.tenant_id = r.tenant_id AND y.id = r.year_id
+		LEFT JOIN users u ON u.tenant_id = r.tenant_id AND u.id = r.collected_by
+		WHERE r.id::text = $1`, id).Scan(&r.ID, &r.Number, &r.StudentID, &r.StudentName, &r.RegistrationCode, &r.ClassName, &r.SectionName,
+		&r.ScheduleID, &r.ScheduleName, &r.YearName, &r.Method, &r.PaidOn, &r.Reference, &r.Note, &r.CollectedBy, &r.Amount, &r.CreatedAt, &r.SchoolName)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return r, ErrNotFound
+	}
+	if err != nil {
+		return r, err
+	}
+	rows, err := tx.Query(ctx, `SELECT l.kind, COALESCE(ft.name, 'Late fee (' || lr.code || ')'), l.amount FROM fee_receipt_lines l
+		LEFT JOIN fee_types ft ON ft.tenant_id = l.tenant_id AND ft.id = l.fee_type_id
+		LEFT JOIN late_fee_rules lr ON lr.tenant_id = l.tenant_id AND lr.id = l.late_fee_rule_id
+		WHERE l.receipt_id::text = $1 ORDER BY l.kind DESC, 2`, id)
+	if err != nil {
+		return r, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var l ReceiptLine
+		if err := rows.Scan(&l.Kind, &l.Label, &l.Amount); err != nil {
+			return r, err
+		}
+		r.Lines = append(r.Lines, l)
+	}
+	return r, rows.Err()
 }
