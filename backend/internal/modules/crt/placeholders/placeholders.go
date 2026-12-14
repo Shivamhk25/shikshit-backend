@@ -20,12 +20,13 @@ type Placeholder struct {
 	Example string `json:"example"`
 }
 
-// Certificate lists what a certificate body may use: the student, the school and the certificate itself. Contact
-// details (phones, emails) and identity numbers are deliberately absent.
+// Certificate lists what a certificate body may use: the student, the school and the certificate itself. The APAAR ID
+// is the one identity number allowed (founder answer A-37); contact details (phones, emails) are deliberately absent.
 var Certificate = []Placeholder{
 	{"student.name", "Student's full name", "Aarav Sharma"},
 	{"student.firstName", "Student's first name", "Aarav"},
 	{"student.registrationCode", "Registration code", "REG-2024-0117"},
+	{"student.apaarId", "APAAR ID", "123456789012"},
 	{"student.dateOfBirth", "Date of birth", "14 Mar 2014"},
 	{"student.gender", "Gender", "Male"},
 	{"student.admissionDate", "Date of admission", "01 Apr 2020"},
