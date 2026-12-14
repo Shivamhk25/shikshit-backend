@@ -29,6 +29,8 @@ func toGenAssignmentSubmission(d submissions.Submission) gen.AssignmentSubmissio
 		ObtainedScore:    d.ObtainedScore,
 		Stage:            gen.AssignmentSubmissionStage(d.Stage),
 		Remarks:          d.Remarks,
+		Text:             d.Text,
+		Source:           gen.AssignmentSubmissionSource(d.Source),
 		CreatedAt:        d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
 }
