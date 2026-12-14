@@ -1631,6 +1631,66 @@ export const saveCaptureAttendanceResponse = zod.object({
 
 
 /**
+ * Needs `aca.academic_year_calendar.view`. Only active holidays and events are listed. With `month` (YYYY-MM)
+the list holds every entry that overlaps that month, otherwise the whole year. Entries are ordered by start
+date, then end date, kind and title. `counts` are for the same window, over all pages. An unknown `yearId` or
+a malformed `month` answers 400.
+
+ * @summary Terms, holidays, exams and events of an academic year
+ */
+export const getAcademicYearCalendarOverviewQueryMonthRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])$');
+export const getAcademicYearCalendarOverviewQueryPageDefault = 1;
+
+export const getAcademicYearCalendarOverviewQueryPageSizeDefault = 50;
+export const getAcademicYearCalendarOverviewQueryPageSizeMax = 200;
+
+
+
+export const getAcademicYearCalendarOverviewQueryParams = zod.object({
+  "yearId": zod.string().uuid(),
+  "month": zod.string().regex(getAcademicYearCalendarOverviewQueryMonthRegExp).optional().describe('YYYY-MM, a month that overlaps the year.'),
+  "kind": zod.enum(['term', 'holiday', 'event', 'exam']).optional(),
+  "page": zod.number().min(1).default(getAcademicYearCalendarOverviewQueryPageDefault),
+  "pageSize": zod.number().min(1).max(getAcademicYearCalendarOverviewQueryPageSizeMax).default(getAcademicYearCalendarOverviewQueryPageSizeDefault)
+})
+
+
+export const getAcademicYearCalendarOverviewResponsePageSizeMax = 200;
+
+export const getAcademicYearCalendarOverviewResponsePageTotalMin = 0;
+
+
+
+export const getAcademicYearCalendarOverviewResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date(),
+  "from": zod.string().date().describe('First day of the window (the month or the year).'),
+  "to": zod.string().date(),
+  "counts": zod.object({
+  "terms": zod.number(),
+  "holidays": zod.number(),
+  "events": zod.number(),
+  "exams": zod.number()
+}),
+  "items": zod.array(zod.object({
+  "kind": zod.enum(['term', 'holiday', 'event', 'exam']),
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "subtype": zod.string().nullable().describe('Holiday type or event type; null for a term.'),
+  "startDate": zod.string().date(),
+  "endDate": zod.string().date()
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(getAcademicYearCalendarOverviewResponsePageSizeMax),
+  "total": zod.number().min(getAcademicYearCalendarOverviewResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
  * Needs `att.attendance_insights.view`. `from` and `to` must be inside the academic year and at most 92 days apart
 (400 otherwise). `absentees` are the students marked absent on `to`. `defaulters` are at most 50, lowest rate
 first.
@@ -4833,6 +4893,217 @@ export const deleteDailyDiaryEntryParams = zod.object({
 
 
 /**
+ * @summary List duty types
+ */
+export const listDutyTypesQueryPageDefault = 1;
+
+export const listDutyTypesQueryPageSizeDefault = 50;
+export const listDutyTypesQueryPageSizeMax = 200;
+
+
+
+export const listDutyTypesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listDutyTypesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listDutyTypesQueryPageSizeMax).default(listDutyTypesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, staffType, startTime, displayOrder, createdAt`.'),
+  "q": zod.string().optional(),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listDutyTypesResponseItemsItemCodeMax = 20;
+
+export const listDutyTypesResponseItemsItemNameMax = 100;
+
+export const listDutyTypesResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyTypesResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyTypesResponseItemsItemStaffNeededMax = 100;
+
+export const listDutyTypesResponseItemsItemDisplayOrderMin = 0;
+export const listDutyTypesResponseItemsItemDisplayOrderMax = 100000;
+
+export const listDutyTypesResponseItemsItemDescriptionMax = 500;
+
+
+export const listDutyTypesResponsePageSizeMax = 200;
+
+export const listDutyTypesResponsePageTotalMin = 0;
+
+
+
+export const listDutyTypesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listDutyTypesResponseItemsItemCodeMax),
+  "name": zod.string().max(listDutyTypesResponseItemsItemNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(listDutyTypesResponseItemsItemStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(listDutyTypesResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(listDutyTypesResponseItemsItemStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(listDutyTypesResponseItemsItemDisplayOrderMin).max(listDutyTypesResponseItemsItemDisplayOrderMax),
+  "description": zod.string().max(listDutyTypesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listDutyTypesResponsePageSizeMax),
+  "total": zod.number().min(listDutyTypesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a duty type
+ */
+export const createDutyTypeBodyCodeMax = 20;
+
+export const createDutyTypeBodyNameMax = 100;
+
+export const createDutyTypeBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyTypeBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyTypeBodyStaffNeededMax = 100;
+
+export const createDutyTypeBodyNeedsFreePeriodDefault = false;export const createDutyTypeBodyDisplayOrderDefault = 0;
+export const createDutyTypeBodyDisplayOrderMin = 0;
+export const createDutyTypeBodyDisplayOrderMax = 100000;
+
+export const createDutyTypeBodyDescriptionMax = 500;
+
+export const createDutyTypeBodyStatusDefault = "active";
+
+export const createDutyTypeBody = zod.object({
+  "code": zod.string().max(createDutyTypeBodyCodeMax),
+  "name": zod.string().max(createDutyTypeBodyNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(createDutyTypeBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyTypeBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(createDutyTypeBodyStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().optional().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(createDutyTypeBodyDisplayOrderMin).max(createDutyTypeBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(createDutyTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createDutyTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a duty type
+ */
+export const getDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+export const getDutyTypeResponseCodeMax = 20;
+
+export const getDutyTypeResponseNameMax = 100;
+
+export const getDutyTypeResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyTypeResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyTypeResponseStaffNeededMax = 100;
+
+export const getDutyTypeResponseDisplayOrderMin = 0;
+export const getDutyTypeResponseDisplayOrderMax = 100000;
+
+export const getDutyTypeResponseDescriptionMax = 500;
+
+
+
+export const getDutyTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getDutyTypeResponseCodeMax),
+  "name": zod.string().max(getDutyTypeResponseNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(getDutyTypeResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(getDutyTypeResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(getDutyTypeResponseStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(getDutyTypeResponseDisplayOrderMin).max(getDutyTypeResponseDisplayOrderMax),
+  "description": zod.string().max(getDutyTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a duty type's fields
+ */
+export const updateDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+export const updateDutyTypeBodyCodeMax = 20;
+
+export const updateDutyTypeBodyNameMax = 100;
+
+export const updateDutyTypeBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeBodyStaffNeededMax = 100;
+
+export const updateDutyTypeBodyNeedsFreePeriodDefault = false;export const updateDutyTypeBodyDisplayOrderDefault = 0;
+export const updateDutyTypeBodyDisplayOrderMin = 0;
+export const updateDutyTypeBodyDisplayOrderMax = 100000;
+
+export const updateDutyTypeBodyDescriptionMax = 500;
+
+export const updateDutyTypeBodyStatusDefault = "active";
+
+export const updateDutyTypeBody = zod.object({
+  "code": zod.string().max(updateDutyTypeBodyCodeMax),
+  "name": zod.string().max(updateDutyTypeBodyNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(updateDutyTypeBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyTypeBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(updateDutyTypeBodyStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().optional().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(updateDutyTypeBodyDisplayOrderMin).max(updateDutyTypeBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(updateDutyTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateDutyTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateDutyTypeResponseCodeMax = 20;
+
+export const updateDutyTypeResponseNameMax = 100;
+
+export const updateDutyTypeResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeResponseStaffNeededMax = 100;
+
+export const updateDutyTypeResponseDisplayOrderMin = 0;
+export const updateDutyTypeResponseDisplayOrderMax = 100000;
+
+export const updateDutyTypeResponseDescriptionMax = 500;
+
+
+
+export const updateDutyTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateDutyTypeResponseCodeMax),
+  "name": zod.string().max(updateDutyTypeResponseNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(updateDutyTypeResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyTypeResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(updateDutyTypeResponseStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(updateDutyTypeResponseDisplayOrderMin).max(updateDutyTypeResponseDisplayOrderMax),
+  "description": zod.string().max(updateDutyTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a duty type (soft delete; its code can be reused)
+ */
+export const deleteDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+
+/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;
@@ -7946,7 +8217,10 @@ export const listAssignmentsQueryParams = zod.object({
   "teacherId": zod.string().uuid().optional(),
   "assignmentType": zod.enum(['homework', 'classwork', 'project', 'other']).optional(),
   "lifecycle": zod.enum(['draft', 'published', 'closed']).optional(),
-  "status": zod.enum(['active', 'inactive']).optional()
+  "status": zod.enum(['active', 'inactive']).optional(),
+  "dueFrom": zod.string().date().optional(),
+  "dueTo": zod.string().date().optional(),
+  "counted": zod.boolean().optional()
 })
 
 export const listAssignmentsResponseItemsItemTitleMax = 200;
@@ -8168,7 +8442,11 @@ export const listAssignmentSubmissionsQueryParams = zod.object({
   "yearId": zod.string().uuid().optional(),
   "classSectionId": zod.string().uuid().optional(),
   "stage": zod.enum(['submitted', 'reviewed', 'returned']).optional(),
-  "late": zod.boolean().optional()
+  "late": zod.boolean().optional(),
+  "subjectId": zod.string().uuid().optional(),
+  "dueFrom": zod.string().date().optional(),
+  "dueTo": zod.string().date().optional(),
+  "counted": zod.boolean().optional()
 })
 
 export const listAssignmentSubmissionsResponseItemsItemReferenceMax = 500;
@@ -8346,6 +8624,136 @@ export const updateAssignmentSubmissionResponse = zod.object({
  */
 export const deleteAssignmentSubmissionParams = zod.object({
   "submissionId": zod.string().uuid()
+})
+
+
+/**
+ * Needs `asg.assignment_insights.view`. For the year asked (the current one when left out), optionally limited to
+assignments due between `from` and `to` (either may be left out), one class section and one subject.
+`recent` is the latest-due assignments, at most 10. 400 when `to` is before `from`, or no year is current and
+none is given; 400 (`yearId` not_found) for an unknown year.
+
+ * @summary A year's assignment figures, by class section, teacher and subject
+ */
+export const getAssignmentInsightsDashboardQueryParams = zod.object({
+  "yearId": zod.string().uuid().optional(),
+  "from": zod.string().date().optional().describe('Assignments due on or after this day.'),
+  "to": zod.string().date().optional().describe('Assignments due on or before this day.'),
+  "classSectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional()
+})
+
+export const getAssignmentInsightsDashboardResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "from": zod.string().date().nullable(),
+  "to": zod.string().date().nullable(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+}),
+  "byClassSection": zod.array(zod.object({
+  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+})).describe('In class order; name is the class and section names.'),
+  "byTeacher": zod.array(zod.object({
+  "id": zod.string().describe('The teacher\'s user id.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+}),
+  "drafts": zod.number().nullable().describe('The teacher\'s active draft assignments for the same year and filters (due dates, class section, subject).\nShown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.\n')
+})).describe('By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only\nassignments are drafts is listed too, with zero figures and their drafts.\n'),
+  "bySubject": zod.array(zod.object({
+  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+})).describe('By name.'),
+  "recent": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string(),
+  "dueOn": zod.string().date(),
+  "lifecycle": zod.enum(['published', 'closed']),
+  "className": zod.string(),
+  "sectionName": zod.string(),
+  "subjectName": zod.string(),
+  "teacherName": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+}))
+})
+
+
+/**
+ * Needs `asg.assignment_insights.view`. Same filters and rules as the dashboard; only months with assignments are listed, oldest first.
+ * @summary Assignment figures by the month the work was due
+ */
+export const getAssignmentInsightsTrendQueryParams = zod.object({
+  "yearId": zod.string().uuid().optional(),
+  "from": zod.string().date().optional().describe('Assignments due on or after this day.'),
+  "to": zod.string().date().optional().describe('Assignments due on or before this day.'),
+  "classSectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional()
+})
+
+export const getAssignmentInsightsTrendResponse = zod.object({
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "months": zod.array(zod.object({
+  "id": zod.string().describe('The class section (mapping), teacher or subject id; YYYY-MM in the trend.'),
+  "name": zod.string(),
+  "figures": zod.object({
+  "assignments": zod.number().describe('Counted assignments.'),
+  "recipients": zod.number().describe('Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.'),
+  "submitted": zod.number().describe('Live submissions.'),
+  "late": zod.number().describe('Submissions handed in after the due date.'),
+  "pendingReview": zod.number().describe('Submissions still at stage submitted.'),
+  "scored": zod.number().describe('Submissions with a score, for assignments with a maximum score.'),
+  "submissionBp": zod.number().nullable().describe('submitted \/ recipients in basis points (5000 = 50%), truncated; null without recipients.'),
+  "averageScoreBp": zod.number().nullable().describe('Mean of score \/ maximum score over scored submissions, basis points, truncated; null when none is scored.')
+})
+}))
 })
 
 

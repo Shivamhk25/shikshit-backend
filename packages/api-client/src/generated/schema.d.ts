@@ -497,6 +497,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/academic-year-calendar/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Terms, holidays, exams and events of an academic year
+         * @description Needs `aca.academic_year_calendar.view`. Only active holidays and events are listed. With `month` (YYYY-MM)
+         *     the list holds every entry that overlaps that month, otherwise the whole year. Entries are ordered by start
+         *     date, then end date, kind and title. `counts` are for the same window, over all pages. An unknown `yearId` or
+         *     a malformed `month` answers 400.
+         */
+        get: operations["getAcademicYearCalendarOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-insights": {
         parameters: {
             query?: never;
@@ -1425,6 +1448,45 @@ export interface paths {
         post?: never;
         /** Delete a daily diary entry (soft delete; its code can be reused) */
         delete: operations["deleteDailyDiaryEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List duty types */
+        get: operations["listDutyTypes"];
+        put?: never;
+        /** Add a duty type */
+        post: operations["createDutyType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-types/{dutyTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a duty type */
+        get: operations["getDutyType"];
+        /** Replace a duty type's fields */
+        put: operations["updateDutyType"];
+        post?: never;
+        /** Delete a duty type (soft delete; its code can be reused) */
+        delete: operations["deleteDutyType"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2565,6 +2627,49 @@ export interface paths {
         post?: never;
         /** Delete a assignment submission (soft delete; its code can be reused) */
         delete: operations["deleteAssignmentSubmission"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignment-insights/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A year's assignment figures, by class section, teacher and subject
+         * @description Needs `asg.assignment_insights.view`. For the year asked (the current one when left out), optionally limited to
+         *     assignments due between `from` and `to` (either may be left out), one class section and one subject.
+         *     `recent` is the latest-due assignments, at most 10. 400 when `to` is before `from`, or no year is current and
+         *     none is given; 400 (`yearId` not_found) for an unknown year.
+         */
+        get: operations["getAssignmentInsightsDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assignment-insights/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Assignment figures by the month the work was due
+         * @description Needs `asg.assignment_insights.view`. Same filters and rules as the dashboard; only months with assignments are listed, oldest first.
+         */
+        get: operations["getAssignmentInsightsTrend"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6574,6 +6679,44 @@ export interface components {
             /** @description Parent accounts told their child was marked absent by this save. */
             notified: number;
         };
+        CalendarEntryCounts: {
+            terms: number;
+            holidays: number;
+            events: number;
+            exams: number;
+        };
+        CalendarEntry: {
+            /** @enum {string} */
+            kind: "term" | "holiday" | "event" | "exam";
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @description Holiday type or event type; null for a term. */
+            subtype: string | null;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+        };
+        AcademicYearCalendar: {
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            /**
+             * Format: date
+             * @description First day of the window (the month or the year).
+             */
+            from: string;
+            /** Format: date */
+            to: string;
+            counts: components["schemas"]["CalendarEntryCounts"];
+            items: components["schemas"]["CalendarEntry"][];
+            page: components["schemas"]["PageInfo"];
+        };
         InsightCounts: {
             present: number;
             absent: number;
@@ -7579,6 +7722,66 @@ export interface components {
             homeworkDue?: string | null;
             /** @description A note for parents and students. */
             familyNote?: string | null;
+        };
+        DutyType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /**
+             * @description Who may take this duty: teaching staff, non-teaching staff or anyone.
+             * @enum {string}
+             */
+            staffType: "teaching" | "non_teaching" | "any";
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime: string | null;
+            /** @description How many people the duty needs at a time. */
+            staffNeeded: number;
+            /** @description The person on duty must have no class at that time. */
+            needsFreePeriod: boolean;
+            displayOrder: number;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DutyTypePage: {
+            items: components["schemas"]["DutyType"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DutyTypeInput: {
+            code: string;
+            name: string;
+            /**
+             * @description Who may take this duty: teaching staff, non-teaching staff or anyone.
+             * @enum {string}
+             */
+            staffType: "teaching" | "non_teaching" | "any";
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime?: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime?: string | null;
+            /** @description How many people the duty needs at a time. */
+            staffNeeded: number;
+            /**
+             * @description The person on duty must have no class at that time.
+             * @default false
+             */
+            needsFreePeriod: boolean;
+            /** @default 0 */
+            displayOrder: number;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
         };
         Student: {
             /** Format: uuid */
@@ -8886,6 +9089,82 @@ export interface components {
              */
             stage: "submitted" | "reviewed" | "returned";
             remarks?: string | null;
+        };
+        AssignmentFigures: {
+            /** @description Counted assignments. */
+            assignments: number;
+            /** @description Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed. */
+            recipients: number;
+            /** @description Live submissions. */
+            submitted: number;
+            /** @description Submissions handed in after the due date. */
+            late: number;
+            /** @description Submissions still at stage submitted. */
+            pendingReview: number;
+            /** @description Submissions with a score, for assignments with a maximum score. */
+            scored: number;
+            /** @description submitted / recipients in basis points (5000 = 50%), truncated; null without recipients. */
+            submissionBp: number | null;
+            /** @description Mean of score / maximum score over scored submissions, basis points, truncated; null when none is scored. */
+            averageScoreBp: number | null;
+        };
+        AssignmentSlice: {
+            /** @description The class section (mapping), teacher or subject id; YYYY-MM in the trend. */
+            id: string;
+            name: string;
+            figures: components["schemas"]["AssignmentFigures"];
+        };
+        AssignmentTeacherSlice: {
+            /** @description The teacher's user id. */
+            id: string;
+            name: string;
+            figures: components["schemas"]["AssignmentFigures"];
+            /**
+             * @description The teacher's active draft assignments for the same year and filters (due dates, class section, subject).
+             *     Shown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.
+             */
+            drafts: number | null;
+        };
+        AssignmentProgress: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /** Format: date */
+            dueOn: string;
+            /** @enum {string} */
+            lifecycle: "published" | "closed";
+            className: string;
+            sectionName: string;
+            subjectName: string;
+            teacherName: string;
+            figures: components["schemas"]["AssignmentFigures"];
+        };
+        AssignmentDashboard: {
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** Format: date */
+            from: string | null;
+            /** Format: date */
+            to: string | null;
+            figures: components["schemas"]["AssignmentFigures"];
+            /** @description In class order; name is the class and section names. */
+            byClassSection: components["schemas"]["AssignmentSlice"][];
+            /**
+             * @description By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only
+             *     assignments are drafts is listed too, with zero figures and their drafts.
+             */
+            byTeacher: components["schemas"]["AssignmentTeacherSlice"][];
+            /** @description By name. */
+            bySubject: components["schemas"]["AssignmentSlice"][];
+            recent: components["schemas"]["AssignmentProgress"][];
+        };
+        AssignmentTrend: {
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            months: components["schemas"]["AssignmentSlice"][];
         };
         StudentAbsence: {
             /** Format: uuid */
@@ -12870,6 +13149,36 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    getAcademicYearCalendarOverview: {
+        parameters: {
+            query: {
+                yearId: string;
+                /** @description YYYY-MM, a month that overlaps the year. */
+                month?: string;
+                kind?: "term" | "holiday" | "event" | "exam";
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of the calendar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcademicYearCalendar"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     getAttendanceInsights: {
         parameters: {
             query: {
@@ -15290,6 +15599,145 @@ export interface operations {
             header?: never;
             path: {
                 entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listDutyTypes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, staffType, startTime, displayOrder, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                staffType?: "teaching" | "non_teaching" | "any";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyTypePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The duty type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyType"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
             };
             cookie?: never;
         };
@@ -17740,6 +18188,9 @@ export interface operations {
                 assignmentType?: "homework" | "classwork" | "project" | "other";
                 lifecycle?: "draft" | "published" | "closed";
                 status?: "active" | "inactive";
+                dueFrom?: string;
+                dueTo?: string;
+                counted?: boolean;
             };
             header?: never;
             path?: never;
@@ -17883,6 +18334,10 @@ export interface operations {
                 classSectionId?: string;
                 stage?: "submitted" | "reviewed" | "returned";
                 late?: boolean;
+                subjectId?: string;
+                dueFrom?: string;
+                dueTo?: string;
+                counted?: boolean;
             };
             header?: never;
             path?: never;
@@ -18009,6 +18464,68 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getAssignmentInsightsDashboard: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                /** @description Assignments due on or after this day. */
+                from?: string;
+                /** @description Assignments due on or before this day. */
+                to?: string;
+                classSectionId?: string;
+                subjectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The figures. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDashboard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAssignmentInsightsTrend: {
+        parameters: {
+            query?: {
+                yearId?: string;
+                /** @description Assignments due on or after this day. */
+                from?: string;
+                /** @description Assignments due on or before this day. */
+                to?: string;
+                classSectionId?: string;
+                subjectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The months. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentTrend"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listStudentAbsences: {

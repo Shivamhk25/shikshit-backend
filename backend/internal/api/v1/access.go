@@ -205,6 +205,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTextbookChapter":     {"aca.textbook_chapters.create", "aca"},
 	"UpdateTextbookChapter":     {"aca.textbook_chapters.edit", "aca"},
 	"DeleteTextbookChapter":     {"aca.textbook_chapters.delete", "aca"},
+	"ListDutyTypes":             {"aca.duty_types.view", "aca"},
+	"GetDutyType":               {"aca.duty_types.view", "aca"},
+	"CreateDutyType":            {"aca.duty_types.create", "aca"},
+	"UpdateDutyType":            {"aca.duty_types.edit", "aca"},
+	"DeleteDutyType":            {"aca.duty_types.delete", "aca"},
 	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
 	"ListDailyDiaryEntries":      {"aca.daily_diary.view", "aca"},
 	"GetDailyDiaryEntry":         {"aca.daily_diary.view", "aca"},
@@ -420,8 +425,11 @@ var scopedResources = map[string]*scopePolicy{
 	// the student did not exist otherwise.
 	// capture attendance: a teacher marks the class sections they are assigned to; the service answers 404 for any other
 	// attendance insights: figures over the same marks, narrowed to a teacher's class sections (read only)
+	// absence reports can name an illness: a teacher reads, records, changes and deletes only those of students enrolled
+	// in their class sections; the service checks the stored report and the student named (ATT-04, A-33)
 	"att.attendance_insights":        {classSections: true},
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
+	"att.student_absences":           {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
@@ -446,6 +454,8 @@ var scopedResources = map[string]*scopePolicy{
 	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).
 	"asg.assignments":            {classSections: true, classSectionWrites: true},
 	"asg.assignment_submissions": {classSections: true, classSectionWrites: true},
+	// assignment insights: figures over the same assignments and submissions, narrowed to a teacher's sections (read only)
+	"asg.assignment_insights": {classSections: true},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those

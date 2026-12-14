@@ -81,10 +81,19 @@ type Input struct {
 	Status         string
 }
 
-// Filter narrows a list.
+// Filter narrows a list. DueFrom and DueTo bound the due date; Counted keeps (true) or leaves out (false) the
+// assignments that assignment insights count, so a drill-down from a figure lists exactly what it counts.
 type Filter struct {
 	YearID, ClassSectionID, SubjectID, TeacherID string
 	AssignmentType, Lifecycle, Status            string
+	DueFrom, DueTo                               string
+	Counted                                      *bool
+}
+
+// CountedSQL is true for an assignment that assignment insights count: published or closed, and active. Drafts are
+// still being written and an inactive assignment was withdrawn. It reads the columns of the alias given.
+func CountedSQL(alias string) string {
+	return "(" + alias + ".lifecycle IN ('published', 'closed') AND " + alias + ".status = 'active')"
 }
 
 const t = "assignments"
@@ -325,6 +334,11 @@ func filterConds(f Filter) []resource.Cond {
 	eq(f.AssignmentType, "assignment_type = ?")
 	eq(f.Lifecycle, "lifecycle = ?")
 	eq(f.Status, "status = ?")
+	eq(f.DueFrom, "due_on >= ?::date")
+	eq(f.DueTo, "due_on <= ?::date")
+	if f.Counted != nil {
+		conds = append(conds, resource.Cond{SQL: CountedSQL("assignments") + " = ?", Args: []any{*f.Counted}})
+	}
 	return conds
 }
 

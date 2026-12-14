@@ -760,8 +760,36 @@ RESOURCES += [
 ]
 
 
+# Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
+HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+DUTY_TIMES = [
+    dict(n="startTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour. Set together with endTime or leave both empty."),
+    dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
+]
+RESOURCES += [
+    dict(
+        stem="dutytypes", nouns="duty types", module="aca", name="DutyType", plural="DutyTypes", path="/duty-types", idParam="dutyTypeId",
+        perm="aca.duty_types", pkg="dutytypes", domain="DutyType", field="dutyTypes", noun="duty type", in_use=True,
+        sort="code, name, staffType, startTime, displayOrder, createdAt",
+        filters=[dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"], req=True, desc="Who may take this duty: teaching staff, non-teaching staff or anyone."),
+            *DUTY_TIMES,
+            dict(n="staffNeeded", k="int", req=True, lo=1, hi=100, desc="How many people the duty needs at a time."),
+            dict(n="needsFreePeriod", k="bool", default=False, desc="The person on duty must have no class at that time."),
+            dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
 ASSIGNMENT_TYPES = ["homework", "classwork", "project", "other"]
 LIFECYCLES = ["draft", "published", "closed"]
+# the assignments that assignment insights (ASG-01) count; the lists take the same filter so a drill-down matches
+COUNTED = "true: only assignments published or closed and active, the ones assignment insights count; false: the others."
 
 RESOURCES += [
     dict(
@@ -769,7 +797,9 @@ RESOURCES += [
         perm="asg.assignments", pkg="assignments", domain="Assignment", field="assignments", noun="assignment", in_use=True, parity="Both",
         sort="code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt",
         filters=[dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="teacherId", k="uuid"),
-                 dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES), dict(n="lifecycle", k="enum", enum=LIFECYCLES), STATUS_FILTER],
+                 dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES), dict(n="lifecycle", k="enum", enum=LIFECYCLES), STATUS_FILTER,
+                 dict(n="dueFrom", k="date", desc="Due on or after this day."), dict(n="dueTo", k="date", desc="Due on or before this day."),
+                 dict(n="counted", k="bool", desc=COUNTED)],
         fields=[
             dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ASG-000045); never changes and is not reused."),
             dict(n="classSectionId", k="uuid", req=True, desc="The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded."),
@@ -799,7 +829,9 @@ RESOURCES += [
         perm="asg.assignment_submissions", pkg="submissions", domain="Submission", field="assignmentSubmissions", noun="assignment submission", in_use=False, audit_read=True, parity="Both",
         sort="submittedOn, studentName, assignmentCode, stage, createdAt",
         filters=[dict(n="assignmentId", k="uuid"), dict(n="studentId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"),
-                 dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"]), dict(n="late", k="bool")],
+                 dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"]), dict(n="late", k="bool"),
+                 dict(n="subjectId", k="uuid", desc="The assignment's subject."), dict(n="dueFrom", k="date", desc="The assignment is due on or after this day."),
+                 dict(n="dueTo", k="date", desc="The assignment is due on or before this day."), dict(n="counted", k="bool", desc=COUNTED)],
         fields=[
             dict(n="assignmentId", k="uuid", req=True, desc="A live assignment; a teacher may only use those of their own class sections. Cannot change after creation."),
             dict(n="assignmentCode", k="string", ro=True),

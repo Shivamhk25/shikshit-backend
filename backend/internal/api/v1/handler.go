@@ -48,6 +48,7 @@ type Handler struct {
 	attendanceStatuses  AttendanceStatusService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
+	yearCalendar        YearCalendarService
 	entityConfigs       EntityConfigService
 	campuses            CampusService
 	holidays            HolidayService
@@ -60,6 +61,7 @@ type Handler struct {
 	textbookChapters     TextbookChapterService
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
+	dutyTypes            DutyTypeService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
@@ -110,6 +112,7 @@ type Handler struct {
 	studentAbsences        StudentAbsenceService
 	assignments            AssignmentService
 	assignmentSubmissions  AssignmentSubmissionService
+	assignmentInsights     AssignmentInsightsService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 	selfService            SelfService

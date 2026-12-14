@@ -93,6 +93,8 @@ def schemas(r):
         if isinstance(x, dict):
             t = {"enum": "string", "bool": "boolean", "uuid": "string", "string": "string", "date": "string"}[x["k"]]
             extra = "enum: [" + ", ".join(x["enum"]) + "]" if x["k"] == "enum" else {"uuid": "format: uuid", "date": "format: date"}.get(x["k"], "")
+            if "desc" in x:
+                extra += (", " if extra else "") + 'description: "' + x["desc"] + '"'
             flt.append((x["n"], t, extra))
         else:
             flt.append(x)
