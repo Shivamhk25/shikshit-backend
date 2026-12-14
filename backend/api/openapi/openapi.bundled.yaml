@@ -13744,6 +13744,148 @@ paths:
           description: Password set; the user can sign in.
         '400':
           $ref: '#/components/responses/BadRequest'
+  /platform/announcements:
+    get:
+      operationId: listAnnouncements
+      summary: Notices broadcast to institutes, newest first
+      tags:
+        - platform
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      responses:
+        '200':
+          description: Every notice, including ended and future ones.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Announcement'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: createAnnouncement
+      summary: Broadcast a notice to all institutes or to selected ones
+      tags:
+        - platform
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /platform/announcements/{announcementId}:
+    parameters:
+      - name: announcementId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: deleteAnnouncement
+      summary: Withdraw a notice (it stops showing at once)
+      tags:
+        - platform
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      responses:
+        '204':
+          description: Withdrawn.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /platform/maintenance:
+    get:
+      operationId: getMaintenance
+      summary: The platform's maintenance mode
+      tags:
+        - platform
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      responses:
+        '200':
+          description: Current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: setMaintenance
+      summary: Turn read-only maintenance mode on or off
+      description: |
+        While on, every institute user can still read but every change is refused with 503 `maintenance_mode`
+        (sign-in, sign-out and token refresh keep working). Platform users are never affected. The change is audited.
+      tags:
+        - platform
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceInput'
+      responses:
+        '200':
+          description: New state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /app-config:
+    get:
+      operationId: getAppConfig
+      summary: What a client shows before and after sign-in, for the institute at this address
+      description: Maintenance flag and the notices that apply to this institute right now. No personal data.
+      tags:
+        - platform
+      x-public: true
+      x-module: sad
+      x-parity: Both
+      responses:
+        '200':
+          description: Current configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppConfig'
+        '503':
+          description: The configuration could not be read. Clients must treat the platform as unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /student-identity:
     get:
       operationId: searchStudentIdentity
@@ -26623,6 +26765,160 @@ components:
             emailQueued:
               type: boolean
               description: Present with a link. True when the link was also queued for email to the user.
+    Announcement:
+      type: object
+      required:
+        - id
+        - title
+        - body
+        - severity
+        - instituteIds
+        - startsAt
+        - endsAt
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          type: string
+        severity:
+          type: string
+          enum:
+            - info
+            - warning
+            - critical
+        instituteIds:
+          type: array
+          description: Empty means every institute.
+          items:
+            type: string
+            format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    AnnouncementInput:
+      type: object
+      required:
+        - title
+        - body
+        - endsAt
+      properties:
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 2000
+        severity:
+          type: string
+          enum:
+            - info
+            - warning
+            - critical
+          default: info
+        instituteIds:
+          type: array
+          maxItems: 200
+          items:
+            type: string
+            format: uuid
+        startsAt:
+          type: string
+          format: date-time
+          description: Defaults to now.
+        endsAt:
+          type: string
+          format: date-time
+          description: Must be after the start and within 90 days of it.
+    Maintenance:
+      type: object
+      required:
+        - enabled
+        - message
+        - updatedAt
+      properties:
+        enabled:
+          type: boolean
+        message:
+          type: string
+        eta:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the work is expected to finish.
+        updatedAt:
+          type: string
+          format: date-time
+    MaintenanceInput:
+      type: object
+      required:
+        - enabled
+      properties:
+        enabled:
+          type: boolean
+        message:
+          type: string
+          maxLength: 500
+        eta:
+          type: string
+          format: date-time
+          nullable: true
+    AppConfig:
+      type: object
+      required:
+        - maintenance
+        - announcements
+      properties:
+        maintenance:
+          type: object
+          required:
+            - enabled
+            - message
+          properties:
+            enabled:
+              type: boolean
+            message:
+              type: string
+            eta:
+              type: string
+              format: date-time
+              nullable: true
+        announcements:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - title
+              - body
+              - severity
+              - endsAt
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              body:
+                type: string
+              severity:
+                type: string
+                enum:
+                  - info
+                  - warning
+                  - critical
+              endsAt:
+                type: string
+                format: date-time
     StudentIdentityMatch:
       type: object
       required:

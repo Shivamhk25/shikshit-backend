@@ -5538,6 +5538,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notices broadcast to institutes, newest first */
+        get: operations["listAnnouncements"];
+        put?: never;
+        /** Broadcast a notice to all institutes or to selected ones */
+        post: operations["createAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/announcements/{announcementId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw a notice (it stops showing at once) */
+        delete: operations["deleteAnnouncement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The platform's maintenance mode */
+        get: operations["getMaintenance"];
+        /**
+         * Turn read-only maintenance mode on or off
+         * @description While on, every institute user can still read but every change is refused with 503 `maintenance_mode`
+         *     (sign-in, sign-out and token refresh keep working). Platform users are never affected. The change is audited.
+         */
+        put: operations["setMaintenance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a client shows before and after sign-in, for the institute at this address
+         * @description Maintenance flag and the notices that apply to this institute right now. No personal data.
+         */
+        get: operations["getAppConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-identity": {
         parameters: {
             query?: never;
@@ -11150,6 +11229,77 @@ export interface components {
             link?: string;
             /** @description Present with a link. True when the link was also queued for email to the user. */
             emailQueued?: boolean;
+        };
+        Announcement: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: string;
+            /** @enum {string} */
+            severity: "info" | "warning" | "critical";
+            /** @description Empty means every institute. */
+            instituteIds: string[];
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AnnouncementInput: {
+            title: string;
+            body: string;
+            /**
+             * @default info
+             * @enum {string}
+             */
+            severity: "info" | "warning" | "critical";
+            instituteIds?: string[];
+            /**
+             * Format: date-time
+             * @description Defaults to now.
+             */
+            startsAt?: string;
+            /**
+             * Format: date-time
+             * @description Must be after the start and within 90 days of it.
+             */
+            endsAt: string;
+        };
+        Maintenance: {
+            enabled: boolean;
+            message: string;
+            /**
+             * Format: date-time
+             * @description When the work is expected to finish.
+             */
+            eta?: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MaintenanceInput: {
+            enabled: boolean;
+            message?: string;
+            /** Format: date-time */
+            eta?: string | null;
+        };
+        AppConfig: {
+            maintenance: {
+                enabled: boolean;
+                message: string;
+                /** Format: date-time */
+                eta?: string | null;
+            };
+            announcements: {
+                /** Format: uuid */
+                id: string;
+                title: string;
+                body: string;
+                /** @enum {string} */
+                severity: "info" | "warning" | "critical";
+                /** Format: date-time */
+                endsAt: string;
+            }[];
         };
         StudentIdentityMatch: {
             /** Format: uuid */
@@ -22860,6 +23010,153 @@ export interface operations {
                 content?: never;
             };
             400: components["responses"]["BadRequest"];
+        };
+    };
+    listAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every notice, including ended and future ones. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Announcement"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    deleteAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawn. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMaintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Maintenance"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    setMaintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceInput"];
+            };
+        };
+        responses: {
+            /** @description New state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Maintenance"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getAppConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current configuration. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppConfig"];
+                };
+            };
+            /** @description The configuration could not be read. Clients must treat the platform as unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     searchStudentIdentity: {

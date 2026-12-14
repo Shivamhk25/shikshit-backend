@@ -14992,6 +14992,107 @@ export const platformAcceptInviteBody = zod.object({
 
 
 /**
+ * @summary Notices broadcast to institutes, newest first
+ */
+export const listAnnouncementsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "severity": zod.enum(['info', 'warning', 'critical']),
+  "instituteIds": zod.array(zod.string().uuid()).describe('Empty means every institute.'),
+  "startsAt": zod.string().datetime({}),
+  "endsAt": zod.string().datetime({}),
+  "createdAt": zod.string().datetime({})
+}))
+})
+
+
+/**
+ * @summary Broadcast a notice to all institutes or to selected ones
+ */
+export const createAnnouncementBodyTitleMax = 120;
+
+export const createAnnouncementBodyBodyMax = 2000;
+
+export const createAnnouncementBodySeverityDefault = "info";export const createAnnouncementBodyInstituteIdsMax = 200;
+
+
+
+export const createAnnouncementBody = zod.object({
+  "title": zod.string().max(createAnnouncementBodyTitleMax),
+  "body": zod.string().max(createAnnouncementBodyBodyMax),
+  "severity": zod.enum(['info', 'warning', 'critical']).default(createAnnouncementBodySeverityDefault),
+  "instituteIds": zod.array(zod.string().uuid()).max(createAnnouncementBodyInstituteIdsMax).optional(),
+  "startsAt": zod.string().datetime({}).optional().describe('Defaults to now.'),
+  "endsAt": zod.string().datetime({}).describe('Must be after the start and within 90 days of it.')
+})
+
+
+/**
+ * @summary Withdraw a notice (it stops showing at once)
+ */
+export const deleteAnnouncementParams = zod.object({
+  "announcementId": zod.string().uuid()
+})
+
+
+/**
+ * @summary The platform's maintenance mode
+ */
+export const getMaintenanceResponse = zod.object({
+  "enabled": zod.boolean(),
+  "message": zod.string(),
+  "eta": zod.string().datetime({}).nullish().describe('When the work is expected to finish.'),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * While on, every institute user can still read but every change is refused with 503 `maintenance_mode`
+(sign-in, sign-out and token refresh keep working). Platform users are never affected. The change is audited.
+
+ * @summary Turn read-only maintenance mode on or off
+ */
+export const setMaintenanceBodyMessageMax = 500;
+
+
+
+export const setMaintenanceBody = zod.object({
+  "enabled": zod.boolean(),
+  "message": zod.string().max(setMaintenanceBodyMessageMax).optional(),
+  "eta": zod.string().datetime({}).nullish()
+})
+
+export const setMaintenanceResponse = zod.object({
+  "enabled": zod.boolean(),
+  "message": zod.string(),
+  "eta": zod.string().datetime({}).nullish().describe('When the work is expected to finish.'),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * Maintenance flag and the notices that apply to this institute right now. No personal data.
+ * @summary What a client shows before and after sign-in, for the institute at this address
+ */
+export const getAppConfigResponse = zod.object({
+  "maintenance": zod.object({
+  "enabled": zod.boolean(),
+  "message": zod.string(),
+  "eta": zod.string().datetime({}).nullish()
+}),
+  "announcements": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "severity": zod.enum(['info', 'warning', 'critical']),
+  "endsAt": zod.string().datetime({})
+}))
+})
+
+
+/**
  * Returns up to `limit` students whose name or registration code contains `q` (at least 2 characters), best match
 first. A caller limited to class sections finds only students enrolled in those sections. Every search is
 audited without the text typed, because it can be a child's name.

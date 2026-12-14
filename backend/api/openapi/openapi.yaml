@@ -525,6 +525,14 @@ paths:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1users~1{userId}~1{action}'
   /platform/auth/invite/accept:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1auth~1invite~1accept'
+  /platform/announcements:
+    $ref: './modules/sad-announcements.yaml#/paths/~1platform~1announcements'
+  /platform/announcements/{announcementId}:
+    $ref: './modules/sad-announcements.yaml#/paths/~1platform~1announcements~1{announcementId}'
+  /platform/maintenance:
+    $ref: './modules/sad-announcements.yaml#/paths/~1platform~1maintenance'
+  /app-config:
+    $ref: './modules/sad-announcements.yaml#/paths/~1app-config'
   /student-identity:
     $ref: './modules/stu-identity.yaml#/paths/~1student-identity'
   /student-identity/{studentId}:
