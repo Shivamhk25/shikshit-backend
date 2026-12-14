@@ -407,6 +407,10 @@ paths:
     $ref: './modules/auth-mfa.yaml#/paths/~1me~1mfa~1confirm'
   /me/mfa/disable:
     $ref: './modules/auth-mfa.yaml#/paths/~1me~1mfa~1disable'
+  /me/institutes:
+    $ref: './modules/iam-institutes.yaml#/paths/~1me~1institutes'
+  /me/institutes/switch:
+    $ref: './modules/iam-institutes.yaml#/paths/~1me~1institutes~1switch'
   /permissions/catalog:
     $ref: './modules/iam-roles.yaml#/paths/~1permissions~1catalog'
   /roles:

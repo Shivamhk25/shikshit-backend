@@ -12980,6 +12980,58 @@ export const disableMyMfaBody = zod.object({
 
 
 /**
+ * Reads only the caller's own links. The current institute is not in the list.
+ * @summary Institutes the signed-in user may switch to
+ */
+export const listMyInstitutesResponse = zod.object({
+  "current": zod.object({
+  "code": zod.string(),
+  "name": zod.string()
+}),
+  "items": zod.array(zod.object({
+  "code": zod.string(),
+  "name": zod.string()
+}))
+})
+
+
+/**
+ * Opens a new session in the target institute, as the caller's account there. The tokens work only on the target
+institute's host; the caller's session in the current institute stays valid. The refresh token is always in the
+body (never a cookie, which would be set for the wrong host): send it once to the target host's `/auth/refresh`,
+which rotates it and sets the cookie there. Both institutes record the switch in their audit trail.
+`403 institute_not_linked` covers an unknown code and a link that is missing, revoked or not held by the other
+institute, so codes cannot be probed. `403 institute_unavailable` when the target is suspended or archived or the
+account there is not active. `409 sign_in_required` when the target needs a second step (two-step sign-in):
+sign in there directly.
+
+ * @summary Switch to another institute
+ */
+export const switchInstituteBodyInstituteMin = 2;
+export const switchInstituteBodyInstituteMax = 63;
+
+
+
+export const switchInstituteBody = zod.object({
+  "institute": zod.string().min(switchInstituteBodyInstituteMin).max(switchInstituteBodyInstituteMax).describe('Code of the target institute.')
+})
+
+export const switchInstituteResponse = zod.object({
+  "institute": zod.object({
+  "code": zod.string(),
+  "name": zod.string()
+}),
+  "tokens": zod.object({
+  "accessToken": zod.string().describe('Short-lived bearer token (15 minutes).'),
+  "accessTokenExpiresAt": zod.string().datetime({}),
+  "refreshToken": zod.string().optional().describe('Opaque single-use token for mobile clients; store it in the platform secure store.\nOmitted for web clients, which receive it as an httpOnly cookie instead.\n'),
+  "refreshTokenExpiresAt": zod.string().datetime({}),
+  "mustChangePassword": zod.boolean()
+})
+})
+
+
+/**
  * Every permission a role can grant here, sorted by code. Modules the institute has not enabled are left out.
  * @summary Permissions of the institute's enabled modules
  */

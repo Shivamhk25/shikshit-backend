@@ -1,0 +1,82 @@
+# IAM-08 multi-institute access: one person with accounts in several institutes switches between them.
+# Each institute keeps its own user row; a link (user_tenant_access) joins two of them, and only when both institutes
+# hold the link. A switch opens a brand-new session scoped to exactly one institute (the target); the session the
+# caller switched from is untouched.
+paths:
+  /me/institutes:
+    get:
+      operationId: listMyInstitutes
+      summary: Institutes the signed-in user may switch to
+      description: Reads only the caller's own links. The current institute is not in the list.
+      tags: [auth]
+      x-authenticated: true
+      x-module: platform
+      x-parity: Both
+      responses:
+        '200':
+          description: Linked institutes, by name.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [current, items]
+                properties:
+                  current: { $ref: '#/components/schemas/InstituteRef' }
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/InstituteRef' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+  /me/institutes/switch:
+    post:
+      operationId: switchInstitute
+      summary: Switch to another institute
+      description: |
+        Opens a new session in the target institute, as the caller's account there. The tokens work only on the target
+        institute's host; the caller's session in the current institute stays valid. The refresh token is always in the
+        body (never a cookie, which would be set for the wrong host): send it once to the target host's `/auth/refresh`,
+        which rotates it and sets the cookie there. Both institutes record the switch in their audit trail.
+        `403 institute_not_linked` covers an unknown code and a link that is missing, revoked or not held by the other
+        institute, so codes cannot be probed. `403 institute_unavailable` when the target is suspended or archived or the
+        account there is not active. `409 sign_in_required` when the target needs a second step (two-step sign-in):
+        sign in there directly.
+      tags: [auth]
+      x-authenticated: true
+      x-module: platform
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [institute]
+              properties:
+                institute: { type: string, minLength: 2, maxLength: 63, description: Code of the target institute. }
+      responses:
+        '200':
+          description: A session in the target institute.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [institute, tokens]
+                properties:
+                  institute: { $ref: '#/components/schemas/InstituteRef' }
+                  tokens: { $ref: './auth.yaml#/components/schemas/TokenResponse' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  schemas:
+    InstituteRef:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string }
+        name: { type: string }

@@ -15,6 +15,8 @@ var selfOperations = map[string]bool{
 	"SetMyPreferences":  true, // the caller changes their own light/dark/system choice
 	"ListMyChildren":    true, // a parent's own linked children; the service reads only the caller's links
 	"EndSupportVisit":   true, // a support visitor ends their own visit
+	"ListMyInstitutes":  true, // IAM-08: the caller's own links to other institutes
+	"SwitchInstitute":   true, // IAM-08: the service checks the caller's own link on both sides, then opens a session in one institute
 
 	// notifications inbox (FND-16): every query is filtered by the caller's user id
 	"ListMyNotifications":        true,
