@@ -17,7 +17,7 @@ import (
 
 // ApprovalService is the subset of approvals.Service used by the handler.
 type ApprovalService interface {
-	Inbox(ctx context.Context, a authz.Access, page, size int) (approvals.Page, error)
+	Inbox(ctx context.Context, a authz.Access, typeKey string, page, size int) (approvals.Page, error)
 	Mine(ctx context.Context, userID, status string, page, size int) (approvals.Page, error)
 	Get(ctx context.Context, a authz.Access, id string) (approvals.Detail, error)
 	Decide(ctx context.Context, actor audit.Actor, a authz.Access, id string, in approvals.DecideInput) (approvals.Detail, error)
@@ -132,11 +132,24 @@ func (h *Handler) ListApprovalInbox(ctx context.Context, req gen.ListApprovalInb
 	if qerr != nil {
 		return gen.ListApprovalInbox400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: gen.BadRequestApplicationProblemPlusJSONResponse(validationProblem(qerr))}, nil
 	}
-	page, err := h.approvals.Inbox(ctx, a, q.Page, q.Size)
+	typeKey := ""
+	if req.Params.Type != nil {
+		typeKey = *req.Params.Type
+	}
+	page, err := h.approvals.Inbox(ctx, a, typeKey, q.Page, q.Size)
+	var fe crud.FieldErrors
+	if errors.As(err, &fe) {
+		return gen.ListApprovalInbox400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: gen.BadRequestApplicationProblemPlusJSONResponse(validationProblem(fe))}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
-	return gen.ListApprovalInbox200JSONResponse(toGenApprovalPage(page)), nil
+	base := toGenApprovalPage(page)
+	out := gen.ApprovalInboxPage{Items: base.Items, Page: base.Page, Counts: make([]gen.ApprovalTypeCount, len(page.Counts))}
+	for i, c := range page.Counts {
+		out.Counts[i] = gen.ApprovalTypeCount{TypeKey: c.TypeKey, TypeTitle: c.TypeTitle, Count: c.Count}
+	}
+	return gen.ListApprovalInbox200JSONResponse(out), nil
 }
 
 // ListMyApprovals implements GET /approvals/mine.

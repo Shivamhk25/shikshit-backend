@@ -65,7 +65,7 @@ func (h *Handler) GetMyWorkspace(ctx context.Context, _ gen.GetMyWorkspaceReques
 	if h.approvals != nil && on("wfl", "") {
 		// what the /approvals inbox counts: others' requests the caller may decide now, by their own access (scope
 		// included) or through a delegation in force; the caller's own requests are not in it
-		p, err := h.approvals.Inbox(ctx, a, 1, 1)
+		p, err := h.approvals.Inbox(ctx, a, "", 1, 1)
 		if err != nil {
 			return nil, err
 		}

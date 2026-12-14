@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -109,6 +110,14 @@ type Page struct {
 	Items      []Request
 	Page, Size int
 	Total      int
+	// Counts is set by Inbox only: how many requests wait in the viewer's whole inbox, per type (types with none are left out).
+	Counts []TypeCount
+}
+
+// TypeCount is the number of inbox requests of one type.
+type TypeCount struct {
+	TypeKey, TypeTitle string
+	Count              int
 }
 
 // AccessResolver builds a user's access (authz.Service satisfies it). It is used to find whom to notify.
@@ -365,9 +374,18 @@ func (s Service) Get(ctx context.Context, a authz.Access, id string) (Detail, er
 
 // Inbox lists the open requests the viewer may decide right now, oldest first: those their own access covers, and
 // those they may decide through a delegation in force (marked with DelegatedFrom). The viewer's own requests never
-// appear, nor requests of a delegator they act for.
-func (s Service) Inbox(ctx context.Context, a authz.Access, page, size int) (Page, error) {
-	out := Page{Items: []Request{}, Page: page, Size: size}
+// appear, nor requests of a delegator they act for. Counts cover the whole inbox, counted in the same pass as the
+// list (no extra query per type); typeKey, when not empty, narrows Items and Total to that type but not Counts.
+func (s Service) Inbox(ctx context.Context, a authz.Access, typeKey string, page, size int) (Page, error) {
+	out := Page{Items: []Request{}, Page: page, Size: size, Counts: []TypeCount{}}
+	if typeKey != "" {
+		if _, ok := s.Reg.Get(typeKey); !ok {
+			var fe crud.FieldErrors
+			fe.Add("type", "invalid_choice", "Unknown request type.")
+			return out, fe.OrNil()
+		}
+	}
+	counts := map[string]*TypeCount{}
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
 		grants, err := s.activeGrants(ctx, tx, a.UserID)
 		if err != nil {
@@ -408,13 +426,30 @@ func (s Service) Inbox(ctx context.Context, a authz.Access, page, size int) (Pag
 				r.DelegatedFrom = via
 			}
 			r.TypeTitle = s.title(r.TypeKey)
-			out.Items = append(out.Items, r)
+			c := counts[r.TypeKey]
+			if c == nil {
+				c = &TypeCount{TypeKey: r.TypeKey, TypeTitle: r.TypeTitle}
+				counts[r.TypeKey] = c
+			}
+			c.Count++
+			if typeKey == "" || r.TypeKey == typeKey {
+				out.Items = append(out.Items, r)
+			}
 		}
 		return rows.Err()
 	})
 	if err != nil {
 		return out, err
 	}
+	for _, c := range counts {
+		out.Counts = append(out.Counts, *c)
+	}
+	sort.Slice(out.Counts, func(i, j int) bool {
+		if out.Counts[i].TypeTitle != out.Counts[j].TypeTitle {
+			return out.Counts[i].TypeTitle < out.Counts[j].TypeTitle
+		}
+		return out.Counts[i].TypeKey < out.Counts[j].TypeKey
+	})
 	out.Total = len(out.Items)
 	lo, hi := min((page-1)*size, out.Total), min(page*size, out.Total)
 	out.Items = out.Items[lo:hi]
