@@ -1276,6 +1276,26 @@ const (
 	SectionInputStatusInactive SectionInputStatus = "inactive"
 )
 
+// Defines values for StaffAttendanceItemStatus.
+const (
+	StaffAttendanceItemStatusAbsent       StaffAttendanceItemStatus = "absent"
+	StaffAttendanceItemStatusHalfDay      StaffAttendanceItemStatus = "half_day"
+	StaffAttendanceItemStatusLate         StaffAttendanceItemStatus = "late"
+	StaffAttendanceItemStatusOfficialDuty StaffAttendanceItemStatus = "official_duty"
+	StaffAttendanceItemStatusOnLeave      StaffAttendanceItemStatus = "on_leave"
+	StaffAttendanceItemStatusPresent      StaffAttendanceItemStatus = "present"
+)
+
+// Defines values for StaffAttendanceStatus.
+const (
+	StaffAttendanceStatusAbsent       StaffAttendanceStatus = "absent"
+	StaffAttendanceStatusHalfDay      StaffAttendanceStatus = "half_day"
+	StaffAttendanceStatusLate         StaffAttendanceStatus = "late"
+	StaffAttendanceStatusOfficialDuty StaffAttendanceStatus = "official_duty"
+	StaffAttendanceStatusOnLeave      StaffAttendanceStatus = "on_leave"
+	StaffAttendanceStatusPresent      StaffAttendanceStatus = "present"
+)
+
 // Defines values for StaffDocumentContentType.
 const (
 	StaffDocumentContentTypeApplicationpdf StaffDocumentContentType = "application/pdf"
@@ -6926,6 +6946,97 @@ type SectionPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// StaffAttendanceCounters defines model for StaffAttendanceCounters.
+type StaffAttendanceCounters struct {
+	Absent       int `json:"absent"`
+	Everybody    int `json:"everybody"`
+	HalfDay      int `json:"halfDay"`
+	Late         int `json:"late"`
+	NotMarked    int `json:"notMarked"`
+	OfficialDuty int `json:"officialDuty"`
+	OnLeave      int `json:"onLeave"`
+	Present      int `json:"present"`
+}
+
+// StaffAttendanceDay defines model for StaffAttendanceDay.
+type StaffAttendanceDay struct {
+	Counters StaffAttendanceCounters `json:"counters"`
+	Date     openapi_types.Date      `json:"date"`
+	Items    []StaffAttendanceItem   `json:"items"`
+
+	// NotesVisible False when the caller lacks att.staff_attendance_notes.view; notes are then null.
+	NotesVisible bool `json:"notesVisible"`
+}
+
+// StaffAttendanceItem defines model for StaffAttendanceItem.
+type StaffAttendanceItem struct {
+	MarkedAt *time.Time `json:"markedAt"`
+
+	// MarkedBy Display name of who marked it.
+	MarkedBy *string `json:"markedBy"`
+	Name     string  `json:"name"`
+
+	// Note Null without att.staff_attendance_notes.view.
+	Note *string `json:"note"`
+
+	// Roles Role names.
+	Roles []string `json:"roles"`
+
+	// Status Null when not marked.
+	Status   *StaffAttendanceItemStatus `json:"status"`
+	UserId   openapi_types.UUID         `json:"userId"`
+	Username string                     `json:"username"`
+}
+
+// StaffAttendanceItemStatus Null when not marked.
+type StaffAttendanceItemStatus string
+
+// StaffAttendanceResult defines model for StaffAttendanceResult.
+type StaffAttendanceResult struct {
+	Created   int `json:"created"`
+	Unchanged int `json:"unchanged"`
+	Updated   int `json:"updated"`
+}
+
+// StaffAttendanceRow defines model for StaffAttendanceRow.
+type StaffAttendanceRow struct {
+	Note   *string               `json:"note"`
+	Status StaffAttendanceStatus `json:"status"`
+	UserId openapi_types.UUID    `json:"userId"`
+}
+
+// StaffAttendanceSave defines model for StaffAttendanceSave.
+type StaffAttendanceSave struct {
+	Date openapi_types.Date   `json:"date"`
+	Rows []StaffAttendanceRow `json:"rows"`
+}
+
+// StaffAttendanceStatus defines model for StaffAttendanceStatus.
+type StaffAttendanceStatus string
+
+// StaffAttendanceSummary defines model for StaffAttendanceSummary.
+type StaffAttendanceSummary struct {
+	Items []StaffAttendanceSummaryItem `json:"items"`
+	Month string                       `json:"month"`
+}
+
+// StaffAttendanceSummaryItem defines model for StaffAttendanceSummaryItem.
+type StaffAttendanceSummaryItem struct {
+	Absent  int `json:"absent"`
+	HalfDay int `json:"halfDay"`
+	Late    int `json:"late"`
+
+	// Marked Days with a mark.
+	Marked       int                `json:"marked"`
+	Name         string             `json:"name"`
+	OfficialDuty int                `json:"officialDuty"`
+	OnLeave      int                `json:"onLeave"`
+	Present      int                `json:"present"`
+	Roles        []string           `json:"roles"`
+	UserId       openapi_types.UUID `json:"userId"`
+	Username     string             `json:"username"`
+}
+
 // StaffDocument defines model for StaffDocument.
 type StaffDocument struct {
 	ContentType StaffDocumentContentType `json:"contentType"`
@@ -9751,6 +9862,24 @@ type ListSectionsParams struct {
 // ListSectionsParamsStatus defines parameters for ListSections.
 type ListSectionsParamsStatus string
 
+// GetStaffAttendanceDayParams defines parameters for GetStaffAttendanceDay.
+type GetStaffAttendanceDayParams struct {
+	Date openapi_types.Date `form:"date" json:"date"`
+
+	// RoleId Only staff holding this role.
+	RoleId *openapi_types.UUID `form:"roleId,omitempty" json:"roleId,omitempty"`
+
+	// Q Part of the name or username.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+}
+
+// GetStaffAttendanceSummaryParams defines parameters for GetStaffAttendanceSummary.
+type GetStaffAttendanceSummaryParams struct {
+	Month  string              `form:"month" json:"month"`
+	RoleId *openapi_types.UUID `form:"roleId,omitempty" json:"roleId,omitempty"`
+	Q      *string             `form:"q,omitempty" json:"q,omitempty"`
+}
+
 // ListStudentAbsencesParams defines parameters for ListStudentAbsences.
 type ListStudentAbsencesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -10469,6 +10598,9 @@ type CreateSectionJSONRequestBody = SectionInput
 
 // UpdateSectionJSONRequestBody defines body for UpdateSection for application/json ContentType.
 type UpdateSectionJSONRequestBody = SectionInput
+
+// SaveStaffAttendanceDayJSONRequestBody defines body for SaveStaffAttendanceDay for application/json ContentType.
+type SaveStaffAttendanceDayJSONRequestBody = StaffAttendanceSave
 
 // CreateStudentAbsenceJSONRequestBody defines body for CreateStudentAbsence for application/json ContentType.
 type CreateStudentAbsenceJSONRequestBody = StudentAbsenceInput
@@ -11647,6 +11779,15 @@ type ServerInterface interface {
 	// Replace a section's fields
 	// (PUT /sections/{sectionId})
 	UpdateSection(ctx echo.Context, sectionId openapi_types.UUID) error
+	// Every staff member with their mark for one day, and the counters
+	// (GET /staff-attendances/day)
+	GetStaffAttendanceDay(ctx echo.Context, params GetStaffAttendanceDayParams) error
+	// Mark staff for one day in one go
+	// (PUT /staff-attendances/day)
+	SaveStaffAttendanceDay(ctx echo.Context) error
+	// Each staff member's marks counted over one month
+	// (GET /staff-attendances/summary)
+	GetStaffAttendanceSummary(ctx echo.Context, params GetStaffAttendanceSummaryParams) error
 	// List student absences
 	// (GET /student-absences)
 	ListStudentAbsences(ctx echo.Context, params ListStudentAbsencesParams) error
@@ -19051,6 +19192,85 @@ func (w *ServerInterfaceWrapper) UpdateSection(ctx echo.Context) error {
 	return err
 }
 
+// GetStaffAttendanceDay converts echo context to params.
+func (w *ServerInterfaceWrapper) GetStaffAttendanceDay(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetStaffAttendanceDayParams
+	// ------------- Required query parameter "date" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "date", ctx.QueryParams(), &params.Date)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter date: %s", err))
+	}
+
+	// ------------- Optional query parameter "roleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "roleId", ctx.QueryParams(), &params.RoleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter roleId: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetStaffAttendanceDay(ctx, params)
+	return err
+}
+
+// SaveStaffAttendanceDay converts echo context to params.
+func (w *ServerInterfaceWrapper) SaveStaffAttendanceDay(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SaveStaffAttendanceDay(ctx)
+	return err
+}
+
+// GetStaffAttendanceSummary converts echo context to params.
+func (w *ServerInterfaceWrapper) GetStaffAttendanceSummary(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetStaffAttendanceSummaryParams
+	// ------------- Required query parameter "month" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "month", ctx.QueryParams(), &params.Month)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter month: %s", err))
+	}
+
+	// ------------- Optional query parameter "roleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "roleId", ctx.QueryParams(), &params.RoleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter roleId: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetStaffAttendanceSummary(ctx, params)
+	return err
+}
+
 // ListStudentAbsences converts echo context to params.
 func (w *ServerInterfaceWrapper) ListStudentAbsences(ctx echo.Context) error {
 	var err error
@@ -22523,6 +22743,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/sections/:sectionId", wrapper.DeleteSection)
 	router.GET(baseURL+"/sections/:sectionId", wrapper.GetSection)
 	router.PUT(baseURL+"/sections/:sectionId", wrapper.UpdateSection)
+	router.GET(baseURL+"/staff-attendances/day", wrapper.GetStaffAttendanceDay)
+	router.PUT(baseURL+"/staff-attendances/day", wrapper.SaveStaffAttendanceDay)
+	router.GET(baseURL+"/staff-attendances/summary", wrapper.GetStaffAttendanceSummary)
 	router.GET(baseURL+"/student-absences", wrapper.ListStudentAbsences)
 	router.POST(baseURL+"/student-absences", wrapper.CreateStudentAbsence)
 	router.DELETE(baseURL+"/student-absences/:absenceId", wrapper.DeleteStudentAbsence)
@@ -39131,6 +39354,189 @@ func (response UpdateSection404ApplicationProblemPlusJSONResponse) VisitUpdateSe
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetStaffAttendanceDayRequestObject struct {
+	Params GetStaffAttendanceDayParams
+}
+
+type GetStaffAttendanceDayResponseObject interface {
+	VisitGetStaffAttendanceDayResponse(w http.ResponseWriter) error
+}
+
+type GetStaffAttendanceDay200JSONResponse StaffAttendanceDay
+
+func (response GetStaffAttendanceDay200JSONResponse) VisitGetStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceDay400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceDay400ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceDay401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceDay401ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceDay403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceDay403ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceDay404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceDay404ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveStaffAttendanceDayRequestObject struct {
+	Body *SaveStaffAttendanceDayJSONRequestBody
+}
+
+type SaveStaffAttendanceDayResponseObject interface {
+	VisitSaveStaffAttendanceDayResponse(w http.ResponseWriter) error
+}
+
+type SaveStaffAttendanceDay200JSONResponse StaffAttendanceResult
+
+func (response SaveStaffAttendanceDay200JSONResponse) VisitSaveStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveStaffAttendanceDay400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SaveStaffAttendanceDay400ApplicationProblemPlusJSONResponse) VisitSaveStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveStaffAttendanceDay401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SaveStaffAttendanceDay401ApplicationProblemPlusJSONResponse) VisitSaveStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveStaffAttendanceDay403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SaveStaffAttendanceDay403ApplicationProblemPlusJSONResponse) VisitSaveStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveStaffAttendanceDay404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SaveStaffAttendanceDay404ApplicationProblemPlusJSONResponse) VisitSaveStaffAttendanceDayResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceSummaryRequestObject struct {
+	Params GetStaffAttendanceSummaryParams
+}
+
+type GetStaffAttendanceSummaryResponseObject interface {
+	VisitGetStaffAttendanceSummaryResponse(w http.ResponseWriter) error
+}
+
+type GetStaffAttendanceSummary200JSONResponse StaffAttendanceSummary
+
+func (response GetStaffAttendanceSummary200JSONResponse) VisitGetStaffAttendanceSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceSummary400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceSummary400ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceSummary401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceSummary401ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceSummary403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceSummary403ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetStaffAttendanceSummary404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetStaffAttendanceSummary404ApplicationProblemPlusJSONResponse) VisitGetStaffAttendanceSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListStudentAbsencesRequestObject struct {
 	Params ListStudentAbsencesParams
 }
@@ -47566,6 +47972,15 @@ type StrictServerInterface interface {
 	// Replace a section's fields
 	// (PUT /sections/{sectionId})
 	UpdateSection(ctx context.Context, request UpdateSectionRequestObject) (UpdateSectionResponseObject, error)
+	// Every staff member with their mark for one day, and the counters
+	// (GET /staff-attendances/day)
+	GetStaffAttendanceDay(ctx context.Context, request GetStaffAttendanceDayRequestObject) (GetStaffAttendanceDayResponseObject, error)
+	// Mark staff for one day in one go
+	// (PUT /staff-attendances/day)
+	SaveStaffAttendanceDay(ctx context.Context, request SaveStaffAttendanceDayRequestObject) (SaveStaffAttendanceDayResponseObject, error)
+	// Each staff member's marks counted over one month
+	// (GET /staff-attendances/summary)
+	GetStaffAttendanceSummary(ctx context.Context, request GetStaffAttendanceSummaryRequestObject) (GetStaffAttendanceSummaryResponseObject, error)
 	// List student absences
 	// (GET /student-absences)
 	ListStudentAbsences(ctx context.Context, request ListStudentAbsencesRequestObject) (ListStudentAbsencesResponseObject, error)
@@ -55941,6 +56356,85 @@ func (sh *strictHandler) UpdateSection(ctx echo.Context, sectionId openapi_types
 		return err
 	} else if validResponse, ok := response.(UpdateSectionResponseObject); ok {
 		return validResponse.VisitUpdateSectionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetStaffAttendanceDay operation middleware
+func (sh *strictHandler) GetStaffAttendanceDay(ctx echo.Context, params GetStaffAttendanceDayParams) error {
+	var request GetStaffAttendanceDayRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetStaffAttendanceDay(ctx.Request().Context(), request.(GetStaffAttendanceDayRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetStaffAttendanceDay")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetStaffAttendanceDayResponseObject); ok {
+		return validResponse.VisitGetStaffAttendanceDayResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SaveStaffAttendanceDay operation middleware
+func (sh *strictHandler) SaveStaffAttendanceDay(ctx echo.Context) error {
+	var request SaveStaffAttendanceDayRequestObject
+
+	var body SaveStaffAttendanceDayJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SaveStaffAttendanceDay(ctx.Request().Context(), request.(SaveStaffAttendanceDayRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveStaffAttendanceDay")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SaveStaffAttendanceDayResponseObject); ok {
+		return validResponse.VisitSaveStaffAttendanceDayResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetStaffAttendanceSummary operation middleware
+func (sh *strictHandler) GetStaffAttendanceSummary(ctx echo.Context, params GetStaffAttendanceSummaryParams) error {
+	var request GetStaffAttendanceSummaryRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetStaffAttendanceSummary(ctx.Request().Context(), request.(GetStaffAttendanceSummaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetStaffAttendanceSummary")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetStaffAttendanceSummaryResponseObject); ok {
+		return validResponse.VisitGetStaffAttendanceSummaryResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

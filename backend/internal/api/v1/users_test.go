@@ -1,6 +1,7 @@
 package apiv1_test
 
 import (
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/staffattendance"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -176,7 +177,7 @@ func newUsersStackMFA(t *testing.T, requireForAdmins bool) usersStack {
 		apiv1.WithStudentPauses(pauses.Service{DB: pool}), apiv1.WithAlumni(alumni.Service{DB: pool}),
 		apiv1.WithControlTower(controltower.Service{DB: pool}), apiv1.WithGoLive(controltower.Service{DB: pool}),
 		apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithElectiveGroups(acaelectives.Service{DB: pool}),
-		apiv1.WithStudentElectives(studentelectives.Service{DB: pool}), apiv1.WithStudentElectiveChanges(electivechanges.Service{DB: pool, Approvals: s.appr.svc})))
+		apiv1.WithStudentElectives(studentelectives.Service{DB: pool}), apiv1.WithStudentElectiveChanges(electivechanges.Service{DB: pool, Approvals: s.appr.svc}), apiv1.WithStaffAttendance(staffattendance.Service{DB: pool})))
 	return s
 }
 

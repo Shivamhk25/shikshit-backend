@@ -1,0 +1,198 @@
+# Staff attendance (ATT-05). Written by hand: the day sheet and the bulk mark are views of all staff on one day.
+#
+# A staff member is an active institute user not linked to a guardian or a student. A person with no row for the day is
+# "not marked". Statuses are fixed: present, late, absent, half_day, on_leave, official_duty. There is no link to a
+# leave request yet (staff leave arrives with HRP); `on_leave` is a mark only.
+#
+# HR data: every read is written to data_access_log (who, what, which day or month). Roles limited to class sections
+# (a teacher) are refused with 403, whatever the grant. The note text is returned only when the caller also holds
+# `att.staff_attendance_notes.view`; `notesVisible` says which. Read-only support visits cannot open these operations.
+#
+# No lock, cut-off or back-dating rule and no check-in by the staff member themself is built: the module spec states
+# none (open questions in APPROVALS.md). Not built either: staff type and department filters (staff type is not on
+# main, departments belong to HRP) and import from file or devices.
+paths:
+  /staff-attendances/day:
+    get:
+      operationId: getStaffAttendanceDay
+      summary: Every staff member with their mark for one day, and the counters
+      description: |
+        Needs `att.staff_attendance.view`. Lists active staff (name, username, roles) ordered by name, with `status` null
+        when not marked. `counters` count the listed staff (after the `roleId` and `q` filters): `everybody` and
+        `notMarked` plus one per status. Not paged (a school has a few hundred staff). 400 `date` when not YYYY-MM-DD.
+        The read is logged in data_access_log.
+      tags: [att]
+      x-permission: att.staff_attendance.view
+      x-module: att
+      x-parity: Both
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+        - { name: roleId, in: query, required: false, schema: { type: string, format: uuid }, description: "Only staff holding this role." }
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 100 }, description: "Part of the name or username." }
+      responses:
+        '200':
+          description: The day sheet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAttendanceDay'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    put:
+      operationId: saveStaffAttendanceDay
+      summary: Mark staff for one day in one go
+      description: |
+        Needs `att.staff_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+        wrong nothing is written and 400 lists every problem keyed `rows[<userId>].<field>` (`not_staff`, `invalid_status`,
+        `duplicate_user`, `note`). A staff member not listed keeps their mark. Saving the same rows again changes nothing.
+        Changing a mark that already exists also needs `att.staff_attendance.edit`; without it the whole save is refused
+        with 403 `edit_required`. Each created or changed mark is audited with its status before and after (the note text
+        is not copied into the audit trail, only whether there is one). At most 500 rows.
+      tags: [att]
+      x-permission: att.staff_attendance.create
+      x-module: att
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffAttendanceSave'
+      responses:
+        '200':
+          description: What was done.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAttendanceResult'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /staff-attendances/summary:
+    get:
+      operationId: getStaffAttendanceSummary
+      summary: Each staff member's marks counted over one month
+      description: |
+        Needs `att.staff_attendance.view`. One row per active staff member (zeros included) with a count per status and
+        `marked`, the days with a mark. It counts marks only: no working-day calendar and no pay rule is applied (open
+        question in APPROVALS.md). 400 `month` when not YYYY-MM. The read is logged in data_access_log.
+      tags: [att]
+      x-permission: att.staff_attendance.view
+      x-module: att
+      x-parity: Both
+      parameters:
+        - { name: month, in: query, required: true, schema: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' }, example: '2026-12' }
+        - { name: roleId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 100 } }
+      responses:
+        '200':
+          description: The month summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAttendanceSummary'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    StaffAttendanceStatus:
+      type: string
+      enum: [present, late, absent, half_day, on_leave, official_duty]
+    StaffAttendanceCounters:
+      type: object
+      required: [everybody, notMarked, present, late, absent, halfDay, onLeave, officialDuty]
+      properties:
+        everybody: { type: integer }
+        notMarked: { type: integer }
+        present: { type: integer }
+        late: { type: integer }
+        absent: { type: integer }
+        halfDay: { type: integer }
+        onLeave: { type: integer }
+        officialDuty: { type: integer }
+    StaffAttendanceItem:
+      type: object
+      required: [userId, name, username, roles, status, note, markedBy, markedAt]
+      properties:
+        userId: { type: string, format: uuid }
+        name: { type: string }
+        username: { type: string }
+        roles: { type: array, items: { type: string }, description: "Role names." }
+        status: { type: string, nullable: true, enum: [present, late, absent, half_day, on_leave, official_duty], description: "Null when not marked." }
+        note: { type: string, nullable: true, description: "Null without att.staff_attendance_notes.view." }
+        markedBy: { type: string, nullable: true, description: "Display name of who marked it." }
+        markedAt: { type: string, format: date-time, nullable: true }
+    StaffAttendanceDay:
+      type: object
+      required: [date, notesVisible, counters, items]
+      properties:
+        date: { type: string, format: date }
+        notesVisible: { type: boolean, description: "False when the caller lacks att.staff_attendance_notes.view; notes are then null." }
+        counters: { $ref: '#/components/schemas/StaffAttendanceCounters' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StaffAttendanceItem' }
+    StaffAttendanceRow:
+      type: object
+      required: [userId, status]
+      properties:
+        userId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/StaffAttendanceStatus' }
+        note: { type: string, maxLength: 500, nullable: true }
+    StaffAttendanceSave:
+      type: object
+      required: [date, rows]
+      properties:
+        date: { type: string, format: date }
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items: { $ref: '#/components/schemas/StaffAttendanceRow' }
+    StaffAttendanceResult:
+      type: object
+      required: [created, updated, unchanged]
+      properties:
+        created: { type: integer }
+        updated: { type: integer }
+        unchanged: { type: integer }
+    StaffAttendanceSummaryItem:
+      type: object
+      required: [userId, name, username, roles, marked, present, late, absent, halfDay, onLeave, officialDuty]
+      properties:
+        userId: { type: string, format: uuid }
+        name: { type: string }
+        username: { type: string }
+        roles: { type: array, items: { type: string } }
+        marked: { type: integer, description: "Days with a mark." }
+        present: { type: integer }
+        late: { type: integer }
+        absent: { type: integer }
+        halfDay: { type: integer }
+        onLeave: { type: integer }
+        officialDuty: { type: integer }
+    StaffAttendanceSummary:
+      type: object
+      required: [month, items]
+      properties:
+        month: { type: string, example: '2026-12' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StaffAttendanceSummaryItem' }
