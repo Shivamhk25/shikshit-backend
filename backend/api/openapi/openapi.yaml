@@ -71,6 +71,8 @@ paths:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects~1{subjectId}'
   /capture-attendance:
     $ref: './modules/att-capture.yaml#/paths/~1capture-attendance'
+  /academic-year-calendar/overview:
+    $ref: './modules/aca-year-calendar.yaml#/paths/~1academic-year-calendar~1overview'
   /attendance-insights:
     $ref: './modules/att-insights.yaml#/paths/~1attendance-insights'
   /attendance-settings:

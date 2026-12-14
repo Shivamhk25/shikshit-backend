@@ -48,6 +48,7 @@ type Handler struct {
 	attendanceStatuses  AttendanceStatusService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
+	yearCalendar        YearCalendarService
 	entityConfigs       EntityConfigService
 	campuses            CampusService
 	holidays            HolidayService
