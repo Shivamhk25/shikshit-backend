@@ -79,6 +79,27 @@ const (
 	AlumniReasonTransferred AlumniReason = "transferred"
 )
 
+// Defines values for AnnouncementSeverity.
+const (
+	AnnouncementSeverityCritical AnnouncementSeverity = "critical"
+	AnnouncementSeverityInfo     AnnouncementSeverity = "info"
+	AnnouncementSeverityWarning  AnnouncementSeverity = "warning"
+)
+
+// Defines values for AnnouncementInputSeverity.
+const (
+	AnnouncementInputSeverityCritical AnnouncementInputSeverity = "critical"
+	AnnouncementInputSeverityInfo     AnnouncementInputSeverity = "info"
+	AnnouncementInputSeverityWarning  AnnouncementInputSeverity = "warning"
+)
+
+// Defines values for AppConfigAnnouncementsSeverity.
+const (
+	AppConfigAnnouncementsSeverityCritical AppConfigAnnouncementsSeverity = "critical"
+	AppConfigAnnouncementsSeverityInfo     AppConfigAnnouncementsSeverity = "info"
+	AppConfigAnnouncementsSeverityWarning  AppConfigAnnouncementsSeverity = "warning"
+)
+
 // Defines values for AppearancePreset.
 const (
 	AppearancePresetClassic  AppearancePreset = "classic"
@@ -947,10 +968,10 @@ const (
 
 // Defines values for MyTodayAttendanceTone.
 const (
-	MyTodayAttendanceToneDanger  MyTodayAttendanceTone = "danger"
-	MyTodayAttendanceToneNeutral MyTodayAttendanceTone = "neutral"
-	MyTodayAttendanceToneSuccess MyTodayAttendanceTone = "success"
-	MyTodayAttendanceToneWarning MyTodayAttendanceTone = "warning"
+	Danger  MyTodayAttendanceTone = "danger"
+	Neutral MyTodayAttendanceTone = "neutral"
+	Success MyTodayAttendanceTone = "success"
+	Warning MyTodayAttendanceTone = "warning"
 )
 
 // Defines values for MyTodayEventKind.
@@ -2732,6 +2753,59 @@ type Alumnus struct {
 	// YearName Academic year of the last enrolment.
 	YearName *string `json:"yearName"`
 }
+
+// Announcement defines model for Announcement.
+type Announcement struct {
+	Body      string             `json:"body"`
+	CreatedAt time.Time          `json:"createdAt"`
+	EndsAt    time.Time          `json:"endsAt"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// InstituteIds Empty means every institute.
+	InstituteIds []openapi_types.UUID `json:"instituteIds"`
+	Severity     AnnouncementSeverity `json:"severity"`
+	StartsAt     time.Time            `json:"startsAt"`
+	Title        string               `json:"title"`
+}
+
+// AnnouncementSeverity defines model for Announcement.Severity.
+type AnnouncementSeverity string
+
+// AnnouncementInput defines model for AnnouncementInput.
+type AnnouncementInput struct {
+	Body string `json:"body"`
+
+	// EndsAt Must be after the start and within 90 days of it.
+	EndsAt       time.Time                  `json:"endsAt"`
+	InstituteIds *[]openapi_types.UUID      `json:"instituteIds,omitempty"`
+	Severity     *AnnouncementInputSeverity `json:"severity,omitempty"`
+
+	// StartsAt Defaults to now.
+	StartsAt *time.Time `json:"startsAt,omitempty"`
+	Title    string     `json:"title"`
+}
+
+// AnnouncementInputSeverity defines model for AnnouncementInput.Severity.
+type AnnouncementInputSeverity string
+
+// AppConfig defines model for AppConfig.
+type AppConfig struct {
+	Announcements []struct {
+		Body     string                         `json:"body"`
+		EndsAt   time.Time                      `json:"endsAt"`
+		Id       openapi_types.UUID             `json:"id"`
+		Severity AppConfigAnnouncementsSeverity `json:"severity"`
+		Title    string                         `json:"title"`
+	} `json:"announcements"`
+	Maintenance struct {
+		Enabled bool       `json:"enabled"`
+		Eta     *time.Time `json:"eta"`
+		Message string     `json:"message"`
+	} `json:"maintenance"`
+}
+
+// AppConfigAnnouncementsSeverity defines model for AppConfig.Announcements.Severity.
+type AppConfigAnnouncementsSeverity string
 
 // Appearance defines model for Appearance.
 type Appearance struct {
@@ -5467,6 +5541,23 @@ type LinkedFeeType struct {
 type LoginRequest struct {
 	Password string `json:"password"`
 	Username string `json:"username"`
+}
+
+// Maintenance defines model for Maintenance.
+type Maintenance struct {
+	Enabled bool `json:"enabled"`
+
+	// Eta When the work is expected to finish.
+	Eta       *time.Time `json:"eta"`
+	Message   string     `json:"message"`
+	UpdatedAt time.Time  `json:"updatedAt"`
+}
+
+// MaintenanceInput defines model for MaintenanceInput.
+type MaintenanceInput struct {
+	Enabled bool       `json:"enabled"`
+	Eta     *time.Time `json:"eta"`
+	Message *string    `json:"message,omitempty"`
 }
 
 // MfaChallenge defines model for MfaChallenge.
@@ -10258,6 +10349,9 @@ type SettleSandboxPaymentJSONRequestBody = SandboxSettleInput
 // PostPaymentRefundJSONRequestBody defines body for PostPaymentRefund for application/json ContentType.
 type PostPaymentRefundJSONRequestBody = FeeRefundInput
 
+// CreateAnnouncementJSONRequestBody defines body for CreateAnnouncement for application/json ContentType.
+type CreateAnnouncementJSONRequestBody = AnnouncementInput
+
 // PlatformAcceptInviteJSONRequestBody defines body for PlatformAcceptInvite for application/json ContentType.
 type PlatformAcceptInviteJSONRequestBody PlatformAcceptInviteJSONBody
 
@@ -10287,6 +10381,9 @@ type SetInstituteStatusJSONRequestBody SetInstituteStatusJSONBody
 
 // StartSupportVisitJSONRequestBody defines body for StartSupportVisit for application/json ContentType.
 type StartSupportVisitJSONRequestBody StartSupportVisitJSONBody
+
+// SetMaintenanceJSONRequestBody defines body for SetMaintenance for application/json ContentType.
+type SetMaintenanceJSONRequestBody = MaintenanceInput
 
 // CreatePlatformUserJSONRequestBody defines body for CreatePlatformUser for application/json ContentType.
 type CreatePlatformUserJSONRequestBody CreatePlatformUserJSONBody
@@ -10676,6 +10773,9 @@ type ServerInterface interface {
 	// One former student
 	// (GET /alumni/{studentId})
 	GetAlumnus(ctx echo.Context, studentId openapi_types.UUID) error
+	// What a client shows before and after sign-in, for the institute at this address
+	// (GET /app-config)
+	GetAppConfig(ctx echo.Context) error
 	// Requests the signed-in user may decide now
 	// (GET /approvals)
 	ListApprovalInbox(ctx echo.Context, params ListApprovalInboxParams) error
@@ -11330,6 +11430,15 @@ type ServerInterface interface {
 	// Permissions of the institute's enabled modules
 	// (GET /permissions/catalog)
 	ListPermissionCatalog(ctx echo.Context) error
+	// Notices broadcast to institutes, newest first
+	// (GET /platform/announcements)
+	ListAnnouncements(ctx echo.Context) error
+	// Broadcast a notice to all institutes or to selected ones
+	// (POST /platform/announcements)
+	CreateAnnouncement(ctx echo.Context) error
+	// Withdraw a notice (it stops showing at once)
+	// (DELETE /platform/announcements/{announcementId})
+	DeleteAnnouncement(ctx echo.Context, announcementId openapi_types.UUID) error
 	// Set a platform password from a one-time link
 	// (POST /platform/auth/invite/accept)
 	PlatformAcceptInvite(ctx echo.Context) error
@@ -11372,6 +11481,12 @@ type ServerInterface interface {
 	// Start a read-only support visit to a school
 	// (POST /platform/institutes/{instituteId}/visits)
 	StartSupportVisit(ctx echo.Context, instituteId openapi_types.UUID) error
+	// The platform's maintenance mode
+	// (GET /platform/maintenance)
+	GetMaintenance(ctx echo.Context) error
+	// Turn read-only maintenance mode on or off
+	// (PUT /platform/maintenance)
+	SetMaintenance(ctx echo.Context) error
 	// The signed-in platform user
 	// (GET /platform/me)
 	GetPlatformMe(ctx echo.Context) error
@@ -12414,6 +12529,17 @@ func (w *ServerInterfaceWrapper) GetAlumnus(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetAlumnus(ctx, studentId)
+	return err
+}
+
+// GetAppConfig converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAppConfig(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAppConfig(ctx)
 	return err
 }
 
@@ -17603,6 +17729,46 @@ func (w *ServerInterfaceWrapper) ListPermissionCatalog(ctx echo.Context) error {
 	return err
 }
 
+// ListAnnouncements converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAnnouncements(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAnnouncements(ctx)
+	return err
+}
+
+// CreateAnnouncement converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateAnnouncement(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateAnnouncement(ctx)
+	return err
+}
+
+// DeleteAnnouncement converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteAnnouncement(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "announcementId" -------------
+	var announcementId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "announcementId", ctx.Param("announcementId"), &announcementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter announcementId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteAnnouncement(ctx, announcementId)
+	return err
+}
+
 // PlatformAcceptInvite converts echo context to params.
 func (w *ServerInterfaceWrapper) PlatformAcceptInvite(ctx echo.Context) error {
 	var err error
@@ -17832,6 +17998,28 @@ func (w *ServerInterfaceWrapper) StartSupportVisit(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.StartSupportVisit(ctx, instituteId)
+	return err
+}
+
+// GetMaintenance converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMaintenance(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMaintenance(ctx)
+	return err
+}
+
+// SetMaintenance converts echo context to params.
+func (w *ServerInterfaceWrapper) SetMaintenance(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SetMaintenance(ctx)
 	return err
 }
 
@@ -21975,6 +22163,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/admissions/:registrationId/admit", wrapper.AdmitRegistration)
 	router.GET(baseURL+"/alumni", wrapper.ListAlumni)
 	router.GET(baseURL+"/alumni/:studentId", wrapper.GetAlumnus)
+	router.GET(baseURL+"/app-config", wrapper.GetAppConfig)
 	router.GET(baseURL+"/approvals", wrapper.ListApprovalInbox)
 	router.GET(baseURL+"/approvals/delegations", wrapper.ListApprovalDelegations)
 	router.POST(baseURL+"/approvals/delegations", wrapper.CreateApprovalDelegation)
@@ -22193,6 +22382,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/payments/:paymentId/receipt.pdf", wrapper.GetPaymentReceiptPdf)
 	router.GET(baseURL+"/payments/:paymentId/refund-options", wrapper.GetPaymentRefundOptions)
 	router.GET(baseURL+"/permissions/catalog", wrapper.ListPermissionCatalog)
+	router.GET(baseURL+"/platform/announcements", wrapper.ListAnnouncements)
+	router.POST(baseURL+"/platform/announcements", wrapper.CreateAnnouncement)
+	router.DELETE(baseURL+"/platform/announcements/:announcementId", wrapper.DeleteAnnouncement)
 	router.POST(baseURL+"/platform/auth/invite/accept", wrapper.PlatformAcceptInvite)
 	router.POST(baseURL+"/platform/auth/login", wrapper.PlatformLogin)
 	router.POST(baseURL+"/platform/auth/logout", wrapper.PlatformLogout)
@@ -22207,6 +22399,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/platform/institutes/:instituteId/modules", wrapper.SetInstituteModules)
 	router.POST(baseURL+"/platform/institutes/:instituteId/status", wrapper.SetInstituteStatus)
 	router.POST(baseURL+"/platform/institutes/:instituteId/visits", wrapper.StartSupportVisit)
+	router.GET(baseURL+"/platform/maintenance", wrapper.GetMaintenance)
+	router.PUT(baseURL+"/platform/maintenance", wrapper.SetMaintenance)
 	router.GET(baseURL+"/platform/me", wrapper.GetPlatformMe)
 	router.GET(baseURL+"/platform/plans", wrapper.ListPlatformPlans)
 	router.GET(baseURL+"/platform/users", wrapper.ListPlatformUsers)
@@ -23462,6 +23656,31 @@ type GetAlumnus404ApplicationProblemPlusJSONResponse struct {
 func (response GetAlumnus404ApplicationProblemPlusJSONResponse) VisitGetAlumnusResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAppConfigRequestObject struct {
+}
+
+type GetAppConfigResponseObject interface {
+	VisitGetAppConfigResponse(w http.ResponseWriter) error
+}
+
+type GetAppConfig200JSONResponse AppConfig
+
+func (response GetAppConfig200JSONResponse) VisitGetAppConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAppConfig503ApplicationProblemPlusJSONResponse Problem
+
+func (response GetAppConfig503ApplicationProblemPlusJSONResponse) VisitGetAppConfigResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(503)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -35608,6 +35827,112 @@ func (response ListPermissionCatalog404ApplicationProblemPlusJSONResponse) Visit
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListAnnouncementsRequestObject struct {
+}
+
+type ListAnnouncementsResponseObject interface {
+	VisitListAnnouncementsResponse(w http.ResponseWriter) error
+}
+
+type ListAnnouncements200JSONResponse struct {
+	Items []Announcement `json:"items"`
+}
+
+func (response ListAnnouncements200JSONResponse) VisitListAnnouncementsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAnnouncements401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAnnouncements401ApplicationProblemPlusJSONResponse) VisitListAnnouncementsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAnnouncementRequestObject struct {
+	Body *CreateAnnouncementJSONRequestBody
+}
+
+type CreateAnnouncementResponseObject interface {
+	VisitCreateAnnouncementResponse(w http.ResponseWriter) error
+}
+
+type CreateAnnouncement201JSONResponse Announcement
+
+func (response CreateAnnouncement201JSONResponse) VisitCreateAnnouncementResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAnnouncement400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAnnouncement400ApplicationProblemPlusJSONResponse) VisitCreateAnnouncementResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAnnouncement401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAnnouncement401ApplicationProblemPlusJSONResponse) VisitCreateAnnouncementResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAnnouncementRequestObject struct {
+	AnnouncementId openapi_types.UUID `json:"announcementId"`
+}
+
+type DeleteAnnouncementResponseObject interface {
+	VisitDeleteAnnouncementResponse(w http.ResponseWriter) error
+}
+
+type DeleteAnnouncement204Response struct {
+}
+
+func (response DeleteAnnouncement204Response) VisitDeleteAnnouncementResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAnnouncement401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAnnouncement401ApplicationProblemPlusJSONResponse) VisitDeleteAnnouncementResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAnnouncement404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAnnouncement404ApplicationProblemPlusJSONResponse) VisitDeleteAnnouncementResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type PlatformAcceptInviteRequestObject struct {
 	Body *PlatformAcceptInviteJSONRequestBody
 }
@@ -36189,6 +36514,72 @@ type StartSupportVisit409ApplicationProblemPlusJSONResponse struct {
 func (response StartSupportVisit409ApplicationProblemPlusJSONResponse) VisitStartSupportVisitResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMaintenanceRequestObject struct {
+}
+
+type GetMaintenanceResponseObject interface {
+	VisitGetMaintenanceResponse(w http.ResponseWriter) error
+}
+
+type GetMaintenance200JSONResponse Maintenance
+
+func (response GetMaintenance200JSONResponse) VisitGetMaintenanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMaintenance401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMaintenance401ApplicationProblemPlusJSONResponse) VisitGetMaintenanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetMaintenanceRequestObject struct {
+	Body *SetMaintenanceJSONRequestBody
+}
+
+type SetMaintenanceResponseObject interface {
+	VisitSetMaintenanceResponse(w http.ResponseWriter) error
+}
+
+type SetMaintenance200JSONResponse Maintenance
+
+func (response SetMaintenance200JSONResponse) VisitSetMaintenanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetMaintenance400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SetMaintenance400ApplicationProblemPlusJSONResponse) VisitSetMaintenanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetMaintenance401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SetMaintenance401ApplicationProblemPlusJSONResponse) VisitSetMaintenanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -46161,6 +46552,9 @@ type StrictServerInterface interface {
 	// One former student
 	// (GET /alumni/{studentId})
 	GetAlumnus(ctx context.Context, request GetAlumnusRequestObject) (GetAlumnusResponseObject, error)
+	// What a client shows before and after sign-in, for the institute at this address
+	// (GET /app-config)
+	GetAppConfig(ctx context.Context, request GetAppConfigRequestObject) (GetAppConfigResponseObject, error)
 	// Requests the signed-in user may decide now
 	// (GET /approvals)
 	ListApprovalInbox(ctx context.Context, request ListApprovalInboxRequestObject) (ListApprovalInboxResponseObject, error)
@@ -46815,6 +47209,15 @@ type StrictServerInterface interface {
 	// Permissions of the institute's enabled modules
 	// (GET /permissions/catalog)
 	ListPermissionCatalog(ctx context.Context, request ListPermissionCatalogRequestObject) (ListPermissionCatalogResponseObject, error)
+	// Notices broadcast to institutes, newest first
+	// (GET /platform/announcements)
+	ListAnnouncements(ctx context.Context, request ListAnnouncementsRequestObject) (ListAnnouncementsResponseObject, error)
+	// Broadcast a notice to all institutes or to selected ones
+	// (POST /platform/announcements)
+	CreateAnnouncement(ctx context.Context, request CreateAnnouncementRequestObject) (CreateAnnouncementResponseObject, error)
+	// Withdraw a notice (it stops showing at once)
+	// (DELETE /platform/announcements/{announcementId})
+	DeleteAnnouncement(ctx context.Context, request DeleteAnnouncementRequestObject) (DeleteAnnouncementResponseObject, error)
 	// Set a platform password from a one-time link
 	// (POST /platform/auth/invite/accept)
 	PlatformAcceptInvite(ctx context.Context, request PlatformAcceptInviteRequestObject) (PlatformAcceptInviteResponseObject, error)
@@ -46857,6 +47260,12 @@ type StrictServerInterface interface {
 	// Start a read-only support visit to a school
 	// (POST /platform/institutes/{instituteId}/visits)
 	StartSupportVisit(ctx context.Context, request StartSupportVisitRequestObject) (StartSupportVisitResponseObject, error)
+	// The platform's maintenance mode
+	// (GET /platform/maintenance)
+	GetMaintenance(ctx context.Context, request GetMaintenanceRequestObject) (GetMaintenanceResponseObject, error)
+	// Turn read-only maintenance mode on or off
+	// (PUT /platform/maintenance)
+	SetMaintenance(ctx context.Context, request SetMaintenanceRequestObject) (SetMaintenanceResponseObject, error)
 	// The signed-in platform user
 	// (GET /platform/me)
 	GetPlatformMe(ctx context.Context, request GetPlatformMeRequestObject) (GetPlatformMeResponseObject, error)
@@ -47890,6 +48299,29 @@ func (sh *strictHandler) GetAlumnus(ctx echo.Context, studentId openapi_types.UU
 		return err
 	} else if validResponse, ok := response.(GetAlumnusResponseObject); ok {
 		return validResponse.VisitGetAlumnusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAppConfig operation middleware
+func (sh *strictHandler) GetAppConfig(ctx echo.Context) error {
+	var request GetAppConfigRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAppConfig(ctx.Request().Context(), request.(GetAppConfigRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAppConfig")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAppConfigResponseObject); ok {
+		return validResponse.VisitGetAppConfigResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -53708,6 +54140,83 @@ func (sh *strictHandler) ListPermissionCatalog(ctx echo.Context) error {
 	return nil
 }
 
+// ListAnnouncements operation middleware
+func (sh *strictHandler) ListAnnouncements(ctx echo.Context) error {
+	var request ListAnnouncementsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAnnouncements(ctx.Request().Context(), request.(ListAnnouncementsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAnnouncements")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAnnouncementsResponseObject); ok {
+		return validResponse.VisitListAnnouncementsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateAnnouncement operation middleware
+func (sh *strictHandler) CreateAnnouncement(ctx echo.Context) error {
+	var request CreateAnnouncementRequestObject
+
+	var body CreateAnnouncementJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateAnnouncement(ctx.Request().Context(), request.(CreateAnnouncementRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAnnouncement")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateAnnouncementResponseObject); ok {
+		return validResponse.VisitCreateAnnouncementResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteAnnouncement operation middleware
+func (sh *strictHandler) DeleteAnnouncement(ctx echo.Context, announcementId openapi_types.UUID) error {
+	var request DeleteAnnouncementRequestObject
+
+	request.AnnouncementId = announcementId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteAnnouncement(ctx.Request().Context(), request.(DeleteAnnouncementRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAnnouncement")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteAnnouncementResponseObject); ok {
+		return validResponse.VisitDeleteAnnouncementResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // PlatformAcceptInvite operation middleware
 func (sh *strictHandler) PlatformAcceptInvite(ctx echo.Context) error {
 	var request PlatformAcceptInviteRequestObject
@@ -54098,6 +54607,58 @@ func (sh *strictHandler) StartSupportVisit(ctx echo.Context, instituteId openapi
 		return err
 	} else if validResponse, ok := response.(StartSupportVisitResponseObject); ok {
 		return validResponse.VisitStartSupportVisitResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMaintenance operation middleware
+func (sh *strictHandler) GetMaintenance(ctx echo.Context) error {
+	var request GetMaintenanceRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMaintenance(ctx.Request().Context(), request.(GetMaintenanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMaintenance")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMaintenanceResponseObject); ok {
+		return validResponse.VisitGetMaintenanceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SetMaintenance operation middleware
+func (sh *strictHandler) SetMaintenance(ctx echo.Context) error {
+	var request SetMaintenanceRequestObject
+
+	var body SetMaintenanceJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SetMaintenance(ctx.Request().Context(), request.(SetMaintenanceRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetMaintenance")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SetMaintenanceResponseObject); ok {
+		return validResponse.VisitSetMaintenanceResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

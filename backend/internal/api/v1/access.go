@@ -537,6 +537,10 @@ func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) g
 			c.Logger().Errorf("access: operation %s has no access rule (public, platform, permission or self); refused", operationID)
 			return nil, problem.Write(c, http.StatusForbidden, "permission_denied", "You do not have permission to do this.")
 		}
+		// SAD-08: while the platform is in maintenance, institute users can read but not change anything.
+		if blocked, err := h.maintenanceGate(c); blocked {
+			return nil, err
+		}
 		ctx := context.WithValue(c.Request().Context(), principalKey{}, p)
 		// A support visit (SAD-05) may only read: its own access payload, ending the visit, and operations whose
 		// permission is a ".view". Everything else is refused before any handler runs.
