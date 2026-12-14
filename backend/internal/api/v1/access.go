@@ -370,6 +370,13 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	// SLF-07: the receipt of one of those payments, as a PDF or a short link (which receipt: AccountReceipt)
 	"GetMyFeeReceiptPdf":  {"slf.fee_dues.view", "fee"},
 	"GetMyFeeReceiptLink": {"slf.fee_dues.view", "fee"},
+
+	// teacher subject mappings (ACA-32)
+	"ListTeacherSubjectMappings":  {"aca.teacher_subject_mappings.view", "aca"},
+	"GetTeacherSubjectMapping":    {"aca.teacher_subject_mappings.view", "aca"},
+	"CreateTeacherSubjectMapping": {"aca.teacher_subject_mappings.create", "aca"},
+	"UpdateTeacherSubjectMapping": {"aca.teacher_subject_mappings.edit", "aca"},
+	"DeleteTeacherSubjectMapping": {"aca.teacher_subject_mappings.delete", "aca"},
 }
 
 // scopedResources lists resources whose records are personal data of children. A caller whose scope for the resource
@@ -414,6 +421,8 @@ var scopedResources = map[string]*scopePolicy{
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},
+	// who teaches what: a teacher reads the rows of their own class sections; only tenant-wide grants write (ACA-32)
+	"aca.teacher_subject_mappings": {classSections: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	"fee.student_concessions":             {},

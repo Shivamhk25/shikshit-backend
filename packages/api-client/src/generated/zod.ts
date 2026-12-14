@@ -4833,6 +4833,152 @@ export const deleteDailyDiaryEntryParams = zod.object({
 
 
 /**
+ * @summary List teacher-subject mappings
+ */
+export const listTeacherSubjectMappingsQueryPageDefault = 1;
+
+export const listTeacherSubjectMappingsQueryPageSizeDefault = 50;
+export const listTeacherSubjectMappingsQueryPageSizeMax = 200;
+
+
+
+export const listTeacherSubjectMappingsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listTeacherSubjectMappingsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listTeacherSubjectMappingsQueryPageSizeMax).default(listTeacherSubjectMappingsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `className, subjectName, teacherName, periodsPerWeek, createdAt`.'),
+  "q": zod.string().optional(),
+  "classSectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional(),
+  "teacherId": zod.string().uuid().optional(),
+  "yearId": zod.string().uuid().optional()
+})
+
+export const listTeacherSubjectMappingsResponseItemsItemPeriodsPerWeekMin = 0;
+export const listTeacherSubjectMappingsResponseItemsItemPeriodsPerWeekMax = 60;
+
+
+export const listTeacherSubjectMappingsResponsePageSizeMax = 200;
+
+export const listTeacherSubjectMappingsResponsePageTotalMin = 0;
+
+
+
+export const listTeacherSubjectMappingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "classSectionId": zod.string().uuid().describe('A class-section mapping (one class and section in one academic year).'),
+  "yearId": zod.string().uuid(),
+  "className": zod.string().describe('Class and section, for example \'Class 5 A\'.'),
+  "subjectId": zod.string().uuid().describe('Must already be mapped to the class (or this section) for the year.'),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().describe('A user of this institute.'),
+  "teacherName": zod.string(),
+  "periodsPerWeek": zod.number().min(listTeacherSubjectMappingsResponseItemsItemPeriodsPerWeekMin).max(listTeacherSubjectMappingsResponseItemsItemPeriodsPerWeekMax).nullable().describe('The teacher\'s load for this subject and section. Empty means not set.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listTeacherSubjectMappingsResponsePageSizeMax),
+  "total": zod.number().min(listTeacherSubjectMappingsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a teacher-subject mapping
+ */
+export const createTeacherSubjectMappingBodyPeriodsPerWeekMin = 0;
+export const createTeacherSubjectMappingBodyPeriodsPerWeekMax = 60;
+
+
+
+export const createTeacherSubjectMappingBody = zod.object({
+  "classSectionId": zod.string().uuid().describe('A class-section mapping (one class and section in one academic year).'),
+  "subjectId": zod.string().uuid().describe('Must already be mapped to the class (or this section) for the year.'),
+  "teacherId": zod.string().uuid().describe('A user of this institute.'),
+  "periodsPerWeek": zod.number().min(createTeacherSubjectMappingBodyPeriodsPerWeekMin).max(createTeacherSubjectMappingBodyPeriodsPerWeekMax).nullish().describe('The teacher\'s load for this subject and section. Empty means not set.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a teacher-subject mapping
+ */
+export const getTeacherSubjectMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const getTeacherSubjectMappingResponsePeriodsPerWeekMin = 0;
+export const getTeacherSubjectMappingResponsePeriodsPerWeekMax = 60;
+
+
+
+export const getTeacherSubjectMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "classSectionId": zod.string().uuid().describe('A class-section mapping (one class and section in one academic year).'),
+  "yearId": zod.string().uuid(),
+  "className": zod.string().describe('Class and section, for example \'Class 5 A\'.'),
+  "subjectId": zod.string().uuid().describe('Must already be mapped to the class (or this section) for the year.'),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().describe('A user of this institute.'),
+  "teacherName": zod.string(),
+  "periodsPerWeek": zod.number().min(getTeacherSubjectMappingResponsePeriodsPerWeekMin).max(getTeacherSubjectMappingResponsePeriodsPerWeekMax).nullable().describe('The teacher\'s load for this subject and section. Empty means not set.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a teacher-subject mapping's fields
+ */
+export const updateTeacherSubjectMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const updateTeacherSubjectMappingBodyPeriodsPerWeekMin = 0;
+export const updateTeacherSubjectMappingBodyPeriodsPerWeekMax = 60;
+
+
+
+export const updateTeacherSubjectMappingBody = zod.object({
+  "classSectionId": zod.string().uuid().describe('A class-section mapping (one class and section in one academic year).'),
+  "subjectId": zod.string().uuid().describe('Must already be mapped to the class (or this section) for the year.'),
+  "teacherId": zod.string().uuid().describe('A user of this institute.'),
+  "periodsPerWeek": zod.number().min(updateTeacherSubjectMappingBodyPeriodsPerWeekMin).max(updateTeacherSubjectMappingBodyPeriodsPerWeekMax).nullish().describe('The teacher\'s load for this subject and section. Empty means not set.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTeacherSubjectMappingResponsePeriodsPerWeekMin = 0;
+export const updateTeacherSubjectMappingResponsePeriodsPerWeekMax = 60;
+
+
+
+export const updateTeacherSubjectMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "classSectionId": zod.string().uuid().describe('A class-section mapping (one class and section in one academic year).'),
+  "yearId": zod.string().uuid(),
+  "className": zod.string().describe('Class and section, for example \'Class 5 A\'.'),
+  "subjectId": zod.string().uuid().describe('Must already be mapped to the class (or this section) for the year.'),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().describe('A user of this institute.'),
+  "teacherName": zod.string(),
+  "periodsPerWeek": zod.number().min(updateTeacherSubjectMappingResponsePeriodsPerWeekMin).max(updateTeacherSubjectMappingResponsePeriodsPerWeekMax).nullable().describe('The teacher\'s load for this subject and section. Empty means not set.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a teacher-subject mapping (soft delete; its code can be reused)
+ */
+export const deleteTeacherSubjectMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+
+/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;

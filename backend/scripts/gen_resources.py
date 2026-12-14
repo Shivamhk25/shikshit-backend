@@ -1113,6 +1113,27 @@ RESOURCES += [
 ]
 
 
+RESOURCES += [
+    dict(
+        stem="teachersubjects", nouns="teacher-subject mappings", module="aca", name="TeacherSubjectMapping", plural="TeacherSubjectMappings", path="/teacher-subject-mappings", idParam="mappingId",
+        perm="aca.teacher_subject_mappings", pkg="teachersubjects", domain="TeacherSubject", field="teacherSubjects", noun="teacher-subject mapping", in_use=False,
+        sort="className, subjectName, teacherName, periodsPerWeek, createdAt",
+        filters=[dict(n="classSectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="teacherId", k="uuid"), dict(n="yearId", k="uuid")],
+        fields=[
+            dict(n="classSectionId", k="uuid", req=True, desc="A class-section mapping (one class and section in one academic year)."),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="className", k="string", ro=True, desc="Class and section, for example 'Class 5 A'."),
+            dict(n="subjectId", k="uuid", req=True, desc="Must already be mapped to the class (or this section) for the year."),
+            dict(n="subjectCode", k="string", ro=True),
+            dict(n="subjectName", k="string", ro=True),
+            dict(n="teacherId", k="uuid", req=True, desc="A user of this institute."),
+            dict(n="teacherName", k="string", ro=True),
+            dict(n="periodsPerWeek", k="int?", lo=0, hi=60, desc="The teacher's load for this subject and section. Empty means not set."),
+        ],
+    ),
+]
+
+
 def main():
     go_files = []
     for r in RESOURCES:

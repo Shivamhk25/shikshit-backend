@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS teacher_subject_mappings;

@@ -1430,6 +1430,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teacher-subject-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List teacher-subject mappings */
+        get: operations["listTeacherSubjectMappings"];
+        put?: never;
+        /** Add a teacher-subject mapping */
+        post: operations["createTeacherSubjectMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teacher-subject-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a teacher-subject mapping */
+        get: operations["getTeacherSubjectMapping"];
+        /** Replace a teacher-subject mapping's fields */
+        put: operations["updateTeacherSubjectMapping"];
+        post?: never;
+        /** Delete a teacher-subject mapping (soft delete; its code can be reused) */
+        delete: operations["deleteTeacherSubjectMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students": {
         parameters: {
             query?: never;
@@ -7461,6 +7500,62 @@ export interface components {
             homeworkDue?: string | null;
             /** @description A note for parents and students. */
             familyNote?: string | null;
+        };
+        TeacherSubjectMapping: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description A class-section mapping (one class and section in one academic year).
+             */
+            classSectionId: string;
+            /** Format: uuid */
+            yearId: string;
+            /** @description Class and section, for example 'Class 5 A'. */
+            className: string;
+            /**
+             * Format: uuid
+             * @description Must already be mapped to the class (or this section) for the year.
+             */
+            subjectId: string;
+            subjectCode: string;
+            subjectName: string;
+            /**
+             * Format: uuid
+             * @description A user of this institute.
+             */
+            teacherId: string;
+            teacherName: string;
+            /** @description The teacher's load for this subject and section. Empty means not set. */
+            periodsPerWeek: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TeacherSubjectMappingPage: {
+            items: components["schemas"]["TeacherSubjectMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TeacherSubjectMappingInput: {
+            /**
+             * Format: uuid
+             * @description A class-section mapping (one class and section in one academic year).
+             */
+            classSectionId: string;
+            /**
+             * Format: uuid
+             * @description Must already be mapped to the class (or this section) for the year.
+             */
+            subjectId: string;
+            /**
+             * Format: uuid
+             * @description A user of this institute.
+             */
+            teacherId: string;
+            /** @description The teacher's load for this subject and section. Empty means not set. */
+            periodsPerWeek?: number | null;
         };
         Student: {
             /** Format: uuid */
@@ -15046,6 +15141,146 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listTeacherSubjectMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `className, subjectName, teacherName, periodsPerWeek, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                classSectionId?: string;
+                subjectId?: string;
+                teacherId?: string;
+                yearId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherSubjectMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTeacherSubjectMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherSubjectMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherSubjectMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTeacherSubjectMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The teacher-subject mapping. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherSubjectMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTeacherSubjectMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherSubjectMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherSubjectMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTeacherSubjectMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listStudents: {

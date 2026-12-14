@@ -8013,6 +8013,54 @@ type SupportVisitStart struct {
 	VisitId       openapi_types.UUID `json:"visitId"`
 }
 
+// TeacherSubjectMapping defines model for TeacherSubjectMapping.
+type TeacherSubjectMapping struct {
+	// ClassName Class and section, for example 'Class 5 A'.
+	ClassName string `json:"className"`
+
+	// ClassSectionId A class-section mapping (one class and section in one academic year).
+	ClassSectionId openapi_types.UUID `json:"classSectionId"`
+	CreatedAt      time.Time          `json:"createdAt"`
+	Id             openapi_types.UUID `json:"id"`
+
+	// PeriodsPerWeek The teacher's load for this subject and section. Empty means not set.
+	PeriodsPerWeek *int   `json:"periodsPerWeek"`
+	SubjectCode    string `json:"subjectCode"`
+
+	// SubjectId Must already be mapped to the class (or this section) for the year.
+	SubjectId   openapi_types.UUID `json:"subjectId"`
+	SubjectName string             `json:"subjectName"`
+
+	// TeacherId A user of this institute.
+	TeacherId   openapi_types.UUID `json:"teacherId"`
+	TeacherName string             `json:"teacherName"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+	YearId      openapi_types.UUID `json:"yearId"`
+}
+
+// TeacherSubjectMappingInput Every field is replaced on update. Blank optional text is stored as null.
+type TeacherSubjectMappingInput struct {
+	// ClassSectionId A class-section mapping (one class and section in one academic year).
+	ClassSectionId openapi_types.UUID `json:"classSectionId"`
+
+	// PeriodsPerWeek The teacher's load for this subject and section. Empty means not set.
+	PeriodsPerWeek *int `json:"periodsPerWeek"`
+
+	// SubjectId Must already be mapped to the class (or this section) for the year.
+	SubjectId openapi_types.UUID `json:"subjectId"`
+
+	// TeacherId A user of this institute.
+	TeacherId openapi_types.UUID `json:"teacherId"`
+}
+
+// TeacherSubjectMappingPage defines model for TeacherSubjectMappingPage.
+type TeacherSubjectMappingPage struct {
+	Items []TeacherSubjectMapping `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // Textbook defines model for Textbook.
 type Textbook struct {
 	Author *string `json:"author"`
@@ -9709,6 +9757,20 @@ type ListSubjectsParams struct {
 // ListSubjectsParamsStatus defines parameters for ListSubjects.
 type ListSubjectsParamsStatus string
 
+// ListTeacherSubjectMappingsParams defines parameters for ListTeacherSubjectMappings.
+type ListTeacherSubjectMappingsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `className, subjectName, teacherName, periodsPerWeek, createdAt`.
+	Sort           *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search             `form:"q,omitempty" json:"q,omitempty"`
+	ClassSectionId *openapi_types.UUID `form:"classSectionId,omitempty" json:"classSectionId,omitempty"`
+	SubjectId      *openapi_types.UUID `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+	TeacherId      *openapi_types.UUID `form:"teacherId,omitempty" json:"teacherId,omitempty"`
+	YearId         *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+}
+
 // ListTextbookChaptersParams defines parameters for ListTextbookChapters.
 type ListTextbookChaptersParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -10252,6 +10314,12 @@ type CreateSubjectJSONRequestBody = SubjectInput
 
 // UpdateSubjectJSONRequestBody defines body for UpdateSubject for application/json ContentType.
 type UpdateSubjectJSONRequestBody = SubjectInput
+
+// CreateTeacherSubjectMappingJSONRequestBody defines body for CreateTeacherSubjectMapping for application/json ContentType.
+type CreateTeacherSubjectMappingJSONRequestBody = TeacherSubjectMappingInput
+
+// UpdateTeacherSubjectMappingJSONRequestBody defines body for UpdateTeacherSubjectMapping for application/json ContentType.
+type UpdateTeacherSubjectMappingJSONRequestBody = TeacherSubjectMappingInput
 
 // CreateTextbookChapterJSONRequestBody defines body for CreateTextbookChapter for application/json ContentType.
 type CreateTextbookChapterJSONRequestBody = TextbookChapterInput
@@ -11577,6 +11645,21 @@ type ServerInterface interface {
 	// End the current support visit
 	// (POST /support-visit/end)
 	EndSupportVisit(ctx echo.Context) error
+	// List teacher-subject mappings
+	// (GET /teacher-subject-mappings)
+	ListTeacherSubjectMappings(ctx echo.Context, params ListTeacherSubjectMappingsParams) error
+	// Add a teacher-subject mapping
+	// (POST /teacher-subject-mappings)
+	CreateTeacherSubjectMapping(ctx echo.Context) error
+	// Delete a teacher-subject mapping (soft delete; its code can be reused)
+	// (DELETE /teacher-subject-mappings/{mappingId})
+	DeleteTeacherSubjectMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Get a teacher-subject mapping
+	// (GET /teacher-subject-mappings/{mappingId})
+	GetTeacherSubjectMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Replace a teacher-subject mapping's fields
+	// (PUT /teacher-subject-mappings/{mappingId})
+	UpdateTeacherSubjectMapping(ctx echo.Context, mappingId openapi_types.UUID) error
 	// List textbook chapters
 	// (GET /textbook-chapters)
 	ListTextbookChapters(ctx echo.Context, params ListTextbookChaptersParams) error
@@ -20754,6 +20837,140 @@ func (w *ServerInterfaceWrapper) EndSupportVisit(ctx echo.Context) error {
 	return err
 }
 
+// ListTeacherSubjectMappings converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTeacherSubjectMappings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTeacherSubjectMappingsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "classSectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classSectionId", ctx.QueryParams(), &params.ClassSectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classSectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "subjectId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "subjectId", ctx.QueryParams(), &params.SubjectId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter subjectId: %s", err))
+	}
+
+	// ------------- Optional query parameter "teacherId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "teacherId", ctx.QueryParams(), &params.TeacherId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter teacherId: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTeacherSubjectMappings(ctx, params)
+	return err
+}
+
+// CreateTeacherSubjectMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTeacherSubjectMapping(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTeacherSubjectMapping(ctx)
+	return err
+}
+
+// DeleteTeacherSubjectMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTeacherSubjectMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTeacherSubjectMapping(ctx, mappingId)
+	return err
+}
+
+// GetTeacherSubjectMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTeacherSubjectMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTeacherSubjectMapping(ctx, mappingId)
+	return err
+}
+
+// UpdateTeacherSubjectMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTeacherSubjectMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTeacherSubjectMapping(ctx, mappingId)
+	return err
+}
+
 // ListTextbookChapters converts echo context to params.
 func (w *ServerInterfaceWrapper) ListTextbookChapters(ctx echo.Context) error {
 	var err error
@@ -21940,6 +22157,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/subjects/:subjectId", wrapper.GetSubject)
 	router.PUT(baseURL+"/subjects/:subjectId", wrapper.UpdateSubject)
 	router.POST(baseURL+"/support-visit/end", wrapper.EndSupportVisit)
+	router.GET(baseURL+"/teacher-subject-mappings", wrapper.ListTeacherSubjectMappings)
+	router.POST(baseURL+"/teacher-subject-mappings", wrapper.CreateTeacherSubjectMapping)
+	router.DELETE(baseURL+"/teacher-subject-mappings/:mappingId", wrapper.DeleteTeacherSubjectMapping)
+	router.GET(baseURL+"/teacher-subject-mappings/:mappingId", wrapper.GetTeacherSubjectMapping)
+	router.PUT(baseURL+"/teacher-subject-mappings/:mappingId", wrapper.UpdateTeacherSubjectMapping)
 	router.GET(baseURL+"/textbook-chapters", wrapper.ListTextbookChapters)
 	router.POST(baseURL+"/textbook-chapters", wrapper.CreateTextbookChapter)
 	router.DELETE(baseURL+"/textbook-chapters/:chapterId", wrapper.DeleteTextbookChapter)
@@ -43574,6 +43796,289 @@ func (response EndSupportVisit403ApplicationProblemPlusJSONResponse) VisitEndSup
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTeacherSubjectMappingsRequestObject struct {
+	Params ListTeacherSubjectMappingsParams
+}
+
+type ListTeacherSubjectMappingsResponseObject interface {
+	VisitListTeacherSubjectMappingsResponse(w http.ResponseWriter) error
+}
+
+type ListTeacherSubjectMappings200JSONResponse TeacherSubjectMappingPage
+
+func (response ListTeacherSubjectMappings200JSONResponse) VisitListTeacherSubjectMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeacherSubjectMappings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeacherSubjectMappings400ApplicationProblemPlusJSONResponse) VisitListTeacherSubjectMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeacherSubjectMappings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeacherSubjectMappings401ApplicationProblemPlusJSONResponse) VisitListTeacherSubjectMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeacherSubjectMappings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeacherSubjectMappings403ApplicationProblemPlusJSONResponse) VisitListTeacherSubjectMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeacherSubjectMappings404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeacherSubjectMappings404ApplicationProblemPlusJSONResponse) VisitListTeacherSubjectMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacherSubjectMappingRequestObject struct {
+	Body *CreateTeacherSubjectMappingJSONRequestBody
+}
+
+type CreateTeacherSubjectMappingResponseObject interface {
+	VisitCreateTeacherSubjectMappingResponse(w http.ResponseWriter) error
+}
+
+type CreateTeacherSubjectMapping201JSONResponse TeacherSubjectMapping
+
+func (response CreateTeacherSubjectMapping201JSONResponse) VisitCreateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacherSubjectMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacherSubjectMapping400ApplicationProblemPlusJSONResponse) VisitCreateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacherSubjectMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacherSubjectMapping401ApplicationProblemPlusJSONResponse) VisitCreateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacherSubjectMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacherSubjectMapping403ApplicationProblemPlusJSONResponse) VisitCreateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacherSubjectMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacherSubjectMapping404ApplicationProblemPlusJSONResponse) VisitCreateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTeacherSubjectMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type DeleteTeacherSubjectMappingResponseObject interface {
+	VisitDeleteTeacherSubjectMappingResponse(w http.ResponseWriter) error
+}
+
+type DeleteTeacherSubjectMapping204Response struct {
+}
+
+func (response DeleteTeacherSubjectMapping204Response) VisitDeleteTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTeacherSubjectMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTeacherSubjectMapping401ApplicationProblemPlusJSONResponse) VisitDeleteTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTeacherSubjectMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTeacherSubjectMapping403ApplicationProblemPlusJSONResponse) VisitDeleteTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTeacherSubjectMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTeacherSubjectMapping404ApplicationProblemPlusJSONResponse) VisitDeleteTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherSubjectMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type GetTeacherSubjectMappingResponseObject interface {
+	VisitGetTeacherSubjectMappingResponse(w http.ResponseWriter) error
+}
+
+type GetTeacherSubjectMapping200JSONResponse TeacherSubjectMapping
+
+func (response GetTeacherSubjectMapping200JSONResponse) VisitGetTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherSubjectMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacherSubjectMapping401ApplicationProblemPlusJSONResponse) VisitGetTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherSubjectMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacherSubjectMapping403ApplicationProblemPlusJSONResponse) VisitGetTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherSubjectMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacherSubjectMapping404ApplicationProblemPlusJSONResponse) VisitGetTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacherSubjectMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+	Body      *UpdateTeacherSubjectMappingJSONRequestBody
+}
+
+type UpdateTeacherSubjectMappingResponseObject interface {
+	VisitUpdateTeacherSubjectMappingResponse(w http.ResponseWriter) error
+}
+
+type UpdateTeacherSubjectMapping200JSONResponse TeacherSubjectMapping
+
+func (response UpdateTeacherSubjectMapping200JSONResponse) VisitUpdateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacherSubjectMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacherSubjectMapping400ApplicationProblemPlusJSONResponse) VisitUpdateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacherSubjectMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacherSubjectMapping401ApplicationProblemPlusJSONResponse) VisitUpdateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacherSubjectMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacherSubjectMapping403ApplicationProblemPlusJSONResponse) VisitUpdateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacherSubjectMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacherSubjectMapping404ApplicationProblemPlusJSONResponse) VisitUpdateTeacherSubjectMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListTextbookChaptersRequestObject struct {
 	Params ListTextbookChaptersParams
 }
@@ -46707,6 +47212,21 @@ type StrictServerInterface interface {
 	// End the current support visit
 	// (POST /support-visit/end)
 	EndSupportVisit(ctx context.Context, request EndSupportVisitRequestObject) (EndSupportVisitResponseObject, error)
+	// List teacher-subject mappings
+	// (GET /teacher-subject-mappings)
+	ListTeacherSubjectMappings(ctx context.Context, request ListTeacherSubjectMappingsRequestObject) (ListTeacherSubjectMappingsResponseObject, error)
+	// Add a teacher-subject mapping
+	// (POST /teacher-subject-mappings)
+	CreateTeacherSubjectMapping(ctx context.Context, request CreateTeacherSubjectMappingRequestObject) (CreateTeacherSubjectMappingResponseObject, error)
+	// Delete a teacher-subject mapping (soft delete; its code can be reused)
+	// (DELETE /teacher-subject-mappings/{mappingId})
+	DeleteTeacherSubjectMapping(ctx context.Context, request DeleteTeacherSubjectMappingRequestObject) (DeleteTeacherSubjectMappingResponseObject, error)
+	// Get a teacher-subject mapping
+	// (GET /teacher-subject-mappings/{mappingId})
+	GetTeacherSubjectMapping(ctx context.Context, request GetTeacherSubjectMappingRequestObject) (GetTeacherSubjectMappingResponseObject, error)
+	// Replace a teacher-subject mapping's fields
+	// (PUT /teacher-subject-mappings/{mappingId})
+	UpdateTeacherSubjectMapping(ctx context.Context, request UpdateTeacherSubjectMappingRequestObject) (UpdateTeacherSubjectMappingResponseObject, error)
 	// List textbook chapters
 	// (GET /textbook-chapters)
 	ListTextbookChapters(ctx context.Context, request ListTextbookChaptersRequestObject) (ListTextbookChaptersResponseObject, error)
@@ -57187,6 +57707,141 @@ func (sh *strictHandler) EndSupportVisit(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(EndSupportVisitResponseObject); ok {
 		return validResponse.VisitEndSupportVisitResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTeacherSubjectMappings operation middleware
+func (sh *strictHandler) ListTeacherSubjectMappings(ctx echo.Context, params ListTeacherSubjectMappingsParams) error {
+	var request ListTeacherSubjectMappingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTeacherSubjectMappings(ctx.Request().Context(), request.(ListTeacherSubjectMappingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTeacherSubjectMappings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTeacherSubjectMappingsResponseObject); ok {
+		return validResponse.VisitListTeacherSubjectMappingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTeacherSubjectMapping operation middleware
+func (sh *strictHandler) CreateTeacherSubjectMapping(ctx echo.Context) error {
+	var request CreateTeacherSubjectMappingRequestObject
+
+	var body CreateTeacherSubjectMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTeacherSubjectMapping(ctx.Request().Context(), request.(CreateTeacherSubjectMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTeacherSubjectMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTeacherSubjectMappingResponseObject); ok {
+		return validResponse.VisitCreateTeacherSubjectMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTeacherSubjectMapping operation middleware
+func (sh *strictHandler) DeleteTeacherSubjectMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request DeleteTeacherSubjectMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTeacherSubjectMapping(ctx.Request().Context(), request.(DeleteTeacherSubjectMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTeacherSubjectMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTeacherSubjectMappingResponseObject); ok {
+		return validResponse.VisitDeleteTeacherSubjectMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTeacherSubjectMapping operation middleware
+func (sh *strictHandler) GetTeacherSubjectMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request GetTeacherSubjectMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTeacherSubjectMapping(ctx.Request().Context(), request.(GetTeacherSubjectMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTeacherSubjectMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTeacherSubjectMappingResponseObject); ok {
+		return validResponse.VisitGetTeacherSubjectMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTeacherSubjectMapping operation middleware
+func (sh *strictHandler) UpdateTeacherSubjectMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request UpdateTeacherSubjectMappingRequestObject
+
+	request.MappingId = mappingId
+
+	var body UpdateTeacherSubjectMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTeacherSubjectMapping(ctx.Request().Context(), request.(UpdateTeacherSubjectMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTeacherSubjectMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTeacherSubjectMappingResponseObject); ok {
+		return validResponse.VisitUpdateTeacherSubjectMappingResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
