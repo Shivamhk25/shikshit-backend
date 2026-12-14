@@ -71,6 +71,8 @@ paths:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects~1{subjectId}'
   /capture-attendance:
     $ref: './modules/att-capture.yaml#/paths/~1capture-attendance'
+  /academic-year-calendar/overview:
+    $ref: './modules/aca-year-calendar.yaml#/paths/~1academic-year-calendar~1overview'
   /attendance-insights:
     $ref: './modules/att-insights.yaml#/paths/~1attendance-insights'
   /attendance-settings:
@@ -159,6 +161,10 @@ paths:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters'
   /textbook-chapters/{chapterId}:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters~1{chapterId}'
+  /daily-diary-entries:
+    $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
+  /daily-diary-entries/{entryId}:
+    $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries~1{entryId}'
   /students:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:
@@ -231,6 +237,10 @@ paths:
     $ref: './modules/fee-declarations.yaml#/paths/~1payment-declarations~1{declarationId}~1reject'
   /me/fee-payments:
     $ref: './modules/fee-gateway.yaml#/paths/~1me~1fee-payments'
+  /me/fee-receipts/{receiptId}/receipt.pdf:
+    $ref: './modules/slf-receipts.yaml#/paths/~1me~1fee-receipts~1{receiptId}~1receipt.pdf'
+  /me/fee-receipts/{receiptId}/link:
+    $ref: './modules/slf-receipts.yaml#/paths/~1me~1fee-receipts~1{receiptId}~1link'
   /payment-gateway-status:
     $ref: './modules/fee-gateway.yaml#/paths/~1payment-gateway-status'
   /payment-gateway-status/{paymentRef}:
@@ -263,6 +273,10 @@ paths:
     $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions'
   /assignment-submissions/{submissionId}:
     $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions~1{submissionId}'
+  /assignment-insights/dashboard:
+    $ref: './modules/asg-insights.yaml#/paths/~1assignment-insights~1dashboard'
+  /assignment-insights/trend:
+    $ref: './modules/asg-insights.yaml#/paths/~1assignment-insights~1trend'
   /student-absences:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:
@@ -423,6 +437,36 @@ paths:
     $ref: './modules/slf.yaml#/paths/~1me~1children~1{studentId}~1photo'
   /me/attendance-calendar:
     $ref: './modules/slf.yaml#/paths/~1me~1attendance-calendar'
+  /me/leave-requests:
+    $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests'
+  /me/leave-requests/{id}/withdraw:
+    $ref: './modules/slf-leave.yaml#/paths/~1me~1leave-requests~1{id}~1withdraw'
+  /me/profile:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1profile'
+  /me/documents/upload:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1upload'
+  /me/documents:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents'
+  /me/documents/{documentId}/download:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1{documentId}~1download'
+  /me/documents/{documentId}:
+    $ref: './modules/stf-profile.yaml#/paths/~1me~1documents~1{documentId}'
+  /users/{userId}/documents:
+    $ref: './modules/stf-profile.yaml#/paths/~1users~1{userId}~1documents'
+  /users/{userId}/documents/{documentId}/download:
+    $ref: './modules/stf-profile.yaml#/paths/~1users~1{userId}~1documents~1{documentId}~1download'
+  /me/assignments:
+    $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments'
+  /me/assignments/{assignmentId}:
+    $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments~1{assignmentId}'
+  /me/assignments/{assignmentId}/submission:
+    $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments~1{assignmentId}~1submission'
+  /me/diary:
+    $ref: './modules/slf-diary.yaml#/paths/~1me~1diary'
+  /me/today:
+    $ref: './modules/slf-today.yaml#/paths/~1me~1today'
+  /me/workspace:
+    $ref: './modules/stf-workspace.yaml#/paths/~1me~1workspace'
   /institute/appearance:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:

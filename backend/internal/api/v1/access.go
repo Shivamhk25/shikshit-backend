@@ -88,123 +88,129 @@ func PublicOperations() map[string]bool {
 
 // operationAccess is the permission and module each protected operation needs. A contract test keeps it equal to the
 // x-permission / x-module declared in the OpenAPI spec, so the declaration and the enforcement cannot drift apart.
-// Operations marked only x-authenticated (any signed-in user) are absent.
+// Operations marked x-authenticated (any signed-in user) are in selfOperations instead.
 var operationAccess = map[string]struct{ Permission, Module string }{
-	"ListRooms":                  {"aca.rooms.view", "aca"},
-	"GetControlTower":            {"onb.control_tower.view", "onb"},
-	"AssignControlTowerDomain":   {"onb.control_tower.edit", "onb"},
-	"MoveControlTowerDomain":     {"onb.control_tower.edit", "onb"},
-	"GetGoLive":                  {"onb.golive.view", "onb"},
-	"SignOffGoLive":              {"onb.golive.signoff", "onb"},
-	"RevokeGoLive":               {"onb.golive.signoff", "onb"},
-	"ListImportEntities":         {"onb.imports.view", "onb"},
-	"GetImportPack":              {"onb.imports.view", "onb"},
-	"GetImportSettings":          {"onb.maker_checker.view", "onb"},
-	"UpdateImportSettings":       {"onb.maker_checker.manage", "onb"},
-	"DownloadImportTemplate":     {"onb.imports.import", "onb"},
-	"ListImportBatches":          {"onb.imports.view", "onb"},
-	"UploadImport":               {"onb.imports.import", "onb"},
-	"GetImportBatch":             {"onb.imports.view", "onb"},
-	"ListImportRows":             {"onb.imports.view", "onb"},
-	"DownloadImportErrors":       {"onb.imports.view", "onb"},
-	"CommitImportBatch":          {"onb.imports.commit", "onb"},
-	"RollbackImportBatch":        {"onb.imports.rollback", "onb"},
-	"ApproveImportBatch":         {"onb.imports.review", "onb"},
-	"RejectImportBatch":          {"onb.imports.review", "onb"},
-	"GetRoom":                    {"aca.rooms.view", "aca"},
-	"CreateRoom":                 {"aca.rooms.create", "aca"},
-	"UpdateRoom":                 {"aca.rooms.edit", "aca"},
-	"DeleteRoom":                 {"aca.rooms.delete", "aca"},
-	"ListAcademicYears":          {"aca.academic_years.view", "aca"},
-	"GetAcademicYear":            {"aca.academic_years.view", "aca"},
-	"CreateAcademicYear":         {"aca.academic_years.create", "aca"},
-	"UpdateAcademicYear":         {"aca.academic_years.edit", "aca"},
-	"DeleteAcademicYear":         {"aca.academic_years.delete", "aca"},
-	"ListAcademicTerms":          {"aca.academic_terms.view", "aca"},
-	"GetAcademicTerm":            {"aca.academic_terms.view", "aca"},
-	"CreateAcademicTerm":         {"aca.academic_terms.create", "aca"},
-	"UpdateAcademicTerm":         {"aca.academic_terms.edit", "aca"},
-	"DeleteAcademicTerm":         {"aca.academic_terms.delete", "aca"},
-	"GetYearRolloverChecklist":   {"ten.year_rollover.view", "ten"},
-	"ListYearRolloverRuns":       {"ten.year_rollover.view", "ten"},
-	"CreateRolloverYear":         {"ten.year_rollover.create", "ten"},
-	"PreviewRolloverStep":        {"ten.year_rollover.create", "ten"},
-	"RunRolloverStep":            {"ten.year_rollover.create", "ten"},
-	"ListSchoolClasses":          {"aca.classes.view", "aca"},
-	"GetSchoolClass":             {"aca.classes.view", "aca"},
-	"CreateSchoolClass":          {"aca.classes.create", "aca"},
-	"UpdateSchoolClass":          {"aca.classes.edit", "aca"},
-	"DeleteSchoolClass":          {"aca.classes.delete", "aca"},
-	"ListSections":               {"aca.sections.view", "aca"},
-	"GetSection":                 {"aca.sections.view", "aca"},
-	"CreateSection":              {"aca.sections.create", "aca"},
-	"UpdateSection":              {"aca.sections.edit", "aca"},
-	"DeleteSection":              {"aca.sections.delete", "aca"},
-	"ListSubjects":               {"aca.subjects.view", "aca"},
-	"GetSubject":                 {"aca.subjects.view", "aca"},
-	"CreateSubject":              {"aca.subjects.create", "aca"},
-	"UpdateSubject":              {"aca.subjects.edit", "aca"},
-	"DeleteSubject":              {"aca.subjects.delete", "aca"},
-	"ListSchoolDivisions":        {"aca.school_divisions.view", "aca"},
-	"GetSchoolDivision":          {"aca.school_divisions.view", "aca"},
-	"CreateSchoolDivision":       {"aca.school_divisions.create", "aca"},
-	"UpdateSchoolDivision":       {"aca.school_divisions.edit", "aca"},
-	"DeleteSchoolDivision":       {"aca.school_divisions.delete", "aca"},
-	"ListAttendanceRegisters":    {"att.attendance_registers.view", "att"},
-	"GetAttendanceRegister":      {"att.attendance_registers.view", "att"},
-	"CreateAttendanceRegister":   {"att.attendance_registers.create", "att"},
-	"UpdateAttendanceRegister":   {"att.attendance_registers.edit", "att"},
-	"DeleteAttendanceRegister":   {"att.attendance_registers.delete", "att"},
-	"ListAttendanceStatuses":     {"att.attendance_statuses.view", "att"},
-	"GetAttendanceStatus":        {"att.attendance_statuses.view", "att"},
-	"CreateAttendanceStatus":     {"att.attendance_statuses.create", "att"},
-	"UpdateAttendanceStatus":     {"att.attendance_statuses.edit", "att"},
-	"DeleteAttendanceStatus":     {"att.attendance_statuses.delete", "att"},
-	"ListEntityConfigs":          {"ten.entity_configs.view", "ten"},
-	"GetEntityConfig":            {"ten.entity_configs.view", "ten"},
-	"CreateEntityConfig":         {"ten.entity_configs.create", "ten"},
-	"UpdateEntityConfig":         {"ten.entity_configs.edit", "ten"},
-	"DeleteEntityConfig":         {"ten.entity_configs.delete", "ten"},
-	"ListCampuses":               {"aca.campuses.view", "aca"},
-	"GetCampus":                  {"aca.campuses.view", "aca"},
-	"CreateCampus":               {"aca.campuses.create", "aca"},
-	"UpdateCampus":               {"aca.campuses.edit", "aca"},
-	"DeleteCampus":               {"aca.campuses.delete", "aca"},
-	"ListHolidays":               {"aca.holiday_calendars.view", "aca"},
-	"GetHoliday":                 {"aca.holiday_calendars.view", "aca"},
-	"CreateHoliday":              {"aca.holiday_calendars.create", "aca"},
-	"UpdateHoliday":              {"aca.holiday_calendars.edit", "aca"},
-	"DeleteHoliday":              {"aca.holiday_calendars.delete", "aca"},
-	"ListCalendarEvents":         {"aca.academic_calendars.view", "aca"},
-	"GetCalendarEvent":           {"aca.academic_calendars.view", "aca"},
-	"CreateCalendarEvent":        {"aca.academic_calendars.create", "aca"},
-	"UpdateCalendarEvent":        {"aca.academic_calendars.edit", "aca"},
-	"DeleteCalendarEvent":        {"aca.academic_calendars.delete", "aca"},
-	"ListElectiveGroups":         {"aca.elective_groups.view", "aca"},
-	"GetElectiveGroup":           {"aca.elective_groups.view", "aca"},
-	"CreateElectiveGroup":        {"aca.elective_groups.create", "aca"},
-	"UpdateElectiveGroup":        {"aca.elective_groups.edit", "aca"},
-	"DeleteElectiveGroup":        {"aca.elective_groups.delete", "aca"},
-	"ListClassSectionMappings":   {"aca.class_section_mappings.view", "aca"},
-	"GetClassSectionMapping":     {"aca.class_section_mappings.view", "aca"},
-	"CreateClassSectionMapping":  {"aca.class_section_mappings.create", "aca"},
-	"UpdateClassSectionMapping":  {"aca.class_section_mappings.edit", "aca"},
-	"DeleteClassSectionMapping":  {"aca.class_section_mappings.delete", "aca"},
-	"ListSubjectClassMappings":   {"aca.subject_class_mappings.view", "aca"},
-	"GetSubjectClassMapping":     {"aca.subject_class_mappings.view", "aca"},
-	"CreateSubjectClassMapping":  {"aca.subject_class_mappings.create", "aca"},
-	"UpdateSubjectClassMapping":  {"aca.subject_class_mappings.edit", "aca"},
-	"DeleteSubjectClassMapping":  {"aca.subject_class_mappings.delete", "aca"},
-	"ListTextbooks":              {"aca.textbooks.view", "aca"},
-	"GetTextbook":                {"aca.textbooks.view", "aca"},
-	"CreateTextbook":             {"aca.textbooks.create", "aca"},
-	"UpdateTextbook":             {"aca.textbooks.edit", "aca"},
-	"DeleteTextbook":             {"aca.textbooks.delete", "aca"},
-	"ListTextbookChapters":       {"aca.textbook_chapters.view", "aca"},
-	"GetTextbookChapter":         {"aca.textbook_chapters.view", "aca"},
-	"CreateTextbookChapter":      {"aca.textbook_chapters.create", "aca"},
-	"UpdateTextbookChapter":      {"aca.textbook_chapters.edit", "aca"},
-	"DeleteTextbookChapter":      {"aca.textbook_chapters.delete", "aca"},
+	"ListRooms":                 {"aca.rooms.view", "aca"},
+	"GetControlTower":           {"onb.control_tower.view", "onb"},
+	"AssignControlTowerDomain":  {"onb.control_tower.edit", "onb"},
+	"MoveControlTowerDomain":    {"onb.control_tower.edit", "onb"},
+	"GetGoLive":                 {"onb.golive.view", "onb"},
+	"SignOffGoLive":             {"onb.golive.signoff", "onb"},
+	"RevokeGoLive":              {"onb.golive.signoff", "onb"},
+	"ListImportEntities":        {"onb.imports.view", "onb"},
+	"GetImportPack":             {"onb.imports.view", "onb"},
+	"GetImportSettings":         {"onb.maker_checker.view", "onb"},
+	"UpdateImportSettings":      {"onb.maker_checker.manage", "onb"},
+	"DownloadImportTemplate":    {"onb.imports.import", "onb"},
+	"ListImportBatches":         {"onb.imports.view", "onb"},
+	"UploadImport":              {"onb.imports.import", "onb"},
+	"GetImportBatch":            {"onb.imports.view", "onb"},
+	"ListImportRows":            {"onb.imports.view", "onb"},
+	"DownloadImportErrors":      {"onb.imports.view", "onb"},
+	"CommitImportBatch":         {"onb.imports.commit", "onb"},
+	"RollbackImportBatch":       {"onb.imports.rollback", "onb"},
+	"ApproveImportBatch":        {"onb.imports.review", "onb"},
+	"RejectImportBatch":         {"onb.imports.review", "onb"},
+	"GetRoom":                   {"aca.rooms.view", "aca"},
+	"CreateRoom":                {"aca.rooms.create", "aca"},
+	"UpdateRoom":                {"aca.rooms.edit", "aca"},
+	"DeleteRoom":                {"aca.rooms.delete", "aca"},
+	"ListAcademicYears":         {"aca.academic_years.view", "aca"},
+	"GetAcademicYear":           {"aca.academic_years.view", "aca"},
+	"CreateAcademicYear":        {"aca.academic_years.create", "aca"},
+	"UpdateAcademicYear":        {"aca.academic_years.edit", "aca"},
+	"DeleteAcademicYear":        {"aca.academic_years.delete", "aca"},
+	"ListAcademicTerms":         {"aca.academic_terms.view", "aca"},
+	"GetAcademicTerm":           {"aca.academic_terms.view", "aca"},
+	"CreateAcademicTerm":        {"aca.academic_terms.create", "aca"},
+	"UpdateAcademicTerm":        {"aca.academic_terms.edit", "aca"},
+	"DeleteAcademicTerm":        {"aca.academic_terms.delete", "aca"},
+	"GetYearRolloverChecklist":  {"ten.year_rollover.view", "ten"},
+	"ListYearRolloverRuns":      {"ten.year_rollover.view", "ten"},
+	"CreateRolloverYear":        {"ten.year_rollover.create", "ten"},
+	"PreviewRolloverStep":       {"ten.year_rollover.create", "ten"},
+	"RunRolloverStep":           {"ten.year_rollover.create", "ten"},
+	"ListSchoolClasses":         {"aca.classes.view", "aca"},
+	"GetSchoolClass":            {"aca.classes.view", "aca"},
+	"CreateSchoolClass":         {"aca.classes.create", "aca"},
+	"UpdateSchoolClass":         {"aca.classes.edit", "aca"},
+	"DeleteSchoolClass":         {"aca.classes.delete", "aca"},
+	"ListSections":              {"aca.sections.view", "aca"},
+	"GetSection":                {"aca.sections.view", "aca"},
+	"CreateSection":             {"aca.sections.create", "aca"},
+	"UpdateSection":             {"aca.sections.edit", "aca"},
+	"DeleteSection":             {"aca.sections.delete", "aca"},
+	"ListSubjects":              {"aca.subjects.view", "aca"},
+	"GetSubject":                {"aca.subjects.view", "aca"},
+	"CreateSubject":             {"aca.subjects.create", "aca"},
+	"UpdateSubject":             {"aca.subjects.edit", "aca"},
+	"DeleteSubject":             {"aca.subjects.delete", "aca"},
+	"ListSchoolDivisions":       {"aca.school_divisions.view", "aca"},
+	"GetSchoolDivision":         {"aca.school_divisions.view", "aca"},
+	"CreateSchoolDivision":      {"aca.school_divisions.create", "aca"},
+	"UpdateSchoolDivision":      {"aca.school_divisions.edit", "aca"},
+	"DeleteSchoolDivision":      {"aca.school_divisions.delete", "aca"},
+	"ListAttendanceRegisters":   {"att.attendance_registers.view", "att"},
+	"GetAttendanceRegister":     {"att.attendance_registers.view", "att"},
+	"CreateAttendanceRegister":  {"att.attendance_registers.create", "att"},
+	"UpdateAttendanceRegister":  {"att.attendance_registers.edit", "att"},
+	"DeleteAttendanceRegister":  {"att.attendance_registers.delete", "att"},
+	"ListAttendanceStatuses":    {"att.attendance_statuses.view", "att"},
+	"GetAttendanceStatus":       {"att.attendance_statuses.view", "att"},
+	"CreateAttendanceStatus":    {"att.attendance_statuses.create", "att"},
+	"UpdateAttendanceStatus":    {"att.attendance_statuses.edit", "att"},
+	"DeleteAttendanceStatus":    {"att.attendance_statuses.delete", "att"},
+	"ListEntityConfigs":         {"ten.entity_configs.view", "ten"},
+	"GetEntityConfig":           {"ten.entity_configs.view", "ten"},
+	"CreateEntityConfig":        {"ten.entity_configs.create", "ten"},
+	"UpdateEntityConfig":        {"ten.entity_configs.edit", "ten"},
+	"DeleteEntityConfig":        {"ten.entity_configs.delete", "ten"},
+	"ListCampuses":              {"aca.campuses.view", "aca"},
+	"GetCampus":                 {"aca.campuses.view", "aca"},
+	"CreateCampus":              {"aca.campuses.create", "aca"},
+	"UpdateCampus":              {"aca.campuses.edit", "aca"},
+	"DeleteCampus":              {"aca.campuses.delete", "aca"},
+	"ListHolidays":              {"aca.holiday_calendars.view", "aca"},
+	"GetHoliday":                {"aca.holiday_calendars.view", "aca"},
+	"CreateHoliday":             {"aca.holiday_calendars.create", "aca"},
+	"UpdateHoliday":             {"aca.holiday_calendars.edit", "aca"},
+	"DeleteHoliday":             {"aca.holiday_calendars.delete", "aca"},
+	"ListCalendarEvents":        {"aca.academic_calendars.view", "aca"},
+	"GetCalendarEvent":          {"aca.academic_calendars.view", "aca"},
+	"CreateCalendarEvent":       {"aca.academic_calendars.create", "aca"},
+	"UpdateCalendarEvent":       {"aca.academic_calendars.edit", "aca"},
+	"DeleteCalendarEvent":       {"aca.academic_calendars.delete", "aca"},
+	"ListElectiveGroups":        {"aca.elective_groups.view", "aca"},
+	"GetElectiveGroup":          {"aca.elective_groups.view", "aca"},
+	"CreateElectiveGroup":       {"aca.elective_groups.create", "aca"},
+	"UpdateElectiveGroup":       {"aca.elective_groups.edit", "aca"},
+	"DeleteElectiveGroup":       {"aca.elective_groups.delete", "aca"},
+	"ListClassSectionMappings":  {"aca.class_section_mappings.view", "aca"},
+	"GetClassSectionMapping":    {"aca.class_section_mappings.view", "aca"},
+	"CreateClassSectionMapping": {"aca.class_section_mappings.create", "aca"},
+	"UpdateClassSectionMapping": {"aca.class_section_mappings.edit", "aca"},
+	"DeleteClassSectionMapping": {"aca.class_section_mappings.delete", "aca"},
+	"ListSubjectClassMappings":  {"aca.subject_class_mappings.view", "aca"},
+	"GetSubjectClassMapping":    {"aca.subject_class_mappings.view", "aca"},
+	"CreateSubjectClassMapping": {"aca.subject_class_mappings.create", "aca"},
+	"UpdateSubjectClassMapping": {"aca.subject_class_mappings.edit", "aca"},
+	"DeleteSubjectClassMapping": {"aca.subject_class_mappings.delete", "aca"},
+	"ListTextbooks":             {"aca.textbooks.view", "aca"},
+	"GetTextbook":               {"aca.textbooks.view", "aca"},
+	"CreateTextbook":            {"aca.textbooks.create", "aca"},
+	"UpdateTextbook":            {"aca.textbooks.edit", "aca"},
+	"DeleteTextbook":            {"aca.textbooks.delete", "aca"},
+	"ListTextbookChapters":      {"aca.textbook_chapters.view", "aca"},
+	"GetTextbookChapter":        {"aca.textbook_chapters.view", "aca"},
+	"CreateTextbookChapter":     {"aca.textbook_chapters.create", "aca"},
+	"UpdateTextbookChapter":     {"aca.textbook_chapters.edit", "aca"},
+	"DeleteTextbookChapter":     {"aca.textbook_chapters.delete", "aca"},
+	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
+	"ListDailyDiaryEntries":      {"aca.daily_diary.view", "aca"},
+	"GetDailyDiaryEntry":         {"aca.daily_diary.view", "aca"},
+	"CreateDailyDiaryEntry":      {"aca.daily_diary.create", "aca"},
+	"UpdateDailyDiaryEntry":      {"aca.daily_diary.edit", "aca"},
+	"DeleteDailyDiaryEntry":      {"aca.daily_diary.delete", "aca"},
 	"ListStudents":               {"stu.students.view", "stu"},
 	"GetStudent":                 {"stu.students.view", "stu"},
 	"CreateStudent":              {"stu.students.create", "stu"},
@@ -326,7 +332,6 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"SetParentChildAccess":       {"iam.parent_links.edit", "iam"},
 	"GetInstituteAppearance":     {"iam.appearance.view", "iam"},
 	"SetInstituteAppearance":     {"iam.appearance.manage", "iam"},
-
 	// ASG-02 assignments and ASG-03 submissions
 	"ListAssignments":            {"asg.assignments.view", "asg"},
 	"GetAssignment":              {"asg.assignments.view", "asg"},
@@ -338,7 +343,6 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateAssignmentSubmission": {"asg.assignment_submissions.create", "asg"},
 	"UpdateAssignmentSubmission": {"asg.assignment_submissions.edit", "asg"},
 	"DeleteAssignmentSubmission": {"asg.assignment_submissions.delete", "asg"},
-
 	// parent and student self-service (founder A-35): the role decides whether the screen is on; which student is
 	// decided by the service (stuscope.SelfOrChildOfAccount). The Student template grants slf.*.* with scope self,
 	// kept the same way. The Parent template grants slf.*.* with scope own_children, which Compute
@@ -346,6 +350,16 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetMyChildProfile":            {"slf.child_switcher.view", "slf"},
 	"GetMyChildPhoto":              {"slf.child_switcher.view", "slf"},
 	"GetMyChildAttendanceCalendar": {"slf.attendance_calendar.view", "slf"},
+	"GetMyToday":                   {"slf.today_view.view", "slf"}, // SLF-02; each card also needs its own permission
+	// a staff member's own workspace (STF-01): every staff template grants stf.*.* with scope self; each card also
+	// needs its own permission, checked by the handler
+	"GetMyWorkspace": {"stf.my_workspace.view", "stf"},
+	"GetMyDiary":     {"slf.timetable_and.view", "slf"},
+	// SLF-05 homework: which student and assignment are decided by the homework service (SelfOrChildOfAccount and
+	// the child's current class section); it also needs the Students and Assignments modules (404 when off).
+	"ListMyAssignments":  {"slf.homework_and.view", "slf"},
+	"GetMyAssignment":    {"slf.homework_and.view", "slf"},
+	"SubmitMyAssignment": {"slf.homework_and.create", "slf"},
 	// a parent's own fee screens (founder A-35): the Parent role decides whether they are on; which child is decided
 	// by the fee services (ChildOfAccount). The module stays fee: with Fees off the screens do not exist (404).
 	"ListMyFeeDues":         {"slf.fee_dues.view", "fee"},
@@ -353,6 +367,9 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"ListMyFeePayments":     {"slf.fee_dues.view", "fee"},
 	"DeclareFeePayment":     {"slf.fee_dues.create", "fee"},
 	"StartFeePayment":       {"slf.fee_dues.create", "fee"},
+	// SLF-07: the receipt of one of those payments, as a PDF or a short link (which receipt: AccountReceipt)
+	"GetMyFeeReceiptPdf":  {"slf.fee_dues.view", "fee"},
+	"GetMyFeeReceiptLink": {"slf.fee_dues.view", "fee"},
 }
 
 // scopedResources lists resources whose records are personal data of children. A caller whose scope for the resource
@@ -394,6 +411,9 @@ var scopedResources = map[string]*scopePolicy{
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
+	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
+	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
+	"aca.daily_diary": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	"fee.student_concessions":             {},
@@ -413,6 +433,8 @@ var scopedResources = map[string]*scopePolicy{
 	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).
 	"asg.assignments":            {classSections: true, classSectionWrites: true},
 	"asg.assignment_submissions": {classSections: true, classSectionWrites: true},
+	// assignment insights: figures over the same assignments and submissions, narrowed to a teacher's sections (read only)
+	"asg.assignment_insights": {classSections: true},
 }
 
 // scopePolicy says what a caller limited to class sections may do with a resource. classSections: read the records of those
@@ -474,7 +496,8 @@ func PrincipalFrom(ctx context.Context) (identity.Principal, bool) {
 }
 
 // authenticate requires a valid bearer token on every operation that is not public, then stores the Principal on the
-// request context and advertises the caller's access version so clients know when to refetch /me/access.
+// request context and advertises the caller's access version so clients know when to refetch /me/access. An
+// institute operation must be in operationAccess (permission checked) or selfOperations; anything else gets 403.
 func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) gen.StrictHandlerFunc {
 	if publicOperations[operationID] {
 		return next
@@ -507,6 +530,13 @@ func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) g
 			return nil, err
 		}
 		c.Response().Header().Set("X-Access-Version", itoa(p.AccessVersion))
+		// Fail closed: an operation with no access rule (not public, platform, permissioned or self) is a wiring bug.
+		// It is refused for everyone instead of being served to any signed-in user.
+		need, permissioned := operationAccess[operationID]
+		if !permissioned && !selfOperations[operationID] {
+			c.Logger().Errorf("access: operation %s has no access rule (public, platform, permission or self); refused", operationID)
+			return nil, problem.Write(c, http.StatusForbidden, "permission_denied", "You do not have permission to do this.")
+		}
 		ctx := context.WithValue(c.Request().Context(), principalKey{}, p)
 		// A support visit (SAD-05) may only read: its own access payload, ending the visit, and operations whose
 		// permission is a ".view". Everything else is refused before any handler runs.
@@ -514,7 +544,7 @@ func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) g
 			return nil, problem.Write(c, http.StatusForbidden, "read_only_visit", "This is a read-only support visit. Nothing can be changed.")
 		}
 
-		if need, ok := operationAccess[operationID]; ok {
+		if permissioned {
 			if h.access == nil {
 				return nil, errAuthNotConfigured
 			}

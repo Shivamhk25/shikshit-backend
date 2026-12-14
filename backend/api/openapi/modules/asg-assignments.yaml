@@ -37,6 +37,15 @@ paths:
         - name: status
           in: query
           schema: { type: string, enum: [active, inactive] }
+        - name: dueFrom
+          in: query
+          schema: { type: string, format: date, description: "Due on or after this day." }
+        - name: dueTo
+          in: query
+          schema: { type: string, format: date, description: "Due on or before this day." }
+        - name: counted
+          in: query
+          schema: { type: boolean, description: "true: only assignments published or closed and active, the ones assignment insights count; false: the others." }
       responses:
         '200':
           description: One page.
