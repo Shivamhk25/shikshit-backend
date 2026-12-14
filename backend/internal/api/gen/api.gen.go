@@ -159,6 +159,12 @@ const (
 	AssignmentInputStatusInactive AssignmentInputStatus = "inactive"
 )
 
+// Defines values for AssignmentProgressLifecycle.
+const (
+	AssignmentProgressLifecycleClosed    AssignmentProgressLifecycle = "closed"
+	AssignmentProgressLifecyclePublished AssignmentProgressLifecycle = "published"
+)
+
 // Defines values for AssignmentSubmissionSource.
 const (
 	AssignmentSubmissionSourceFamily AssignmentSubmissionSource = "family"
@@ -209,6 +215,14 @@ const (
 const (
 	AttendanceStatusInputStatusActive   AttendanceStatusInputStatus = "active"
 	AttendanceStatusInputStatusInactive AttendanceStatusInputStatus = "inactive"
+)
+
+// Defines values for CalendarEntryKind.
+const (
+	CalendarEntryKindEvent   CalendarEntryKind = "event"
+	CalendarEntryKindExam    CalendarEntryKind = "exam"
+	CalendarEntryKindHoliday CalendarEntryKind = "holiday"
+	CalendarEntryKindTerm    CalendarEntryKind = "term"
 )
 
 // Defines values for CalendarEventEventType.
@@ -1785,6 +1799,14 @@ const (
 	XClientWeb     XClient = "web"
 )
 
+// Defines values for GetAcademicYearCalendarOverviewParamsKind.
+const (
+	GetAcademicYearCalendarOverviewParamsKindEvent   GetAcademicYearCalendarOverviewParamsKind = "event"
+	GetAcademicYearCalendarOverviewParamsKindExam    GetAcademicYearCalendarOverviewParamsKind = "exam"
+	GetAcademicYearCalendarOverviewParamsKindHoliday GetAcademicYearCalendarOverviewParamsKind = "holiday"
+	GetAcademicYearCalendarOverviewParamsKindTerm    GetAcademicYearCalendarOverviewParamsKind = "term"
+)
+
 // Defines values for ListAcademicYearsParamsStatus.
 const (
 	ListAcademicYearsParamsStatusActive   ListAcademicYearsParamsStatus = "active"
@@ -2196,9 +2218,9 @@ const (
 
 // Defines values for ListStudentAbsencesParamsStage.
 const (
-	Excused    ListStudentAbsencesParamsStage = "excused"
-	NotExcused ListStudentAbsencesParamsStage = "not_excused"
-	Reported   ListStudentAbsencesParamsStage = "reported"
+	ListStudentAbsencesParamsStageExcused    ListStudentAbsencesParamsStage = "excused"
+	ListStudentAbsencesParamsStageNotExcused ListStudentAbsencesParamsStage = "not_excused"
+	ListStudentAbsencesParamsStageReported   ListStudentAbsencesParamsStage = "reported"
 )
 
 // Defines values for ListStudentAddressesParamsKind.
@@ -2379,6 +2401,23 @@ type AcademicYear struct {
 
 // AcademicYearStatus defines model for AcademicYear.Status.
 type AcademicYearStatus string
+
+// AcademicYearCalendar defines model for AcademicYearCalendar.
+type AcademicYearCalendar struct {
+	Counts  CalendarEntryCounts `json:"counts"`
+	EndDate openapi_types.Date  `json:"endDate"`
+
+	// From First day of the window (the month or the year).
+	From  openapi_types.Date `json:"from"`
+	Items []CalendarEntry    `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page      PageInfo           `json:"page"`
+	StartDate openapi_types.Date `json:"startDate"`
+	To        openapi_types.Date `json:"to"`
+	YearId    openapi_types.UUID `json:"yearId"`
+	YearName  string             `json:"yearName"`
+}
 
 // AcademicYearInput Every field is replaced on update. Blank optional text is stored as null.
 type AcademicYearInput struct {
@@ -2937,6 +2976,52 @@ type AssignmentLifecycle string
 // AssignmentStatus defines model for Assignment.Status.
 type AssignmentStatus string
 
+// AssignmentDashboard defines model for AssignmentDashboard.
+type AssignmentDashboard struct {
+	// ByClassSection In class order; name is the class and section names.
+	ByClassSection []AssignmentSlice `json:"byClassSection"`
+
+	// BySubject By name.
+	BySubject []AssignmentSlice `json:"bySubject"`
+
+	// ByTeacher By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only
+	// assignments are drafts is listed too, with zero figures and their drafts.
+	ByTeacher []AssignmentTeacherSlice `json:"byTeacher"`
+	Figures   AssignmentFigures        `json:"figures"`
+	From      *openapi_types.Date      `json:"from"`
+	Recent    []AssignmentProgress     `json:"recent"`
+	To        *openapi_types.Date      `json:"to"`
+	YearId    openapi_types.UUID       `json:"yearId"`
+	YearName  string                   `json:"yearName"`
+}
+
+// AssignmentFigures defines model for AssignmentFigures.
+type AssignmentFigures struct {
+	// Assignments Counted assignments.
+	Assignments int `json:"assignments"`
+
+	// AverageScoreBp Mean of score / maximum score over scored submissions, basis points, truncated; null when none is scored.
+	AverageScoreBp *int `json:"averageScoreBp"`
+
+	// Late Submissions handed in after the due date.
+	Late int `json:"late"`
+
+	// PendingReview Submissions still at stage submitted.
+	PendingReview int `json:"pendingReview"`
+
+	// Recipients Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.
+	Recipients int `json:"recipients"`
+
+	// Scored Submissions with a score, for assignments with a maximum score.
+	Scored int `json:"scored"`
+
+	// SubmissionBp submitted / recipients in basis points (5000 = 50%), truncated; null without recipients.
+	SubmissionBp *int `json:"submissionBp"`
+
+	// Submitted Live submissions.
+	Submitted int `json:"submitted"`
+}
+
 // AssignmentInput Every field is replaced on update. Blank optional text is stored as null.
 type AssignmentInput struct {
 	// AllowChanges Students may change their work after submitting (applies to self-service submission).
@@ -2986,6 +3071,32 @@ type AssignmentPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// AssignmentProgress defines model for AssignmentProgress.
+type AssignmentProgress struct {
+	ClassName   string                      `json:"className"`
+	Code        string                      `json:"code"`
+	DueOn       openapi_types.Date          `json:"dueOn"`
+	Figures     AssignmentFigures           `json:"figures"`
+	Id          openapi_types.UUID          `json:"id"`
+	Lifecycle   AssignmentProgressLifecycle `json:"lifecycle"`
+	SectionName string                      `json:"sectionName"`
+	SubjectName string                      `json:"subjectName"`
+	TeacherName string                      `json:"teacherName"`
+	Title       string                      `json:"title"`
+}
+
+// AssignmentProgressLifecycle defines model for AssignmentProgress.Lifecycle.
+type AssignmentProgressLifecycle string
+
+// AssignmentSlice defines model for AssignmentSlice.
+type AssignmentSlice struct {
+	Figures AssignmentFigures `json:"figures"`
+
+	// Id The class section (mapping), teacher or subject id; YYYY-MM in the trend.
+	Id   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // AssignmentSubmission defines model for AssignmentSubmission.
@@ -3068,6 +3179,25 @@ type AssignmentSubmissionPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// AssignmentTeacherSlice defines model for AssignmentTeacherSlice.
+type AssignmentTeacherSlice struct {
+	// Drafts The teacher's active draft assignments for the same year and filters (due dates, class section, subject).
+	// Shown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.
+	Drafts  *int              `json:"drafts"`
+	Figures AssignmentFigures `json:"figures"`
+
+	// Id The teacher's user id.
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// AssignmentTrend defines model for AssignmentTrend.
+type AssignmentTrend struct {
+	Months   []AssignmentSlice  `json:"months"`
+	YearId   openapi_types.UUID `json:"yearId"`
+	YearName string             `json:"yearName"`
 }
 
 // AttendanceInsights defines model for AttendanceInsights.
@@ -3193,6 +3323,29 @@ type AttendanceStatusPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// CalendarEntry defines model for CalendarEntry.
+type CalendarEntry struct {
+	EndDate   openapi_types.Date `json:"endDate"`
+	Id        openapi_types.UUID `json:"id"`
+	Kind      CalendarEntryKind  `json:"kind"`
+	StartDate openapi_types.Date `json:"startDate"`
+
+	// Subtype Holiday type or event type; null for a term.
+	Subtype *string `json:"subtype"`
+	Title   string  `json:"title"`
+}
+
+// CalendarEntryKind defines model for CalendarEntry.Kind.
+type CalendarEntryKind string
+
+// CalendarEntryCounts defines model for CalendarEntryCounts.
+type CalendarEntryCounts struct {
+	Events   int `json:"events"`
+	Exams    int `json:"exams"`
+	Holidays int `json:"holidays"`
+	Terms    int `json:"terms"`
 }
 
 // CalendarEvent defines model for CalendarEvent.
@@ -8515,6 +8668,20 @@ type ListAcademicTermsParams struct {
 	YearId *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
 }
 
+// GetAcademicYearCalendarOverviewParams defines parameters for GetAcademicYearCalendarOverview.
+type GetAcademicYearCalendarOverviewParams struct {
+	YearId openapi_types.UUID `form:"yearId" json:"yearId"`
+
+	// Month YYYY-MM, a month that overlaps the year.
+	Month    *string                                    `form:"month,omitempty" json:"month,omitempty"`
+	Kind     *GetAcademicYearCalendarOverviewParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+	Page     *Page                                      `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize                                  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+}
+
+// GetAcademicYearCalendarOverviewParamsKind defines parameters for GetAcademicYearCalendarOverview.
+type GetAcademicYearCalendarOverviewParamsKind string
+
 // ListAcademicYearsParams defines parameters for ListAcademicYears.
 type ListAcademicYearsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -8589,6 +8756,32 @@ type CancelApprovalJSONBody struct {
 	Comment *string `json:"comment,omitempty"`
 }
 
+// GetAssignmentInsightsDashboardParams defines parameters for GetAssignmentInsightsDashboard.
+type GetAssignmentInsightsDashboardParams struct {
+	YearId *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+
+	// From Assignments due on or after this day.
+	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Assignments due on or before this day.
+	To             *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+	ClassSectionId *openapi_types.UUID `form:"classSectionId,omitempty" json:"classSectionId,omitempty"`
+	SubjectId      *openapi_types.UUID `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+}
+
+// GetAssignmentInsightsTrendParams defines parameters for GetAssignmentInsightsTrend.
+type GetAssignmentInsightsTrendParams struct {
+	YearId *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+
+	// From Assignments due on or after this day.
+	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Assignments due on or before this day.
+	To             *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+	ClassSectionId *openapi_types.UUID `form:"classSectionId,omitempty" json:"classSectionId,omitempty"`
+	SubjectId      *openapi_types.UUID `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+}
+
 // ListAssignmentSubmissionsParams defines parameters for ListAssignmentSubmissions.
 type ListAssignmentSubmissionsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -8603,6 +8796,10 @@ type ListAssignmentSubmissionsParams struct {
 	ClassSectionId *openapi_types.UUID                   `form:"classSectionId,omitempty" json:"classSectionId,omitempty"`
 	Stage          *ListAssignmentSubmissionsParamsStage `form:"stage,omitempty" json:"stage,omitempty"`
 	Late           *bool                                 `form:"late,omitempty" json:"late,omitempty"`
+	SubjectId      *openapi_types.UUID                   `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+	DueFrom        *openapi_types.Date                   `form:"dueFrom,omitempty" json:"dueFrom,omitempty"`
+	DueTo          *openapi_types.Date                   `form:"dueTo,omitempty" json:"dueTo,omitempty"`
+	Counted        *bool                                 `form:"counted,omitempty" json:"counted,omitempty"`
 }
 
 // ListAssignmentSubmissionsParamsStage defines parameters for ListAssignmentSubmissions.
@@ -8623,6 +8820,9 @@ type ListAssignmentsParams struct {
 	AssignmentType *ListAssignmentsParamsAssignmentType `form:"assignmentType,omitempty" json:"assignmentType,omitempty"`
 	Lifecycle      *ListAssignmentsParamsLifecycle      `form:"lifecycle,omitempty" json:"lifecycle,omitempty"`
 	Status         *ListAssignmentsParamsStatus         `form:"status,omitempty" json:"status,omitempty"`
+	DueFrom        *openapi_types.Date                  `form:"dueFrom,omitempty" json:"dueFrom,omitempty"`
+	DueTo          *openapi_types.Date                  `form:"dueTo,omitempty" json:"dueTo,omitempty"`
+	Counted        *bool                                `form:"counted,omitempty" json:"counted,omitempty"`
 }
 
 // ListAssignmentsParamsAssignmentType defines parameters for ListAssignments.
@@ -10522,6 +10722,9 @@ type ServerInterface interface {
 	// Replace a academic term's fields
 	// (PUT /academic-terms/{termId})
 	UpdateAcademicTerm(ctx echo.Context, termId openapi_types.UUID) error
+	// Terms, holidays, exams and events of an academic year
+	// (GET /academic-year-calendar/overview)
+	GetAcademicYearCalendarOverview(ctx echo.Context, params GetAcademicYearCalendarOverviewParams) error
 	// List academic years
 	// (GET /academic-years)
 	ListAcademicYears(ctx echo.Context, params ListAcademicYearsParams) error
@@ -10588,6 +10791,12 @@ type ServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx echo.Context, id ApprovalId) error
+	// A year's assignment figures, by class section, teacher and subject
+	// (GET /assignment-insights/dashboard)
+	GetAssignmentInsightsDashboard(ctx echo.Context, params GetAssignmentInsightsDashboardParams) error
+	// Assignment figures by the month the work was due
+	// (GET /assignment-insights/trend)
+	GetAssignmentInsightsTrend(ctx echo.Context, params GetAssignmentInsightsTrendParams) error
 	// List assignment submissions
 	// (GET /assignment-submissions)
 	ListAssignmentSubmissions(ctx echo.Context, params ListAssignmentSubmissionsParams) error
@@ -11902,6 +12111,54 @@ func (w *ServerInterfaceWrapper) UpdateAcademicTerm(ctx echo.Context) error {
 	return err
 }
 
+// GetAcademicYearCalendarOverview converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAcademicYearCalendarOverview(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAcademicYearCalendarOverviewParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "month" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "month", ctx.QueryParams(), &params.Month)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter month: %s", err))
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "kind", ctx.QueryParams(), &params.Kind)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter kind: %s", err))
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAcademicYearCalendarOverview(ctx, params)
+	return err
+}
+
 // ListAcademicYears converts echo context to params.
 func (w *ServerInterfaceWrapper) ListAcademicYears(ctx echo.Context) error {
 	var err error
@@ -12436,6 +12693,102 @@ func (w *ServerInterfaceWrapper) RejectApproval(ctx echo.Context) error {
 	return err
 }
 
+// GetAssignmentInsightsDashboard converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAssignmentInsightsDashboard(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAssignmentInsightsDashboardParams
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// ------------- Optional query parameter "classSectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classSectionId", ctx.QueryParams(), &params.ClassSectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classSectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "subjectId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "subjectId", ctx.QueryParams(), &params.SubjectId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter subjectId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAssignmentInsightsDashboard(ctx, params)
+	return err
+}
+
+// GetAssignmentInsightsTrend converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAssignmentInsightsTrend(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAssignmentInsightsTrendParams
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// ------------- Optional query parameter "classSectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classSectionId", ctx.QueryParams(), &params.ClassSectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classSectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "subjectId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "subjectId", ctx.QueryParams(), &params.SubjectId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter subjectId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAssignmentInsightsTrend(ctx, params)
+	return err
+}
+
 // ListAssignmentSubmissions converts echo context to params.
 func (w *ServerInterfaceWrapper) ListAssignmentSubmissions(ctx echo.Context) error {
 	var err error
@@ -12512,6 +12865,34 @@ func (w *ServerInterfaceWrapper) ListAssignmentSubmissions(ctx echo.Context) err
 	err = runtime.BindQueryParameter("form", true, false, "late", ctx.QueryParams(), &params.Late)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter late: %s", err))
+	}
+
+	// ------------- Optional query parameter "subjectId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "subjectId", ctx.QueryParams(), &params.SubjectId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter subjectId: %s", err))
+	}
+
+	// ------------- Optional query parameter "dueFrom" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dueFrom", ctx.QueryParams(), &params.DueFrom)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dueFrom: %s", err))
+	}
+
+	// ------------- Optional query parameter "dueTo" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dueTo", ctx.QueryParams(), &params.DueTo)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dueTo: %s", err))
+	}
+
+	// ------------- Optional query parameter "counted" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "counted", ctx.QueryParams(), &params.Counted)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter counted: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -12667,6 +13048,27 @@ func (w *ServerInterfaceWrapper) ListAssignments(ctx echo.Context) error {
 	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "dueFrom" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dueFrom", ctx.QueryParams(), &params.DueFrom)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dueFrom: %s", err))
+	}
+
+	// ------------- Optional query parameter "dueTo" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dueTo", ctx.QueryParams(), &params.DueTo)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dueTo: %s", err))
+	}
+
+	// ------------- Optional query parameter "counted" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "counted", ctx.QueryParams(), &params.Counted)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter counted: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -21782,6 +22184,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/academic-terms/:termId", wrapper.DeleteAcademicTerm)
 	router.GET(baseURL+"/academic-terms/:termId", wrapper.GetAcademicTerm)
 	router.PUT(baseURL+"/academic-terms/:termId", wrapper.UpdateAcademicTerm)
+	router.GET(baseURL+"/academic-year-calendar/overview", wrapper.GetAcademicYearCalendarOverview)
 	router.GET(baseURL+"/academic-years", wrapper.ListAcademicYears)
 	router.POST(baseURL+"/academic-years", wrapper.CreateAcademicYear)
 	router.DELETE(baseURL+"/academic-years/:yearId", wrapper.DeleteAcademicYear)
@@ -21804,6 +22207,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/approvals/:id/approve", wrapper.ApproveApproval)
 	router.POST(baseURL+"/approvals/:id/cancel", wrapper.CancelApproval)
 	router.POST(baseURL+"/approvals/:id/reject", wrapper.RejectApproval)
+	router.GET(baseURL+"/assignment-insights/dashboard", wrapper.GetAssignmentInsightsDashboard)
+	router.GET(baseURL+"/assignment-insights/trend", wrapper.GetAssignmentInsightsTrend)
 	router.GET(baseURL+"/assignment-submissions", wrapper.ListAssignmentSubmissions)
 	router.POST(baseURL+"/assignment-submissions", wrapper.CreateAssignmentSubmission)
 	router.DELETE(baseURL+"/assignment-submissions/:submissionId", wrapper.DeleteAssignmentSubmission)
@@ -22498,6 +22903,56 @@ type UpdateAcademicTerm404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateAcademicTerm404ApplicationProblemPlusJSONResponse) VisitUpdateAcademicTermResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverviewRequestObject struct {
+	Params GetAcademicYearCalendarOverviewParams
+}
+
+type GetAcademicYearCalendarOverviewResponseObject interface {
+	VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error
+}
+
+type GetAcademicYearCalendarOverview200JSONResponse AcademicYearCalendar
+
+func (response GetAcademicYearCalendarOverview200JSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverview400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAcademicYearCalendarOverview400ApplicationProblemPlusJSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverview401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAcademicYearCalendarOverview401ApplicationProblemPlusJSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAcademicYearCalendarOverview403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAcademicYearCalendarOverview403ApplicationProblemPlusJSONResponse) VisitGetAcademicYearCalendarOverviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -23698,6 +24153,106 @@ type RejectApproval409ApplicationProblemPlusJSONResponse struct {
 func (response RejectApproval409ApplicationProblemPlusJSONResponse) VisitRejectApprovalResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsDashboardRequestObject struct {
+	Params GetAssignmentInsightsDashboardParams
+}
+
+type GetAssignmentInsightsDashboardResponseObject interface {
+	VisitGetAssignmentInsightsDashboardResponse(w http.ResponseWriter) error
+}
+
+type GetAssignmentInsightsDashboard200JSONResponse AssignmentDashboard
+
+func (response GetAssignmentInsightsDashboard200JSONResponse) VisitGetAssignmentInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsDashboard400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentInsightsDashboard400ApplicationProblemPlusJSONResponse) VisitGetAssignmentInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsDashboard401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentInsightsDashboard401ApplicationProblemPlusJSONResponse) VisitGetAssignmentInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsDashboard403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentInsightsDashboard403ApplicationProblemPlusJSONResponse) VisitGetAssignmentInsightsDashboardResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsTrendRequestObject struct {
+	Params GetAssignmentInsightsTrendParams
+}
+
+type GetAssignmentInsightsTrendResponseObject interface {
+	VisitGetAssignmentInsightsTrendResponse(w http.ResponseWriter) error
+}
+
+type GetAssignmentInsightsTrend200JSONResponse AssignmentTrend
+
+func (response GetAssignmentInsightsTrend200JSONResponse) VisitGetAssignmentInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsTrend400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentInsightsTrend400ApplicationProblemPlusJSONResponse) VisitGetAssignmentInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsTrend401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentInsightsTrend401ApplicationProblemPlusJSONResponse) VisitGetAssignmentInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAssignmentInsightsTrend403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAssignmentInsightsTrend403ApplicationProblemPlusJSONResponse) VisitGetAssignmentInsightsTrendResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -46075,6 +46630,9 @@ type StrictServerInterface interface {
 	// Replace a academic term's fields
 	// (PUT /academic-terms/{termId})
 	UpdateAcademicTerm(ctx context.Context, request UpdateAcademicTermRequestObject) (UpdateAcademicTermResponseObject, error)
+	// Terms, holidays, exams and events of an academic year
+	// (GET /academic-year-calendar/overview)
+	GetAcademicYearCalendarOverview(ctx context.Context, request GetAcademicYearCalendarOverviewRequestObject) (GetAcademicYearCalendarOverviewResponseObject, error)
 	// List academic years
 	// (GET /academic-years)
 	ListAcademicYears(ctx context.Context, request ListAcademicYearsRequestObject) (ListAcademicYearsResponseObject, error)
@@ -46141,6 +46699,12 @@ type StrictServerInterface interface {
 	// Reject the request
 	// (POST /approvals/{id}/reject)
 	RejectApproval(ctx context.Context, request RejectApprovalRequestObject) (RejectApprovalResponseObject, error)
+	// A year's assignment figures, by class section, teacher and subject
+	// (GET /assignment-insights/dashboard)
+	GetAssignmentInsightsDashboard(ctx context.Context, request GetAssignmentInsightsDashboardRequestObject) (GetAssignmentInsightsDashboardResponseObject, error)
+	// Assignment figures by the month the work was due
+	// (GET /assignment-insights/trend)
+	GetAssignmentInsightsTrend(ctx context.Context, request GetAssignmentInsightsTrendRequestObject) (GetAssignmentInsightsTrendResponseObject, error)
 	// List assignment submissions
 	// (GET /assignment-submissions)
 	ListAssignmentSubmissions(ctx context.Context, request ListAssignmentSubmissionsRequestObject) (ListAssignmentSubmissionsResponseObject, error)
@@ -47484,6 +48048,31 @@ func (sh *strictHandler) UpdateAcademicTerm(ctx echo.Context, termId openapi_typ
 	return nil
 }
 
+// GetAcademicYearCalendarOverview operation middleware
+func (sh *strictHandler) GetAcademicYearCalendarOverview(ctx echo.Context, params GetAcademicYearCalendarOverviewParams) error {
+	var request GetAcademicYearCalendarOverviewRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAcademicYearCalendarOverview(ctx.Request().Context(), request.(GetAcademicYearCalendarOverviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAcademicYearCalendarOverview")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAcademicYearCalendarOverviewResponseObject); ok {
+		return validResponse.VisitGetAcademicYearCalendarOverviewResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListAcademicYears operation middleware
 func (sh *strictHandler) ListAcademicYears(ctx echo.Context, params ListAcademicYearsParams) error {
 	var request ListAcademicYearsRequestObject
@@ -48072,6 +48661,56 @@ func (sh *strictHandler) RejectApproval(ctx echo.Context, id ApprovalId) error {
 		return err
 	} else if validResponse, ok := response.(RejectApprovalResponseObject); ok {
 		return validResponse.VisitRejectApprovalResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAssignmentInsightsDashboard operation middleware
+func (sh *strictHandler) GetAssignmentInsightsDashboard(ctx echo.Context, params GetAssignmentInsightsDashboardParams) error {
+	var request GetAssignmentInsightsDashboardRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAssignmentInsightsDashboard(ctx.Request().Context(), request.(GetAssignmentInsightsDashboardRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAssignmentInsightsDashboard")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAssignmentInsightsDashboardResponseObject); ok {
+		return validResponse.VisitGetAssignmentInsightsDashboardResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAssignmentInsightsTrend operation middleware
+func (sh *strictHandler) GetAssignmentInsightsTrend(ctx echo.Context, params GetAssignmentInsightsTrendParams) error {
+	var request GetAssignmentInsightsTrendRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAssignmentInsightsTrend(ctx.Request().Context(), request.(GetAssignmentInsightsTrendRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAssignmentInsightsTrend")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAssignmentInsightsTrendResponseObject); ok {
+		return validResponse.VisitGetAssignmentInsightsTrendResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

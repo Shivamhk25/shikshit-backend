@@ -71,6 +71,8 @@ paths:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects~1{subjectId}'
   /capture-attendance:
     $ref: './modules/att-capture.yaml#/paths/~1capture-attendance'
+  /academic-year-calendar/overview:
+    $ref: './modules/aca-year-calendar.yaml#/paths/~1academic-year-calendar~1overview'
   /attendance-insights:
     $ref: './modules/att-insights.yaml#/paths/~1attendance-insights'
   /attendance-settings:
@@ -275,6 +277,10 @@ paths:
     $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions'
   /assignment-submissions/{submissionId}:
     $ref: './modules/asg-assignmentsubmissions.yaml#/paths/~1assignment-submissions~1{submissionId}'
+  /assignment-insights/dashboard:
+    $ref: './modules/asg-insights.yaml#/paths/~1assignment-insights~1dashboard'
+  /assignment-insights/trend:
+    $ref: './modules/asg-insights.yaml#/paths/~1assignment-insights~1trend'
   /student-absences:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:

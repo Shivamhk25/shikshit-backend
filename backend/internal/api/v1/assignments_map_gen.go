@@ -77,5 +77,12 @@ func assignmentFilter(p gen.ListAssignmentsParams) (assignments.Filter, crud.Fie
 	oneOf(&errs, "lifecycle", f.Lifecycle, "draft", "published", "closed")
 	f.Status = str(p.Status)
 	oneOf(&errs, "status", f.Status, "active", "inactive")
+	if p.DueFrom != nil {
+		f.DueFrom = domainDate(*p.DueFrom)
+	}
+	if p.DueTo != nil {
+		f.DueTo = domainDate(*p.DueTo)
+	}
+	f.Counted = p.Counted
 	return f, errs
 }

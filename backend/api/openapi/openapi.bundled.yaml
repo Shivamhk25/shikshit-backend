@@ -1412,6 +1412,57 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /academic-year-calendar/overview:
+    get:
+      operationId: getAcademicYearCalendarOverview
+      summary: Terms, holidays, exams and events of an academic year
+      description: |
+        Needs `aca.academic_year_calendar.view`. Only active holidays and events are listed. With `month` (YYYY-MM)
+        the list holds every entry that overlaps that month, otherwise the whole year. Entries are ordered by start
+        date, then end date, kind and title. `counts` are for the same window, over all pages. An unknown `yearId` or
+        a malformed `month` answers 400.
+      tags:
+        - aca
+      x-permission: aca.academic_year_calendar.view
+      x-module: aca
+      x-parity: Both
+      parameters:
+        - name: yearId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: month
+          in: query
+          description: YYYY-MM, a month that overlaps the year.
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - term
+              - holiday
+              - event
+              - exam
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of the calendar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcademicYearCalendar'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /attendance-insights:
     get:
       operationId: getAttendanceInsights
@@ -7314,6 +7365,23 @@ paths:
             enum:
               - active
               - inactive
+        - name: dueFrom
+          in: query
+          schema:
+            type: string
+            format: date
+            description: Due on or after this day.
+        - name: dueTo
+          in: query
+          schema:
+            type: string
+            format: date
+            description: Due on or before this day.
+        - name: counted
+          in: query
+          schema:
+            type: boolean
+            description: 'true: only assignments published or closed and active, the ones assignment insights count; false: the others.'
       responses:
         '200':
           description: One page.
@@ -7485,6 +7553,29 @@ paths:
           in: query
           schema:
             type: boolean
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+            description: The assignment's subject.
+        - name: dueFrom
+          in: query
+          schema:
+            type: string
+            format: date
+            description: The assignment is due on or after this day.
+        - name: dueTo
+          in: query
+          schema:
+            type: string
+            format: date
+            description: The assignment is due on or before this day.
+        - name: counted
+          in: query
+          schema:
+            type: boolean
+            description: 'true: only assignments published or closed and active, the ones assignment insights count; false: the others.'
       responses:
         '200':
           description: One page.
@@ -7604,6 +7695,112 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /assignment-insights/dashboard:
+    get:
+      operationId: getAssignmentInsightsDashboard
+      summary: A year's assignment figures, by class section, teacher and subject
+      description: |
+        Needs `asg.assignment_insights.view`. For the year asked (the current one when left out), optionally limited to
+        assignments due between `from` and `to` (either may be left out), one class section and one subject.
+        `recent` is the latest-due assignments, at most 10. 400 when `to` is before `from`, or no year is current and
+        none is given; 400 (`yearId` not_found) for an unknown year.
+      tags:
+        - asg
+      x-permission: asg.assignment_insights.view
+      x-module: asg
+      x-parity: Companion
+      parameters:
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          description: Assignments due on or after this day.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Assignments due on or before this day.
+          schema:
+            type: string
+            format: date
+        - name: classSectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentDashboard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /assignment-insights/trend:
+    get:
+      operationId: getAssignmentInsightsTrend
+      summary: Assignment figures by the month the work was due
+      description: Needs `asg.assignment_insights.view`. Same filters and rules as the dashboard; only months with assignments are listed, oldest first.
+      tags:
+        - asg
+      x-permission: asg.assignment_insights.view
+      x-module: asg
+      x-parity: Companion
+      parameters:
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          description: Assignments due on or after this day.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Assignments due on or before this day.
+          schema:
+            type: string
+            format: date
+        - name: classSectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The months.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentTrend'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /student-absences:
     get:
       operationId: listStudentAbsences
@@ -15979,6 +16176,93 @@ components:
         notified:
           type: integer
           description: Parent accounts told their child was marked absent by this save.
+    CalendarEntryCounts:
+      type: object
+      required:
+        - terms
+        - holidays
+        - events
+        - exams
+      properties:
+        terms:
+          type: integer
+        holidays:
+          type: integer
+        events:
+          type: integer
+        exams:
+          type: integer
+    CalendarEntry:
+      type: object
+      required:
+        - kind
+        - id
+        - title
+        - startDate
+        - endDate
+        - subtype
+      properties:
+        kind:
+          type: string
+          enum:
+            - term
+            - holiday
+            - event
+            - exam
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        subtype:
+          type: string
+          nullable: true
+          description: Holiday type or event type; null for a term.
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+    AcademicYearCalendar:
+      type: object
+      required:
+        - yearId
+        - yearName
+        - startDate
+        - endDate
+        - from
+        - to
+        - counts
+        - items
+        - page
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        from:
+          type: string
+          format: date
+          description: First day of the window (the month or the year).
+        to:
+          type: string
+          format: date
+        counts:
+          $ref: '#/components/schemas/CalendarEntryCounts'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarEntry'
+        page:
+          $ref: '#/components/schemas/PageInfo'
     InsightCounts:
       type: object
       required:
@@ -21424,6 +21708,183 @@ components:
           type: string
           nullable: true
           maxLength: 1000
+    AssignmentFigures:
+      type: object
+      required:
+        - assignments
+        - recipients
+        - submitted
+        - late
+        - pendingReview
+        - scored
+        - submissionBp
+        - averageScoreBp
+      properties:
+        assignments:
+          type: integer
+          description: Counted assignments.
+        recipients:
+          type: integer
+          description: Per assignment, the students enrolled in its class section now plus any who submitted and left since; summed.
+        submitted:
+          type: integer
+          description: Live submissions.
+        late:
+          type: integer
+          description: Submissions handed in after the due date.
+        pendingReview:
+          type: integer
+          description: Submissions still at stage submitted.
+        scored:
+          type: integer
+          description: Submissions with a score, for assignments with a maximum score.
+        submissionBp:
+          type: integer
+          nullable: true
+          description: submitted / recipients in basis points (5000 = 50%), truncated; null without recipients.
+        averageScoreBp:
+          type: integer
+          nullable: true
+          description: Mean of score / maximum score over scored submissions, basis points, truncated; null when none is scored.
+    AssignmentSlice:
+      type: object
+      required:
+        - id
+        - name
+        - figures
+      properties:
+        id:
+          type: string
+          description: The class section (mapping), teacher or subject id; YYYY-MM in the trend.
+        name:
+          type: string
+        figures:
+          $ref: '#/components/schemas/AssignmentFigures'
+    AssignmentTeacherSlice:
+      type: object
+      required:
+        - id
+        - name
+        - figures
+        - drafts
+      properties:
+        id:
+          type: string
+          description: The teacher's user id.
+        name:
+          type: string
+        figures:
+          $ref: '#/components/schemas/AssignmentFigures'
+        drafts:
+          type: integer
+          nullable: true
+          description: |
+            The teacher's active draft assignments for the same year and filters (due dates, class section, subject).
+            Shown to school-wide callers (Principal, Admin) only; null for a caller limited to class sections.
+    AssignmentProgress:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - dueOn
+        - lifecycle
+        - className
+        - sectionName
+        - subjectName
+        - teacherName
+        - figures
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        title:
+          type: string
+        dueOn:
+          type: string
+          format: date
+        lifecycle:
+          type: string
+          enum:
+            - published
+            - closed
+        className:
+          type: string
+        sectionName:
+          type: string
+        subjectName:
+          type: string
+        teacherName:
+          type: string
+        figures:
+          $ref: '#/components/schemas/AssignmentFigures'
+    AssignmentDashboard:
+      type: object
+      required:
+        - yearId
+        - yearName
+        - from
+        - to
+        - figures
+        - byClassSection
+        - byTeacher
+        - bySubject
+        - recent
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        from:
+          type: string
+          format: date
+          nullable: true
+        to:
+          type: string
+          format: date
+          nullable: true
+        figures:
+          $ref: '#/components/schemas/AssignmentFigures'
+        byClassSection:
+          type: array
+          description: In class order; name is the class and section names.
+          items:
+            $ref: '#/components/schemas/AssignmentSlice'
+        byTeacher:
+          type: array
+          description: |
+            By name. The teacher is the one the assignment names. For a school-wide caller a teacher whose only
+            assignments are drafts is listed too, with zero figures and their drafts.
+          items:
+            $ref: '#/components/schemas/AssignmentTeacherSlice'
+        bySubject:
+          type: array
+          description: By name.
+          items:
+            $ref: '#/components/schemas/AssignmentSlice'
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignmentProgress'
+    AssignmentTrend:
+      type: object
+      required:
+        - yearId
+        - yearName
+        - months
+      properties:
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignmentSlice'
     StudentAbsence:
       type: object
       required:
