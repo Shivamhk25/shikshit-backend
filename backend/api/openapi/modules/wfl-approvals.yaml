@@ -6,6 +6,9 @@ paths:
       operationId: listApprovalInbox
       summary: Requests the signed-in user may decide now
       description: Open requests whose current step the caller may decide, oldest first. The caller's own requests never appear.
+        `counts` gives how many requests wait per type over the caller's whole inbox (the same requests the list
+        covers, so scoped the same way), whatever `type` or the page is; types with none are left out. `type` narrows
+        `items` and `page.total` to one request type; an unknown key is a 400.
       tags: [approvals]
       x-authenticated: true
       x-module: wfl
@@ -13,12 +16,16 @@ paths:
       parameters:
         - $ref: '../components/common.yaml#/components/parameters/Page'
         - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: type
+          in: query
+          description: Only requests of this type key (as in `typeKey`).
+          schema: { type: string, maxLength: 100 }
       responses:
         '200':
-          description: One page.
+          description: One page, with the per-type counters.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ApprovalPage' }
+              schema: { $ref: '#/components/schemas/ApprovalInboxPage' }
         '400':
           $ref: '../components/common.yaml#/components/responses/BadRequest'
         '401':
@@ -288,6 +295,26 @@ components:
           items: { $ref: '#/components/schemas/Approval' }
         page:
           $ref: '../components/common.yaml#/components/schemas/PageInfo'
+    ApprovalTypeCount:
+      type: object
+      required: [typeKey, typeTitle, count]
+      properties:
+        typeKey: { type: string }
+        typeTitle: { type: string }
+        count: { type: integer, minimum: 1 }
+    ApprovalInboxPage:
+      type: object
+      required: [items, page, counts]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Approval' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+        counts:
+          type: array
+          description: Waiting requests per type over the whole inbox, ordered by type title.
+          items: { $ref: '#/components/schemas/ApprovalTypeCount' }
     ApprovalStep:
       type: object
       required: [step, name, status, decidedBy, decidedAt]

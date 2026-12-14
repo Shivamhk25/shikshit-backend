@@ -5069,7 +5069,7 @@ export interface paths {
         };
         /**
          * Requests the signed-in user may decide now
-         * @description Open requests whose current step the caller may decide, oldest first. The caller's own requests never appear.
+         * @description Open requests whose current step the caller may decide, oldest first. The caller's own requests never appear. `counts` gives how many requests wait per type over the caller's whole inbox (the same requests the list covers, so scoped the same way), whatever `type` or the page is; types with none are left out. `type` narrows `items` and `page.total` to one request type; an unknown key is a 400.
          */
         get: operations["listApprovalInbox"];
         put?: never;
@@ -11159,9 +11159,16 @@ export interface components {
             delegatedFromId?: string | null;
             delegatedFromName?: string | null;
         };
-        ApprovalPage: {
+        ApprovalTypeCount: {
+            typeKey: string;
+            typeTitle: string;
+            count: number;
+        };
+        ApprovalInboxPage: {
             items: components["schemas"]["Approval"][];
             page: components["schemas"]["PageInfo"];
+            /** @description Waiting requests per type over the whole inbox, ordered by type title. */
+            counts: components["schemas"]["ApprovalTypeCount"][];
         };
         ApprovalDelegation: {
             /** Format: uuid */
@@ -11212,6 +11219,10 @@ export interface components {
             reason?: string;
             /** @description Limit the delegation to these workflow types. Leave out for all. */
             typeKeys?: string[];
+        };
+        ApprovalPage: {
+            items: components["schemas"]["Approval"][];
+            page: components["schemas"]["PageInfo"];
         };
         ApprovalStep: {
             step: number;
@@ -22322,6 +22333,8 @@ export interface operations {
             query?: {
                 page?: components["parameters"]["Page"];
                 pageSize?: components["parameters"]["PageSize"];
+                /** @description Only requests of this type key (as in `typeKey`). */
+                type?: string;
             };
             header?: never;
             path?: never;
@@ -22329,13 +22342,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One page. */
+            /** @description One page, with the per-type counters. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApprovalPage"];
+                    "application/json": components["schemas"]["ApprovalInboxPage"];
                 };
             };
             400: components["responses"]["BadRequest"];

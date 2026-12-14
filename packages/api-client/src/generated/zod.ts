@@ -14322,7 +14322,7 @@ export const listColleaguesResponse = zod.object({
 
 
 /**
- * Open requests whose current step the caller may decide, oldest first. The caller's own requests never appear.
+ * Open requests whose current step the caller may decide, oldest first. The caller's own requests never appear. `counts` gives how many requests wait per type over the caller's whole inbox (the same requests the list covers, so scoped the same way), whatever `type` or the page is; types with none are left out. `type` narrows `items` and `page.total` to one request type; an unknown key is a 400.
  * @summary Requests the signed-in user may decide now
  */
 export const listApprovalInboxQueryPageDefault = 1;
@@ -14330,11 +14330,14 @@ export const listApprovalInboxQueryPageDefault = 1;
 export const listApprovalInboxQueryPageSizeDefault = 50;
 export const listApprovalInboxQueryPageSizeMax = 200;
 
+export const listApprovalInboxQueryTypeMax = 100;
+
 
 
 export const listApprovalInboxQueryParams = zod.object({
   "page": zod.number().min(1).default(listApprovalInboxQueryPageDefault),
-  "pageSize": zod.number().min(1).max(listApprovalInboxQueryPageSizeMax).default(listApprovalInboxQueryPageSizeDefault)
+  "pageSize": zod.number().min(1).max(listApprovalInboxQueryPageSizeMax).default(listApprovalInboxQueryPageSizeDefault),
+  "type": zod.string().max(listApprovalInboxQueryTypeMax).optional().describe('Only requests of this type key (as in `typeKey`).')
 })
 
 
@@ -14343,6 +14346,7 @@ export const listApprovalInboxQueryParams = zod.object({
 export const listApprovalInboxResponsePageSizeMax = 200;
 
 export const listApprovalInboxResponsePageTotalMin = 0;
+
 
 
 
@@ -14369,7 +14373,12 @@ export const listApprovalInboxResponse = zod.object({
   "number": zod.number().min(1),
   "size": zod.number().min(1).max(listApprovalInboxResponsePageSizeMax),
   "total": zod.number().min(listApprovalInboxResponsePageTotalMin)
-}).describe('Pagination metadata returned by every list endpoint.')
+}).describe('Pagination metadata returned by every list endpoint.'),
+  "counts": zod.array(zod.object({
+  "typeKey": zod.string(),
+  "typeTitle": zod.string(),
+  "count": zod.number().min(1)
+})).describe('Waiting requests per type over the whole inbox, ordered by type title.')
 })
 
 

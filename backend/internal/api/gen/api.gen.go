@@ -2875,6 +2875,16 @@ type ApprovalEvent struct {
 // ApprovalEventAction defines model for ApprovalEvent.Action.
 type ApprovalEventAction string
 
+// ApprovalInboxPage defines model for ApprovalInboxPage.
+type ApprovalInboxPage struct {
+	// Counts Waiting requests per type over the whole inbox, ordered by type title.
+	Counts []ApprovalTypeCount `json:"counts"`
+	Items  []Approval          `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // ApprovalPage defines model for ApprovalPage.
 type ApprovalPage struct {
 	Items []Approval `json:"items"`
@@ -2899,6 +2909,13 @@ type ApprovalStep struct {
 
 // ApprovalStepStatus defines model for ApprovalStep.Status.
 type ApprovalStepStatus string
+
+// ApprovalTypeCount defines model for ApprovalTypeCount.
+type ApprovalTypeCount struct {
+	Count     int    `json:"count"`
+	TypeKey   string `json:"typeKey"`
+	TypeTitle string `json:"typeTitle"`
+}
 
 // Assignment defines model for Assignment.
 type Assignment struct {
@@ -8675,6 +8692,9 @@ type ListAlumniParams struct {
 type ListApprovalInboxParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
 	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Type Only requests of this type key (as in `typeKey`).
+	Type *string `form:"type,omitempty" json:"type,omitempty"`
 }
 
 // ListMyApprovalsParams defines parameters for ListMyApprovals.
@@ -12437,6 +12457,13 @@ func (w *ServerInterfaceWrapper) ListApprovalInbox(ctx echo.Context) error {
 	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "type" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "type", ctx.QueryParams(), &params.Type)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter type: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -23474,7 +23501,7 @@ type ListApprovalInboxResponseObject interface {
 	VisitListApprovalInboxResponse(w http.ResponseWriter) error
 }
 
-type ListApprovalInbox200JSONResponse ApprovalPage
+type ListApprovalInbox200JSONResponse ApprovalInboxPage
 
 func (response ListApprovalInbox200JSONResponse) VisitListApprovalInboxResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/json")
