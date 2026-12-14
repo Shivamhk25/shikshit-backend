@@ -31,11 +31,11 @@ func TestTheAccountantManagesPrintTemplates(t *testing.T) {
 	admin(t, conn, `INSERT INTO user_roles (tenant_id, user_id, role_id) SELECT $1, $2, id FROM roles WHERE tenant_id = $1 AND code = 'accountant'`, old, user)
 	before := accessVersion(t, conn, user)
 
-	up, err := migrations.FS.ReadFile("000095_print_templates_accountant.up.sql")
+	up, err := migrations.FS.ReadFile("000113_print_templates_accountant.up.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
-	down, err := migrations.FS.ReadFile("000095_print_templates_accountant.down.sql")
+	down, err := migrations.FS.ReadFile("000113_print_templates_accountant.down.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
