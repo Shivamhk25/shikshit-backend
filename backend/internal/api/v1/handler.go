@@ -94,6 +94,7 @@ type Handler struct {
 	feeCategories          FeeCategoryService
 	certificateTemplates   CertificateTemplateService
 	printTemplates         PrintTemplateService
+	reportCardTemplates    ReportCardTemplateService
 	feeTypes               FeeTypeService
 	concessionTypes        ConcessionTypeService
 	feeSchedules           FeeScheduleService
