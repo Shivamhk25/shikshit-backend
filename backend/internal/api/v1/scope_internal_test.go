@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/authz"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
 )
 
@@ -11,7 +12,7 @@ import (
 // directly: a custom role with stu.*.* on class sections must still not write, and a scope the resource cannot apply
 // must refuse the request instead of being skipped.
 func TestNarrowToScope(t *testing.T) {
-	students, addresses := scopedResources["stu.students"], scopedResources["stu.student_addresses"]
+	students, addresses, conduct := scopedResources["stu.students"], scopedResources["stu.student_addresses"], scopedResources["stu.student_conduct"]
 	cases := []struct {
 		name       string
 		policy     *scopePolicy
@@ -30,6 +31,8 @@ func TestNarrowToScope(t *testing.T) {
 		{"hostel scope", students, []string{"assigned_hostel:3"}, "stu.students.view", false, nil},
 		{"addresses by class section", addresses, []string{"class_section:1"}, "stu.student_addresses.view", false, nil},
 		{"addresses institute-wide", addresses, []string{"tenant"}, "stu.student_addresses.view", true, nil},
+		{"conduct by class section", conduct, []string{"class_section:1"}, "stu.student_conduct.view", false, nil},
+		{"conduct institute-wide", conduct, []string{"tenant"}, "stu.student_conduct.view", true, nil},
 	}
 	for _, c := range cases {
 		ctx, ok := narrowToScope(context.Background(), c.policy, c.scopes, c.permission)
@@ -43,6 +46,19 @@ func TestNarrowToScope(t *testing.T) {
 		}
 		if (c.limit != nil) != limited || len(got) != len(c.limit) {
 			t.Errorf("%s: limit = %v (%v), want %v", c.name, got, limited, c.limit)
+		}
+	}
+}
+
+// A screen offered to a class-section scope (NarrowScope) promises that the API narrows its records. That only happens
+// for resources listed in scopedResources with classSections; without the entry the records are served unfiltered.
+func TestEveryClassSectionScreenIsNarrowedByTheAPI(t *testing.T) {
+	for _, sc := range authz.Screens {
+		if sc.NarrowScope != "class_section" {
+			continue
+		}
+		if p := scopedResources[permissionResource(sc.Permission)]; p == nil || !p.classSections {
+			t.Errorf("screen %s (%s) is offered to class sections but %s is not narrowed in scopedResources", sc.ID, sc.Permission, permissionResource(sc.Permission))
 		}
 	}
 }
