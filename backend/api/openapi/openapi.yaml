@@ -165,6 +165,10 @@ paths:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
   /daily-diary-entries/{entryId}:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries~1{entryId}'
+  /duty-types:
+    $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types'
+  /duty-types/{dutyTypeId}:
+    $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types~1{dutyTypeId}'
   /students:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:

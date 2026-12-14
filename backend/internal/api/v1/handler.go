@@ -61,6 +61,7 @@ type Handler struct {
 	textbookChapters     TextbookChapterService
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
+	dutyTypes            DutyTypeService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
