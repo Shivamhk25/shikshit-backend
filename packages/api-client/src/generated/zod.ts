@@ -1763,6 +1763,118 @@ export const getAttendanceInsightsResponse = zod.object({
 
 
 /**
+ * Needs `att.staff_attendance.view`. Lists active staff (name, username, roles) ordered by name, with `status` null
+when not marked. `counters` count the listed staff (after the `roleId` and `q` filters): `everybody` and
+`notMarked` plus one per status. Not paged (a school has a few hundred staff). 400 `date` when not YYYY-MM-DD.
+The read is logged in data_access_log.
+
+ * @summary Every staff member with their mark for one day, and the counters
+ */
+export const getStaffAttendanceDayQueryQMax = 100;
+
+
+
+export const getStaffAttendanceDayQueryParams = zod.object({
+  "date": zod.string().date(),
+  "roleId": zod.string().uuid().optional().describe('Only staff holding this role.'),
+  "q": zod.string().max(getStaffAttendanceDayQueryQMax).optional().describe('Part of the name or username.')
+})
+
+export const getStaffAttendanceDayResponse = zod.object({
+  "date": zod.string().date(),
+  "notesVisible": zod.boolean().describe('False when the caller lacks att.staff_attendance_notes.view; notes are then null.'),
+  "counters": zod.object({
+  "everybody": zod.number(),
+  "notMarked": zod.number(),
+  "present": zod.number(),
+  "late": zod.number(),
+  "absent": zod.number(),
+  "halfDay": zod.number(),
+  "onLeave": zod.number(),
+  "officialDuty": zod.number()
+}),
+  "items": zod.array(zod.object({
+  "userId": zod.string().uuid(),
+  "name": zod.string(),
+  "username": zod.string(),
+  "roles": zod.array(zod.string()).describe('Role names.'),
+  "status": zod.enum(['present', 'late', 'absent', 'half_day', 'on_leave', 'official_duty']).nullable().describe('Null when not marked.'),
+  "note": zod.string().nullable().describe('Null without att.staff_attendance_notes.view.'),
+  "markedBy": zod.string().nullable().describe('Display name of who marked it.'),
+  "markedAt": zod.string().datetime({}).nullable()
+}))
+})
+
+
+/**
+ * Needs `att.staff_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+wrong nothing is written and 400 lists every problem keyed `rows[<userId>].<field>` (`not_staff`, `invalid_status`,
+`duplicate_user`, `note`). A staff member not listed keeps their mark. Saving the same rows again changes nothing.
+Changing a mark that already exists also needs `att.staff_attendance.edit`; without it the whole save is refused
+with 403 `edit_required`. Each created or changed mark is audited with its status before and after (the note text
+is not copied into the audit trail, only whether there is one). At most 500 rows.
+
+ * @summary Mark staff for one day in one go
+ */
+export const saveStaffAttendanceDayBodyRowsItemNoteMax = 500;
+
+export const saveStaffAttendanceDayBodyRowsMax = 500;
+
+
+
+export const saveStaffAttendanceDayBody = zod.object({
+  "date": zod.string().date(),
+  "rows": zod.array(zod.object({
+  "userId": zod.string().uuid(),
+  "status": zod.enum(['present', 'late', 'absent', 'half_day', 'on_leave', 'official_duty']),
+  "note": zod.string().max(saveStaffAttendanceDayBodyRowsItemNoteMax).nullish()
+})).min(1).max(saveStaffAttendanceDayBodyRowsMax)
+})
+
+export const saveStaffAttendanceDayResponse = zod.object({
+  "created": zod.number(),
+  "updated": zod.number(),
+  "unchanged": zod.number()
+})
+
+
+/**
+ * Needs `att.staff_attendance.view`. One row per active staff member (zeros included) with a count per status and
+`marked`, the days with a mark. It counts marks only: no working-day calendar and no pay rule is applied (open
+question in APPROVALS.md). 400 `month` when not YYYY-MM. The read is logged in data_access_log.
+
+ * @summary Each staff member's marks counted over one month
+ */
+export const getStaffAttendanceSummaryQueryMonthRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
+export const getStaffAttendanceSummaryQueryQMax = 100;
+
+
+
+export const getStaffAttendanceSummaryQueryParams = zod.object({
+  "month": zod.string().regex(getStaffAttendanceSummaryQueryMonthRegExp),
+  "roleId": zod.string().uuid().optional(),
+  "q": zod.string().max(getStaffAttendanceSummaryQueryQMax).optional()
+})
+
+export const getStaffAttendanceSummaryResponse = zod.object({
+  "month": zod.string(),
+  "items": zod.array(zod.object({
+  "userId": zod.string().uuid(),
+  "name": zod.string(),
+  "username": zod.string(),
+  "roles": zod.array(zod.string()),
+  "marked": zod.number().describe('Days with a mark.'),
+  "present": zod.number(),
+  "late": zod.number(),
+  "absent": zod.number(),
+  "halfDay": zod.number(),
+  "onLeave": zod.number(),
+  "officialDuty": zod.number()
+}))
+})
+
+
+/**
  * Needs `att.capture_attendance.view`. Returns the default (23:59, 0 days) when never set.
  * @summary When a day of attendance locks
  */

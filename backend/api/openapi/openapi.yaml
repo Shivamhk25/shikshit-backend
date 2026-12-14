@@ -75,6 +75,10 @@ paths:
     $ref: './modules/aca-year-calendar.yaml#/paths/~1academic-year-calendar~1overview'
   /attendance-insights:
     $ref: './modules/att-insights.yaml#/paths/~1attendance-insights'
+  /staff-attendances/day:
+    $ref: './modules/att-staff-attendance.yaml#/paths/~1staff-attendances~1day'
+  /staff-attendances/summary:
+    $ref: './modules/att-staff-attendance.yaml#/paths/~1staff-attendances~1summary'
   /attendance-settings:
     $ref: './modules/att-capture.yaml#/paths/~1attendance-settings'
   /attendance-registers:

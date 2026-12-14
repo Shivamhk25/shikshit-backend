@@ -414,6 +414,8 @@ var scopedResources = map[string]*scopePolicy{
 	// attendance insights: figures over the same marks, narrowed to a teacher's class sections (read only)
 	// absence reports can name an illness: a teacher reads, records, changes and deletes only those of students enrolled
 	// in their class sections; the service checks the stored report and the student named (ATT-04, A-33)
+	// staff attendance is HR data (leave and payroll follow it): tenant-wide grants only, a teacher's class-section grant never reaches it (ATT-05)
+	"att.staff_attendance":           {},
 	"att.attendance_insights":        {classSections: true},
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
 	"att.student_absences":           {classSections: true, classSectionWrites: true},

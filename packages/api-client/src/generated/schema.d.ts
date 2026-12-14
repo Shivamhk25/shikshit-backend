@@ -542,6 +542,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/staff-attendances/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every staff member with their mark for one day, and the counters
+         * @description Needs `att.staff_attendance.view`. Lists active staff (name, username, roles) ordered by name, with `status` null
+         *     when not marked. `counters` count the listed staff (after the `roleId` and `q` filters): `everybody` and
+         *     `notMarked` plus one per status. Not paged (a school has a few hundred staff). 400 `date` when not YYYY-MM-DD.
+         *     The read is logged in data_access_log.
+         */
+        get: operations["getStaffAttendanceDay"];
+        /**
+         * Mark staff for one day in one go
+         * @description Needs `att.staff_attendance.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+         *     wrong nothing is written and 400 lists every problem keyed `rows[<userId>].<field>` (`not_staff`, `invalid_status`,
+         *     `duplicate_user`, `note`). A staff member not listed keeps their mark. Saving the same rows again changes nothing.
+         *     Changing a mark that already exists also needs `att.staff_attendance.edit`; without it the whole save is refused
+         *     with 403 `edit_required`. Each created or changed mark is audited with its status before and after (the note text
+         *     is not copied into the audit trail, only whether there is one). At most 500 rows.
+         */
+        put: operations["saveStaffAttendanceDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-attendances/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Each staff member's marks counted over one month
+         * @description Needs `att.staff_attendance.view`. One row per active staff member (zeros included) with a count per status and
+         *     `marked`, the days with a mark. It counts marks only: no working-day calendar and no pay rule is applied (open
+         *     question in APPROVALS.md). 400 `month` when not YYYY-MM. The read is logged in data_access_log.
+         */
+        get: operations["getStaffAttendanceSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attendance-settings": {
         parameters: {
             query?: never;
@@ -6642,6 +6696,81 @@ export interface components {
             trend: components["schemas"]["InsightDay"][];
             absentees: components["schemas"]["InsightStudent"][];
             defaulters: components["schemas"]["InsightStudent"][];
+        };
+        StaffAttendanceCounters: {
+            everybody: number;
+            notMarked: number;
+            present: number;
+            late: number;
+            absent: number;
+            halfDay: number;
+            onLeave: number;
+            officialDuty: number;
+        };
+        StaffAttendanceItem: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            username: string;
+            /** @description Role names. */
+            roles: string[];
+            /**
+             * @description Null when not marked.
+             * @enum {string|null}
+             */
+            status: "present" | "late" | "absent" | "half_day" | "on_leave" | "official_duty" | null;
+            /** @description Null without att.staff_attendance_notes.view. */
+            note: string | null;
+            /** @description Display name of who marked it. */
+            markedBy: string | null;
+            /** Format: date-time */
+            markedAt: string | null;
+        };
+        StaffAttendanceDay: {
+            /** Format: date */
+            date: string;
+            /** @description False when the caller lacks att.staff_attendance_notes.view; notes are then null. */
+            notesVisible: boolean;
+            counters: components["schemas"]["StaffAttendanceCounters"];
+            items: components["schemas"]["StaffAttendanceItem"][];
+        };
+        /** @enum {string} */
+        StaffAttendanceStatus: "present" | "late" | "absent" | "half_day" | "on_leave" | "official_duty";
+        StaffAttendanceRow: {
+            /** Format: uuid */
+            userId: string;
+            status: components["schemas"]["StaffAttendanceStatus"];
+            note?: string | null;
+        };
+        StaffAttendanceSave: {
+            /** Format: date */
+            date: string;
+            rows: components["schemas"]["StaffAttendanceRow"][];
+        };
+        StaffAttendanceResult: {
+            created: number;
+            updated: number;
+            unchanged: number;
+        };
+        StaffAttendanceSummaryItem: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            username: string;
+            roles: string[];
+            /** @description Days with a mark. */
+            marked: number;
+            present: number;
+            late: number;
+            absent: number;
+            halfDay: number;
+            onLeave: number;
+            officialDuty: number;
+        };
+        StaffAttendanceSummary: {
+            /** @example 2026-12 */
+            month: string;
+            items: components["schemas"]["StaffAttendanceSummaryItem"][];
         };
         AttendanceSettings: {
             /**
@@ -12947,6 +13076,93 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getStaffAttendanceDay: {
+        parameters: {
+            query: {
+                date: string;
+                /** @description Only staff holding this role. */
+                roleId?: string;
+                /** @description Part of the name or username. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The day sheet. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAttendanceDay"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    saveStaffAttendanceDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffAttendanceSave"];
+            };
+        };
+        responses: {
+            /** @description What was done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAttendanceResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStaffAttendanceSummary: {
+        parameters: {
+            query: {
+                /** @example 2026-12 */
+                month: string;
+                roleId?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The month summary. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAttendanceSummary"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getAttendanceSettings: {
