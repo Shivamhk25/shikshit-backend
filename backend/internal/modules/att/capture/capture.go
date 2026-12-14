@@ -42,6 +42,8 @@ type Student struct {
 	StatusID                          *string
 	Marked, EarlyCheckout             bool
 	Note                              *string
+	// OnApprovedLeave says an approved leave request (SLF-08) covers the day; the mark stays the teacher's (A-38).
+	OnApprovedLeave bool
 }
 
 // Register is the day's register, once saved.
@@ -188,20 +190,22 @@ func (s Service) Get(ctx context.Context, a audit.Actor, yearID, classID, sectio
 			return err
 		}
 		rows, err := tx.Query(ctx, `SELECT st.id::text, btrim(st.first_name || ' ' || COALESCE(st.middle_name || ' ', '') || COALESCE(st.last_name, '')), st.registration_code, e.roll_number,
-				en.status_id::text, COALESCE(en.early_checkout, false), en.note
+				en.status_id::text, COALESCE(en.early_checkout, false), en.note,
+				EXISTS (SELECT 1 FROM student_leave_requests lr WHERE lr.tenant_id = e.tenant_id AND lr.student_id = e.student_id
+					AND lr.status = 'approved' AND lr.deleted_at IS NULL AND $5::date BETWEEN lr.first_day_away AND lr.last_day_away)
 			FROM student_enrollments e
 			JOIN students st ON st.tenant_id = e.tenant_id AND st.id = e.student_id AND st.deleted_at IS NULL
 			LEFT JOIN attendance_entries en ON en.tenant_id = e.tenant_id AND en.student_id = e.student_id AND en.register_id::text = $4
 			WHERE e.year_id::text = $1 AND e.class_id::text = $2 AND e.section_id::text = $3 AND e.status = 'enrolled' AND e.deleted_at IS NULL
 			ORDER BY NULLIF(regexp_replace(e.roll_number, '\D', '', 'g'), '')::numeric NULLS LAST, e.roll_number NULLS LAST, 2, st.id`,
-			yearID, classID, sectionID, regID)
+			yearID, classID, sectionID, regID, date)
 		if err != nil {
 			return err
 		}
 		defer rows.Close()
 		for rows.Next() {
 			var st Student
-			if err := rows.Scan(&st.StudentID, &st.Name, &st.RegistrationCode, &st.RollNumber, &st.StatusID, &st.EarlyCheckout, &st.Note); err != nil {
+			if err := rows.Scan(&st.StudentID, &st.Name, &st.RegistrationCode, &st.RollNumber, &st.StatusID, &st.EarlyCheckout, &st.Note, &st.OnApprovedLeave); err != nil {
 				return err
 			}
 			st.Marked = st.StatusID != nil
