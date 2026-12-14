@@ -2206,9 +2206,9 @@ const (
 
 // Defines values for ListStudentAbsencesParamsStage.
 const (
-	Excused    ListStudentAbsencesParamsStage = "excused"
-	NotExcused ListStudentAbsencesParamsStage = "not_excused"
-	Reported   ListStudentAbsencesParamsStage = "reported"
+	ListStudentAbsencesParamsStageExcused    ListStudentAbsencesParamsStage = "excused"
+	ListStudentAbsencesParamsStageNotExcused ListStudentAbsencesParamsStage = "not_excused"
+	ListStudentAbsencesParamsStageReported   ListStudentAbsencesParamsStage = "reported"
 )
 
 // Defines values for ListStudentAddressesParamsKind.
