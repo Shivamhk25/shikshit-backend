@@ -30,6 +30,12 @@ type InUseError struct{ Message string }
 
 func (e InUseError) Error() string { return "resource: in use: " + e.Message }
 
+// ConflictError means a replace or a delete was refused because of the record's state (for example "a diary entry can
+// only be changed on its own day"). Resources generated with conflicts=True answer 409 with Code.
+type ConflictError struct{ Code, Message string }
+
+func (e ConflictError) Error() string { return "resource: conflict: " + e.Code }
+
 // Scanner is satisfied by pgx rows.
 type Scanner interface{ Scan(dest ...any) error }
 

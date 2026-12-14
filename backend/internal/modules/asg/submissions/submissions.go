@@ -46,6 +46,8 @@ type Submission struct {
 	ObtainedScore    *float64  `json:"obtainedScore"`
 	Stage            string    `json:"stage"`
 	Remarks          *string   `json:"remarks"`
+	Text             *string   `json:"text"`
+	Source           string    `json:"source"`
 	CreatedAt        time.Time `json:"createdAt"`
 	UpdatedAt        time.Time `json:"updatedAt"`
 }
@@ -61,10 +63,12 @@ type Input struct {
 	Remarks       *string
 }
 
-// Filter narrows a list.
+// Filter narrows a list. SubjectID, DueFrom, DueTo and Counted apply to the submission's assignment, as in the
+// assignments list, so a drill-down from assignment insights lists exactly what a figure counts.
 type Filter struct {
 	AssignmentID, StudentID, YearID, ClassSectionID, Stage string
-	Late                                                   *bool
+	SubjectID, DueFrom, DueTo                              string
+	Late, Counted                                          *bool
 }
 
 const t = "assignment_submissions"
@@ -92,13 +96,13 @@ var columns = `id::text, assignment_id::text, ` + assignmentCode + `, ` + assign
 	` + asg("a.class_section_id::text", "") + `, ` + asg("m.year_id::text", yearJoin) + `,
 	` + asg("y.code", yearJoin+" JOIN academic_years y ON y.tenant_id = m.tenant_id AND y.id = m.year_id") + `,
 	student_id::text, ` + registrationCode + `, ` + studentName + `, submitted_on::text, ` + lateExpr + `,
-	reference, obtained_score::float8, stage, remarks, created_at, updated_at`
+	reference, obtained_score::float8, stage, remarks, content, source, created_at, updated_at`
 
 func scan(r resource.Scanner) (Submission, error) {
 	var s Submission
 	err := r.Scan(&s.ID, &s.AssignmentID, &s.AssignmentCode, &s.AssignmentTitle, &s.DueOn, &s.ClassSectionID, &s.YearID, &s.YearCode,
 		&s.StudentID, &s.RegistrationCode, &s.StudentName, &s.SubmittedOn, &s.Late, &s.Reference, &s.ObtainedScore, &s.Stage, &s.Remarks,
-		&s.CreatedAt, &s.UpdatedAt)
+		&s.Text, &s.Source, &s.CreatedAt, &s.UpdatedAt)
 	return s, err
 }
 
@@ -268,6 +272,12 @@ func filterConds(f Filter) []resource.Cond {
 	eq(f.ClassSectionID, `EXISTS (SELECT 1 FROM assignments a WHERE a.tenant_id = assignment_submissions.tenant_id AND a.id = assignment_submissions.assignment_id AND a.class_section_id::text = ?)`)
 	eq(f.YearID, `EXISTS (SELECT 1 FROM assignments a `+yearJoin+` WHERE a.tenant_id = assignment_submissions.tenant_id AND a.id = assignment_submissions.assignment_id AND m.year_id::text = ?)`)
 	eq(f.Stage, "stage = ?")
+	eq(f.SubjectID, asg("a.subject_id::text", "")+" = ?")
+	eq(f.DueFrom, asg("a.due_on", "")+" >= ?::date")
+	eq(f.DueTo, asg("a.due_on", "")+" <= ?::date")
+	if f.Counted != nil {
+		conds = append(conds, resource.Cond{SQL: asg(assignments.CountedSQL("a"), "") + " = ?", Args: []any{*f.Counted}})
+	}
 	if f.Late != nil {
 		conds = append(conds, resource.Cond{SQL: lateExpr + " = ?", Args: []any{*f.Late}})
 	}
@@ -277,7 +287,7 @@ func filterConds(f Filter) []resource.Cond {
 // ListAudited returns one page. The read is audited with the paging and filters, never the search text (a child's name).
 func (s Service) ListAudited(ctx context.Context, a audit.Actor, q crud.ListQuery, f Filter) (crud.Page[Submission], error) {
 	meta := map[string]any{"page": q.Page, "size": q.Size, "searched": q.Search != "", "assignmentId": f.AssignmentID, "studentId": f.StudentID,
-		"classSectionId": f.ClassSectionID, "yearId": f.YearID, "stage": f.Stage}
+		"classSectionId": f.ClassSectionID, "yearId": f.YearID, "stage": f.Stage, "subjectId": f.SubjectID, "dueFrom": f.DueFrom, "dueTo": f.DueTo}
 	return s.store().ListAudited(ctx, a, meta, q, filterConds(f)...)
 }
 
