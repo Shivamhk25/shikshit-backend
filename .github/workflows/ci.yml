@@ -1,0 +1,83 @@
+# CI for shikshit-backend. Adapted from shikshit-docs/docs/plan/ci/ci.yml (this repo is not a web + backend monorepo).
+# Tests start their own PostgreSQL 16 (internal/shared/dbtest, embedded), so no service container is needed.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (build, vet, gofmt, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      # The embedded PostgreSQL binaries are downloaded on first use (about 60 MB). Keep them between runs.
+      # dbtest stores them under os.UserCacheDir()/shikshit-embedded-postgres, which is ~/.cache on Linux.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/shikshit-embedded-postgres
+          key: embedded-postgres-${{ runner.os }}-${{ hashFiles('backend/go.mod') }}
+          restore-keys: embedded-postgres-${{ runner.os }}-
+
+      - name: Build
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Format (gofmt)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      # internal/api/v1 alone takes 10 to 14 minutes under -race (more on a 2-core runner); the per-package default of 10m is too short.
+      - name: Test (race)
+        run: go test -race -count=1 -timeout 45m ./...
+
+  contract:
+    name: API contract (make api-check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Install JavaScript tooling
+        run: npm ci
+
+      # Lints and bundles the contract, regenerates Go and TypeScript code, and fails if the committed copy differs.
+      - name: API check
+        run: make api-check

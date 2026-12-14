@@ -629,6 +629,28 @@ RESOURCES += [
     ),
 ]
 
+RESOURCES += [
+    dict(
+        stem="dailydiary", nouns="daily diary entries", module="aca", name="DailyDiaryEntry", plural="DailyDiaryEntries", path="/daily-diary-entries", idParam="entryId",
+        perm="aca.daily_diary", pkg="dailydiary", domain="Entry", field="dailyDiary", noun="daily diary entry", in_use=False, conflicts=True,
+        sort="date, period, className, subjectName, createdAt",
+        filters=[dict(n="classSectionId", k="uuid"), dict(n="date", k="date"), dict(n="from", k="date"), dict(n="to", k="date")],
+        fields=[
+            dict(n="classSectionId", k="uuid", req=True, desc="A class-section mapping. A teacher may only use the class sections assigned to them."),
+            dict(n="className", k="string", ro=True, desc="Class and section, for example 'Class 5 A'."),
+            dict(n="date", k="date", req=True, desc="The school day the entry is for, inside the class section's academic year. The entry can be changed or deleted only on this day (India time); afterwards 409 day_closed."),
+            dict(n="subjectId", k="uuid?"),
+            dict(n="subjectName", k="string?", ro=True),
+            dict(n="period", k="int?", lo=1, hi=12, desc="The period of the day; null means the whole day."),
+            dict(n="taught", k="string?", max=2000, desc="What was taught."),
+            dict(n="homework", k="string", req=True, max=2000),
+            dict(n="homeworkDue", k="date?", desc="Not before the entry's date."),
+            dict(n="familyNote", k="string?", max=1000, desc="A note for parents and students."),
+            dict(n="teacherName", k="string?", ro=True, desc="Who wrote the entry."),
+        ],
+    ),
+]
+
 
 FREQUENCIES = ["once", "monthly", "quarterly", "half_yearly", "annually"]
 APPLICABILITY = ["all", "new_students", "existing_students", "optional"]
@@ -738,6 +760,101 @@ RESOURCES += [
 ]
 
 
+# Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
+HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+DUTY_TIMES = [
+    dict(n="startTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour. Set together with endTime or leave both empty."),
+    dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
+]
+RESOURCES += [
+    dict(
+        stem="dutytypes", nouns="duty types", module="aca", name="DutyType", plural="DutyTypes", path="/duty-types", idParam="dutyTypeId",
+        perm="aca.duty_types", pkg="dutytypes", domain="DutyType", field="dutyTypes", noun="duty type", in_use=True,
+        sort="code, name, staffType, startTime, displayOrder, createdAt",
+        filters=[dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"], req=True, desc="Who may take this duty: teaching staff, non-teaching staff or anyone."),
+            *DUTY_TIMES,
+            dict(n="staffNeeded", k="int", req=True, lo=1, hi=100, desc="How many people the duty needs at a time."),
+            dict(n="needsFreePeriod", k="bool", default=False, desc="The person on duty must have no class at that time."),
+            dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+ASSIGNMENT_TYPES = ["homework", "classwork", "project", "other"]
+LIFECYCLES = ["draft", "published", "closed"]
+# the assignments that assignment insights (ASG-01) count; the lists take the same filter so a drill-down matches
+COUNTED = "true: only assignments published or closed and active, the ones assignment insights count; false: the others."
+
+RESOURCES += [
+    dict(
+        stem="assignments", nouns="assignments", module="asg", name="Assignment", plural="Assignments", path="/assignments", idParam="assignmentId",
+        perm="asg.assignments", pkg="assignments", domain="Assignment", field="assignments", noun="assignment", in_use=True, parity="Both",
+        sort="code, title, dueOn, assignedOn, subjectName, lifecycle, createdAt",
+        filters=[dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="teacherId", k="uuid"),
+                 dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES), dict(n="lifecycle", k="enum", enum=LIFECYCLES), STATUS_FILTER,
+                 dict(n="dueFrom", k="date", desc="Due on or after this day."), dict(n="dueTo", k="date", desc="Due on or before this day."),
+                 dict(n="counted", k="bool", desc=COUNTED)],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ASG-000045); never changes and is not reused."),
+            dict(n="classSectionId", k="uuid", req=True, desc="The class section (GET /class-section-mappings) the assignment is set for; it fixes the year, class and section. A teacher may only use their own class sections. Cannot change once submissions are recorded."),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="sectionName", k="string", ro=True),
+            dict(n="subjectId", k="uuid", req=True, desc="An active subject."),
+            dict(n="subjectName", k="string", ro=True),
+            dict(n="teacherId", k="uuid", req=True, desc="The teacher who set it: an active staff member (GET /colleagues). Kept when that person is later deactivated."),
+            dict(n="teacherName", k="string", ro=True),
+            dict(n="title", k="string", req=True, max=200),
+            dict(n="assignmentType", k="enum", enum=ASSIGNMENT_TYPES, default="homework"),
+            dict(n="instructions", k="string?", max=4000),
+            dict(n="assignedOn", k="date", req=True, desc="Inside the class section's academic year."),
+            dict(n="dueOn", k="date", req=True, desc="Not before the assigned date."),
+            dict(n="maxScore", k="number?", lo=0.01, hi=99999.99, desc="Highest score a submission can get, at most two decimals; empty when the work is not scored."),
+            dict(n="allowLate", k="bool", default=False, desc="Students may hand in after the due date (applies to self-service submission)."),
+            dict(n="allowChanges", k="bool", default=False, desc="Students may change their work after submitting (applies to self-service submission)."),
+            dict(n="lifecycle", k="enum", enum=LIFECYCLES, default="draft", desc="Draft while it is being written, published when set for the class, closed when no more work is taken."),
+            dict(n="submissionCount", k="int", ro=True, desc="Live submissions recorded for it."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="assignmentsubmissions", nouns="assignment submissions", module="asg", name="AssignmentSubmission", plural="AssignmentSubmissions", path="/assignment-submissions", idParam="submissionId",
+        perm="asg.assignment_submissions", pkg="submissions", domain="Submission", field="assignmentSubmissions", noun="assignment submission", in_use=False, audit_read=True, parity="Both",
+        sort="submittedOn, studentName, assignmentCode, stage, createdAt",
+        filters=[dict(n="assignmentId", k="uuid"), dict(n="studentId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classSectionId", k="uuid"),
+                 dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"]), dict(n="late", k="bool"),
+                 dict(n="subjectId", k="uuid", desc="The assignment's subject."), dict(n="dueFrom", k="date", desc="The assignment is due on or after this day."),
+                 dict(n="dueTo", k="date", desc="The assignment is due on or before this day."), dict(n="counted", k="bool", desc=COUNTED)],
+        fields=[
+            dict(n="assignmentId", k="uuid", req=True, desc="A live assignment; a teacher may only use those of their own class sections. Cannot change after creation."),
+            dict(n="assignmentCode", k="string", ro=True),
+            dict(n="assignmentTitle", k="string", ro=True),
+            dict(n="dueOn", k="date", ro=True),
+            dict(n="classSectionId", k="uuid", ro=True),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="yearCode", k="string", ro=True),
+            dict(n="studentId", k="uuid", req=True, desc="A student enrolled in the assignment's class section. One submission per student and assignment. Cannot change after creation."),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="submittedOn", k="date", req=True, desc="Not before the assignment's assigned date."),
+            dict(n="late", k="bool", ro=True, desc="Handed in after the due date."),
+            dict(n="reference", k="string?", max=500, desc="Where the work is, for example a notebook page or a link."),
+            dict(n="obtainedScore", k="number?", lo=0, hi=99999.99, desc="At most two decimals and not above the assignment's maximum score; only when the assignment is scored."),
+            dict(n="stage", k="enum", enum=["submitted", "reviewed", "returned"], default="submitted", desc="Submitted, reviewed by the teacher, or returned to the student to redo."),
+            dict(n="remarks", k="string?", max=1000),
+            dict(n="text", k="string?", ro=True, desc="The text a parent or the student handed in from home (SLF-05); null for work the school recorded."),
+            dict(n="source", k="enum", enum=["school", "family"], ro=True, desc="school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05)."),
+        ],
+    ),
+]
+
 CRT_KINDS = ["fee_receipt", "transfer_certificate"]
 
 RESOURCES += [
@@ -775,6 +892,33 @@ RESOURCES += [
             dict(n="description", k="string?", max=500),
             dict(n="isDefault", k="bool", default=False, desc="Used for its document kind unless another is chosen. At most one default per document kind; it must be active."),
             dict(n="printQr", k="bool", default=False, desc="Print a QR code on the document."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="reportcardtemplates", nouns="report card templates", module="crt", name="ReportCardTemplate", plural="ReportCardTemplates", path="/report-card-templates", idParam="templateId",
+        perm="crt.report_card_templates", pkg="reportcardtemplates", domain="Template", field="reportCardTemplates", noun="report card template", in_use=False,
+        sort="code, title, classCode, createdAt",
+        filters=[dict(n="classId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=150, desc="For example Term 1 Report Card."),
+            dict(n="classId", k="uuid?", desc="The class this template is for; empty for every class."),
+            dict(n="classCode", k="string?", ro=True),
+            dict(n="termIds", k="uuid[]", items=12, desc="The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order."),
+            dict(n="termCodes", k="string[]", ro=True, desc="Codes of termIds, in the same order."),
+            dict(n="showAttendance", k="bool", default=False, desc="Print the student's attendance."),
+            dict(n="showGradeLegend", k="bool", default=False, desc="Print the legend of the grade scale."),
+            dict(n="showStudentPhoto", k="bool", default=False),
+            dict(n="showBoardLogo", k="bool", default=False, desc="Print the board's logo next to the school's."),
+            dict(n="signatures", k="string[]", items=4, desc="Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once."),
+            dict(n="classTeacherBlankLine", k="bool", default=False, desc="Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures."),
+            dict(n="printDigitalSignatures", k="bool", default=False, desc="Print each signer's stored signature image above their line."),
+            dict(n="footerNote", k="string?", max=500, desc="Plain text, no HTML."),
+            dict(n="description", k="string?", max=500),
+            dict(n="marksHeading", k="string?", max=100, desc="Heading of the marks grid, for example Scholastic Areas. Plain text."),
+            dict(n="coScholasticHeading", k="string?", max=100, desc="Heading of the co-scholastic grid. Plain text."),
+            dict(n="nonScholasticHeading", k="string?", max=100, desc="Heading of the non-scholastic grid. Plain text."),
             STATUS,
         ],
     ),
@@ -867,11 +1011,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/{n}'
-{errs(['400', '401', '403', '404'])}    delete:
+{errs(['400', '401', '403', '404'] + (['409'] if r.get('conflicts') else []))}    delete:
 {hdr('delete', f"Delete a {r['noun']} (soft delete; its code can be reused)", 'delete')}      responses:
         '204':
           description: Deleted.
-{errs(['401', '403', '404'] + (['409'] if r['in_use'] else []))}components:
+{errs(['401', '403', '404'] + (['409'] if r['in_use'] or r.get('conflicts') else []))}components:
   schemas:
     {n}:
       type: object
@@ -911,6 +1055,16 @@ def handlers(r):
 	if errors.As(err, &inUse) {{
 		return gen.{D}409ApplicationProblemPlusJSONResponse{{ConflictApplicationProblemPlusJSONResponse: gen.ConflictApplicationProblemPlusJSONResponse(
 			problemBody(http.StatusConflict, "in_use", inUse.Message))}}, nil
+	}}
+"""
+    # conflicts=True: the service may refuse a replace or a delete with resource.ConflictError (a rule about the record's
+    # state, such as "only on its own day"); the API answers 409 with the error's code.
+    conflict = lambda op: ""
+    if r.get("conflicts"):
+        conflict = lambda op: f"""	var conflict resource.ConflictError
+	if errors.As(err, &conflict) {{
+		return gen.{op}409ApplicationProblemPlusJSONResponse{{ConflictApplicationProblemPlusJSONResponse: gen.ConflictApplicationProblemPlusJSONResponse(
+			problemBody(http.StatusConflict, conflict.Code, conflict.Message))}}, nil
 	}}
 """
     return f'''// Code generated by scripts/gen_resources.py from the {n} definition; DO NOT EDIT.
@@ -1009,7 +1163,7 @@ func (h *Handler) {U}(ctx context.Context, req gen.{U}RequestObject) (gen.{U}Res
 		return {bad(U) % 'problemBody(http.StatusBadRequest, "validation_failed", "A request body is required.")'}, nil
 	}}
 	it, err := h.{fld}.Update(ctx, actorFrom(ctx), req.{idf}.String(), {ln}Input(*req.Body))
-	var fe crud.FieldErrors
+{conflict(U)}	var fe crud.FieldErrors
 	switch {{
 	case errors.As(err, &fe):
 		return {bad(U) % "validationProblem(fe)"}, nil
@@ -1030,12 +1184,34 @@ func (h *Handler) {D}(ctx context.Context, req gen.{D}RequestObject) (gen.{D}Res
 	if errors.Is(err, resource.ErrNotFound) {{
 		return {nf(D)}, nil
 	}}
-{in_use}	if err != nil {{
+{in_use}{conflict(D)}	if err != nil {{
 		return nil, err
 	}}
 	return gen.{D}204Response{{}}, nil
 }}
 '''
+
+
+RESOURCES += [
+    dict(
+        stem="conduct", nouns="student conduct records", module="stu", name="StudentConductRecord", plural="StudentConductRecords", path="/student-conduct-records", idParam="recordId",
+        perm="stu.student_conduct", pkg="conduct", domain="Record", field="studentConduct", noun="conduct record", in_use=False, audit_read=True,
+        sort="studentName, kind, severity, happenedOn, createdAt",
+        filters=[dict(n="studentId", k="uuid"), dict(n="kind", k="enum", enum=["merit", "misconduct"]), dict(n="severity", k="enum", enum=["minor", "moderate", "major"])],
+        fields=[
+            dict(n="studentId", k="uuid", req=True),
+            dict(n="registrationCode", k="string", ro=True),
+            dict(n="studentName", k="string", ro=True),
+            dict(n="kind", k="enum", req=True, enum=["merit", "misconduct"]),
+            dict(n="category", k="string?", max=100),
+            dict(n="severity", k="enum", req=True, enum=["minor", "moderate", "major"]),
+            dict(n="happenedOn", k="date", req=True, desc="Not in the future (India time)."),
+            dict(n="description", k="string?", max=2000, desc="What happened."),
+            dict(n="actionTaken", k="string?", max=1000),
+            dict(n="familyInformed", k="bool", desc="True once the family has been told."),
+        ],
+    ),
+]
 
 
 def main():
