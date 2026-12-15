@@ -240,6 +240,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateDutyType":            {"aca.duty_types.create", "aca"},
 	"UpdateDutyType":            {"aca.duty_types.edit", "aca"},
 	"DeleteDutyType":            {"aca.duty_types.delete", "aca"},
+	"ListDutyRosters":           {"aca.duty_rosters.view", "aca"},
+	"GetDutyRoster":             {"aca.duty_rosters.view", "aca"},
+	"CreateDutyRoster":          {"aca.duty_rosters.create", "aca"},
+	"UpdateDutyRoster":          {"aca.duty_rosters.edit", "aca"},
+	"DeleteDutyRoster":          {"aca.duty_rosters.delete", "aca"},
 	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
 	"ListDailyDiaryEntries":    {"aca.daily_diary.view", "aca"},
 	"GetDailyDiaryEntry":       {"aca.daily_diary.view", "aca"},

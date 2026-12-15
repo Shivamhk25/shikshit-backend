@@ -68,6 +68,7 @@ type Handler struct {
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
 	dutyTypes            DutyTypeService
+	dutyRosters          DutyRosterService
 
 	// transport route mappings (TRN-19, TRN-16)
 	transportRouteStopMappings TransportRouteStopMappingService
