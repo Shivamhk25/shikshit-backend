@@ -24,7 +24,7 @@ func TestTransportFeeRatesAreLinkedToRoutesAndStops(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 	}
-	run("000094_transport_fee_route_links.down.sql") // back to text-only rates
+	run("000132_transport_fee_route_links.down.sql") // back to text-only rates
 
 	on, off := newTenant(t, conn, "alpha"), newTenant(t, conn, "bravo")
 	admin(t, conn, `INSERT INTO tenant_modules (tenant_id, module_code) VALUES ($1, 'trn'), ($2, 'fee')`, on, off)
@@ -63,7 +63,7 @@ func TestTransportFeeRatesAreLinkedToRoutesAndStops(t *testing.T) {
 	}
 	before := billing()
 
-	run("000094_transport_fee_route_links.up.sql")
+	run("000132_transport_fee_route_links.up.sql")
 	if after := billing(); after != before {
 		t.Errorf("billing fields changed:\n%s\n%s", before, after)
 	}
@@ -103,9 +103,9 @@ func TestTransportFeeRatesAreLinkedToRoutesAndStops(t *testing.T) {
 	other := mustScan[string](t, conn.QueryRow(bg, `SELECT id::text FROM transport_routes WHERE tenant_id = $1`, off))
 	expectCode(t, conn, on, "tenant", "23503", `UPDATE transport_fee_rates SET route_id = $1::uuid WHERE code = 'BYCODE'`, other)
 
-	run("000094_transport_fee_route_links.down.sql")
+	run("000132_transport_fee_route_links.down.sql")
 	if n := mustScan[string](t, conn.QueryRow(bg, `SELECT string_agg(applies_to_ref, ',' ORDER BY code) FROM transport_fee_rates WHERE code IN ('BYCODE', 'BYNAME', 'STOP')`)); n != "North loop,South loop,Gandhi Chowk" {
 		t.Errorf("down: linked rates got back %q", n)
 	}
-	run("000094_transport_fee_route_links.up.sql")
+	run("000132_transport_fee_route_links.up.sql")
 }
