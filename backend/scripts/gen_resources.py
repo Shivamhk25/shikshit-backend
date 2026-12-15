@@ -781,6 +781,27 @@ RESOURCES += [
     ),
 ]
 
+ROUTE_RUNS = ["pickup", "drop", "both"]
+RESOURCES += [
+    dict(
+        stem="transportroutes", nouns="transport routes", module="trn", name="TransportRoute", plural="TransportRoutes", path="/transport-routes", idParam="routeId",
+        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=False,
+        sort="code, name, runs, distanceMeters, estimatedMinutes, createdAt",
+        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="runs", k="enum", enum=ROUTE_RUNS, req=True, desc="Which trips the route makes: the morning pickup, the drop after school, or both."),
+            dict(n="origin", k="string", req=True, max=200),
+            dict(n="destination", k="string", req=True, max=200),
+            dict(n="distanceMeters", k="int", req=True, lo=1, hi=500000, desc="Approximate length in metres (12.5 km = 12500)."),
+            dict(n="estimatedMinutes", k="int", req=True, lo=1, hi=600, desc="Estimated time for one trip, in minutes."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
 # Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
 HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
 DUTY_TIMES = [
