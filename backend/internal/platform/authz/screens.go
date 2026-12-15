@@ -94,14 +94,14 @@ var Screens = []Screen{
 	{ID: "student_absences", Label: "Student absences", Icon: "user-x", Order: 52, Permission: "att.student_absences.view", Module: "att", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "examination_types", Label: "Examination types", Icon: "list-ordered", Order: 53, Permission: "exm.examination_types.view", Module: "exm"},
 	{ID: "grade_scales", Label: "Grade scales", Icon: "award", Order: 53, Permission: "exm.grade_scales.view", Module: "exm"},
+	// examinations of a teacher's own class sections only (the API narrows the list)
+	{ID: "examinations", Label: "Examinations", Icon: "file-pen-line", Order: 53, Permission: "exm.examinations.view", Module: "exm", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_insights", Label: "Assignment insights", Icon: "chart-column", Order: 53, Permission: "asg.assignment_insights.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "certificate_templates", Label: "Certificate templates", Icon: "scroll-text", Order: 66, Permission: "crt.certificate_templates.view", Module: "crt"},
 	{ID: "print_templates", Label: "Print templates", Icon: "printer", Order: 67, Permission: "crt.print_templates.view", Module: "crt"},
 	{ID: "report_card_templates", Label: "Report card templates", Icon: "file-spreadsheet", Order: 68, Permission: "crt.report_card_templates.view", Module: "crt"},
-	// examinations of a teacher's own class sections only (the API narrows the list)
-	{ID: "examinations", Label: "Examinations", Icon: "file-pen-line", Order: 53, Permission: "exm.examinations.view", Module: "exm", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "scope_assignments", Label: "Class assignments", Icon: "user-check", Order: 60, Permission: "iam.scope_assignments.view", Module: "iam"},
 	{ID: "users", Label: "Users", Icon: "user-cog", Order: 61, Permission: "iam.users.view", Module: "iam"},
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},
