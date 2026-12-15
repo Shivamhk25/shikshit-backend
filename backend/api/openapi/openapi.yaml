@@ -363,6 +363,12 @@ paths:
     $ref: './modules/adm-enquirydiscussions.yaml#/paths/~1enquiry-discussions~1{discussionId}'
   /enquiries/{enquiryId}/register:
     $ref: './modules/adm-registration-convert.yaml#/paths/~1enquiries~1{enquiryId}~1register'
+  /online-registrations:
+    $ref: './modules/adm-online-registrations.yaml#/paths/~1online-registrations'
+  /online-registrations/{registrationId}:
+    $ref: './modules/adm-online-registrations.yaml#/paths/~1online-registrations~1{registrationId}'
+  /online-registrations/{registrationId}/status:
+    $ref: './modules/adm-online-registrations.yaml#/paths/~1online-registrations~1{registrationId}~1status'
   /student-registrations:
     $ref: './modules/adm-registrations.yaml#/paths/~1student-registrations'
   /student-registrations/{registrationId}:

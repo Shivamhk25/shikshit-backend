@@ -1026,6 +1026,24 @@ const (
 	INR MyTodayFeesCurrency = "INR"
 )
 
+// Defines values for OnlineRegistrationStatus.
+const (
+	OnlineRegistrationStatusAccepted    OnlineRegistrationStatus = "accepted"
+	OnlineRegistrationStatusRejected    OnlineRegistrationStatus = "rejected"
+	OnlineRegistrationStatusSubmitted   OnlineRegistrationStatus = "submitted"
+	OnlineRegistrationStatusUnderReview OnlineRegistrationStatus = "under_review"
+	OnlineRegistrationStatusWithdrawn   OnlineRegistrationStatus = "withdrawn"
+)
+
+// Defines values for OnlineRegistrationStatusInputStatus.
+const (
+	OnlineRegistrationStatusInputStatusAccepted    OnlineRegistrationStatusInputStatus = "accepted"
+	OnlineRegistrationStatusInputStatusRejected    OnlineRegistrationStatusInputStatus = "rejected"
+	OnlineRegistrationStatusInputStatusSubmitted   OnlineRegistrationStatusInputStatus = "submitted"
+	OnlineRegistrationStatusInputStatusUnderReview OnlineRegistrationStatusInputStatus = "under_review"
+	OnlineRegistrationStatusInputStatusWithdrawn   OnlineRegistrationStatusInputStatus = "withdrawn"
+)
+
 // Defines values for ParentAccountStatus.
 const (
 	ParentAccountStatusActive   ParentAccountStatus = "active"
@@ -2324,6 +2342,15 @@ const (
 	Insert UploadImportMultipartBodyStrategy = "insert"
 	Update UploadImportMultipartBodyStrategy = "update"
 	Upsert UploadImportMultipartBodyStrategy = "upsert"
+)
+
+// Defines values for ListOnlineRegistrationsParamsStatus.
+const (
+	ListOnlineRegistrationsParamsStatusAccepted    ListOnlineRegistrationsParamsStatus = "accepted"
+	ListOnlineRegistrationsParamsStatusRejected    ListOnlineRegistrationsParamsStatus = "rejected"
+	ListOnlineRegistrationsParamsStatusSubmitted   ListOnlineRegistrationsParamsStatus = "submitted"
+	ListOnlineRegistrationsParamsStatusUnderReview ListOnlineRegistrationsParamsStatus = "under_review"
+	ListOnlineRegistrationsParamsStatusWithdrawn   ListOnlineRegistrationsParamsStatus = "withdrawn"
 )
 
 // Defines values for ListPaymentDeclarationsParamsStatus.
@@ -6521,6 +6548,50 @@ type NotificationPage struct {
 	UnreadCount int      `json:"unreadCount"`
 }
 
+// OnlineRegistration defines model for OnlineRegistration.
+type OnlineRegistration struct {
+	ClassId   openapi_types.UUID `json:"classId"`
+	ClassName string             `json:"className"`
+
+	// ConsentGiven The guardian agreed to the school keeping these details. Always true.
+	ConsentGiven  bool               `json:"consentGiven"`
+	DateOfBirth   openapi_types.Date `json:"dateOfBirth"`
+	FirstName     string             `json:"firstName"`
+	FullName      string             `json:"fullName"`
+	Gender        *string            `json:"gender"`
+	GuardianName  string             `json:"guardianName"`
+	GuardianPhone string             `json:"guardianPhone"`
+	Id            openapi_types.UUID `json:"id"`
+	LastName      *string            `json:"lastName"`
+
+	// Reference Given automatically, per institute (OLR-000045); never changes.
+	Reference   string                   `json:"reference"`
+	Status      OnlineRegistrationStatus `json:"status"`
+	SubmittedAt time.Time                `json:"submittedAt"`
+	UpdatedAt   time.Time                `json:"updatedAt"`
+	YearId      openapi_types.UUID       `json:"yearId"`
+	YearName    string                   `json:"yearName"`
+}
+
+// OnlineRegistrationStatus defines model for OnlineRegistration.Status.
+type OnlineRegistrationStatus string
+
+// OnlineRegistrationPage defines model for OnlineRegistrationPage.
+type OnlineRegistrationPage struct {
+	Items []OnlineRegistration `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// OnlineRegistrationStatusInput defines model for OnlineRegistrationStatusInput.
+type OnlineRegistrationStatusInput struct {
+	Status OnlineRegistrationStatusInputStatus `json:"status"`
+}
+
+// OnlineRegistrationStatusInputStatus defines model for OnlineRegistrationStatusInput.Status.
+type OnlineRegistrationStatusInputStatus string
+
 // PageInfo Pagination metadata returned by every list endpoint.
 type PageInfo struct {
 	Number int `json:"number"`
@@ -10488,6 +10559,22 @@ type ListImportRowsParams struct {
 	Status   *ImportRowStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
+// ListOnlineRegistrationsParams defines parameters for ListOnlineRegistrations.
+type ListOnlineRegistrationsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `reference, applicant, status, submittedAt`.
+	Sort    *string                              `form:"sort,omitempty" json:"sort,omitempty"`
+	Q       *Search                              `form:"q,omitempty" json:"q,omitempty"`
+	Status  *ListOnlineRegistrationsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	ClassId *openapi_types.UUID                  `form:"classId,omitempty" json:"classId,omitempty"`
+	YearId  *openapi_types.UUID                  `form:"yearId,omitempty" json:"yearId,omitempty"`
+}
+
+// ListOnlineRegistrationsParamsStatus defines parameters for ListOnlineRegistrations.
+type ListOnlineRegistrationsParamsStatus string
+
 // ListParentLinksParams defines parameters for ListParentLinks.
 type ListParentLinksParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -11523,6 +11610,9 @@ type RejectImportBatchJSONRequestBody RejectImportBatchJSONBody
 
 // UpdateImportSettingsJSONRequestBody defines body for UpdateImportSettings for application/json ContentType.
 type UpdateImportSettingsJSONRequestBody = ImportSettingsInput
+
+// SetOnlineRegistrationStatusJSONRequestBody defines body for SetOnlineRegistrationStatus for application/json ContentType.
+type SetOnlineRegistrationStatusJSONRequestBody = OnlineRegistrationStatusInput
 
 // LinkParentAccountJSONRequestBody defines body for LinkParentAccount for application/json ContentType.
 type LinkParentAccountJSONRequestBody LinkParentAccountJSONBody
@@ -12677,6 +12767,15 @@ type ServerInterface interface {
 	// Download the CSV template for an entity
 	// (GET /onboarding/templates/{entity})
 	DownloadImportTemplate(ctx echo.Context, entity string) error
+	// List online registrations
+	// (GET /online-registrations)
+	ListOnlineRegistrations(ctx echo.Context, params ListOnlineRegistrationsParams) error
+	// Get an online registration
+	// (GET /online-registrations/{registrationId})
+	GetOnlineRegistration(ctx echo.Context, registrationId openapi_types.UUID) error
+	// Change where an online registration stands
+	// (PUT /online-registrations/{registrationId}/status)
+	SetOnlineRegistrationStatus(ctx echo.Context, registrationId openapi_types.UUID) error
 	// List parent accounts and their children
 	// (GET /parent-links)
 	ListParentLinks(ctx echo.Context, params ListParentLinksParams) error
@@ -19237,6 +19336,104 @@ func (w *ServerInterfaceWrapper) DownloadImportTemplate(ctx echo.Context) error 
 	return err
 }
 
+// ListOnlineRegistrations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListOnlineRegistrations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListOnlineRegistrationsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListOnlineRegistrations(ctx, params)
+	return err
+}
+
+// GetOnlineRegistration converts echo context to params.
+func (w *ServerInterfaceWrapper) GetOnlineRegistration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registrationId" -------------
+	var registrationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registrationId", ctx.Param("registrationId"), &registrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registrationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetOnlineRegistration(ctx, registrationId)
+	return err
+}
+
+// SetOnlineRegistrationStatus converts echo context to params.
+func (w *ServerInterfaceWrapper) SetOnlineRegistrationStatus(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "registrationId" -------------
+	var registrationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "registrationId", ctx.Param("registrationId"), &registrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter registrationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SetOnlineRegistrationStatus(ctx, registrationId)
+	return err
+}
+
 // ListParentLinks converts echo context to params.
 func (w *ServerInterfaceWrapper) ListParentLinks(ctx echo.Context) error {
 	var err error
@@ -25101,6 +25298,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/onboarding/settings", wrapper.GetImportSettings)
 	router.PUT(baseURL+"/onboarding/settings", wrapper.UpdateImportSettings)
 	router.GET(baseURL+"/onboarding/templates/:entity", wrapper.DownloadImportTemplate)
+	router.GET(baseURL+"/online-registrations", wrapper.ListOnlineRegistrations)
+	router.GET(baseURL+"/online-registrations/:registrationId", wrapper.GetOnlineRegistration)
+	router.PUT(baseURL+"/online-registrations/:registrationId/status", wrapper.SetOnlineRegistrationStatus)
 	router.GET(baseURL+"/parent-links", wrapper.ListParentLinks)
 	router.POST(baseURL+"/parent-links", wrapper.LinkParentAccount)
 	router.PUT(baseURL+"/parent-links/children/:linkId/access", wrapper.SetParentChildAccess)
@@ -39130,6 +39330,179 @@ func (response DownloadImportTemplate404ApplicationProblemPlusJSONResponse) Visi
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListOnlineRegistrationsRequestObject struct {
+	Params ListOnlineRegistrationsParams
+}
+
+type ListOnlineRegistrationsResponseObject interface {
+	VisitListOnlineRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ListOnlineRegistrations200JSONResponse OnlineRegistrationPage
+
+func (response ListOnlineRegistrations200JSONResponse) VisitListOnlineRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListOnlineRegistrations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListOnlineRegistrations400ApplicationProblemPlusJSONResponse) VisitListOnlineRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListOnlineRegistrations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListOnlineRegistrations401ApplicationProblemPlusJSONResponse) VisitListOnlineRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListOnlineRegistrations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListOnlineRegistrations403ApplicationProblemPlusJSONResponse) VisitListOnlineRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListOnlineRegistrations404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListOnlineRegistrations404ApplicationProblemPlusJSONResponse) VisitListOnlineRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnlineRegistrationRequestObject struct {
+	RegistrationId openapi_types.UUID `json:"registrationId"`
+}
+
+type GetOnlineRegistrationResponseObject interface {
+	VisitGetOnlineRegistrationResponse(w http.ResponseWriter) error
+}
+
+type GetOnlineRegistration200JSONResponse OnlineRegistration
+
+func (response GetOnlineRegistration200JSONResponse) VisitGetOnlineRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnlineRegistration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnlineRegistration401ApplicationProblemPlusJSONResponse) VisitGetOnlineRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnlineRegistration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnlineRegistration403ApplicationProblemPlusJSONResponse) VisitGetOnlineRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnlineRegistration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnlineRegistration404ApplicationProblemPlusJSONResponse) VisitGetOnlineRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetOnlineRegistrationStatusRequestObject struct {
+	RegistrationId openapi_types.UUID `json:"registrationId"`
+	Body           *SetOnlineRegistrationStatusJSONRequestBody
+}
+
+type SetOnlineRegistrationStatusResponseObject interface {
+	VisitSetOnlineRegistrationStatusResponse(w http.ResponseWriter) error
+}
+
+type SetOnlineRegistrationStatus200JSONResponse OnlineRegistration
+
+func (response SetOnlineRegistrationStatus200JSONResponse) VisitSetOnlineRegistrationStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetOnlineRegistrationStatus400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SetOnlineRegistrationStatus400ApplicationProblemPlusJSONResponse) VisitSetOnlineRegistrationStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetOnlineRegistrationStatus401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SetOnlineRegistrationStatus401ApplicationProblemPlusJSONResponse) VisitSetOnlineRegistrationStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetOnlineRegistrationStatus403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SetOnlineRegistrationStatus403ApplicationProblemPlusJSONResponse) VisitSetOnlineRegistrationStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetOnlineRegistrationStatus404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SetOnlineRegistrationStatus404ApplicationProblemPlusJSONResponse) VisitSetOnlineRegistrationStatusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListParentLinksRequestObject struct {
 	Params ListParentLinksParams
 }
@@ -53149,6 +53522,15 @@ type StrictServerInterface interface {
 	// Download the CSV template for an entity
 	// (GET /onboarding/templates/{entity})
 	DownloadImportTemplate(ctx context.Context, request DownloadImportTemplateRequestObject) (DownloadImportTemplateResponseObject, error)
+	// List online registrations
+	// (GET /online-registrations)
+	ListOnlineRegistrations(ctx context.Context, request ListOnlineRegistrationsRequestObject) (ListOnlineRegistrationsResponseObject, error)
+	// Get an online registration
+	// (GET /online-registrations/{registrationId})
+	GetOnlineRegistration(ctx context.Context, request GetOnlineRegistrationRequestObject) (GetOnlineRegistrationResponseObject, error)
+	// Change where an online registration stands
+	// (PUT /online-registrations/{registrationId}/status)
+	SetOnlineRegistrationStatus(ctx context.Context, request SetOnlineRegistrationStatusRequestObject) (SetOnlineRegistrationStatusResponseObject, error)
 	// List parent accounts and their children
 	// (GET /parent-links)
 	ListParentLinks(ctx context.Context, request ListParentLinksRequestObject) (ListParentLinksResponseObject, error)
@@ -60487,6 +60869,87 @@ func (sh *strictHandler) DownloadImportTemplate(ctx echo.Context, entity string)
 		return err
 	} else if validResponse, ok := response.(DownloadImportTemplateResponseObject); ok {
 		return validResponse.VisitDownloadImportTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListOnlineRegistrations operation middleware
+func (sh *strictHandler) ListOnlineRegistrations(ctx echo.Context, params ListOnlineRegistrationsParams) error {
+	var request ListOnlineRegistrationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListOnlineRegistrations(ctx.Request().Context(), request.(ListOnlineRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOnlineRegistrations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListOnlineRegistrationsResponseObject); ok {
+		return validResponse.VisitListOnlineRegistrationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetOnlineRegistration operation middleware
+func (sh *strictHandler) GetOnlineRegistration(ctx echo.Context, registrationId openapi_types.UUID) error {
+	var request GetOnlineRegistrationRequestObject
+
+	request.RegistrationId = registrationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetOnlineRegistration(ctx.Request().Context(), request.(GetOnlineRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetOnlineRegistration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetOnlineRegistrationResponseObject); ok {
+		return validResponse.VisitGetOnlineRegistrationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SetOnlineRegistrationStatus operation middleware
+func (sh *strictHandler) SetOnlineRegistrationStatus(ctx echo.Context, registrationId openapi_types.UUID) error {
+	var request SetOnlineRegistrationStatusRequestObject
+
+	request.RegistrationId = registrationId
+
+	var body SetOnlineRegistrationStatusJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SetOnlineRegistrationStatus(ctx.Request().Context(), request.(SetOnlineRegistrationStatusRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetOnlineRegistrationStatus")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SetOnlineRegistrationStatusResponseObject); ok {
+		return validResponse.VisitSetOnlineRegistrationStatusResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

@@ -323,6 +323,10 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateEnquiryDiscussion":    {"adm.enquiry_discussions.create", "adm"},
 	"UpdateEnquiryDiscussion":    {"adm.enquiry_discussions.edit", "adm"},
 	"DeleteEnquiryDiscussion":    {"adm.enquiry_discussions.delete", "adm"},
+	"ListOnlineRegistrations":     {"adm.online_registrations.view", "adm"},
+	"GetOnlineRegistration":       {"adm.online_registrations.view", "adm"},
+	"SetOnlineRegistrationStatus": {"adm.online_registrations.edit", "adm"},
+
 	"ListStudentRegistrations":   {"adm.student_registrations.view", "adm"},
 	"GetStudentRegistration":     {"adm.student_registrations.view", "adm"},
 	"CreateStudentRegistration":  {"adm.student_registrations.create", "adm"},
@@ -451,6 +455,8 @@ var scopedResources = map[string]*scopePolicy{
 	"adm.enquiry_discussions": {},
 	// registrations carry a child's and a parent's details and have no class-section link either: tenant-wide grants only
 	"adm.student_registrations": {},
+	// online registrations are the same child and parent details, sent in by the family: tenant-wide grants only (ADM-01)
+	"adm.online_registrations": {},
 	// the insights summarise enquiries and registrations, so they follow the same rule: tenant-wide grants only
 	"adm.admission_insights": {},
 	// a child's certificates and a parent's ID proof: tenant-wide grants only (STU-03). A teacher's class-section grant

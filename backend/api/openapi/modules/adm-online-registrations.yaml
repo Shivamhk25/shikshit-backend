@@ -1,0 +1,142 @@
+# Online registrations (ADM-01). Written by hand: read-only list and detail plus a status change. There is no create
+# route: the public submit endpoint is not built yet (needs a rate limit and a host-based institute lookup).
+paths:
+  /online-registrations:
+    get:
+      operationId: listOnlineRegistrations
+      summary: List online registrations
+      description: Every read is audited. Tenant-wide grants only.
+      tags: [adm]
+      x-permission: adm.online_registrations.view
+      x-module: adm
+      x-parity: Companion
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `reference, applicant, status, submittedAt`.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - name: status
+          in: query
+          schema: { type: string, enum: [submitted, under_review, accepted, rejected, withdrawn] }
+        - name: classId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: yearId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineRegistrationPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /online-registrations/{registrationId}:
+    parameters:
+      - name: registrationId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getOnlineRegistration
+      summary: Get an online registration
+      tags: [adm]
+      x-permission: adm.online_registrations.view
+      x-module: adm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The online registration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineRegistration'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /online-registrations/{registrationId}/status:
+    parameters:
+      - name: registrationId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: setOnlineRegistrationStatus
+      summary: Change where an online registration stands
+      description: Any listed status is accepted; which moves are allowed is a school rule not yet decided. The change is audited (ids and status only).
+      tags: [adm]
+      x-permission: adm.online_registrations.edit
+      x-module: adm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnlineRegistrationStatusInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineRegistration'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    OnlineRegistrationStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [submitted, under_review, accepted, rejected, withdrawn] }
+    OnlineRegistration:
+      type: object
+      required: [id, reference, firstName, lastName, fullName, dateOfBirth, gender, guardianName, guardianPhone, classId, className, yearId, yearName, status, consentGiven, submittedAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, description: "Given automatically, per institute (OLR-000045); never changes." }
+        firstName: { type: string }
+        lastName: { type: string, nullable: true }
+        fullName: { type: string }
+        dateOfBirth: { type: string, format: date }
+        gender: { type: string, nullable: true }
+        guardianName: { type: string }
+        guardianPhone: { type: string }
+        classId: { type: string, format: uuid }
+        className: { type: string }
+        yearId: { type: string, format: uuid }
+        yearName: { type: string }
+        status: { type: string, enum: [submitted, under_review, accepted, rejected, withdrawn] }
+        consentGiven: { type: boolean, description: The guardian agreed to the school keeping these details. Always true. }
+        submittedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    OnlineRegistrationPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OnlineRegistration' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
