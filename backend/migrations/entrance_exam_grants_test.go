@@ -114,7 +114,7 @@ func TestEntranceExamGrantsFollowFounderAnswerA34(t *testing.T) {
 
 	// later migrations that change the same grants are undone first, in reverse order, as a real rollback would
 	runMigrationFile(t, d, "000090_exam_masters_teacher_view.down.sql")
-	runMigrationFile(t, d, "000082_entrance_exam_founder_answers.down.sql")
+	runMigrationFile(t, d, "000122_entrance_exam_founder_answers.down.sql")
 	checkA34(t, "after the down migration", "template", asSet(templateGrants(t, d, "teacher")), asSet(templateGrants(t, d, "registrar")), false)
 	if s := templateGrants(t, d, "teacher")["exm.*.*"]; s != "class_section" {
 		t.Errorf("restored teacher template scope = %q, want class_section", s)
@@ -131,7 +131,7 @@ func TestEntranceExamGrantsFollowFounderAnswerA34(t *testing.T) {
 	}
 
 	before := accessVersion(t, conn, tina)
-	runMigrationFile(t, d, "000082_entrance_exam_founder_answers.up.sql")
+	runMigrationFile(t, d, "000122_entrance_exam_founder_answers.up.sql")
 	runMigrationFile(t, d, "000090_exam_masters_teacher_view.up.sql")
 	checkA34(t, "after the up migration", "template", asSet(templateGrants(t, d, "teacher")), asSet(templateGrants(t, d, "registrar")), true)
 	checkA34(t, "after the up migration", "existing institute's", grantsOf(t, d, tenant, "teacher"), grantsOf(t, d, tenant, "registrar"), true)
