@@ -510,7 +510,7 @@ RESOURCES += [
     dict(
         stem="registrations", nouns="student registrations", module="adm", name="StudentRegistration", plural="StudentRegistrations",
         path="/student-registrations", idParam="registrationId", perm="adm.student_registrations", pkg="registrations", domain="Registration",
-        field="studentRegistrations", noun="student registration", in_use=False, audit_read=True, parity="Both",
+        field="studentRegistrations", noun="student registration", in_use=True, audit_read=True, parity="Both",
         sort="applicationNumber, appliedOn, applicant, dateOfBirth, status, createdAt",
         filters=[
             dict(n="status", k="enum", enum=["submitted", "under_review", "accepted", "rejected", "withdrawn"]),
@@ -1109,6 +1109,55 @@ RESOURCES += [
             dict(n="endTime", k="string?", pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, after the start time; needs a start time."),
             dict(n="maxMarks", k="int", req=True, lo=1, hi=1000),
             dict(n="passingMarks", k="int", req=True, lo=0, hi=1000, desc="Not above maxMarks."),
+        ],
+    ),
+]
+
+
+# EXM-03 entrance exams: admission tests for applicants to an academic year.
+RESOURCES += [
+    dict(
+        stem="entranceexams", nouns="entrance exams", module="exm", name="EntranceExam", plural="EntranceExams", path="/entrance-exams", idParam="entranceExamId",
+        perm="exm.entrance_exams", pkg="entranceexams", domain="EntranceExam", field="entranceExams", noun="entrance exam", in_use=True,
+        sort="code, title, examDate, createdAt",
+        filters=[dict(n="yearId", k="uuid")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (EEX-000045); never changes and is not reused."),
+            dict(n="yearId", k="uuid", req=True, desc="The academic year applicants are admitted to."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="examDate", k="date", req=True, desc="May be before the academic year starts."),
+            dict(n="examCentre", k="string?", max=200, desc="Where the exam is held."),
+            dict(n="startTime", k="string", req=True, pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, India time."),
+            dict(n="endTime", k="string", req=True, pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, after the start time."),
+            dict(n="maxMarks", k="int", req=True, lo=1, hi=1000),
+            dict(n="passingMarks", k="int", req=True, lo=0, hi=1000, desc="Not above maxMarks."),
+            dict(n="instructions", k="string?", max=2000),
+            dict(n="classCount", k="int", ro=True, desc="Classes the exam is mapped to (GET /entrance-exam-mappings)."),
+        ],
+    ),
+]
+
+
+# EXM-03 entrance exams (admission tests for applicants) and EXM-08 the classes each one is for.
+RESOURCES += [
+    dict(
+        stem="entranceexammappings", nouns="entrance exam mappings", module="exm", name="EntranceExamMapping", plural="EntranceExamMappings", path="/entrance-exam-mappings", idParam="mappingId",
+        perm="exm.entrance_exam_mapping", pkg="entranceexammappings", domain="Mapping", field="entranceExamMappings", noun="entrance exam mapping", in_use=False,
+        sort="className, entranceExamCode, createdAt",
+        filters=[dict(n="entranceExamId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classId", k="uuid")],
+        fields=[
+            dict(n="entranceExamId", k="uuid", req=True),
+            dict(n="entranceExamCode", k="string", ro=True),
+            dict(n="entranceExamTitle", k="string", ro=True),
+            dict(n="yearId", k="uuid", ro=True, desc="The entrance exam's academic year."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="classId", k="uuid", req=True, desc="An active class. Applicants registered for this class in the exam's year take the exam."),
+            dict(n="classCode", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="minAgeMonths", k="int?", lo=0, hi=360, desc="Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths."),
+            dict(n="maxAgeMonths", k="int?", lo=0, hi=360, desc="Oldest age allowed, in whole completed months on ageOnDate."),
+            dict(n="ageOnDate", k="date?", desc="The date the age is measured on. Required when an age is given, and only then."),
         ],
     ),
 ]

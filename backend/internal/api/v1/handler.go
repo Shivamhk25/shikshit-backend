@@ -60,6 +60,8 @@ type Handler struct {
 	electiveGroups      ElectiveGroupService
 
 	classSectionMappings ClassSectionMappingService
+	entranceExams        EntranceExamService
+	entranceExamMappings EntranceExamMappingService
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
@@ -69,6 +71,9 @@ type Handler struct {
 
 	// transport route mappings (TRN-19, TRN-16)
 	transportRouteStopMappings TransportRouteStopMappingService
+
+	// EXM-09 candidates (personal data: audited reads)
+	entranceRegistrations EntranceRegistrationService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
