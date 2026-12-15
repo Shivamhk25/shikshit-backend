@@ -65,13 +65,13 @@ func TestRouteVehiclesServeOneRouteAtATime(t *testing.T) {
 		"unknown route":                          {body(v2, v2, "2026-04-01", "", ""), "routeId:not_found"},
 	} {
 		r := s.call("POST", path, tm, tc.body)
-		if r.Code != http.StatusBadRequest || fieldCode(t, r) != tc.want {
+		if r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != tc.want {
 			t.Errorf("%s = %d %s, want %s", name, r.Code, r.Body, tc.want)
 		}
 	}
 	next := add(body(r2, v1, "2027-04-01", "", ""))
 	spare := add(body(r1, v1, "2026-06-01", "2026-06-30", `,"status":"inactive"`))
-	if r := s.call("PUT", path+"/"+spare, tm, body(r1, v1, "2026-06-01", "2026-06-30", "")); r.Code != http.StatusBadRequest || fieldCode(t, r) != "vehicleId:overlap" {
+	if r := s.call("PUT", path+"/"+spare, tm, body(r1, v1, "2026-06-01", "2026-06-30", "")); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "vehicleId:overlap" {
 		t.Errorf("activate an overlapping assignment = %d %s", r.Code, r.Body)
 	}
 	if r := s.call("PUT", one, tm, body(r1, v1, "2026-04-01", "2027-03-30", "")); r.Code != http.StatusOK {
@@ -119,7 +119,7 @@ func TestRouteVehiclesServeOneRouteAtATime(t *testing.T) {
 			t.Errorf("other institute %s = %d, want 404", o[0], r.Code)
 		}
 	}
-	if r := s.call("POST", path, tm, body(r1, rv, "2030-01-01", "", "")); r.Code != http.StatusBadRequest || fieldCode(t, r) != "vehicleId:not_found" {
+	if r := s.call("POST", path, tm, body(r1, rv, "2030-01-01", "", "")); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "vehicleId:not_found" {
 		t.Errorf("another institute's vehicle = %d %s", r.Code, r.Body)
 	}
 
@@ -134,7 +134,7 @@ func TestRouteVehiclesServeOneRouteAtATime(t *testing.T) {
 	if r := s.call("DELETE", "/transport-vehicles/"+v2, tm, ""); r.Code != http.StatusNoContent {
 		t.Errorf("delete a vehicle no longer assigned = %d %s", r.Code, r.Body)
 	}
-	if r := s.call("POST", path, tm, body(r2, v2, "2030-01-01", "", "")); r.Code != http.StatusBadRequest || fieldCode(t, r) != "vehicleId:not_found" {
+	if r := s.call("POST", path, tm, body(r2, v2, "2030-01-01", "", "")); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "vehicleId:not_found" {
 		t.Errorf("assign a deleted vehicle = %d %s", r.Code, r.Body)
 	}
 	if n := s.auditRows(t, "transport_route_vehicle"); n < 6 {
@@ -157,7 +157,7 @@ func TestInactiveVehicleIsNotAssigned(t *testing.T) {
 	body := func(vehicle, from, extra string) string {
 		return fmt.Sprintf(`{"routeId":"%s","vehicleId":"%s","effectiveFrom":"%s"%s}`, route, vehicle, from, extra)
 	}
-	if r := s.call("POST", path, tm, body(off, "2026-04-01", "")); r.Code != http.StatusBadRequest || fieldCode(t, r) != "vehicleId:vehicle_inactive" {
+	if r := s.call("POST", path, tm, body(off, "2026-04-01", "")); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "vehicleId:vehicle_inactive" {
 		t.Errorf("assign an inactive vehicle = %d %s", r.Code, r.Body)
 	}
 	r := s.call("POST", path, tm, body(off, "2026-04-01", `,"status":"inactive"`))
@@ -165,7 +165,7 @@ func TestInactiveVehicleIsNotAssigned(t *testing.T) {
 		t.Fatalf("inactive assignment of an inactive vehicle = %d %s", r.Code, r.Body)
 	}
 	kept := path + "/" + decode[idBody](t, r).ID
-	if r := s.call("PUT", kept, tm, body(off, "2026-04-01", `,"status":"active"`)); r.Code != http.StatusBadRequest || fieldCode(t, r) != "vehicleId:vehicle_inactive" {
+	if r := s.call("PUT", kept, tm, body(off, "2026-04-01", `,"status":"active"`)); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "vehicleId:vehicle_inactive" {
 		t.Errorf("update to active with an inactive vehicle = %d %s", r.Code, r.Body)
 	}
 	if r := s.call("PUT", kept, tm, body(off, "2026-04-01", `,"status":"inactive","remarks":"Kept for the record"`)); r.Code != http.StatusOK {
