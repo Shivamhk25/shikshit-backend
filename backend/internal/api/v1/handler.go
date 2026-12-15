@@ -70,6 +70,9 @@ type Handler struct {
 	dutyTypes            DutyTypeService
 	dutyRosters          DutyRosterService
 
+	// transport route mappings (TRN-19, TRN-16)
+	transportRouteStopMappings TransportRouteStopMappingService
+
 	// EXM-09 candidates (personal data: audited reads)
 	entranceRegistrations EntranceRegistrationService
 

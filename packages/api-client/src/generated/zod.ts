@@ -7572,265 +7572,6 @@ export const DeleteDutyTypeResponse = zod.void()
 
 
 /**
- * @summary List duty rosters
- */
-export const listDutyRostersQueryPageDefault = 1;
-export const listDutyRostersQueryPageMin = 1;
-
-export const listDutyRostersQueryPageSizeDefault = 50;
-export const listDutyRostersQueryPageSizeMin = 1;
-export const listDutyRostersQueryPageSizeMax = 200;
-
-
-
-export const ListDutyRostersQueryParams = zod.object({
-  "page": zod.number().int().min(listDutyRostersQueryPageMin).default(listDutyRostersQueryPageDefault),
-  "pageSize": zod.number().int().min(listDutyRostersQueryPageSizeMin).max(listDutyRostersQueryPageSizeMax).default(listDutyRostersQueryPageSizeDefault),
-  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`.'),
-  "q": zod.string().optional(),
-  "dutyTypeId": zod.string().uuid().optional(),
-  "repeats": zod.enum(['daily', 'weekly', 'monthly']).optional(),
-  "status": zod.enum(['active', 'inactive']).optional()
-})
-
-export const listDutyRostersResponseItemsItemCodeMax = 20;
-
-export const listDutyRostersResponseItemsItemTitleMax = 100;
-
-export const listDutyRostersResponseItemsItemDayOfMonthMin = 1;
-export const listDutyRostersResponseItemsItemDayOfMonthMax = 31;
-
-export const listDutyRostersResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const listDutyRostersResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const listDutyRostersResponseItemsItemNotesMax = 1000;
-
-export const listDutyRostersResponsePageNumberMin = 1;
-
-export const listDutyRostersResponsePageSizeMin = 1;
-export const listDutyRostersResponsePageSizeMax = 200;
-
-export const listDutyRostersResponsePageTotalMin = 0;
-
-
-
-export const ListDutyRostersResponse = zod.object({
-  "items": zod.array(zod.object({
-  "id": zod.string().uuid(),
-  "code": zod.string().max(listDutyRostersResponseItemsItemCodeMax),
-  "title": zod.string().max(listDutyRostersResponseItemsItemTitleMax),
-  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
-  "dutyTypeName": zod.string(),
-  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
-  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
-  "dayOfMonth": zod.number().int().min(listDutyRostersResponseItemsItemDayOfMonthMin).max(listDutyRostersResponseItemsItemDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
-  "fromDate": zod.string().date(),
-  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
-  "startTime": zod.string().regex(listDutyRostersResponseItemsItemStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
-  "endTime": zod.string().regex(listDutyRostersResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
-  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
-  "notes": zod.string().max(listDutyRostersResponseItemsItemNotesMax).nullable(),
-  "status": zod.enum(['active', 'inactive']),
-  "createdAt": zod.string().datetime({"offset":true}),
-  "updatedAt": zod.string().datetime({"offset":true})
-})),
-  "page": zod.object({
-  "number": zod.number().int().min(listDutyRostersResponsePageNumberMin),
-  "size": zod.number().int().min(listDutyRostersResponsePageSizeMin).max(listDutyRostersResponsePageSizeMax),
-  "total": zod.number().int().min(listDutyRostersResponsePageTotalMin)
-}).describe('Pagination metadata returned by every list endpoint.')
-})
-
-
-/**
- * @summary Add a duty roster
- */
-export const createDutyRosterBodyCodeMax = 20;
-
-export const createDutyRosterBodyTitleMax = 100;
-
-export const createDutyRosterBodyDayOfMonthMin = 1;
-export const createDutyRosterBodyDayOfMonthMax = 31;
-
-export const createDutyRosterBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const createDutyRosterBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const createDutyRosterBodyIncludeClosedDaysDefault = false;
-export const createDutyRosterBodyNotesMax = 1000;
-
-export const createDutyRosterBodyStatusDefault = `active`;
-
-export const CreateDutyRosterBody = zod.object({
-  "code": zod.string().max(createDutyRosterBodyCodeMax),
-  "title": zod.string().max(createDutyRosterBodyTitleMax),
-  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
-  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
-  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullish().describe('Required when weekly; ignored (returned empty) otherwise.'),
-  "dayOfMonth": zod.number().int().min(createDutyRosterBodyDayOfMonthMin).max(createDutyRosterBodyDayOfMonthMax).nullish().describe('Required when monthly; ignored (returned empty) otherwise.'),
-  "fromDate": zod.string().date(),
-  "untilDate": zod.string().date().nullish().describe('On or after fromDate; empty = no end.'),
-  "startTime": zod.string().regex(createDutyRosterBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
-  "endTime": zod.string().regex(createDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
-  "includeClosedDays": zod.boolean().default(createDutyRosterBodyIncludeClosedDaysDefault).describe('The duty also runs on holidays and other days the school is closed.'),
-  "notes": zod.string().max(createDutyRosterBodyNotesMax).nullish(),
-  "status": zod.enum(['active', 'inactive']).default(createDutyRosterBodyStatusDefault)
-}).describe('Every field is replaced on update. Blank optional text is stored as null.')
-
-export const createDutyRosterResponseCodeMax = 20;
-
-export const createDutyRosterResponseTitleMax = 100;
-
-export const createDutyRosterResponseDayOfMonthMin = 1;
-export const createDutyRosterResponseDayOfMonthMax = 31;
-
-export const createDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const createDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const createDutyRosterResponseNotesMax = 1000;
-
-
-
-export const CreateDutyRosterResponse = zod.object({
-  "id": zod.string().uuid(),
-  "code": zod.string().max(createDutyRosterResponseCodeMax),
-  "title": zod.string().max(createDutyRosterResponseTitleMax),
-  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
-  "dutyTypeName": zod.string(),
-  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
-  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
-  "dayOfMonth": zod.number().int().min(createDutyRosterResponseDayOfMonthMin).max(createDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
-  "fromDate": zod.string().date(),
-  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
-  "startTime": zod.string().regex(createDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
-  "endTime": zod.string().regex(createDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
-  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
-  "notes": zod.string().max(createDutyRosterResponseNotesMax).nullable(),
-  "status": zod.enum(['active', 'inactive']),
-  "createdAt": zod.string().datetime({"offset":true}),
-  "updatedAt": zod.string().datetime({"offset":true})
-})
-
-
-/**
- * @summary Get a duty roster
- */
-export const GetDutyRosterParams = zod.object({
-  "dutyRosterId": zod.string().uuid()
-})
-
-export const getDutyRosterResponseCodeMax = 20;
-
-export const getDutyRosterResponseTitleMax = 100;
-
-export const getDutyRosterResponseDayOfMonthMin = 1;
-export const getDutyRosterResponseDayOfMonthMax = 31;
-
-export const getDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const getDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const getDutyRosterResponseNotesMax = 1000;
-
-
-
-export const GetDutyRosterResponse = zod.object({
-  "id": zod.string().uuid(),
-  "code": zod.string().max(getDutyRosterResponseCodeMax),
-  "title": zod.string().max(getDutyRosterResponseTitleMax),
-  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
-  "dutyTypeName": zod.string(),
-  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
-  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
-  "dayOfMonth": zod.number().int().min(getDutyRosterResponseDayOfMonthMin).max(getDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
-  "fromDate": zod.string().date(),
-  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
-  "startTime": zod.string().regex(getDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
-  "endTime": zod.string().regex(getDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
-  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
-  "notes": zod.string().max(getDutyRosterResponseNotesMax).nullable(),
-  "status": zod.enum(['active', 'inactive']),
-  "createdAt": zod.string().datetime({"offset":true}),
-  "updatedAt": zod.string().datetime({"offset":true})
-})
-
-
-/**
- * @summary Replace a duty roster's fields
- */
-export const UpdateDutyRosterParams = zod.object({
-  "dutyRosterId": zod.string().uuid()
-})
-
-export const updateDutyRosterBodyCodeMax = 20;
-
-export const updateDutyRosterBodyTitleMax = 100;
-
-export const updateDutyRosterBodyDayOfMonthMin = 1;
-export const updateDutyRosterBodyDayOfMonthMax = 31;
-
-export const updateDutyRosterBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const updateDutyRosterBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const updateDutyRosterBodyIncludeClosedDaysDefault = false;
-export const updateDutyRosterBodyNotesMax = 1000;
-
-export const updateDutyRosterBodyStatusDefault = `active`;
-
-export const UpdateDutyRosterBody = zod.object({
-  "code": zod.string().max(updateDutyRosterBodyCodeMax),
-  "title": zod.string().max(updateDutyRosterBodyTitleMax),
-  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
-  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
-  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullish().describe('Required when weekly; ignored (returned empty) otherwise.'),
-  "dayOfMonth": zod.number().int().min(updateDutyRosterBodyDayOfMonthMin).max(updateDutyRosterBodyDayOfMonthMax).nullish().describe('Required when monthly; ignored (returned empty) otherwise.'),
-  "fromDate": zod.string().date(),
-  "untilDate": zod.string().date().nullish().describe('On or after fromDate; empty = no end.'),
-  "startTime": zod.string().regex(updateDutyRosterBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
-  "endTime": zod.string().regex(updateDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
-  "includeClosedDays": zod.boolean().default(updateDutyRosterBodyIncludeClosedDaysDefault).describe('The duty also runs on holidays and other days the school is closed.'),
-  "notes": zod.string().max(updateDutyRosterBodyNotesMax).nullish(),
-  "status": zod.enum(['active', 'inactive']).default(updateDutyRosterBodyStatusDefault)
-}).describe('Every field is replaced on update. Blank optional text is stored as null.')
-
-export const updateDutyRosterResponseCodeMax = 20;
-
-export const updateDutyRosterResponseTitleMax = 100;
-
-export const updateDutyRosterResponseDayOfMonthMin = 1;
-export const updateDutyRosterResponseDayOfMonthMax = 31;
-
-export const updateDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const updateDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
-export const updateDutyRosterResponseNotesMax = 1000;
-
-
-
-export const UpdateDutyRosterResponse = zod.object({
-  "id": zod.string().uuid(),
-  "code": zod.string().max(updateDutyRosterResponseCodeMax),
-  "title": zod.string().max(updateDutyRosterResponseTitleMax),
-  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
-  "dutyTypeName": zod.string(),
-  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
-  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
-  "dayOfMonth": zod.number().int().min(updateDutyRosterResponseDayOfMonthMin).max(updateDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
-  "fromDate": zod.string().date(),
-  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
-  "startTime": zod.string().regex(updateDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
-  "endTime": zod.string().regex(updateDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
-  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
-  "notes": zod.string().max(updateDutyRosterResponseNotesMax).nullable(),
-  "status": zod.enum(['active', 'inactive']),
-  "createdAt": zod.string().datetime({"offset":true}),
-  "updatedAt": zod.string().datetime({"offset":true})
-})
-
-
-/**
- * @summary Delete a duty roster (soft delete; its code can be reused)
- */
-export const DeleteDutyRosterParams = zod.object({
-  "dutyRosterId": zod.string().uuid()
-})
-
-export const DeleteDutyRosterResponse = zod.void()
-
-
-/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;
@@ -10669,6 +10410,270 @@ export const DeleteTransportVehicleParams = zod.object({
 })
 
 export const DeleteTransportVehicleResponse = zod.void()
+
+
+/**
+ * @summary List route stops
+ */
+export const listTransportRouteStopMappingsQueryPageDefault = 1;
+export const listTransportRouteStopMappingsQueryPageMin = 1;
+
+export const listTransportRouteStopMappingsQueryPageSizeDefault = 50;
+export const listTransportRouteStopMappingsQueryPageSizeMin = 1;
+export const listTransportRouteStopMappingsQueryPageSizeMax = 200;
+
+
+
+export const ListTransportRouteStopMappingsQueryParams = zod.object({
+  "page": zod.number().int().min(listTransportRouteStopMappingsQueryPageMin).default(listTransportRouteStopMappingsQueryPageDefault),
+  "pageSize": zod.number().int().min(listTransportRouteStopMappingsQueryPageSizeMin).max(listTransportRouteStopMappingsQueryPageSizeMax).default(listTransportRouteStopMappingsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`.'),
+  "q": zod.string().optional(),
+  "routeId": zod.string().uuid().optional(),
+  "stopId": zod.string().uuid().optional(),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRouteStopMappingsResponseItemsItemStopNumberMin = 0;
+export const listTransportRouteStopMappingsResponseItemsItemStopNumberMax = 200;
+
+export const listTransportRouteStopMappingsResponseItemsItemPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMin = 0;
+export const listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMax = 500000;
+
+export const listTransportRouteStopMappingsResponseItemsItemRemarksMax = 500;
+
+export const listTransportRouteStopMappingsResponsePageNumberMin = 1;
+
+export const listTransportRouteStopMappingsResponsePageSizeMin = 1;
+export const listTransportRouteStopMappingsResponsePageSizeMax = 200;
+
+export const listTransportRouteStopMappingsResponsePageTotalMin = 0;
+
+
+
+export const ListTransportRouteStopMappingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(listTransportRouteStopMappingsResponseItemsItemStopNumberMin).max(listTransportRouteStopMappingsResponseItemsItemStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemPickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemPickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMin).max(listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(listTransportRouteStopMappingsResponseItemsItemRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listTransportRouteStopMappingsResponsePageNumberMin),
+  "size": zod.number().int().min(listTransportRouteStopMappingsResponsePageSizeMin).max(listTransportRouteStopMappingsResponsePageSizeMax),
+  "total": zod.number().int().min(listTransportRouteStopMappingsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a route stop
+ */
+export const createTransportRouteStopMappingBodyStopNumberMin = 0;
+export const createTransportRouteStopMappingBodyStopNumberMax = 200;
+
+export const createTransportRouteStopMappingBodyPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDistanceFromPreviousMetersMin = 0;
+export const createTransportRouteStopMappingBodyDistanceFromPreviousMetersMax = 500000;
+
+export const createTransportRouteStopMappingBodyRemarksMax = 500;
+
+export const createTransportRouteStopMappingBodyStatusDefault = `active`;
+
+export const CreateTransportRouteStopMappingBody = zod.object({
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopNumber": zod.number().int().min(createTransportRouteStopMappingBodyStopNumberMin).max(createTransportRouteStopMappingBodyStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(createTransportRouteStopMappingBodyPickupArrivalRegExp).nullish().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(createTransportRouteStopMappingBodyPickupDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(createTransportRouteStopMappingBodyDropArrivalRegExp).nullish().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(createTransportRouteStopMappingBodyDropDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(createTransportRouteStopMappingBodyDistanceFromPreviousMetersMin).max(createTransportRouteStopMappingBodyDistanceFromPreviousMetersMax).nullish().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(createTransportRouteStopMappingBodyRemarksMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteStopMappingBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createTransportRouteStopMappingResponseStopNumberMin = 0;
+export const createTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const createTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const createTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const createTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const CreateTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(createTransportRouteStopMappingResponseStopNumberMin).max(createTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(createTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(createTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(createTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(createTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(createTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(createTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(createTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a route stop
+ */
+export const GetTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const getTransportRouteStopMappingResponseStopNumberMin = 0;
+export const getTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const getTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const getTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const getTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const GetTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(getTransportRouteStopMappingResponseStopNumberMin).max(getTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(getTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(getTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(getTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(getTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(getTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(getTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(getTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a route stop's fields
+ */
+export const UpdateTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const updateTransportRouteStopMappingBodyStopNumberMin = 0;
+export const updateTransportRouteStopMappingBodyStopNumberMax = 200;
+
+export const updateTransportRouteStopMappingBodyPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMin = 0;
+export const updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMax = 500000;
+
+export const updateTransportRouteStopMappingBodyRemarksMax = 500;
+
+export const updateTransportRouteStopMappingBodyStatusDefault = `active`;
+
+export const UpdateTransportRouteStopMappingBody = zod.object({
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopNumber": zod.number().int().min(updateTransportRouteStopMappingBodyStopNumberMin).max(updateTransportRouteStopMappingBodyStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(updateTransportRouteStopMappingBodyPickupArrivalRegExp).nullish().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(updateTransportRouteStopMappingBodyPickupDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(updateTransportRouteStopMappingBodyDropArrivalRegExp).nullish().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(updateTransportRouteStopMappingBodyDropDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMin).max(updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMax).nullish().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(updateTransportRouteStopMappingBodyRemarksMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteStopMappingBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteStopMappingResponseStopNumberMin = 0;
+export const updateTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const updateTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const updateTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const UpdateTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(updateTransportRouteStopMappingResponseStopNumberMin).max(updateTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(updateTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(updateTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(updateTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(updateTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(updateTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a route stop (soft delete; its code can be reused)
+ */
+export const DeleteTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const DeleteTransportRouteStopMappingResponse = zod.void()
 
 
 /**
