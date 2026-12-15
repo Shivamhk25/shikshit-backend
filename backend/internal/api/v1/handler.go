@@ -46,8 +46,13 @@ type Handler struct {
 	schoolDivisions     SchoolDivisionService
 	attendanceRegisters AttendanceRegisterService
 	attendanceStatuses  AttendanceStatusService
+	examinationTypes    ExaminationTypeService
+	gradeScales         GradeScaleService
+	gradeScaleBands     GradeScaleBandService
+	examinations        ExaminationService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
+	yearCalendar        YearCalendarService
 	entityConfigs       EntityConfigService
 	campuses            CampusService
 	holidays            HolidayService
@@ -55,18 +60,30 @@ type Handler struct {
 	electiveGroups      ElectiveGroupService
 
 	classSectionMappings ClassSectionMappingService
+	entranceExams        EntranceExamService
+	entranceExamMappings EntranceExamMappingService
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
+	dailyDiary           DailyDiaryEntryService
+	myDiary              MyDiaryService
 	dutyTypes            DutyTypeService
 	dutyRosters          DutyRosterService
 	dutyAssignments      DutyAssignmentService
+
+	// transport route mappings (TRN-19, TRN-16)
+	transportRouteStopMappings    TransportRouteStopMappingService
+	transportRouteVehicleMappings TransportRouteVehicleMappingService
+
+	// EXM-09 candidates (personal data: audited reads)
+	entranceRegistrations EntranceRegistrationService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
 	guardians              GuardianService
 	studentGuardians       StudentGuardianService
 	studentAddresses       StudentAddressService
+	studentConduct         StudentConductRecordService
 	enquiries              EnquiryService
 	enquiryDiscussions     EnquiryDiscussionService
 	scopeAssignments       ScopeAssignmentService
@@ -77,6 +94,7 @@ type Handler struct {
 	notifications          NotificationService
 	approvals              ApprovalService
 	colleagues             ColleagueService
+	staffProfiles          StaffProfileService
 	yearRollover           YearRolloverService
 	controlTower           ControlTowerService
 	goLive                 GoLiveService
@@ -89,6 +107,9 @@ type Handler struct {
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
 	feeCategories          FeeCategoryService
+	certificateTemplates   CertificateTemplateService
+	printTemplates         PrintTemplateService
+	reportCardTemplates    ReportCardTemplateService
 	feeTypes               FeeTypeService
 	concessionTypes        ConcessionTypeService
 	feeSchedules           FeeScheduleService
@@ -101,13 +122,23 @@ type Handler struct {
 	payments               PaymentService
 	feeReports             FeeReportService
 	transportFees          TransportFeeService
+	transportStops         TransportStopService
+	transportRoutes        TransportRouteService
+	transportVehicles      TransportVehicleService
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService
 	studentAbsences        StudentAbsenceService
+	assignments            AssignmentService
+	assignmentSubmissions  AssignmentSubmissionService
+	assignmentInsights     AssignmentInsightsService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
 	selfService            SelfService
+	leaveRequests          LeaveRequestService
+	homework               HomeworkService
+	today                  TodayService
+	workspace              WorkspaceService
 
 	platform       PlatformAuthenticator
 	institutes     InstituteService
