@@ -66,6 +66,7 @@ type Handler struct {
 	textbookChapters     TextbookChapterService
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
+	dutyTypes            DutyTypeService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
@@ -96,6 +97,9 @@ type Handler struct {
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
 	feeCategories          FeeCategoryService
+	certificateTemplates   CertificateTemplateService
+	printTemplates         PrintTemplateService
+	reportCardTemplates    ReportCardTemplateService
 	feeTypes               FeeTypeService
 	concessionTypes        ConcessionTypeService
 	feeSchedules           FeeScheduleService
@@ -108,6 +112,9 @@ type Handler struct {
 	payments               PaymentService
 	feeReports             FeeReportService
 	transportFees          TransportFeeService
+	transportStops         TransportStopService
+	transportRoutes        TransportRouteService
+	transportVehicles      TransportVehicleService
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService
