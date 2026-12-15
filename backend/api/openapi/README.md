@@ -45,4 +45,6 @@ Mobile against the mock: create the client with `baseUrl: 'http://<your-machine-
 
 ## Tool versions (pinned)
 
+Run `npm ci` in the repo root before `make api-gen`. `make api-gen-ts` uses only the local `node_modules/.bin/orval` and stops with a message if it is missing or its version differs from the pin in `packages/api-client/package.json`. A global orval (for example 8.x) writes a different `zod.ts`, so never install it globally to work around this.
+
 `@redocly/cli 1.34.24`, `@stoplight/prism-cli 5.14.2`, `oapi-codegen v2.4.1`, `openapi-typescript 7.13.0`, `orval 7.21.0`, `openapi-fetch 0.13.8`, `zod 3.25.76`. Newer majors of some of these need Node 22+, which is why they are pinned for Node 20.

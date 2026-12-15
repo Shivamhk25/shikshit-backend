@@ -1,6 +1,6 @@
 # shikshit-backend — one entry point for the Go API and the OpenAPI contract.
 .DEFAULT_GOAL := help
-.PHONY: security help install infra-up infra-down infra-logs api test check migrate-up migrate-status api-lint api-bundle api-gen-go api-gen-ts api-gen api-check mock
+.PHONY: security help install infra-up infra-down infra-logs api test check migrate-up migrate-status api-lint api-bundle api-gen-go api-gen-ts api-gen api-check mock orval-guard
 
 # Only the supporting services; the API runs on the host for fast reload.
 INFRA_SERVICES := postgres pgbouncer redis minio mailhog
@@ -57,7 +57,18 @@ api-bundle: api-lint ## Bundle the multi-file contract into one spec
 api-gen-go: api-bundle ## Generate Go models, Echo routes and the strict server interface
 	cd backend/api && $(OAPI_CODEGEN) -config oapi-codegen.yaml openapi/openapi.bundled.yaml
 
-api-gen-ts: api-bundle ## Generate TypeScript types and Zod schemas for the clients
+# orval must be the local binary at the version pinned in packages/api-client/package.json (a global one
+# generated a different zod.ts once). The pin is read from that file, not repeated here.
+ORVAL_BIN := node_modules/.bin/orval
+ORVAL_PIN = $$(node -p "require('./packages/api-client/package.json').devDependencies.orval")
+
+orval-guard: ## Fail unless the local orval matches the version pinned in packages/api-client/package.json
+	@pin="$(ORVAL_PIN)"; \
+	[ -x $(ORVAL_BIN) ] || { echo "orval is not installed locally ($(ORVAL_BIN) is missing). Run 'npm ci' in the repo root first. Do not use a global orval."; exit 1; }; \
+	got="$$($(ORVAL_BIN) --version 2>/dev/null)"; \
+	[ "$$got" = "$$pin" ] || { echo "orval version is '$$got' but packages/api-client/package.json pins '$$pin'. Run 'npm ci' in the repo root to restore the pinned version."; exit 1; }
+
+api-gen-ts: orval-guard api-bundle ## Generate TypeScript types and Zod schemas for the clients
 	npm run generate -w @shikshit/api-client
 
 api-gen: api-gen-go api-gen-ts ## Regenerate everything from the contract

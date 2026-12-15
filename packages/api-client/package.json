@@ -10,7 +10,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "openapi-typescript ../../backend/api/openapi/openapi.bundled.yaml -o src/generated/schema.d.ts && orval --config orval.config.cjs",
+    "generate": "openapi-typescript ../../backend/api/openapi/openapi.bundled.yaml -o src/generated/schema.d.ts && npx --no -- orval --config orval.config.cjs",
     "typecheck": "tsc --noEmit",
     "test:run": "vitest --run"
   },
