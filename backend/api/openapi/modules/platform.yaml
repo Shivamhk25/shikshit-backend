@@ -110,6 +110,16 @@ components:
         tier:
           type: string
           enum: [tenant, platform]
+        personType:
+          type: string
+          nullable: true
+          enum: [student, guardian, staff]
+          description: The person record the account is linked to; null for an account with no link.
+        studentId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The account's own student record; set only when personType is student.
     AccessTenant:
       type: object
       description: The institute the session is bound to. Absent for platform-tier users who have not entered an institute.
