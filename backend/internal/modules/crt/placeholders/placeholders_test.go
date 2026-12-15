@@ -68,7 +68,7 @@ func TestEveryKindHasTokensAndNamesAreUnique(t *testing.T) {
 	}
 }
 
-// A-37 (e): a certificate may show the APAAR ID, never a phone number or an email address.
+// Founder answer A-37 (e), recorded in shikshit-company PR #34 (chore/approvals-exm-asg-trn): a certificate may show the APAAR ID, never a phone number or an email address.
 func TestCertificatesMayShowTheAPAARIDButNoContactDetails(t *testing.T) {
 	var errs crud.FieldErrors
 	Check(&errs, "body", "{{student.name}}, APAAR ID {{student.apaarId}}", Certificate)

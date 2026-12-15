@@ -90,11 +90,19 @@ BEGIN
        OR NEW.student_code IS DISTINCT FROM OLD.student_code OR NEW.issued_on IS DISTINCT FROM OLD.issued_on
        OR NEW.remarks IS DISTINCT FROM OLD.remarks OR NEW.salutation IS DISTINCT FROM OLD.salutation
        OR NEW.body IS DISTINCT FROM OLD.body OR NEW.signed_by IS DISTINCT FROM OLD.signed_by
-       OR NEW.deleted_at IS DISTINCT FROM OLD.deleted_at THEN
+       OR NEW.deleted_at IS DISTINCT FROM OLD.deleted_at OR NEW.tenant_id IS DISTINCT FROM OLD.tenant_id THEN
         RAISE EXCEPTION 'an issued certificate cannot be changed' USING ERRCODE = '23514';
     END IF;
+    -- who issued and who revoked never change once set; the print counts only go up
+    IF (OLD.created_by IS NOT NULL AND NEW.created_by IS DISTINCT FROM OLD.created_by)
+       OR (OLD.revoked_by IS NOT NULL AND NEW.revoked_by IS DISTINCT FROM OLD.revoked_by) THEN
+        RAISE EXCEPTION 'who issued or revoked a certificate cannot be changed' USING ERRCODE = '23514';
+    END IF;
+    IF NEW.print_count < OLD.print_count OR NEW.copies_printed < OLD.copies_printed THEN
+        RAISE EXCEPTION 'the print counts of a certificate cannot go down' USING ERRCODE = '23514';
+    END IF;
     IF OLD.status = 'revoked' AND (NEW.status <> 'revoked' OR NEW.revoked_at IS DISTINCT FROM OLD.revoked_at
-       OR NEW.revoke_reason IS DISTINCT FROM OLD.revoke_reason OR NEW.print_count <> OLD.print_count OR NEW.copies_printed <> OLD.copies_printed) THEN
+       OR NEW.revoke_reason IS DISTINCT FROM OLD.revoke_reason OR NEW.revoked_by IS DISTINCT FROM OLD.revoked_by OR NEW.print_count <> OLD.print_count OR NEW.copies_printed <> OLD.copies_printed) THEN
         RAISE EXCEPTION 'a revoked certificate cannot be changed' USING ERRCODE = '23514';
     END IF;
     RETURN NEW;
@@ -102,6 +110,8 @@ END $$;
 CREATE TRIGGER certificates_before_write BEFORE UPDATE ON certificates FOR EACH ROW EXECUTE FUNCTION certificates_before_write();
 
 REVOKE DELETE ON certificates FROM shikshit_app;
+-- The counter is only ever incremented by next_certificate_number (an upsert); it is never deleted.
+REVOKE DELETE ON certificate_counters FROM shikshit_app;
 
 -- One row per print, so the school can see who printed how many copies and when.
 CREATE TABLE certificate_prints (
@@ -115,7 +125,8 @@ CREATE TABLE certificate_prints (
 );
 COMMENT ON TABLE certificate_prints IS 'One row for each time a certificate was printed (CRT-01): how many copies, by whom, when.';
 CREATE INDEX certificate_prints_certificate_idx ON certificate_prints (tenant_id, certificate_id, printed_at DESC);
-REVOKE DELETE ON certificate_prints FROM shikshit_app;
+-- Print history is insert-only: the application role can neither change nor delete a row.
+REVOKE UPDATE, DELETE ON certificate_prints FROM shikshit_app;
 ALTER TABLE certificate_prints ENABLE ROW LEVEL SECURITY;
 CREATE POLICY certificate_prints_tenant ON certificate_prints USING (tenant_id = app_current_tenant()) WITH CHECK (tenant_id = app_current_tenant());
 

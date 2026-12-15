@@ -1,9 +1,17 @@
 package apiv1_test
 
 import (
+	"context"
+	"encoding/json"
+	"fmt"
 	"net/http"
+	"sort"
 	"strings"
+	"sync"
 	"testing"
+
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
+	"github.com/jackc/pgx/v5"
 )
 
 type certOut struct {
@@ -316,5 +324,162 @@ func TestCertificatesListFiltersAndPdfLatinOnly(t *testing.T) {
 	}
 	if r := s.call("GET", "/certificates/"+c.ID, clerk, ""); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), "आशा") {
 		t.Errorf("devanagari json = %d", r.Code)
+	}
+}
+
+// TestCertificatesOfAnotherInstituteAreInvisible: a certificate of another institute cannot be read, downloaded,
+// printed or revoked through this institute's API (404), and this institute's certificate is invisible from the other
+// institute's database session (row-level security), for reads and for writes.
+func TestCertificatesOfAnotherInstituteAreInvisible(t *testing.T) {
+	s := newAccessStack(t)
+	clerk := s.signIn(t, "clerk").AccessToken
+	asha, _ := s.certFixture(t)
+	tpl := decode[struct{ ID string }](t, s.call("POST", "/certificate-templates", clerk, certBody)).ID
+	mine := decode[certOut](t, s.call("POST", "/certificates", clerk, `{"studentId":"`+asha+`","templateId":"`+tpl+`"}`))
+
+	one := func(q string, args ...any) string {
+		t.Helper()
+		var id string
+		if err := s.adm.QueryRow(bg, q, args...).Scan(&id); err != nil {
+			t.Fatalf("%v\n%s", err, q)
+		}
+		return id
+	}
+	rival := one(`INSERT INTO tenants (code, name) VALUES ('rival', 'Rival School') RETURNING id::text`)
+	rs := one(`INSERT INTO students (tenant_id, registration_code, first_name, gender, date_of_birth) VALUES ($1, 'R-1', 'Rita', 'female', '2014-01-01') RETURNING id::text`, rival)
+	rt := one(`INSERT INTO certificate_templates (tenant_id, code, title, body) VALUES ($1, 'BON', 'Bonafide', 'x') RETURNING id::text`, rival)
+	theirs := one(`INSERT INTO certificates (tenant_id, certificate_no, template_id, template_code, template_title, student_id, student_name, student_code, issued_on, body)
+		VALUES ($1, 'CRT-000001', $2, 'BON', 'Bonafide', $3, 'Rita', 'R-1', '2026-12-01', 'Rita studies here.') RETURNING id::text`, rival, rt, rs)
+
+	for _, o := range [][3]string{{"GET", "/certificates/" + theirs, ""}, {"GET", "/certificates/" + theirs + "/certificate.pdf", ""},
+		{"POST", "/certificates/" + theirs + "/revoke", `{"reason":"x"}`}, {"POST", "/certificates/" + theirs + "/prints", `{"copies":1}`}} {
+		if r := s.call(o[0], o[1], clerk, o[2]); r.Code != http.StatusNotFound {
+			t.Errorf("%s %s = %d, want 404", o[0], o[1], r.Code)
+		}
+	}
+	if p := decode[certPage](t, s.call("GET", "/certificates", clerk, "")); p.Page.Total != 1 || p.Items[0].Number != mine.Number {
+		t.Errorf("list shows %+v", p)
+	}
+	var status string
+	_ = s.adm.QueryRow(bg, `SELECT status FROM certificates WHERE id = $1`, theirs).Scan(&status)
+	if status != "issued" {
+		t.Errorf("the other institute's certificate is now %q", status)
+	}
+
+	// from the other institute's session, this institute's certificate does not exist
+	err := tenancy.WithTx(bg, s.pool, rival, tenancy.TierTenant, func(ctx context.Context, tx pgx.Tx) error {
+		var n int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM certificates WHERE id = $1`, mine.ID).Scan(&n); err != nil || n != 0 {
+			t.Errorf("the other institute reads this certificate: %d %v", n, err)
+		}
+		tag, err := tx.Exec(ctx, `UPDATE certificates SET status = 'revoked', revoked_at = now(), revoke_reason = 'x' WHERE id = $1`, mine.ID)
+		if err != nil || tag.RowsAffected() != 0 {
+			t.Errorf("the other institute revoked this certificate: %d %v", tag.RowsAffected(), err)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestCertificateNumbersAreUniqueAndGapFreeUnderConcurrentIssue: ten simultaneous issues take turns on the counter.
+func TestCertificateNumbersAreUniqueAndGapFreeUnderConcurrentIssue(t *testing.T) {
+	s := newAccessStack(t)
+	clerk := s.signIn(t, "clerk").AccessToken
+	asha, _ := s.certFixture(t)
+	tpl := decode[struct{ ID string }](t, s.call("POST", "/certificate-templates", clerk, certBody)).ID
+	body := `{"studentId":"` + asha + `","templateId":"` + tpl + `"}`
+
+	const n = 10
+	var wg sync.WaitGroup
+	numbers := make([]string, n)
+	codes := make([]int, n)
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			rec := s.call("POST", "/certificates", clerk, body)
+			codes[i] = rec.Code
+			if rec.Code == http.StatusCreated {
+				var c certOut
+				_ = json.Unmarshal(rec.Body.Bytes(), &c)
+				numbers[i] = c.Number
+			}
+		}(i)
+	}
+	wg.Wait()
+	for i, c := range codes {
+		if c != http.StatusCreated {
+			t.Fatalf("issue %d = %d", i, c)
+		}
+	}
+	sort.Strings(numbers)
+	for i, got := range numbers {
+		if want := fmt.Sprintf("CRT-%06d", i+1); got != want {
+			t.Fatalf("numbers = %v, want CRT-000001..CRT-%06d with no repeat or gap", numbers, n)
+		}
+	}
+}
+
+// TestCertificateTriggerAndGrantsKeepTheRecordHonest: who issued and revoked never changes, the tenant never moves, the
+// print counts never go down, and the application role cannot edit or delete print history or delete a counter.
+func TestCertificateTriggerAndGrantsKeepTheRecordHonest(t *testing.T) {
+	s := newAccessStack(t)
+	clerk := s.signIn(t, "clerk").AccessToken
+	asha, _ := s.certFixture(t)
+	tpl := decode[struct{ ID string }](t, s.call("POST", "/certificate-templates", clerk, certBody)).ID
+	c := decode[certOut](t, s.call("POST", "/certificates", clerk, `{"studentId":"`+asha+`","templateId":"`+tpl+`"}`))
+	s.call("POST", "/certificates/"+c.ID+"/prints", clerk, `{"copies":3}`)
+	s.call("POST", "/certificates/"+c.ID+"/revoke", clerk, `{"reason":"wrong student"}`)
+
+	var other string
+	if err := s.adm.QueryRow(bg, `SELECT id::text FROM users WHERE username = 'boss'`).Scan(&other); err != nil {
+		t.Fatal(err)
+	}
+	var rival string
+	if err := s.adm.QueryRow(bg, `INSERT INTO tenants (code, name) VALUES ('rival', 'Rival School') RETURNING id::text`).Scan(&rival); err != nil {
+		t.Fatal(err)
+	}
+	for name, q := range map[string]string{
+		"change revoked_by": `UPDATE certificates SET revoked_by = '` + other + `' WHERE id = $1`,
+		"clear revoked_by":  `UPDATE certificates SET revoked_by = NULL WHERE id = $1`,
+		"change created_by": `UPDATE certificates SET created_by = '` + other + `' WHERE id = $1`,
+		"clear created_by":  `UPDATE certificates SET created_by = NULL WHERE id = $1`,
+		"move tenant":       `UPDATE certificates SET tenant_id = '` + rival + `' WHERE id = $1`,
+	} {
+		if _, err := s.adm.Exec(bg, q, c.ID); err == nil {
+			t.Errorf("the database allowed: %s", name)
+		}
+	}
+
+	if _, err := s.pool.Exec(bg, `UPDATE certificate_prints SET copies = 50`); err == nil {
+		t.Error("the application role could edit print history")
+	}
+	if _, err := s.pool.Exec(bg, `DELETE FROM certificate_prints`); err == nil {
+		t.Error("the application role could delete print history")
+	}
+	if _, err := s.pool.Exec(bg, `DELETE FROM certificate_counters`); err == nil {
+		t.Error("the application role could delete a counter")
+	}
+	// printing and numbering still work on the reduced grants
+	c2 := decode[certOut](t, s.call("POST", "/certificates", clerk, `{"studentId":"`+asha+`","templateId":"`+tpl+`"}`))
+	if c2.Number != "CRT-000002" {
+		t.Errorf("second number = %q", c2.Number)
+	}
+	if r := s.call("POST", "/certificates/"+c2.ID+"/prints", clerk, `{"copies":2}`); r.Code != http.StatusOK && r.Code != http.StatusCreated {
+		t.Errorf("print on the reduced grants = %d %s", r.Code, r.Body)
+	}
+	// on a certificate that is still issued, the counts can go up but never down
+	if _, err := s.adm.Exec(bg, `UPDATE certificates SET print_count = print_count + 1, copies_printed = copies_printed + 1 WHERE id = $1`, c2.ID); err != nil {
+		t.Errorf("the database refused to raise the print counts: %v", err)
+	}
+	for name, q := range map[string]string{
+		"lower print_count":    `UPDATE certificates SET print_count = print_count - 1 WHERE id = $1`,
+		"lower copies_printed": `UPDATE certificates SET copies_printed = copies_printed - 1 WHERE id = $1`,
+	} {
+		if _, err := s.adm.Exec(bg, q, c2.ID); err == nil {
+			t.Errorf("the database allowed: %s", name)
+		}
 	}
 }

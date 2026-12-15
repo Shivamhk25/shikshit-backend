@@ -8,7 +8,7 @@
 // be printed or downloaded.
 //
 // A certificate holds a child's name, date of birth, class and parents' names, so every read is audited and only
-// tenant-wide grants may use it. Certificates may show the APAAR ID and never a phone number or an email (A-37 e).
+// tenant-wide grants may use it. Certificates may show the APAAR ID and never a phone number or an email (founder answer A-37 e, recorded in shikshit-company PR #34, chore/approvals-exm-asg-trn).
 package certificates
 
 import (
@@ -214,6 +214,10 @@ type Document struct {
 func (s Service) Document(ctx context.Context, a audit.Actor, id string) (Document, error) {
 	var doc Document
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) (err error) {
+		// Hold the row while the status is read, so a download cannot race a revoke.
+		if err = shareLock(ctx, tx, id); err != nil {
+			return err
+		}
 		if doc.Detail, err = s.detailIn(ctx, tx, id); err != nil {
 			return err
 		}
@@ -405,6 +409,17 @@ func lock(ctx context.Context, tx pgx.Tx, id string) (string, error) {
 		return "", ErrNotFound
 	}
 	return status, err
+}
+
+// shareLock holds a certificate row FOR SHARE: a concurrent revoke (FOR UPDATE) waits for the reader to finish, and a
+// read that starts after the revoke sees it.
+func shareLock(ctx context.Context, tx pgx.Tx, id string) error {
+	var one int
+	err := tx.QueryRow(ctx, `SELECT 1 FROM certificates WHERE id::text = $1 AND deleted_at IS NULL FOR SHARE`, id).Scan(&one)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrNotFound
+	}
+	return err
 }
 
 // Print records that copies of the certificate were printed: one history row, and the printed and copies counts of the

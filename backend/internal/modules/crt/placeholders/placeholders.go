@@ -21,7 +21,7 @@ type Placeholder struct {
 }
 
 // Certificate lists what a certificate body may use: the student, the school and the certificate itself. The APAAR ID
-// is the one identity number allowed (founder answer A-37); contact details (phones, emails) are deliberately absent.
+// is the one identity number allowed (founder answer A-37, recorded in shikshit-company PR #34, chore/approvals-exm-asg-trn); contact details (phones, emails) are deliberately absent.
 var Certificate = []Placeholder{
 	{"student.name", "Student's full name", "Aarav Sharma"},
 	{"student.firstName", "Student's first name", "Aarav"},
