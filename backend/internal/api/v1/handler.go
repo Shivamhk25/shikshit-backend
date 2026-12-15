@@ -47,6 +47,8 @@ type Handler struct {
 	attendanceRegisters AttendanceRegisterService
 	attendanceStatuses  AttendanceStatusService
 	examinationTypes    ExaminationTypeService
+	gradeScales         GradeScaleService
+	gradeScaleBands     GradeScaleBandService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
 	yearCalendar        YearCalendarService
@@ -109,6 +111,7 @@ type Handler struct {
 	feeReports             FeeReportService
 	transportFees          TransportFeeService
 	transportStops         TransportStopService
+	transportRoutes        TransportRouteService
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService

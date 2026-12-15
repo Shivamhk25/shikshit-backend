@@ -684,6 +684,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grade-scales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List grade scales */
+        get: operations["listGradeScales"];
+        put?: never;
+        /** Add a grade scale */
+        post: operations["createGradeScale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scales/{scaleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a grade scale */
+        get: operations["getGradeScale"];
+        /** Replace a grade scale's fields */
+        put: operations["updateGradeScale"];
+        post?: never;
+        /** Delete a grade scale (soft delete; its code can be reused) */
+        delete: operations["deleteGradeScale"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scale-bands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List grade scale bands */
+        get: operations["listGradeScaleBands"];
+        put?: never;
+        /** Add a grade scale band */
+        post: operations["createGradeScaleBand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scale-bands/{bandId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a grade scale band */
+        get: operations["getGradeScaleBand"];
+        /** Replace a grade scale band's fields */
+        put: operations["updateGradeScaleBand"];
+        post?: never;
+        /** Delete a grade scale band (soft delete; its code can be reused) */
+        delete: operations["deleteGradeScaleBand"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -2098,6 +2176,45 @@ export interface paths {
         post?: never;
         /** Delete a transport stop (soft delete; its code can be reused) */
         delete: operations["deleteTransportStop"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transport routes */
+        get: operations["listTransportRoutes"];
+        put?: never;
+        /** Add a transport route */
+        post: operations["createTransportRoute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-routes/{routeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a transport route */
+        get: operations["getTransportRoute"];
+        /** Replace a transport route's fields */
+        put: operations["updateTransportRoute"];
+        post?: never;
+        /** Delete a transport route (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRoute"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7064,6 +7181,90 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        GradeScale: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description: string | null;
+            /** @description How many bands the scale has (GET /grade-scale-bands?scaleId=...). */
+            bandCount: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GradeScalePage: {
+            items: components["schemas"]["GradeScale"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        GradeScaleInput: {
+            code: string;
+            name: string;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        GradeScaleBand: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The grade scale the band belongs to.
+             */
+            scaleId: string;
+            scaleName: string;
+            /** @description The label, such as A1 or 7. Unique within the scale. */
+            grade: string;
+            /** @description Lowest percentage, in basis points (91% = 9100), included. */
+            minPercent: number;
+            /** @description Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap. */
+            maxPercent: number;
+            /**
+             * Format: double
+             * @description Optional grade point, such as 10 or 3.7; at most two decimals.
+             */
+            gradePoint: number | null;
+            /** @description Hex colour such as #2E7D32. */
+            color: string | null;
+            remarks: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GradeScaleBandPage: {
+            items: components["schemas"]["GradeScaleBand"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        GradeScaleBandInput: {
+            /**
+             * Format: uuid
+             * @description The grade scale the band belongs to.
+             */
+            scaleId: string;
+            /** @description The label, such as A1 or 7. Unique within the scale. */
+            grade: string;
+            /** @description Lowest percentage, in basis points (91% = 9100), included. */
+            minPercent: number;
+            /** @description Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap. */
+            maxPercent: number;
+            /**
+             * Format: double
+             * @description Optional grade point, such as 10 or 3.7; at most two decimals.
+             */
+            gradePoint?: number | null;
+            /** @description Hex colour such as #2E7D32. */
+            color?: string | null;
+            remarks?: string | null;
+        };
         EntityConfig: {
             /** Format: uuid */
             id: string;
@@ -8688,6 +8889,56 @@ export interface components {
              * @description Set together with latitude or leave both empty.
              */
             longitude?: number | null;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TransportRoute: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /**
+             * @description Which trips the route makes: the morning pickup, the drop after school, or both.
+             * @enum {string}
+             */
+            runs: "pickup" | "drop" | "both";
+            origin: string;
+            destination: string;
+            /** @description Approximate length in metres (12.5 km = 12500). */
+            distanceMeters: number;
+            /** @description Estimated time for one trip, in minutes. */
+            estimatedMinutes: number;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRoutePage: {
+            items: components["schemas"]["TransportRoute"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteInput: {
+            code: string;
+            name: string;
+            /**
+             * @description Which trips the route makes: the morning pickup, the drop after school, or both.
+             * @enum {string}
+             */
+            runs: "pickup" | "drop" | "both";
+            origin: string;
+            destination: string;
+            /** @description Approximate length in metres (12.5 km = 12500). */
+            distanceMeters: number;
+            /** @description Estimated time for one trip, in minutes. */
+            estimatedMinutes: number;
             description?: string | null;
             /**
              * @default active
@@ -14031,6 +14282,280 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listGradeScales: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScalePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The grade scale. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGradeScaleBands: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                scaleId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBandPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleBandInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The grade scale band. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleBandInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listEntityConfigs: {
         parameters: {
             query?: {
@@ -17787,6 +18312,144 @@ export interface operations {
             header?: never;
             path: {
                 stopId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportRoutes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                runs?: "pickup" | "drop" | "both";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoutePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoute"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transport route. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoute"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoute"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
             };
             cookie?: never;
         };
