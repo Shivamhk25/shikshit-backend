@@ -7831,6 +7831,191 @@ export const DeleteDutyRosterResponse = zod.void()
 
 
 /**
+ * @summary List duty assignments
+ */
+export const listDutyAssignmentsQueryPageDefault = 1;
+export const listDutyAssignmentsQueryPageMin = 1;
+
+export const listDutyAssignmentsQueryPageSizeDefault = 50;
+export const listDutyAssignmentsQueryPageSizeMin = 1;
+export const listDutyAssignmentsQueryPageSizeMax = 200;
+
+
+
+export const ListDutyAssignmentsQueryParams = zod.object({
+  "page": zod.number().int().min(listDutyAssignmentsQueryPageMin).default(listDutyAssignmentsQueryPageDefault),
+  "pageSize": zod.number().int().min(listDutyAssignmentsQueryPageSizeMin).max(listDutyAssignmentsQueryPageSizeMax).default(listDutyAssignmentsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `dutyDate, startTime, dutyTypeName, staffName, status, createdAt`.'),
+  "q": zod.string().optional(),
+  "fromDate": zod.string().date().optional(),
+  "toDate": zod.string().date().optional(),
+  "dutyTypeId": zod.string().uuid().optional(),
+  "staffUserId": zod.string().uuid().optional(),
+  "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).optional()
+})
+
+export const listDutyAssignmentsResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyAssignmentsResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyAssignmentsResponseItemsItemRemarksMax = 500;
+
+export const listDutyAssignmentsResponsePageNumberMin = 1;
+
+export const listDutyAssignmentsResponsePageSizeMin = 1;
+export const listDutyAssignmentsResponsePageSizeMax = 200;
+
+export const listDutyAssignmentsResponsePageTotalMin = 0;
+
+
+
+export const ListDutyAssignmentsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "dutyDate": zod.string().date(),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "staffUserId": zod.string().uuid().describe('An active staff user of the institute (GET /colleagues).'),
+  "staffName": zod.string().describe('The staff member\'s display name.'),
+  "startTime": zod.string().regex(listDutyAssignmentsResponseItemsItemStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(listDutyAssignmentsResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "remarks": zod.string().max(listDutyAssignmentsResponseItemsItemRemarksMax).nullable(),
+  "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listDutyAssignmentsResponsePageNumberMin),
+  "size": zod.number().int().min(listDutyAssignmentsResponsePageSizeMin).max(listDutyAssignmentsResponsePageSizeMax),
+  "total": zod.number().int().min(listDutyAssignmentsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a duty assignment
+ */
+export const createDutyAssignmentBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyAssignmentBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyAssignmentBodyRemarksMax = 500;
+
+export const createDutyAssignmentBodyStatusDefault = `scheduled`;
+
+export const CreateDutyAssignmentBody = zod.object({
+  "dutyDate": zod.string().date(),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "staffUserId": zod.string().uuid().describe('An active staff user of the institute (GET /colleagues).'),
+  "startTime": zod.string().regex(createDutyAssignmentBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyAssignmentBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "remarks": zod.string().max(createDutyAssignmentBodyRemarksMax).nullish(),
+  "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).default(createDutyAssignmentBodyStatusDefault).describe('Set by hand by the school.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createDutyAssignmentResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyAssignmentResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyAssignmentResponseRemarksMax = 500;
+
+
+
+export const CreateDutyAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "dutyDate": zod.string().date(),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "staffUserId": zod.string().uuid().describe('An active staff user of the institute (GET /colleagues).'),
+  "staffName": zod.string().describe('The staff member\'s display name.'),
+  "startTime": zod.string().regex(createDutyAssignmentResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyAssignmentResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "remarks": zod.string().max(createDutyAssignmentResponseRemarksMax).nullable(),
+  "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a duty assignment
+ */
+export const GetDutyAssignmentParams = zod.object({
+  "dutyAssignmentId": zod.string().uuid()
+})
+
+export const getDutyAssignmentResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyAssignmentResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyAssignmentResponseRemarksMax = 500;
+
+
+
+export const GetDutyAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "dutyDate": zod.string().date(),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "staffUserId": zod.string().uuid().describe('An active staff user of the institute (GET /colleagues).'),
+  "staffName": zod.string().describe('The staff member\'s display name.'),
+  "startTime": zod.string().regex(getDutyAssignmentResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(getDutyAssignmentResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "remarks": zod.string().max(getDutyAssignmentResponseRemarksMax).nullable(),
+  "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a duty assignment's fields
+ */
+export const UpdateDutyAssignmentParams = zod.object({
+  "dutyAssignmentId": zod.string().uuid()
+})
+
+export const updateDutyAssignmentBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyAssignmentBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyAssignmentBodyRemarksMax = 500;
+
+export const updateDutyAssignmentBodyStatusDefault = `scheduled`;
+
+export const UpdateDutyAssignmentBody = zod.object({
+  "dutyDate": zod.string().date(),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "staffUserId": zod.string().uuid().describe('An active staff user of the institute (GET /colleagues).'),
+  "startTime": zod.string().regex(updateDutyAssignmentBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyAssignmentBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "remarks": zod.string().max(updateDutyAssignmentBodyRemarksMax).nullish(),
+  "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).default(updateDutyAssignmentBodyStatusDefault).describe('Set by hand by the school.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateDutyAssignmentResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyAssignmentResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyAssignmentResponseRemarksMax = 500;
+
+
+
+export const UpdateDutyAssignmentResponse = zod.object({
+  "id": zod.string().uuid(),
+  "dutyDate": zod.string().date(),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "staffUserId": zod.string().uuid().describe('An active staff user of the institute (GET /colleagues).'),
+  "staffName": zod.string().describe('The staff member\'s display name.'),
+  "startTime": zod.string().regex(updateDutyAssignmentResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyAssignmentResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "remarks": zod.string().max(updateDutyAssignmentResponseRemarksMax).nullable(),
+  "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a duty assignment (soft delete; its code can be reused)
+ */
+export const DeleteDutyAssignmentParams = zod.object({
+  "dutyAssignmentId": zod.string().uuid()
+})
+
+export const DeleteDutyAssignmentResponse = zod.void()
+
+
+/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;
