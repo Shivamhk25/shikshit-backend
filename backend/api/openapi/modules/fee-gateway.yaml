@@ -6,8 +6,9 @@ paths:
     get:
       operationId: listMyFeePayments
       summary: Online payments for the signed-in parent's children
+      description: Needs `slf.fee_dues.view` (403 otherwise).
       tags: [fee]
-      x-authenticated: true
+      x-permission: slf.fee_dues.view
       x-module: fee
       x-parity: Both
       responses:
@@ -19,14 +20,17 @@ paths:
                 $ref: '#/components/schemas/GatewayPaymentList'
         '401':
           $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
     post:
       operationId: startFeePayment
       summary: Start an online fee payment
       description: |
         For a child linked to the account, at most what is owed today. Returns the gateway checkout page. Same key and
-        request again returns the first payment (200); a different request, 409.
+        request again returns the first payment (200); a different request, 409. Needs `slf.fee_dues.create` (403
+        otherwise).
       tags: [fee]
-      x-authenticated: true
+      x-permission: slf.fee_dues.create
       x-module: fee
       x-parity: Both
       parameters:
@@ -54,6 +58,8 @@ paths:
           $ref: '../components/common.yaml#/components/responses/BadRequest'
         '401':
           $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
         '409':
           $ref: '../components/common.yaml#/components/responses/Conflict'
   /payment-gateway-status:
