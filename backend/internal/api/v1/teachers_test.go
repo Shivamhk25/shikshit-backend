@@ -116,4 +116,19 @@ func TestTeacherContactIsSensitiveAndAudited(t *testing.T) {
 	if n != 3 || leaked {
 		t.Errorf("contact audit rows = %d (want 3: two principal reads and one HR read), values leaked = %v", n, leaked)
 	}
+	// The same reads reach data_access_log with the teacher id and field names, never the values.
+	var logged, wrongUser int
+	var dump string
+	if err := s.adm.QueryRow(bg, `SELECT count(*), count(*) FILTER (WHERE resource_id <> $2 OR user_id IS NULL),
+			coalesce(string_agg(row_to_json(d)::text, ' '), '') FROM data_access_log d WHERE tenant_id = $1 AND resource_type = 'teacher'`, s.tenantID, id).Scan(&logged, &wrongUser, &dump); err != nil {
+		t.Fatal(err)
+	}
+	if logged != 3 || wrongUser != 0 {
+		t.Errorf("data_access_log rows = %d (want 3), bad rows = %d", logged, wrongUser)
+	}
+	for _, pii := range []string{"9876", "me@example.org"} {
+		if strings.Contains(dump, pii) {
+			t.Errorf("data_access_log holds %q", pii)
+		}
+	}
 }

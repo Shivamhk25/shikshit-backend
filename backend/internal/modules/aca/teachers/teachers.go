@@ -169,7 +169,11 @@ func (s Service) Contact(ctx context.Context, a audit.Actor, id string) (Contact
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "teachers.contact_view", ResourceType: "teacher", ResourceID: id})
+		if err := audit.Record(ctx, tx, a, audit.Entry{Action: "teachers.contact_view", ResourceType: "teacher", ResourceID: id}); err != nil {
+			return err
+		}
+		// Personal contact data is sensitive: the read also goes to data_access_log (field names, never values).
+		return audit.RecordRead(ctx, tx, a, audit.Read{ResourceType: "teacher", ResourceID: id, Fields: []string{"personal_phone", "personal_email"}, Purpose: "teacher contact view"})
 	})
 	return out, err
 }
