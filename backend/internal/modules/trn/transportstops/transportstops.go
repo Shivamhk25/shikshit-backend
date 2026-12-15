@@ -96,9 +96,14 @@ var spec = resource.Spec[Stop, Input]{
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
 	// Writers of a route stop share-lock the stop row, and the delete locks it for update, so this count cannot miss one.
+	// Transport fee rates that point at the stop lock it for share while they are written (A-32).
 	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
-		return refs.Used(ctx, tx, id, `SELECT count(*) FROM transport_route_stops WHERE stop_id::text = $1 AND deleted_at IS NULL`,
-			"This stop is on a route. Remove it from the route first.")
+		if err := refs.Used(ctx, tx, id, `SELECT count(*) FROM transport_route_stops WHERE stop_id::text = $1 AND deleted_at IS NULL`,
+			"This stop is on a route. Remove it from the route first."); err != nil {
+			return err
+		}
+		return refs.Used(ctx, tx, id, `SELECT count(*) FROM transport_fee_rates WHERE stop_id::text = $1 AND deleted_at IS NULL`,
+			"A transport fee rate applies to this stop. Change or remove the rate first.")
 	},
 	Constraints: map[string]crud.FieldError{
 		"transport_stops_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another stop already uses this code."},
