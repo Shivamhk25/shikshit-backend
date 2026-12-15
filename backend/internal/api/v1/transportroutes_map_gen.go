@@ -20,6 +20,7 @@ func toGenTransportRoute(d transportroutes.Route) gen.TransportRoute {
 		Destination:      d.Destination,
 		DistanceMeters:   d.DistanceMeters,
 		EstimatedMinutes: d.EstimatedMinutes,
+		Shift:            d.Shift,
 		Description:      d.Description,
 		Status:           gen.TransportRouteStatus(d.Status),
 		CreatedAt:        d.CreatedAt, UpdatedAt: d.UpdatedAt,
@@ -35,6 +36,7 @@ func transportRouteInput(b gen.TransportRouteInput) transportroutes.Input {
 		Destination:      b.Destination,
 		DistanceMeters:   b.DistanceMeters,
 		EstimatedMinutes: b.EstimatedMinutes,
+		Shift:            b.Shift,
 		Description:      b.Description,
 		Status:           str(b.Status),
 	}
@@ -45,6 +47,9 @@ func transportRouteFilter(p gen.ListTransportRoutesParams) (transportroutes.Filt
 	f := transportroutes.Filter{}
 	f.Runs = str(p.Runs)
 	oneOf(&errs, "runs", f.Runs, "pickup", "drop", "both")
+	if p.Shift != nil {
+		f.Shift = *p.Shift
+	}
 	f.Status = str(p.Status)
 	oneOf(&errs, "status", f.Status, "active", "inactive")
 	return f, errs
