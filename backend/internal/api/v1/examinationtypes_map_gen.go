@@ -12,23 +12,27 @@ import (
 
 func toGenExaminationType(d examinationtypes.ExaminationType) gen.ExaminationType {
 	return gen.ExaminationType{
-		Id:          mustUUID(d.ID),
-		Code:        d.Code,
-		Name:        d.Name,
-		Weightage:   d.Weightage,
-		Description: d.Description,
-		Status:      gen.ExaminationTypeStatus(d.Status),
-		CreatedAt:   d.CreatedAt, UpdatedAt: d.UpdatedAt,
+		Id:             mustUUID(d.ID),
+		Code:           d.Code,
+		Name:           d.Name,
+		Weightage:      d.Weightage,
+		GradeScaleId:   uuidPtr(d.GradeScaleID),
+		GradeScaleCode: d.GradeScaleCode,
+		GradeScaleName: d.GradeScaleName,
+		Description:    d.Description,
+		Status:         gen.ExaminationTypeStatus(d.Status),
+		CreatedAt:      d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
 }
 
 func examinationTypeInput(b gen.ExaminationTypeInput) examinationtypes.Input {
 	return examinationtypes.Input{
-		Code:        b.Code,
-		Name:        b.Name,
-		Weightage:   b.Weightage,
-		Description: b.Description,
-		Status:      str(b.Status),
+		Code:         b.Code,
+		Name:         b.Name,
+		Weightage:    b.Weightage,
+		GradeScaleID: uuidStrPtr(b.GradeScaleId),
+		Description:  b.Description,
+		Status:       str(b.Status),
 	}
 }
 

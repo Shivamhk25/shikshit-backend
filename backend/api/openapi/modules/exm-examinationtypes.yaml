@@ -138,12 +138,15 @@ components:
   schemas:
     ExaminationType:
       type: object
-      required: [id, code, name, weightage, description, status, createdAt, updatedAt]
+      required: [id, code, name, weightage, gradeScaleId, gradeScaleCode, gradeScaleName, description, status, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         code: { type: string, maxLength: 20 }
         name: { type: string, maxLength: 100 }
         weightage: { type: integer, minimum: 0, maximum: 10000, description: "Share in the final result, in basis points: 25% = 2500, at most 10000." }
+        gradeScaleId: { type: string, format: uuid, nullable: true, description: "Optional grade scale for examinations of this type, unless an examination names its own. An active scale." }
+        gradeScaleCode: { type: string, nullable: true }
+        gradeScaleName: { type: string, nullable: true }
         description: { type: string, nullable: true, maxLength: 500 }
         status: { type: string, enum: [active, inactive] }
         createdAt: { type: string, format: date-time }
@@ -156,6 +159,7 @@ components:
         code: { type: string, maxLength: 20 }
         name: { type: string, maxLength: 100 }
         weightage: { type: integer, minimum: 0, maximum: 10000, description: "Share in the final result, in basis points: 25% = 2500, at most 10000." }
+        gradeScaleId: { type: string, format: uuid, nullable: true, description: "Optional grade scale for examinations of this type, unless an examination names its own. An active scale." }
         description: { type: string, nullable: true, maxLength: 500 }
         status: { type: string, enum: [active, inactive], default: active }
     ExaminationTypePage:

@@ -2177,6 +2177,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /grade-scale-bands:
     get:
       operationId: listGradeScaleBands
@@ -19435,6 +19437,9 @@ components:
         - code
         - name
         - weightage
+        - gradeScaleId
+        - gradeScaleCode
+        - gradeScaleName
         - description
         - status
         - createdAt
@@ -19454,6 +19459,17 @@ components:
           minimum: 0
           maximum: 10000
           description: 'Share in the final result, in basis points: 25% = 2500, at most 10000.'
+        gradeScaleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional grade scale for examinations of this type, unless an examination names its own. An active scale.
+        gradeScaleCode:
+          type: string
+          nullable: true
+        gradeScaleName:
+          type: string
+          nullable: true
         description:
           type: string
           nullable: true
@@ -19500,6 +19516,11 @@ components:
           minimum: 0
           maximum: 10000
           description: 'Share in the final result, in basis points: 25% = 2500, at most 10000.'
+        gradeScaleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional grade scale for examinations of this type, unless an examination names its own. An active scale.
         description:
           type: string
           nullable: true
@@ -19727,6 +19748,12 @@ components:
         - endTime
         - maxMarks
         - passingMarks
+        - gradeScaleId
+        - gradeScaleCode
+        - gradeScaleName
+        - effectiveGradeScaleId
+        - effectiveGradeScaleCode
+        - effectiveGradeScaleName
         - createdAt
         - updatedAt
       properties:
@@ -19803,11 +19830,35 @@ components:
           type: integer
           minimum: 1
           maximum: 1000
+          description: A whole number.
         passingMarks:
-          type: integer
+          type: number
+          format: double
           minimum: 0
           maximum: 1000
-          description: Not above maxMarks.
+          description: Up to two decimals (32.5); not above maxMarks.
+        gradeScaleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional override of the examination type's grade scale. An active scale.
+        gradeScaleCode:
+          type: string
+          nullable: true
+        gradeScaleName:
+          type: string
+          nullable: true
+        effectiveGradeScaleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'The scale that applies: gradeScaleId, else the examination type''s scale, else none.'
+        effectiveGradeScaleCode:
+          type: string
+          nullable: true
+        effectiveGradeScaleName:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -19884,11 +19935,18 @@ components:
           type: integer
           minimum: 1
           maximum: 1000
+          description: A whole number.
         passingMarks:
-          type: integer
+          type: number
+          format: double
           minimum: 0
           maximum: 1000
-          description: Not above maxMarks.
+          description: Up to two decimals (32.5); not above maxMarks.
+        gradeScaleId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional override of the examination type's grade scale. An active scale.
     EntranceExam:
       type: object
       required:
@@ -19944,11 +20002,13 @@ components:
           type: integer
           minimum: 1
           maximum: 1000
+          description: A whole number.
         passingMarks:
-          type: integer
+          type: number
+          format: double
           minimum: 0
           maximum: 1000
-          description: Not above maxMarks.
+          description: Up to two decimals (32.5); not above maxMarks.
         instructions:
           type: string
           nullable: true
@@ -20014,11 +20074,13 @@ components:
           type: integer
           minimum: 1
           maximum: 1000
+          description: A whole number.
         passingMarks:
-          type: integer
+          type: number
+          format: double
           minimum: 0
           maximum: 1000
-          description: Not above maxMarks.
+          description: Up to two decimals (32.5); not above maxMarks.
         instructions:
           type: string
           nullable: true

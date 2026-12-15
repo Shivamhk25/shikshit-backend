@@ -19,6 +19,11 @@ func TestNormaliseChecksTimesAndMarks(t *testing.T) {
 	if _, err := Normalise(edge); err != nil {
 		t.Errorf("passing equal to maximum refused: %v", err)
 	}
+	half := ok
+	half.PassingMarks = 32.5 // founder answer A-30 (d): half marks
+	if in, err := Normalise(half); err != nil || in.PassingMarks != 32.5 {
+		t.Errorf("half marks = %v, %v", in.PassingMarks, err)
+	}
 	for name, c := range map[string]struct {
 		change func(*Input)
 		field  string
@@ -30,6 +35,8 @@ func TestNormaliseChecksTimesAndMarks(t *testing.T) {
 		"hour 24":               {func(i *Input) { i.EndTime = "24:00" }, "endTime", "invalid_time"},
 		"passing above maximum": {func(i *Input) { i.PassingMarks = 51 }, "passingMarks", "above_max"},
 		"negative passing":      {func(i *Input) { i.PassingMarks = -1 }, "passingMarks", "out_of_range"},
+		"three decimals":        {func(i *Input) { i.PassingMarks = 32.555 }, "passingMarks", "too_precise"},
+		"half above maximum":    {func(i *Input) { i.PassingMarks = 50.5 }, "passingMarks", "above_max"},
 		"no maximum":            {func(i *Input) { i.MaxMarks, i.PassingMarks = 0, 0 }, "maxMarks", "out_of_range"},
 		"maximum too high":      {func(i *Input) { i.MaxMarks = MaxMarks + 1 }, "maxMarks", "out_of_range"},
 		"bad date":              {func(i *Input) { i.ExamDate = "16/01/2027" }, "examDate", "invalid_date"},

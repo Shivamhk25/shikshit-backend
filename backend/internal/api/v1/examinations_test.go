@@ -35,6 +35,10 @@ func TestExaminationsFollowPermissionsScopeAndRules(t *testing.T) {
 	if err := s.adm.QueryRow(bg, `SELECT id::text FROM users WHERE username = 'tina'`).Scan(&tina); err != nil {
 		t.Fatal(err)
 	}
+	// the teacher named on an examination must be assigned to its class section (founder answer A-30 f); tina has section A
+	if r := s.call("POST", "/scope-assignments", boss, fmt.Sprintf(`{"userId":%q,"scopeType":"class_section","scopeRef":%q}`, tina, mapA)); r.Code != http.StatusCreated {
+		t.Fatalf("assign = %d %s", r.Code, r.Body)
+	}
 	exam := func(sec, date, extra string) string {
 		return fmt.Sprintf(`{"title":"Maths unit test 1","examinationTypeId":%q,"termId":%q,"classId":%q,"sectionId":%q,"subjectId":%q,"examDate":%q,"maxMarks":40,"passingMarks":13%s}`,
 			ut, term, class, sec, subject, date, extra)
@@ -94,10 +98,7 @@ func TestExaminationsFollowPermissionsScopeAndRules(t *testing.T) {
 		t.Errorf("accountant = %d, want 403", r.Code)
 	}
 
-	// the default Teacher role holds exm.*.* on class sections; tina is assigned section A only
-	if r := s.call("POST", "/scope-assignments", boss, fmt.Sprintf(`{"userId":%q,"scopeType":"class_section","scopeRef":%q}`, tina, mapA)); r.Code != http.StatusCreated {
-		t.Fatalf("assign = %d %s", r.Code, r.Body)
-	}
+	// the default Teacher role manages examinations on class sections; tina is assigned section A only
 	teacher := s.signIn(t, "tina").AccessToken
 	if l := decode[struct {
 		Items []struct{ SectionCode string }

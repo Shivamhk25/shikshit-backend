@@ -1,10 +1,12 @@
 // Package gradescales implements EXM-07 Grade Scales: grading scales a school defines for itself (a 9-point scale for
 // the senior classes, a 5-point scale for the primary ones), so no board's rules are built in. The bands of a scale
-// are in package gradebands.
+// are in package gradebands. Examination types and examinations name the scale they use (founder answer A-30 e); a
+// scale in use cannot be deleted.
 package gradescales
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -79,8 +81,21 @@ var spec = resource.Spec[Scale, Input]{
 	SearchColumns: []string{"code", "name"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
-	// the bands belong to the scale and go with it, in the same transaction as the scale's audited delete
+	// a scale a live examination type or examination uses cannot be deleted. The row lock makes a concurrent Choose
+	// (which holds a share lock on the scale) either finish first and be counted, or wait and then find the scale gone.
+	// The bands belong to the scale and go with it, in the same transaction as the scale's audited delete.
 	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
+		if _, err := tx.Exec(ctx, `SELECT 1 FROM grade_scales WHERE id::text = $1 FOR UPDATE`, id); err != nil {
+			return err
+		}
+		var n int
+		if err := tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM examination_types WHERE grade_scale_id::text = $1 AND deleted_at IS NULL)
+			+ (SELECT count(*) FROM examinations WHERE grade_scale_id::text = $1 AND deleted_at IS NULL)`, id).Scan(&n); err != nil {
+			return err
+		}
+		if n > 0 {
+			return resource.InUseError{Message: "Examination types or examinations use this grade scale. Choose another scale for them or make this one inactive."}
+		}
 		_, err := tx.Exec(ctx, `UPDATE grade_scale_bands SET deleted_at = now() WHERE scale_id::text = $1 AND deleted_at IS NULL`, id)
 		return err
 	},
@@ -121,4 +136,36 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 // Delete soft-deletes a scale and its bands.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
 	return s.store().Delete(ctx, a, id)
+}
+
+// Choose checks a grade scale chosen for a row of table (examination_types or examinations; id is "" on create): it
+// must exist and be active, except that a row keeps the scale it already has after that scale was made inactive. It
+// takes a share lock on the scale so the scale cannot be deleted before the caller's transaction ends.
+func Choose(ctx context.Context, tx pgx.Tx, fe *crud.FieldErrors, field, scaleID, table, id string) error {
+	if table != "examination_types" && table != "examinations" {
+		return errors.New("gradescales: Choose on an unknown table " + table)
+	}
+	var status string
+	err := tx.QueryRow(ctx, `SELECT status FROM grade_scales WHERE id::text = $1 AND deleted_at IS NULL FOR SHARE`, scaleID).Scan(&status)
+	if errors.Is(err, pgx.ErrNoRows) {
+		fe.Add(field, "not_found", "This grade scale does not exist.")
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if status == "active" {
+		return nil
+	}
+	if id != "" {
+		var keeps bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM `+table+` WHERE id::text = $1 AND grade_scale_id::text = $2)`, id, scaleID).Scan(&keeps); err != nil {
+			return err
+		}
+		if keeps {
+			return nil
+		}
+	}
+	fe.Add(field, "inactive", "This grade scale is inactive. Choose an active one.")
+	return nil
 }

@@ -1,7 +1,9 @@
 // Package examinations implements EXM-02 Examinations: one paper of one subject for one class section on one day, of
 // an examination type, in an academic term. The academic year is the term's year (the database keeps them in step).
 // A caller limited to class sections (a teacher) reads and writes only the examinations of those class sections; any
-// other examination is answered as if it did not exist.
+// other examination is answered as if it did not exist. Founder answer A-30: passing marks may have two decimals (d); an
+// examination may override its type's grade scale, and the read model shows the scale that applies (e); the teacher
+// named on an examination must be assigned to its class section (f).
 package examinations
 
 import (
@@ -14,6 +16,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/refs"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/gradescales"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/marks"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/colleagues"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
@@ -26,37 +30,44 @@ import (
 var ErrNotFound = resource.ErrNotFound
 
 // MaxMarks is the highest maximum an examination may have.
-const MaxMarks = 1000
+const MaxMarks = marks.MaxMarks
 
 // Examination is an examination as the API shows it. Times are "HH:MM", India time.
 type Examination struct {
-	ID                  string    `json:"id"`
-	Title               string    `json:"title"`
-	ExaminationTypeID   string    `json:"examinationTypeId"`
-	ExaminationTypeCode string    `json:"examinationTypeCode"`
-	ExaminationTypeName string    `json:"examinationTypeName"`
-	TermID              string    `json:"termId"`
-	TermTitle           string    `json:"termTitle"`
-	YearID              string    `json:"yearId"`
-	YearName            string    `json:"yearName"`
-	ClassID             string    `json:"classId"`
-	ClassCode           string    `json:"classCode"`
-	ClassName           string    `json:"className"`
-	SectionID           string    `json:"sectionId"`
-	SectionCode         string    `json:"sectionCode"`
-	SectionName         string    `json:"sectionName"`
-	SubjectID           string    `json:"subjectId"`
-	SubjectCode         string    `json:"subjectCode"`
-	SubjectName         string    `json:"subjectName"`
-	TeacherID           *string   `json:"teacherId"`
-	TeacherName         *string   `json:"teacherName"`
-	ExamDate            string    `json:"examDate"`
-	StartTime           *string   `json:"startTime"`
-	EndTime             *string   `json:"endTime"`
-	MaxMarks            int       `json:"maxMarks"`
-	PassingMarks        int       `json:"passingMarks"`
-	CreatedAt           time.Time `json:"createdAt"`
-	UpdatedAt           time.Time `json:"updatedAt"`
+	ID                  string  `json:"id"`
+	Title               string  `json:"title"`
+	ExaminationTypeID   string  `json:"examinationTypeId"`
+	ExaminationTypeCode string  `json:"examinationTypeCode"`
+	ExaminationTypeName string  `json:"examinationTypeName"`
+	TermID              string  `json:"termId"`
+	TermTitle           string  `json:"termTitle"`
+	YearID              string  `json:"yearId"`
+	YearName            string  `json:"yearName"`
+	ClassID             string  `json:"classId"`
+	ClassCode           string  `json:"classCode"`
+	ClassName           string  `json:"className"`
+	SectionID           string  `json:"sectionId"`
+	SectionCode         string  `json:"sectionCode"`
+	SectionName         string  `json:"sectionName"`
+	SubjectID           string  `json:"subjectId"`
+	SubjectCode         string  `json:"subjectCode"`
+	SubjectName         string  `json:"subjectName"`
+	TeacherID           *string `json:"teacherId"`
+	TeacherName         *string `json:"teacherName"`
+	ExamDate            string  `json:"examDate"`
+	StartTime           *string `json:"startTime"`
+	EndTime             *string `json:"endTime"`
+	MaxMarks            int     `json:"maxMarks"`
+	PassingMarks        float64 `json:"passingMarks"`
+	// GradeScale* is the examination's own override; EffectiveGradeScale* is the override, else the type's scale
+	GradeScaleID            *string   `json:"gradeScaleId"`
+	GradeScaleCode          *string   `json:"gradeScaleCode"`
+	GradeScaleName          *string   `json:"gradeScaleName"`
+	EffectiveGradeScaleID   *string   `json:"effectiveGradeScaleId"`
+	EffectiveGradeScaleCode *string   `json:"effectiveGradeScaleCode"`
+	EffectiveGradeScaleName *string   `json:"effectiveGradeScaleName"`
+	CreatedAt               time.Time `json:"createdAt"`
+	UpdatedAt               time.Time `json:"updatedAt"`
 }
 
 // Input is what create and replace accept. There is no year: it is the term's.
@@ -65,7 +76,9 @@ type Input struct {
 	TeacherID                                                       *string
 	ExamDate                                                        string
 	StartTime, EndTime                                              *string
-	MaxMarks, PassingMarks                                          int
+	MaxMarks                                                        int
+	PassingMarks                                                    float64
+	GradeScaleID                                                    *string
 }
 
 // Filter narrows a list.
@@ -91,13 +104,25 @@ var columns = `id::text, title, examination_type_id::text, ` +
 	ref("sections", "code", "section_id") + ` AS section_code, ` + ref("sections", "name", "section_id") + ` AS section_name, subject_id::text, ` +
 	ref("subjects", "code", "subject_id") + ` AS subject_code, ` + ref("subjects", "name", "subject_id") + ` AS subject_name, teacher_id::text, ` +
 	ref("users", "display_name", "teacher_id") + ` AS teacher_name,
-	exam_date::text, to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI'), max_marks, passing_marks, created_at, updated_at`
+	exam_date::text, to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI'), max_marks, passing_marks::float8, grade_scale_id::text, ` +
+	ref("grade_scales", "code", "grade_scale_id") + `, ` + ref("grade_scales", "name", "grade_scale_id") + `, ` +
+	effectiveScale + `::text, ` + effective("code") + `, ` + effective("name") + `, created_at, updated_at`
+
+// effectiveScale is the examination's own scale, else its type's.
+const effectiveScale = `COALESCE(examinations.grade_scale_id, (SELECT t.grade_scale_id FROM examination_types t
+	WHERE t.tenant_id = examinations.tenant_id AND t.id = examinations.examination_type_id))`
+
+func effective(col string) string {
+	return `(SELECT g.` + col + ` FROM grade_scales g WHERE g.tenant_id = examinations.tenant_id AND g.id = ` + effectiveScale + `)`
+}
 
 func scan(r resource.Scanner) (Examination, error) {
 	var e Examination
 	err := r.Scan(&e.ID, &e.Title, &e.ExaminationTypeID, &e.ExaminationTypeCode, &e.ExaminationTypeName, &e.TermID, &e.TermTitle, &e.YearID, &e.YearName,
 		&e.ClassID, &e.ClassCode, &e.ClassName, &e.SectionID, &e.SectionCode, &e.SectionName, &e.SubjectID, &e.SubjectCode, &e.SubjectName,
-		&e.TeacherID, &e.TeacherName, &e.ExamDate, &e.StartTime, &e.EndTime, &e.MaxMarks, &e.PassingMarks, &e.CreatedAt, &e.UpdatedAt)
+		&e.TeacherID, &e.TeacherName, &e.ExamDate, &e.StartTime, &e.EndTime, &e.MaxMarks, &e.PassingMarks,
+		&e.GradeScaleID, &e.GradeScaleCode, &e.GradeScaleName, &e.EffectiveGradeScaleID, &e.EffectiveGradeScaleCode, &e.EffectiveGradeScaleName,
+		&e.CreatedAt, &e.UpdatedAt)
 	return e, err
 }
 
@@ -110,6 +135,7 @@ func Normalise(in Input) (Input, error) {
 	in.ExaminationTypeID, in.TermID = strings.TrimSpace(in.ExaminationTypeID), strings.TrimSpace(in.TermID)
 	in.ClassID, in.SectionID, in.SubjectID = strings.TrimSpace(in.ClassID), strings.TrimSpace(in.SectionID), strings.TrimSpace(in.SubjectID)
 	in.TeacherID, in.StartTime, in.EndTime = crud.TrimPtr(in.TeacherID), crud.TrimPtr(in.StartTime), crud.TrimPtr(in.EndTime)
+	in.GradeScaleID = crud.TrimPtr(in.GradeScaleID)
 	in.ExamDate = strings.TrimSpace(in.ExamDate)
 	errs.Required("title", "a title", in.Title, 150)
 	refs.Require(&errs, "examinationTypeId", "an examination type", in.ExaminationTypeID)
@@ -117,8 +143,13 @@ func Normalise(in Input) (Input, error) {
 	refs.Require(&errs, "classId", "a class", in.ClassID)
 	refs.Require(&errs, "sectionId", "a section", in.SectionID)
 	refs.Require(&errs, "subjectId", "a subject", in.SubjectID)
-	if in.TeacherID != nil && !refs.IsUUID(*in.TeacherID) {
-		errs.Add("teacherId", "invalid", "This is not a valid id.")
+	for _, r := range []struct {
+		field string
+		v     *string
+	}{{"teacherId", in.TeacherID}, {"gradeScaleId", in.GradeScaleID}} {
+		if r.v != nil && !refs.IsUUID(*r.v) {
+			errs.Add(r.field, "invalid", "This is not a valid id.")
+		}
 	}
 	if _, err := time.Parse(crud.DateLayout, in.ExamDate); err != nil {
 		errs.Add("examDate", "invalid_date", "Enter the date as YYYY-MM-DD.")
@@ -141,10 +172,7 @@ func Normalise(in Input) (Input, error) {
 		}
 	}
 	errs.Range("maxMarks", "maximum marks", in.MaxMarks, 1, MaxMarks)
-	errs.Range("passingMarks", "passing marks", in.PassingMarks, 0, MaxMarks)
-	if in.PassingMarks > in.MaxMarks {
-		errs.Add("passingMarks", "above_max", "Passing marks cannot be more than the maximum marks.")
-	}
+	in.PassingMarks = marks.Passing(&errs, "passingMarks", in.PassingMarks, in.MaxMarks)
 	return in, errs.OrNil()
 }
 
@@ -173,28 +201,50 @@ func visible(ctx context.Context, tx pgx.Tx, id string) (bool, error) {
 	return ok, err
 }
 
-// sectionMapped is true when the class section is mapped in the year and, for a caller limited to class sections,
-// is one of theirs.
-func sectionMapped(ctx context.Context, tx pgx.Tx, yearID, classID, sectionID string) (bool, error) {
+// sectionMapping returns the class-section mapping of the class section in the year, or "" when it is not mapped or,
+// for a caller limited to class sections, is not one of theirs.
+func sectionMapping(ctx context.Context, tx pgx.Tx, yearID, classID, sectionID string) (string, error) {
 	var mapping string
 	err := tx.QueryRow(ctx, `SELECT id::text FROM class_section_mappings WHERE year_id::text = $1 AND class_id::text = $2 AND section_id::text = $3 AND deleted_at IS NULL`,
 		yearID, classID, sectionID).Scan(&mapping)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return false, nil
+		return "", nil
 	}
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	ids, limited := scope.ClassSections(ctx)
 	if !limited {
-		return true, nil
+		return mapping, nil
 	}
 	for _, id := range ids {
 		if id == mapping {
-			return true, nil
+			return mapping, nil
 		}
 	}
-	return false, nil
+	return "", nil
+}
+
+// teacherAssigned is true when the user holds a class assignment (IAM-03) to the class-section mapping that has not
+// ended. One that starts later counts: a school may name the teacher of next term's paper ahead of time.
+func teacherAssigned(ctx context.Context, tx pgx.Tx, userID, mapping string) (bool, error) {
+	var ok bool
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM scope_assignments WHERE user_id::text = $1 AND scope_type = 'class_section'
+		AND scope_ref = $2 AND (ends_at IS NULL OR ends_at > now()))`, userID, mapping).Scan(&ok)
+	return ok, err
+}
+
+// keepsTeacher is true when the examination being edited already has this teacher on this class section, so editing
+// other fields still works after the teacher's class assignment ended.
+func keepsTeacher(ctx context.Context, tx pgx.Tx, id, teacherID, mapping string) (bool, error) {
+	if id == "" {
+		return false, nil
+	}
+	var ok bool
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM examinations e JOIN class_section_mappings m ON m.tenant_id = e.tenant_id
+		AND m.year_id = e.year_id AND m.class_id = e.class_id AND m.section_id = e.section_id
+		WHERE e.id::text = $1 AND e.teacher_id::text = $2 AND m.id::text = $3)`, id, teacherID, mapping).Scan(&ok)
+	return ok, err
 }
 
 // keeps is true when the examination being edited already has this value in column col, so editing other fields
@@ -253,18 +303,38 @@ func check(ctx context.Context, tx pgx.Tx, id string, in Input) error {
 			fe.Add("teacherId", "not_found", "This person is not an active staff member of this institute.")
 		}
 	}
+	if in.GradeScaleID != nil {
+		if err := gradescales.Choose(ctx, tx, &fe, "gradeScaleId", *in.GradeScaleID, "examinations", id); err != nil {
+			return err
+		}
+	}
 	if len(fe) > 0 {
 		return fe
 	}
 	if in.ExamDate < termStart || in.ExamDate > termEnd { // ISO dates compare correctly as text
 		fe.Add("examDate", "outside_term", "The date must be inside the academic term ("+termStart+" to "+termEnd+").")
 	}
-	mapped, err := sectionMapped(ctx, tx, yearID, in.ClassID, in.SectionID)
+	mapping, err := sectionMapping(ctx, tx, yearID, in.ClassID, in.SectionID)
 	if err != nil {
 		return err
 	}
-	if !mapped {
+	if mapping == "" {
 		fe.Add("sectionId", "not_mapped", "This section is not mapped to this class in the term's academic year.")
+		return fe
+	}
+	if in.TeacherID != nil {
+		assigned, err := keepsTeacher(ctx, tx, id, *in.TeacherID, mapping)
+		if err != nil {
+			return err
+		}
+		if !assigned {
+			if assigned, err = teacherAssigned(ctx, tx, *in.TeacherID, mapping); err != nil {
+				return err
+			}
+		}
+		if !assigned {
+			fe.Add("teacherId", "not_assigned", "This teacher is not assigned to this class section. Assign them under Class assignments first.")
+		}
 	}
 	return fe.OrNil()
 }
@@ -273,9 +343,9 @@ var spec = resource.Spec[Examination, Input]{
 	Table: "examinations", Action: "examinations", ResourceType: "examination",
 	Columns: columns, Scan: scan, ID: func(e Examination) string { return e.ID },
 	// year_id is set by the database from the term
-	WriteColumns: []string{"title", "examination_type_id", "term_id", "class_id", "section_id", "subject_id", "teacher_id", "exam_date", "start_time", "end_time", "max_marks", "passing_marks"},
+	WriteColumns: []string{"title", "examination_type_id", "term_id", "class_id", "section_id", "subject_id", "teacher_id", "exam_date", "start_time", "end_time", "max_marks", "passing_marks", "grade_scale_id"},
 	Args: func(in Input) []any {
-		return []any{in.Title, in.ExaminationTypeID, in.TermID, in.ClassID, in.SectionID, in.SubjectID, in.TeacherID, in.ExamDate, in.StartTime, in.EndTime, in.MaxMarks, in.PassingMarks}
+		return []any{in.Title, in.ExaminationTypeID, in.TermID, in.ClassID, in.SectionID, in.SubjectID, in.TeacherID, in.ExamDate, in.StartTime, in.EndTime, in.MaxMarks, in.PassingMarks, in.GradeScaleID}
 	},
 	SearchColumns: []string{"title", ref("subjects", "name", "subject_id"), ref("classes", "name", "class_id")},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
@@ -298,6 +368,7 @@ var spec = resource.Spec[Examination, Input]{
 		"examinations_tenant_id_section_id_fkey":          {Field: "sectionId", Code: "not_found", Message: "This section does not exist."},
 		"examinations_tenant_id_subject_id_fkey":          {Field: "subjectId", Code: "not_found", Message: "This subject does not exist."},
 		"examinations_tenant_id_teacher_id_fkey":          {Field: "teacherId", Code: "not_found", Message: "This staff member does not exist."},
+		"examinations_grade_scale_fkey":                   {Field: "gradeScaleId", Code: "not_found", Message: "This grade scale does not exist."},
 	},
 }
 

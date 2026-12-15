@@ -4957,10 +4957,12 @@ type EntranceExam struct {
 	ExamDate     openapi_types.Date `json:"examDate"`
 	Id           openapi_types.UUID `json:"id"`
 	Instructions *string            `json:"instructions"`
-	MaxMarks     int                `json:"maxMarks"`
 
-	// PassingMarks Not above maxMarks.
-	PassingMarks int `json:"passingMarks"`
+	// MaxMarks A whole number.
+	MaxMarks int `json:"maxMarks"`
+
+	// PassingMarks Up to two decimals (32.5); not above maxMarks.
+	PassingMarks float64 `json:"passingMarks"`
 
 	// StartTime 24-hour HH:MM, India time.
 	StartTime string    `json:"startTime"`
@@ -4983,10 +4985,12 @@ type EntranceExamInput struct {
 	// ExamDate May be before the academic year starts.
 	ExamDate     openapi_types.Date `json:"examDate"`
 	Instructions *string            `json:"instructions"`
-	MaxMarks     int                `json:"maxMarks"`
 
-	// PassingMarks Not above maxMarks.
-	PassingMarks int `json:"passingMarks"`
+	// MaxMarks A whole number.
+	MaxMarks int `json:"maxMarks"`
+
+	// PassingMarks Up to two decimals (32.5); not above maxMarks.
+	PassingMarks float64 `json:"passingMarks"`
 
 	// StartTime 24-hour HH:MM, India time.
 	StartTime string `json:"startTime"`
@@ -5114,10 +5118,15 @@ type EntranceExamRegistrationStatus string
 
 // Examination defines model for Examination.
 type Examination struct {
-	ClassCode string             `json:"classCode"`
-	ClassId   openapi_types.UUID `json:"classId"`
-	ClassName string             `json:"className"`
-	CreatedAt time.Time          `json:"createdAt"`
+	ClassCode               string             `json:"classCode"`
+	ClassId                 openapi_types.UUID `json:"classId"`
+	ClassName               string             `json:"className"`
+	CreatedAt               time.Time          `json:"createdAt"`
+	EffectiveGradeScaleCode *string            `json:"effectiveGradeScaleCode"`
+
+	// EffectiveGradeScaleId The scale that applies: gradeScaleId, else the examination type's scale, else none.
+	EffectiveGradeScaleId   *openapi_types.UUID `json:"effectiveGradeScaleId"`
+	EffectiveGradeScaleName *string             `json:"effectiveGradeScaleName"`
 
 	// EndTime 24-hour HH:MM, after the start time; needs a start time.
 	EndTime *string `json:"endTime"`
@@ -5129,12 +5138,19 @@ type Examination struct {
 	// ExaminationTypeId An active examination type.
 	ExaminationTypeId   openapi_types.UUID `json:"examinationTypeId"`
 	ExaminationTypeName string             `json:"examinationTypeName"`
-	Id                  openapi_types.UUID `json:"id"`
-	MaxMarks            int                `json:"maxMarks"`
+	GradeScaleCode      *string            `json:"gradeScaleCode"`
 
-	// PassingMarks Not above maxMarks.
-	PassingMarks int    `json:"passingMarks"`
-	SectionCode  string `json:"sectionCode"`
+	// GradeScaleId Optional override of the examination type's grade scale. An active scale.
+	GradeScaleId   *openapi_types.UUID `json:"gradeScaleId"`
+	GradeScaleName *string             `json:"gradeScaleName"`
+	Id             openapi_types.UUID  `json:"id"`
+
+	// MaxMarks A whole number.
+	MaxMarks int `json:"maxMarks"`
+
+	// PassingMarks Up to two decimals (32.5); not above maxMarks.
+	PassingMarks float64 `json:"passingMarks"`
+	SectionCode  string  `json:"sectionCode"`
 
 	// SectionId A section mapped to the class in the term's academic year.
 	SectionId   openapi_types.UUID `json:"sectionId"`
@@ -5171,10 +5187,15 @@ type ExaminationInput struct {
 
 	// ExaminationTypeId An active examination type.
 	ExaminationTypeId openapi_types.UUID `json:"examinationTypeId"`
-	MaxMarks          int                `json:"maxMarks"`
 
-	// PassingMarks Not above maxMarks.
-	PassingMarks int `json:"passingMarks"`
+	// GradeScaleId Optional override of the examination type's grade scale. An active scale.
+	GradeScaleId *openapi_types.UUID `json:"gradeScaleId"`
+
+	// MaxMarks A whole number.
+	MaxMarks int `json:"maxMarks"`
+
+	// PassingMarks Up to two decimals (32.5); not above maxMarks.
+	PassingMarks float64 `json:"passingMarks"`
 
 	// SectionId A section mapped to the class in the term's academic year.
 	SectionId openapi_types.UUID `json:"sectionId"`
@@ -5201,13 +5222,18 @@ type ExaminationPage struct {
 
 // ExaminationType defines model for ExaminationType.
 type ExaminationType struct {
-	Code        string                `json:"code"`
-	CreatedAt   time.Time             `json:"createdAt"`
-	Description *string               `json:"description"`
-	Id          openapi_types.UUID    `json:"id"`
-	Name        string                `json:"name"`
-	Status      ExaminationTypeStatus `json:"status"`
-	UpdatedAt   time.Time             `json:"updatedAt"`
+	Code           string    `json:"code"`
+	CreatedAt      time.Time `json:"createdAt"`
+	Description    *string   `json:"description"`
+	GradeScaleCode *string   `json:"gradeScaleCode"`
+
+	// GradeScaleId Optional grade scale for examinations of this type, unless an examination names its own. An active scale.
+	GradeScaleId   *openapi_types.UUID   `json:"gradeScaleId"`
+	GradeScaleName *string               `json:"gradeScaleName"`
+	Id             openapi_types.UUID    `json:"id"`
+	Name           string                `json:"name"`
+	Status         ExaminationTypeStatus `json:"status"`
+	UpdatedAt      time.Time             `json:"updatedAt"`
 
 	// Weightage Share in the final result, in basis points: 25% = 2500, at most 10000.
 	Weightage int `json:"weightage"`
@@ -5218,10 +5244,13 @@ type ExaminationTypeStatus string
 
 // ExaminationTypeInput Every field is replaced on update. Blank optional text is stored as null.
 type ExaminationTypeInput struct {
-	Code        string                      `json:"code"`
-	Description *string                     `json:"description"`
-	Name        string                      `json:"name"`
-	Status      *ExaminationTypeInputStatus `json:"status,omitempty"`
+	Code        string  `json:"code"`
+	Description *string `json:"description"`
+
+	// GradeScaleId Optional grade scale for examinations of this type, unless an examination names its own. An active scale.
+	GradeScaleId *openapi_types.UUID         `json:"gradeScaleId"`
+	Name         string                      `json:"name"`
+	Status       *ExaminationTypeInputStatus `json:"status,omitempty"`
 
 	// Weightage Share in the final result, in basis points: 25% = 2500, at most 10000.
 	Weightage int `json:"weightage"`
@@ -38482,6 +38511,17 @@ type DeleteGradeScale404ApplicationProblemPlusJSONResponse struct {
 func (response DeleteGradeScale404ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScale409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale409ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }

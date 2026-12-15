@@ -7572,6 +7572,13 @@ export interface components {
             name: string;
             /** @description Share in the final result, in basis points: 25% = 2500, at most 10000. */
             weightage: number;
+            /**
+             * Format: uuid
+             * @description Optional grade scale for examinations of this type, unless an examination names its own. An active scale.
+             */
+            gradeScaleId: string | null;
+            gradeScaleCode: string | null;
+            gradeScaleName: string | null;
             description: string | null;
             /** @enum {string} */
             status: "active" | "inactive";
@@ -7590,6 +7597,11 @@ export interface components {
             name: string;
             /** @description Share in the final result, in basis points: 25% = 2500, at most 10000. */
             weightage: number;
+            /**
+             * Format: uuid
+             * @description Optional grade scale for examinations of this type, unless an examination names its own. An active scale.
+             */
+            gradeScaleId?: string | null;
             description?: string | null;
             /**
              * @default active
@@ -7731,9 +7743,27 @@ export interface components {
             startTime: string | null;
             /** @description 24-hour HH:MM, after the start time; needs a start time. */
             endTime: string | null;
+            /** @description A whole number. */
             maxMarks: number;
-            /** @description Not above maxMarks. */
+            /**
+             * Format: double
+             * @description Up to two decimals (32.5); not above maxMarks.
+             */
             passingMarks: number;
+            /**
+             * Format: uuid
+             * @description Optional override of the examination type's grade scale. An active scale.
+             */
+            gradeScaleId: string | null;
+            gradeScaleCode: string | null;
+            gradeScaleName: string | null;
+            /**
+             * Format: uuid
+             * @description The scale that applies: gradeScaleId, else the examination type's scale, else none.
+             */
+            effectiveGradeScaleId: string | null;
+            effectiveGradeScaleCode: string | null;
+            effectiveGradeScaleName: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -7779,9 +7809,18 @@ export interface components {
             startTime?: string | null;
             /** @description 24-hour HH:MM, after the start time; needs a start time. */
             endTime?: string | null;
+            /** @description A whole number. */
             maxMarks: number;
-            /** @description Not above maxMarks. */
+            /**
+             * Format: double
+             * @description Up to two decimals (32.5); not above maxMarks.
+             */
             passingMarks: number;
+            /**
+             * Format: uuid
+             * @description Optional override of the examination type's grade scale. An active scale.
+             */
+            gradeScaleId?: string | null;
         };
         EntranceExam: {
             /** Format: uuid */
@@ -7806,8 +7845,12 @@ export interface components {
             startTime: string;
             /** @description 24-hour HH:MM, after the start time. */
             endTime: string;
+            /** @description A whole number. */
             maxMarks: number;
-            /** @description Not above maxMarks. */
+            /**
+             * Format: double
+             * @description Up to two decimals (32.5); not above maxMarks.
+             */
             passingMarks: number;
             instructions: string | null;
             /** @description Classes the exam is mapped to (GET /entrance-exam-mappings). */
@@ -7840,8 +7883,12 @@ export interface components {
             startTime: string;
             /** @description 24-hour HH:MM, after the start time. */
             endTime: string;
+            /** @description A whole number. */
             maxMarks: number;
-            /** @description Not above maxMarks. */
+            /**
+             * Format: double
+             * @description Up to two decimals (32.5); not above maxMarks.
+             */
             passingMarks: number;
             instructions?: string | null;
         };
@@ -15575,6 +15622,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listGradeScaleBands: {
