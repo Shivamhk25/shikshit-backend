@@ -63,3 +63,11 @@ func ChildOfAccount(studentExpr, accountParam string) string {
 	JOIN users u ON u.tenant_id = sg.tenant_id AND u.person_type = 'guardian' AND u.person_id = sg.guardian_id AND u.deleted_at IS NULL
 	WHERE sg.student_id = ` + studentExpr + ` AND sg.deleted_at IS NULL AND NOT sg.no_access AND u.id = ` + accountParam + `::uuid)`
 }
+
+// SelfOrChildOfAccount returns the condition "student <studentExpr> may be seen by the account <accountParam> in
+// self-service": the account's own student record (users.person_type = 'student' and users.person_id = the student,
+// account not deleted), or a child ChildOfAccount allows. Parent-only lists (the child switcher) keep ChildOfAccount.
+func SelfOrChildOfAccount(studentExpr, accountParam string) string {
+	return `(EXISTS (SELECT 1 FROM users su WHERE su.id = ` + accountParam + `::uuid AND su.person_type = 'student'
+	AND su.person_id = ` + studentExpr + ` AND su.deleted_at IS NULL) OR ` + ChildOfAccount(studentExpr, accountParam) + `)`
+}

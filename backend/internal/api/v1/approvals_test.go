@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/leave"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/electivechanges"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/transfers"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/approvals"
@@ -43,6 +44,9 @@ func newApprovalsFixture(pool *pgxpool.Pool) *approvalsFixture {
 		panic(err)
 	}
 	if err := electivechanges.Register(reg); err != nil {
+		panic(err)
+	}
+	if err := leave.Register(reg); err != nil {
 		panic(err)
 	}
 	count := func(c *atomic.Int32) approvals.Hook {
