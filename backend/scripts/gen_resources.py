@@ -808,7 +808,7 @@ VEHICLE_STATUSES = ["active", "under_maintenance", "inactive"]
 RESOURCES += [
     dict(
         stem="transportvehicles", nouns="transport vehicles", module="trn", name="TransportVehicle", plural="TransportVehicles", path="/transport-vehicles", idParam="vehicleId",
-        perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=False,
+        perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=True,
         sort="code, registrationNumber, vehicleType, seatingCapacity, createdAt",
         filters=[dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES), dict(n="fuelType", k="enum", enum=FUEL_TYPES), dict(n="isOwned", k="bool"),
                  dict(n="status", k="enum", enum=VEHICLE_STATUSES)],
@@ -1181,6 +1181,36 @@ RESOURCES += [
             dict(n="minAgeMonths", k="int?", lo=0, hi=360, desc="Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths."),
             dict(n="maxAgeMonths", k="int?", lo=0, hi=360, desc="Oldest age allowed, in whole completed months on ageOnDate."),
             dict(n="ageOnDate", k="date?", desc="The date the age is measured on. Required when an age is given, and only then."),
+        ],
+    ),
+]
+
+
+RESOURCES += [
+    dict(
+        stem="routevehicles", nouns="route vehicles", module="trn", name="TransportRouteVehicleMapping", plural="TransportRouteVehicleMappings", path="/transport-route-vehicle-mappings", idParam="mappingId",
+        perm="trn.transport_route_vehicle_mappings", pkg="routevehicles", domain="RouteVehicle", field="transportRouteVehicleMappings", noun="route vehicle", in_use=False,
+        sort="routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt",
+        filters=[dict(n="routeId", k="uuid"), dict(n="vehicleId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="routeId", k="uuid", req=True),
+            dict(n="routeCode", k="string", ro=True),
+            dict(n="routeName", k="string", ro=True),
+            dict(n="vehicleId", k="uuid", req=True,
+                 desc="A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. "
+                      "An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed."),
+            dict(n="vehicleCode", k="string", ro=True),
+            dict(n="registrationNumber", k="string", ro=True),
+            dict(n="seats", k="int", ro=True, desc="The vehicle's seating capacity."),
+            dict(n="vehicleStatus", k="enum", enum=VEHICLE_STATUSES, ro=True, desc="A conflict when not active: the vehicle is under maintenance or out of use."),
+            dict(n="effectiveFrom", k="date", req=True),
+            dict(n="effectiveTo", k="date?", desc="The last day, included. Empty: until further notice."),
+            dict(n="morningTripStart", k="string?", pattern=HHMM, desc="HH:MM."),
+            dict(n="eveningTripStart", k="string?", pattern=HHMM, desc="HH:MM."),
+            STATUS,
+            dict(n="remarks", k="string?", max=500),
+            dict(n="otherVehiclesOnRoute", k="int", ro=True,
+                 desc="A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one."),
         ],
     ),
 ]

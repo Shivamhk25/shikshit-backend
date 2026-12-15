@@ -94,10 +94,12 @@ var spec = resource.Spec[Route, Input]{
 	SearchColumns: []string{"code", "name", "origin", "destination"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
-	// Writers of a route's stops lock the route row first, and the delete locks it too, so this count cannot miss one.
+	// Writers of a route's stops and vehicles lock the route row first, and the delete locks it for update, so this count
+	// cannot miss one.
 	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
-		return refs.Used(ctx, tx, id, `SELECT count(*) FROM transport_route_stops WHERE route_id::text = $1 AND deleted_at IS NULL`,
-			"Stops are still on this route. Remove them first.")
+		return refs.Used(ctx, tx, id, `SELECT (SELECT count(*) FROM transport_route_stops WHERE route_id::text = $1 AND deleted_at IS NULL)
+			+ (SELECT count(*) FROM transport_route_vehicles WHERE route_id::text = $1 AND deleted_at IS NULL)`,
+			"Stops or vehicles are still on this route. Remove them first.")
 	},
 	Constraints: map[string]crud.FieldError{
 		"transport_routes_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another route already uses this code."},
@@ -135,7 +137,7 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 	return s.store().Update(ctx, a, id, in)
 }
 
-// Delete soft-deletes a route that has no stops left.
+// Delete soft-deletes a route that has no stops or vehicles left.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
 	return s.store().Delete(ctx, a, id)
 }

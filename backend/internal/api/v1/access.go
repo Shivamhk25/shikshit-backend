@@ -298,11 +298,16 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"DeleteTransportVehicle":   {"trn.transport_vehicles.delete", "trn"},
 
 	// transport route mappings (TRN-19, TRN-16)
-	"ListTransportRouteStopMappings":  {"trn.transport_route_stop_mappings.view", "trn"},
-	"GetTransportRouteStopMapping":    {"trn.transport_route_stop_mappings.view", "trn"},
-	"CreateTransportRouteStopMapping": {"trn.transport_route_stop_mappings.create", "trn"},
-	"UpdateTransportRouteStopMapping": {"trn.transport_route_stop_mappings.edit", "trn"},
-	"DeleteTransportRouteStopMapping": {"trn.transport_route_stop_mappings.delete", "trn"},
+	"ListTransportRouteStopMappings":     {"trn.transport_route_stop_mappings.view", "trn"},
+	"GetTransportRouteStopMapping":       {"trn.transport_route_stop_mappings.view", "trn"},
+	"CreateTransportRouteStopMapping":    {"trn.transport_route_stop_mappings.create", "trn"},
+	"UpdateTransportRouteStopMapping":    {"trn.transport_route_stop_mappings.edit", "trn"},
+	"DeleteTransportRouteStopMapping":    {"trn.transport_route_stop_mappings.delete", "trn"},
+	"ListTransportRouteVehicleMappings":  {"trn.transport_route_vehicle_mappings.view", "trn"},
+	"GetTransportRouteVehicleMapping":    {"trn.transport_route_vehicle_mappings.view", "trn"},
+	"CreateTransportRouteVehicleMapping": {"trn.transport_route_vehicle_mappings.create", "trn"},
+	"UpdateTransportRouteVehicleMapping": {"trn.transport_route_vehicle_mappings.edit", "trn"},
+	"DeleteTransportRouteVehicleMapping": {"trn.transport_route_vehicle_mappings.delete", "trn"},
 
 	"ListPayments":               {"fee.payments.view", "fee"},
 	"GetPayment":                 {"fee.payments.view", "fee"},
@@ -525,10 +530,11 @@ var scopedResources = map[string]*scopePolicy{
 	// transport masters are not personal data, but drivers and caretakers hold their trn grants for their assigned
 	// route only. Until a driver is assigned to a route (TRN-11 with TRN-16) these services cannot apply that scope, so
 	// only school-wide grants may use them: a driver must not read or edit the whole fleet (TRN-13 to TRN-16, TRN-19).
-	"trn.transport_stops":               {},
-	"trn.transport_routes":              {},
-	"trn.transport_vehicles":            {},
-	"trn.transport_route_stop_mappings": {},
+	"trn.transport_stops":                  {},
+	"trn.transport_routes":                 {},
+	"trn.transport_vehicles":               {},
+	"trn.transport_route_stop_mappings":    {},
+	"trn.transport_route_vehicle_mappings": {},
 	// assignments and their submissions: a teacher works on the class sections they are assigned to, reads and writes
 	// alike; both services narrow reads to those sections and answer as if anything else did not exist. Parents and
 	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).
