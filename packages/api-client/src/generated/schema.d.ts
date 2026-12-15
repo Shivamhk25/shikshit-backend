@@ -5123,6 +5123,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/institutes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Institutes the signed-in user may switch to
+         * @description Reads only the caller's own links. The current institute is not in the list.
+         */
+        get: operations["listMyInstitutes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/institutes/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Switch to another institute
+         * @description Opens a new session in the target institute, as the caller's account there. The tokens work only on the target
+         *     institute's host; the caller's session in the current institute stays valid. The refresh token is always in the
+         *     body (never a cookie, which would be set for the wrong host): send it once to the target host's `/auth/refresh`,
+         *     which rotates it and sets the cookie there. Both institutes record the switch in their audit trail.
+         *     `403 institute_not_linked` covers an unknown code and a link that is missing, revoked or not held by the other
+         *     institute, so codes cannot be probed. `403 institute_unavailable` when the target is suspended or archived or the
+         *     account there is not active. `409 sign_in_required` when the target needs a second step (two-step sign-in):
+         *     sign in there directly.
+         */
+        post: operations["switchInstitute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/permissions/catalog": {
         parameters: {
             query?: never;
@@ -12819,6 +12866,10 @@ export interface components {
         MfaCode: {
             /** @description 6-digit code from the app, or a recovery code. */
             code: string;
+        };
+        InstituteRef: {
+            code: string;
+            name: string;
         };
         CatalogPermission: {
             /** @example stu.students.view */
@@ -25963,6 +26014,64 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listMyInstitutes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Linked institutes, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        current: components["schemas"]["InstituteRef"];
+                        items: components["schemas"]["InstituteRef"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    switchInstitute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Code of the target institute. */
+                    institute: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A session in the target institute. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        institute: components["schemas"]["InstituteRef"];
+                        tokens: components["schemas"]["TokenResponse"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
         };
     };

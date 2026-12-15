@@ -6580,6 +6580,12 @@ type InstitutePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// InstituteRef defines model for InstituteRef.
+type InstituteRef struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
 // LateFeeRule defines model for LateFeeRule.
 type LateFeeRule struct {
 	Code         string             `json:"code"`
@@ -11342,6 +11348,12 @@ type StartFeePaymentParams struct {
 	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
 }
 
+// SwitchInstituteJSONBody defines parameters for SwitchInstitute.
+type SwitchInstituteJSONBody struct {
+	// Institute Code of the target institute.
+	Institute string `json:"institute"`
+}
+
 // ListMyLeaveRequestsParams defines parameters for ListMyLeaveRequests.
 type ListMyLeaveRequestsParams struct {
 	StudentId *string `form:"studentId,omitempty" json:"studentId,omitempty"`
@@ -12469,6 +12481,9 @@ type DeclareFeePaymentJSONRequestBody = FeeDeclarationInput
 
 // StartFeePaymentJSONRequestBody defines body for StartFeePayment for application/json ContentType.
 type StartFeePaymentJSONRequestBody = GatewayPaymentInput
+
+// SwitchInstituteJSONRequestBody defines body for SwitchInstitute for application/json ContentType.
+type SwitchInstituteJSONRequestBody SwitchInstituteJSONBody
 
 // CreateMyLeaveRequestJSONRequestBody defines body for CreateMyLeaveRequest for application/json ContentType.
 type CreateMyLeaveRequestJSONRequestBody = LeaveRequestInput
@@ -13638,6 +13653,12 @@ type ServerInterface interface {
 	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
 	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
 	GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_types.UUID) error
+	// Institutes the signed-in user may switch to
+	// (GET /me/institutes)
+	ListMyInstitutes(ctx echo.Context) error
+	// Switch to another institute
+	// (POST /me/institutes/switch)
+	SwitchInstitute(ctx echo.Context) error
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx echo.Context, params ListMyLeaveRequestsParams) error
@@ -20399,6 +20420,28 @@ func (w *ServerInterfaceWrapper) GetMyFeeReceiptPdf(ctx echo.Context) error {
 	return err
 }
 
+// ListMyInstitutes converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyInstitutes(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyInstitutes(ctx)
+	return err
+}
+
+// SwitchInstitute converts echo context to params.
+func (w *ServerInterfaceWrapper) SwitchInstitute(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SwitchInstitute(ctx)
+	return err
+}
+
 // ListMyLeaveRequests converts echo context to params.
 func (w *ServerInterfaceWrapper) ListMyLeaveRequests(ctx echo.Context) error {
 	var err error
@@ -27129,6 +27172,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/me/fee-payments", wrapper.StartFeePayment)
 	router.GET(baseURL+"/me/fee-receipts/:receiptId/link", wrapper.GetMyFeeReceiptLink)
 	router.GET(baseURL+"/me/fee-receipts/:receiptId/receipt.pdf", wrapper.GetMyFeeReceiptPdf)
+	router.GET(baseURL+"/me/institutes", wrapper.ListMyInstitutes)
+	router.POST(baseURL+"/me/institutes/switch", wrapper.SwitchInstitute)
 	router.GET(baseURL+"/me/leave-requests", wrapper.ListMyLeaveRequests)
 	router.POST(baseURL+"/me/leave-requests", wrapper.CreateMyLeaveRequest)
 	router.POST(baseURL+"/me/leave-requests/:id/withdraw", wrapper.WithdrawMyLeaveRequest)
@@ -40774,6 +40819,100 @@ type GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse Problem
 func (response GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyInstitutesRequestObject struct {
+}
+
+type ListMyInstitutesResponseObject interface {
+	VisitListMyInstitutesResponse(w http.ResponseWriter) error
+}
+
+type ListMyInstitutes200JSONResponse struct {
+	Current InstituteRef   `json:"current"`
+	Items   []InstituteRef `json:"items"`
+}
+
+func (response ListMyInstitutes200JSONResponse) VisitListMyInstitutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyInstitutes401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyInstitutes401ApplicationProblemPlusJSONResponse) VisitListMyInstitutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SwitchInstituteRequestObject struct {
+	Body *SwitchInstituteJSONRequestBody
+}
+
+type SwitchInstituteResponseObject interface {
+	VisitSwitchInstituteResponse(w http.ResponseWriter) error
+}
+
+type SwitchInstitute200JSONResponse struct {
+	Institute InstituteRef  `json:"institute"`
+	Tokens    TokenResponse `json:"tokens"`
+}
+
+func (response SwitchInstitute200JSONResponse) VisitSwitchInstituteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SwitchInstitute400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SwitchInstitute400ApplicationProblemPlusJSONResponse) VisitSwitchInstituteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SwitchInstitute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SwitchInstitute401ApplicationProblemPlusJSONResponse) VisitSwitchInstituteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SwitchInstitute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SwitchInstitute403ApplicationProblemPlusJSONResponse) VisitSwitchInstituteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SwitchInstitute409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response SwitchInstitute409ApplicationProblemPlusJSONResponse) VisitSwitchInstituteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -57253,6 +57392,12 @@ type StrictServerInterface interface {
 	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
 	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
 	GetMyFeeReceiptPdf(ctx context.Context, request GetMyFeeReceiptPdfRequestObject) (GetMyFeeReceiptPdfResponseObject, error)
+	// Institutes the signed-in user may switch to
+	// (GET /me/institutes)
+	ListMyInstitutes(ctx context.Context, request ListMyInstitutesRequestObject) (ListMyInstitutesResponseObject, error)
+	// Switch to another institute
+	// (POST /me/institutes/switch)
+	SwitchInstitute(ctx context.Context, request SwitchInstituteRequestObject) (SwitchInstituteResponseObject, error)
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx context.Context, request ListMyLeaveRequestsRequestObject) (ListMyLeaveRequestsResponseObject, error)
@@ -64463,6 +64608,58 @@ func (sh *strictHandler) GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_
 		return err
 	} else if validResponse, ok := response.(GetMyFeeReceiptPdfResponseObject); ok {
 		return validResponse.VisitGetMyFeeReceiptPdfResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListMyInstitutes operation middleware
+func (sh *strictHandler) ListMyInstitutes(ctx echo.Context) error {
+	var request ListMyInstitutesRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyInstitutes(ctx.Request().Context(), request.(ListMyInstitutesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyInstitutes")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyInstitutesResponseObject); ok {
+		return validResponse.VisitListMyInstitutesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SwitchInstitute operation middleware
+func (sh *strictHandler) SwitchInstitute(ctx echo.Context) error {
+	var request SwitchInstituteRequestObject
+
+	var body SwitchInstituteJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SwitchInstitute(ctx.Request().Context(), request.(SwitchInstituteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SwitchInstitute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SwitchInstituteResponseObject); ok {
+		return validResponse.VisitSwitchInstituteResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
