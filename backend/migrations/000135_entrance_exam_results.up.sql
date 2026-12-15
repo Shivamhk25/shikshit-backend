@@ -1,5 +1,5 @@
--- Entrance exam results (EXM-04): the marks of each registered candidate (EXM-09), or an absent flag. Rank is stored and
--- recomputed by the service in the writing transaction; whether a candidate qualified is worked out when read, from the
+-- Entrance exam results (EXM-04): the marks of each registered candidate (EXM-09), or an absent flag. Until the results are published the rank is worked out
+-- when read (so a withdrawal moves it at once); publishing stores it, and stored ranks are the published ones. Whether a candidate qualified is worked out when read, from the
 -- passing marks (the exam's, or the ones frozen when the results were published).
 -- A candidate is an applicant who is not a student yet. The rows hold no name; the API still treats them as personal
 -- data (tenant-wide grants only, audited reads).
@@ -32,9 +32,11 @@ CREATE TABLE entrance_exam_results (
     CHECK (absent = (marks IS NULL)),
     CHECK (NOT absent OR rank IS NULL)
 );
-COMMENT ON TABLE entrance_exam_results IS 'One result per entrance exam candidate: marks or absent, and the rank (competition ranking, equal marks share a rank, absent candidates have none) (EXM-04).';
+COMMENT ON TABLE entrance_exam_results IS 'One result per entrance exam candidate: marks or absent, and the rank, filled in at publishing and when a correction changes it (competition ranking, equal marks share a rank, absent candidates have none) (EXM-04).';
 CREATE INDEX entrance_exam_results_exam_idx ON entrance_exam_results (tenant_id, entrance_exam_id);
-CREATE TRIGGER entrance_exam_results_updated_at BEFORE UPDATE ON entrance_exam_results FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+-- updated_at and updated_by say when and by whom the marks were last entered or overwritten; a rank-only write leaves them alone
+CREATE TRIGGER entrance_exam_results_updated_at BEFORE UPDATE ON entrance_exam_results FOR EACH ROW
+    WHEN (OLD.absent IS DISTINCT FROM NEW.absent OR OLD.marks IS DISTINCT FROM NEW.marks) EXECUTE FUNCTION set_updated_at();
 ALTER TABLE entrance_exam_results ENABLE ROW LEVEL SECURITY;
 CREATE POLICY entrance_exam_results_tenant ON entrance_exam_results USING (tenant_id = app_current_tenant()) WITH CHECK (tenant_id = app_current_tenant());
 
@@ -70,19 +72,37 @@ CREATE INDEX entrance_exam_result_corrections_result_idx ON entrance_exam_result
 ALTER TABLE entrance_exam_result_corrections ENABLE ROW LEVEL SECURITY;
 CREATE POLICY entrance_exam_result_corrections_tenant ON entrance_exam_result_corrections USING (tenant_id = app_current_tenant()) WITH CHECK (tenant_id = app_current_tenant());
 
+-- Both guards let a tenant purge through: the purge (deleting a tenant, which cascades to these tables) declares it with
+-- set_config('shikshit.tenant_purge', 'on', true). Nothing else may delete a published result or a history row.
 CREATE FUNCTION entrance_exam_results_frozen() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    published boolean;
 BEGIN
-    IF EXISTS (SELECT 1 FROM entrance_exam_result_publications p WHERE p.tenant_id = NEW.tenant_id AND p.entrance_exam_id = NEW.entrance_exam_id)
-       AND current_setting('shikshit.result_correction', true) IS DISTINCT FROM 'on' THEN
-        RAISE EXCEPTION 'the results of this entrance exam are published' USING ERRCODE = 'check_violation', CONSTRAINT = 'entrance_exam_results_published_ck';
+    IF current_setting('shikshit.tenant_purge', true) = 'on' AND TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+    IF current_setting('shikshit.result_correction', true) IS DISTINCT FROM 'on' OR TG_OP = 'DELETE' THEN
+        -- a delete is judged on the row being removed; an update on both the old and the new exam of the row
+        SELECT EXISTS (SELECT 1 FROM entrance_exam_result_publications p
+                        WHERE (TG_OP <> 'INSERT' AND p.tenant_id = OLD.tenant_id AND p.entrance_exam_id = OLD.entrance_exam_id)
+                           OR (TG_OP <> 'DELETE' AND p.tenant_id = NEW.tenant_id AND p.entrance_exam_id = NEW.entrance_exam_id)) INTO published;
+        IF published THEN
+            RAISE EXCEPTION 'the results of this entrance exam are published' USING ERRCODE = 'check_violation', CONSTRAINT = 'entrance_exam_results_published_ck';
+        END IF;
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
     END IF;
     RETURN NEW;
 END;
 $$;
-CREATE TRIGGER entrance_exam_results_frozen BEFORE INSERT OR UPDATE ON entrance_exam_results FOR EACH ROW EXECUTE FUNCTION entrance_exam_results_frozen();
+CREATE TRIGGER entrance_exam_results_frozen BEFORE INSERT OR UPDATE OR DELETE ON entrance_exam_results FOR EACH ROW EXECUTE FUNCTION entrance_exam_results_frozen();
 
 CREATE FUNCTION entrance_exam_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+    IF TG_OP = 'DELETE' AND current_setting('shikshit.tenant_purge', true) = 'on' THEN
+        RETURN OLD;
+    END IF;
     RAISE EXCEPTION '% is append-only', TG_TABLE_NAME USING ERRCODE = 'check_violation';
 END;
 $$;

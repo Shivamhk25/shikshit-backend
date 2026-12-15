@@ -5,7 +5,7 @@
 //   - A candidate qualifies when not absent and marks are at least the passing marks. Founder answer A-40: a child must
 //     pass every entrance exam of the class (ADM-05 reads that; it is not built here).
 //   - Rank is competition ranking (1, 2, 2, 4): equal marks share a rank, nobody is ordered by age or roll number, and
-//     absent candidates have no rank. CTO default, pending the founder.
+//     absent candidates have no rank. Before publishing it is worked out when read; publishing stores it (rankSQL). CTO default, pending the founder.
 //   - Results can be entered and changed until published; publishing needs a result (marks or absent) for every
 //     registered candidate (CTO default, RequireCompleteToPublish). After publishing the database refuses changes except
 //     through Correct, which needs a reason and keeps the old and new values (CTO default; spec: "read-only after publish").
@@ -104,6 +104,18 @@ const passing = `COALESCE((SELECT p.passing_marks FROM entrance_exam_result_publ
 var outcomeSQL = `(CASE WHEN NOT EXISTS (SELECT 1 FROM entrance_exam_results x WHERE x.tenant_id = ` + r + `.tenant_id AND x.registration_id = ` + r + `.id) THEN 'pending'
 	WHEN ` + result("absent") + ` THEN 'absent' WHEN ` + result("marks") + ` >= ` + passing + ` THEN 'qualified' ELSE 'not_qualified' END)`
 
+// rankSQL is the candidate's rank. Before publishing it is worked out now, over the registered, present candidates of the
+// exam that are not withdrawn or deleted, so a withdrawal or a re-save moves it at once (competition ranking: 1, 2, 2, 4).
+// After publishing it is the rank stored at that moment (and by corrections), which later withdrawals do not change.
+var rankSQL = `(CASE WHEN EXISTS (SELECT 1 FROM entrance_exam_result_publications p WHERE p.tenant_id = ` + r + `.tenant_id AND p.entrance_exam_id = ` + r + `.entrance_exam_id)
+	THEN ` + result("rank") + `
+	WHEN ` + result("absent") + ` IS NOT FALSE THEN NULL
+	ELSE (SELECT count(*) + 1 FROM entrance_exam_results y JOIN entrance_exam_registrations g2 ON g2.tenant_id = y.tenant_id AND g2.id = y.registration_id
+		WHERE y.tenant_id = ` + r + `.tenant_id AND y.entrance_exam_id = ` + r + `.entrance_exam_id AND NOT y.absent
+		AND y.marks > ` + result("marks") + ` AND g2.status = 'registered' AND g2.deleted_at IS NULL
+		AND EXISTS (SELECT 1 FROM student_registrations a2 WHERE a2.tenant_id = g2.tenant_id AND a2.id = g2.student_registration_id AND a2.deleted_at IS NULL))::int
+	END)`
+
 func corrections(sel string) string {
 	return `(SELECT ` + sel + ` FROM entrance_exam_result_corrections c JOIN entrance_exam_results x ON x.tenant_id = c.tenant_id AND x.id = c.result_id
 		WHERE x.tenant_id = ` + r + `.tenant_id AND x.registration_id = ` + r + `.id)`
@@ -112,7 +124,7 @@ func corrections(sel string) string {
 var columns = `id::text, entrance_exam_id::text, roll_number, ` + applicant("g.application_number") + `, ` + applicantName + `,
 	(SELECT c.name FROM student_registrations g JOIN classes c ON c.tenant_id = g.tenant_id AND c.id = g.class_id
 	  WHERE g.tenant_id = ` + r + `.tenant_id AND g.id = ` + r + `.student_registration_id),
-	` + result("absent") + `, ` + result("marks::float8") + `, ` + result("rank") + `, ` + outcomeSQL + `, ` + corrections("count(*)::int") + `, ` + corrections("max(c.corrected_at)")
+	` + result("absent") + `, ` + result("marks::float8") + `, ` + rankSQL + `, ` + outcomeSQL + `, ` + corrections("count(*)::int") + `, ` + corrections("max(c.corrected_at)")
 
 func scan(s resource.Scanner) (Result, error) {
 	var x Result
@@ -124,7 +136,7 @@ func scan(s resource.Scanner) (Result, error) {
 
 // SortKeys are the sort keys clients may use. Candidates without a rank or marks come last.
 var SortKeys = crud.Sorts{"rollNumber": "roll_number", "applicant": "lower(" + applicantName + ")",
-	"rank": "COALESCE(" + result("rank") + ", 2147483647)", "marks": "COALESCE(" + result("marks") + ", -1)", "outcome": outcomeSQL}
+	"rank": "COALESCE(" + rankSQL + ", 2147483647)", "marks": "COALESCE(" + result("marks") + ", -1)", "outcome": outcomeSQL}
 
 // DefaultSort lists in roll number order.
 const DefaultSort = "rollNumber"
@@ -337,9 +349,6 @@ func (s Service) Save(ctx context.Context, a audit.Actor, examID string, entries
 				t.ID, examID, w.id, w.absent, w.marks, a.UserID); err != nil {
 				return err
 			}
-		}
-		if err := rerank(ctx, tx, examID); err != nil {
-			return err
 		}
 		// the trail records the exam and the counts, never a name or marks
 		if err := audit.Record(ctx, tx, a, audit.Entry{Action: spec.Action + ".save", ResourceType: "entrance_exam", ResourceID: examID,

@@ -104,7 +104,7 @@ var Screens = []Screen{
 	// the applicants registered for each entrance exam, with their roll numbers (EXM-09)
 	{ID: "entrance_exam_registrations", Label: "Entrance exam registrations", Icon: "users", Order: 53, Permission: "exm.entrance_exam_registrations.view", Module: "exm"},
 	// entering, publishing and correcting the marks of those candidates (EXM-04, web only)
-	{ID: "entrance_exam_results", Label: "Entrance exam results", Icon: "clipboard-list", Order: 53, Permission: "exm.entrance_exam_results.view", Module: "exm"},
+	{ID: "entrance_exam_results", Label: "Entrance exam results", Icon: "trophy", Order: 53, Permission: "exm.entrance_exam_results.view", Module: "exm"},
 	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_insights", Label: "Assignment insights", Icon: "chart-column", Order: 53, Permission: "asg.assignment_insights.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
@@ -123,7 +123,7 @@ var Screens = []Screen{
 	{ID: "transport_route_stop_mappings", Label: "Route stops", Icon: "list-ordered", Order: 69, Permission: "trn.transport_route_stop_mappings.view", Module: "trn", TenantWide: true},
 	{ID: "transport_route_vehicle_mappings", Label: "Route vehicles", Icon: "bus-front", Order: 69, Permission: "trn.transport_route_vehicle_mappings.view", Module: "trn", TenantWide: true},
 	// Approvals: anyone may open it; the inbox shows only what the user may decide, and their own requests.
-	{ID: "approvals", Label: "Approvals", Icon: "clipboard-list", Order: 70, Module: "wfl"},
+	{ID: "approvals", Label: "Approvals", Icon: "clipboard-check", Order: 70, Module: "wfl"},
 	{ID: "profile", Label: "Profile", Icon: "user", Order: 90, MobileTab: true},
 }
 

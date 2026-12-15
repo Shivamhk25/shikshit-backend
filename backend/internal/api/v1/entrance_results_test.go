@@ -1,11 +1,37 @@
 package apiv1_test
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
+
+// appExec runs one statement as the runtime role (shikshit_app, row-level security on, no table ownership) inside a
+// tenant-bound transaction like an API request, and rolls back. It returns the SQLSTATE ("" when the statement worked).
+func (s accessStack) appExec(t *testing.T, sql string, args ...any) string {
+	t.Helper()
+	tx, err := s.pool.Begin(bg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(bg) }()
+	if _, err := tx.Exec(bg, "SELECT set_config('app.tenant_id', $1, true), set_config('app.actor_tier', 'tenant', true)", s.tenantID); err != nil {
+		t.Fatal(err)
+	}
+	_, err = tx.Exec(bg, sql, args...)
+	var pe *pgconn.PgError
+	if errors.As(err, &pe) {
+		return pe.Code
+	}
+	if err != nil {
+		t.Fatalf("%s: %v", sql, err)
+	}
+	return ""
+}
 
 type entranceResult struct {
 	RegistrationID, ApplicantName, Outcome string
@@ -143,6 +169,24 @@ func TestEntranceExamResultsFollowPermissionsAndRules(t *testing.T) {
 	if sh := sheet(registrar, exam); sh.Qualified != 4 || sh.NotQualified != 0 || sh.Absent != 1 || sh.Candidates != 5 || sh.Pending != 0 {
 		t.Errorf("sheet counts = %+v", sh)
 	}
+	// before publishing, withdrawing the top scorer moves everyone up at once; registering again puts the rank back
+	if r := s.call("POST", "/entrance-exam-registrations/"+reg["Bina"]+"/withdraw", boss, ""); r.Code != http.StatusOK {
+		t.Fatal("withdraw the top scorer")
+	}
+	if got = byName(list(registrar, "")); got["Bina"].RollNumber != 0 || rank("Asha") != 1 || rank("Chetan") != 2 || rank("Dev") != 3 {
+		t.Errorf("ranks after the top scorer withdrew = %d %d %d (Bina listed: %v), want 1 2 3", rank("Asha"), rank("Chetan"), rank("Dev"), got["Bina"].RollNumber != 0)
+	}
+	if r := s.call("POST", "/entrance-exam-registrations", boss, fmt.Sprintf(`{"entranceExamId":%q,"studentRegistrationIds":[%q]}`, exam, mustRegistrationApplicant(t, s, reg["Bina"]))); r.Code != http.StatusOK {
+		t.Fatalf("register Bina again = %d %s", r.Code, r.Body)
+	}
+	if got = byName(list(registrar, "")); rank("Bina") != 1 || rank("Asha") != 2 || rank("Chetan") != 3 || rank("Dev") != 4 {
+		t.Errorf("ranks after Bina came back = %d %d %d %d, want 1 2 3 4", rank("Bina"), rank("Asha"), rank("Chetan"), rank("Dev"))
+	}
+	// who entered the marks and when is kept on the result row (never in the audit trail)
+	var by *string
+	if err := s.adm.QueryRow(bg, `SELECT updated_by::text FROM entrance_exam_results WHERE registration_id = $1::uuid`, reg["Bina"]).Scan(&by); err != nil || by == nil {
+		t.Errorf("updated_by of a saved result = %v (%v)", by, err)
+	}
 
 	// filters, sort and search
 	if n := list(registrar, "&outcome=absent").Page.Total; n != 1 {
@@ -209,11 +253,23 @@ func TestEntranceExamResultsFollowPermissionsAndRules(t *testing.T) {
 	if code, body := save(boss, exam, entry("Asha", "10")); code != http.StatusConflict || !strings.Contains(body, `"published"`) {
 		t.Errorf("save after publishing = %d %s", code, body)
 	}
-	if _, err := s.adm.Exec(bg, `UPDATE entrance_exam_results SET marks = 1 WHERE registration_id = $1::uuid`, reg["Asha"]); err == nil {
-		t.Errorf("the database allowed a direct update of a published result")
-	}
-	if _, err := s.adm.Exec(bg, `UPDATE entrance_exam_result_publications SET passing_marks = 1`); err == nil {
-		t.Errorf("the database allowed changing a publication")
+	// the database refuses it for the runtime role (the one the API connects as): update, delete, trigger changes, truncate
+	const check_violation, insufficient_privilege = "23514", "42501"
+	for sql, want := range map[string]string{
+		`UPDATE entrance_exam_results SET marks = 1 WHERE registration_id = '` + reg["Asha"] + `'`: check_violation,
+		`DELETE FROM entrance_exam_results WHERE registration_id = '` + reg["Asha"] + `'`:          check_violation,
+		`UPDATE entrance_exam_result_publications SET passing_marks = 1`:                           check_violation,
+		`DELETE FROM entrance_exam_result_publications`:                                            check_violation,
+		`ALTER TABLE entrance_exam_results DISABLE TRIGGER entrance_exam_results_frozen`:           insufficient_privilege,
+		`ALTER TABLE entrance_exam_result_publications DISABLE TRIGGER USER`:                       insufficient_privilege,
+		`ALTER TABLE entrance_exam_result_corrections DISABLE TRIGGER USER`:                        insufficient_privilege,
+		`TRUNCATE entrance_exam_results CASCADE`:                                                   insufficient_privilege,
+		`TRUNCATE entrance_exam_result_publications CASCADE`:                                       insufficient_privilege,
+		`TRUNCATE entrance_exam_result_corrections`:                                                insufficient_privilege,
+	} {
+		if got := s.appExec(t, sql); got != want {
+			t.Errorf("as the app role, %s -> SQLSTATE %q, want %q", sql, got, want)
+		}
 	}
 	// the passing marks stay as they were when published, whatever the exam says later
 	if _, err := s.adm.Exec(bg, `UPDATE entrance_exams SET passing_marks = 40 WHERE id = $1::uuid`, exam); err != nil {
@@ -267,12 +323,49 @@ func TestEntranceExamResultsFollowPermissionsAndRules(t *testing.T) {
 	if err := s.adm.QueryRow(bg, `SELECT before_marks, after_marks, reason FROM entrance_exam_result_corrections WHERE result_id = (SELECT id FROM entrance_exam_results WHERE registration_id = $1::uuid)`, reg["Asha"]).Scan(&before, &after, &why); err != nil || before != 45 || after != 49 || why != reason {
 		t.Errorf("correction row = %v %v %q (%v)", before, after, why, err)
 	}
-	if _, err := s.adm.Exec(bg, `DELETE FROM entrance_exam_result_corrections`); err == nil {
-		t.Errorf("the database allowed deleting a correction")
+	for _, sql := range []string{`DELETE FROM entrance_exam_result_corrections`, `UPDATE entrance_exam_result_corrections SET reason = 'edited reason'`} {
+		if got := s.appExec(t, sql); got != "23514" {
+			t.Errorf("as the app role, %s -> SQLSTATE %q, want 23514", sql, got)
+		}
+	}
+	var by2 *string
+	if err := s.adm.QueryRow(bg, `SELECT corrected_by::text FROM entrance_exam_result_corrections LIMIT 1`).Scan(&by2); err != nil || by2 == nil {
+		t.Errorf("corrected_by = %v (%v)", by2, err)
 	}
 	// a correction on an exam that is not published is refused: use the save
 	if code, body := correct(principal, "Gita", good); code != http.StatusConflict || !strings.Contains(body, "not_published") {
 		t.Errorf("correct before publishing = %d %s", code, body)
+	}
+
+	// a tenant purge may remove the results and their history, but only when it declares itself (shikshit.tenant_purge);
+	// the deletes are rolled back here so the rest of the test goes on. (Deleting the whole tenant row is stopped earlier
+	// by the system-role guard, which is outside this item.)
+	purge := func(flag string) error {
+		tx, err := s.adm.Begin(bg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(bg) }()
+		if flag != "" {
+			if _, err := tx.Exec(bg, `SELECT set_config('shikshit.tenant_purge', $1, true)`, flag); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, table := range []string{"entrance_exam_result_corrections", "entrance_exam_results", "entrance_exam_result_publications"} {
+			if _, err := tx.Exec(bg, `DELETE FROM `+table+` WHERE tenant_id = $1`, s.tenantID); err != nil {
+				return fmt.Errorf("%s: %w", table, err)
+			}
+		}
+		return nil
+	}
+	if err := purge(""); err == nil {
+		t.Errorf("the history was deletable without the purge flag")
+	}
+	if err := purge("off"); err == nil {
+		t.Errorf("purge flag 'off' let the history be deleted")
+	}
+	if err := purge("on"); err != nil {
+		t.Errorf("a purge could not delete the history: %v", err)
 	}
 
 	// who may use it
