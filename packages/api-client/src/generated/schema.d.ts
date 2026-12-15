@@ -3290,6 +3290,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/online-registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List online registrations
+         * @description Every read is audited. Tenant-wide grants only.
+         */
+        get: operations["listOnlineRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/online-registrations/{registrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        /** Get an online registration */
+        get: operations["getOnlineRegistration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/online-registrations/{registrationId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change where an online registration stands
+         * @description Any listed status is accepted; which moves are allowed is a school rule not yet decided. The change is audited (ids and status only).
+         */
+        put: operations["setOnlineRegistrationStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-registrations": {
         parameters: {
             query?: never;
@@ -10226,6 +10287,42 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        OnlineRegistration: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given automatically, per institute (OLR-000045); never changes. */
+            reference: string;
+            firstName: string;
+            lastName: string | null;
+            fullName: string;
+            /** Format: date */
+            dateOfBirth: string;
+            gender: string | null;
+            guardianName: string;
+            guardianPhone: string;
+            /** Format: uuid */
+            classId: string;
+            className: string;
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** @enum {string} */
+            status: "submitted" | "under_review" | "accepted" | "rejected" | "withdrawn";
+            /** @description The guardian agreed to the school keeping these details. Always true. */
+            consentGiven: boolean;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        OnlineRegistrationPage: {
+            items: components["schemas"]["OnlineRegistration"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        OnlineRegistrationStatusInput: {
+            /** @enum {string} */
+            status: "submitted" | "under_review" | "accepted" | "rejected" | "withdrawn";
         };
         StudentRegistrationPage: {
             items: components["schemas"]["StudentRegistration"][];
@@ -20819,6 +20916,94 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listOnlineRegistrations: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `reference, applicant, status, submittedAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "submitted" | "under_review" | "accepted" | "rejected" | "withdrawn";
+                classId?: string;
+                yearId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRegistrationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getOnlineRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The online registration. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRegistration"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setOnlineRegistrationStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnlineRegistrationStatusInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineRegistration"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listStudentRegistrations: {

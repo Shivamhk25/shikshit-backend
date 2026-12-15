@@ -85,6 +85,7 @@ type Handler struct {
 	controlTower           ControlTowerService
 	goLive                 GoLiveService
 	studentRegistrations   StudentRegistrationService
+	onlineRegistrations    OnlineRegistrationService
 	admissionInsights      AdmissionInsightsService
 	studentIdentity        StudentIdentityService
 	admissions             AdmissionService
