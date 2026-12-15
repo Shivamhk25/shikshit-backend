@@ -14,6 +14,7 @@ import (
 	apiv1 "github.com/Shivamhk25/shikshit-backend/backend/internal/api/v1"
 	acaelectives "github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/electives"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/subjectclasses"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fnd/search"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/appearance"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/parentlinks"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/roles"
@@ -171,7 +172,7 @@ func newUsersStackMFA(t *testing.T, requireForAdmins bool) usersStack {
 		t.Fatal(err)
 	}
 	apiv1.Register(s.e, apiv1.New("test", apiv1.WithAuth(auth), apiv1.WithAccess(&authz.Cache{Next: authz.Service{DB: pool}}),
-		apiv1.WithUsers(users.Service{DB: pool, Mail: s.mail}), apiv1.WithRoles(roles.Service{DB: pool}), apiv1.WithParentLinks(parentlinks.Service{DB: pool}), apiv1.WithSelfService(selfservice.Service{DB: pool}), apiv1.WithMyDiary(selfservice.Service{DB: pool}), apiv1.WithStaffProfiles(stfprofile.Service{DB: pool}), apiv1.WithLeaveRequests(leave.Service{DB: pool, Approvals: s.appr.svc}), apiv1.WithAppearance(appearance.Service{DB: pool}), apiv1.WithNotifications(notify.Service{DB: pool}), apiv1.WithColleagues(colleagues.Service{DB: pool}), apiv1.WithApprovals(s.appr.svc), apiv1.WithPlatform(platformSvc, apiv1.CookieConfig{Name: "shikshit_prt"}), apiv1.WithInstitutes(institutes.Service{DB: pool, Mail: s.mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: pool, Mail: s.mail}), apiv1.WithFiles(files.Service{DB: pool, Store: s.store}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentIdentity(stuidentity.Service{DB: pool}), apiv1.WithStudentConductRecords(conduct.Service{DB: pool}),
+		apiv1.WithUsers(users.Service{DB: pool, Mail: s.mail}), apiv1.WithRoles(roles.Service{DB: pool}), apiv1.WithParentLinks(parentlinks.Service{DB: pool}), apiv1.WithSelfService(selfservice.Service{DB: pool}), apiv1.WithMyDiary(selfservice.Service{DB: pool}), apiv1.WithStaffProfiles(stfprofile.Service{DB: pool}), apiv1.WithLeaveRequests(leave.Service{DB: pool, Approvals: s.appr.svc}), apiv1.WithAppearance(appearance.Service{DB: pool}), apiv1.WithNotifications(notify.Service{DB: pool}), apiv1.WithColleagues(colleagues.Service{DB: pool}), apiv1.WithApprovals(s.appr.svc), apiv1.WithPlatform(platformSvc, apiv1.CookieConfig{Name: "shikshit_prt"}), apiv1.WithInstitutes(institutes.Service{DB: pool, Mail: s.mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: pool, Mail: s.mail}), apiv1.WithFiles(files.Service{DB: pool, Store: s.store}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentIdentity(stuidentity.Service{DB: pool}), apiv1.WithSearch(search.Service{DB: pool}), apiv1.WithStudentConductRecords(conduct.Service{DB: pool}),
 		apiv1.WithStudentTransfers(transfers.Service{DB: pool, Approvals: s.appr.svc}),
 		apiv1.WithStudentPauses(pauses.Service{DB: pool}), apiv1.WithAlumni(alumni.Service{DB: pool}),
 		apiv1.WithControlTower(controltower.Service{DB: pool}), apiv1.WithGoLive(controltower.Service{DB: pool}),

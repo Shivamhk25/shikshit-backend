@@ -15947,6 +15947,68 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /search:
+    get:
+      operationId: search
+      summary: Search screens and records for the command palette
+      description: |
+        Returns matches grouped by type. A group appears only for a type the caller may see, and each type is read with
+        the same permission, module and data scope as that type's own list endpoint (`screen` uses the caller's own
+        menu; `student` and `guardian` follow `GET /students` and `GET /guardians`, so a teacher finds only students
+        of their class sections; `class` follows `GET /classes`; `staff` follows `GET /users`). A type the caller may
+        not see is left out of the answer, not refused. Groups with no match are left out.
+
+        Matching is a case-insensitive "contains" on names (and student registration codes, class codes). Phone
+        numbers, email addresses, government ids (APAAR, Aadhaar) are never searched and never returned. Results hold
+        only an id, a title and a short subtitle.
+
+        **Limits.** `q` is 2 to 100 characters (400 otherwise). `limit` is per type, 1 to 10, default 5; there is no
+        paging, a palette narrows by typing. **Audit.** Student, guardian and staff results are each written to the
+        data access log (who, which record, the fields shown, purpose `search`). The text typed is never stored.
+        Support visits are refused (403).
+      tags:
+        - platform
+      x-authenticated: true
+      x-parity: Both
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+        - name: types
+          in: query
+          description: Comma-separated types to search. Default is all.
+          style: form
+          explode: false
+          schema:
+            type: array
+            maxItems: 5
+            items:
+              $ref: '#/components/schemas/SearchType'
+        - name: limit
+          in: query
+          description: Most results per type.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 5
+      responses:
+        '200':
+          description: The groups, in the order screen, student, guardian, class, staff.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /approvals:
     get:
       operationId: listApprovalInbox
@@ -32309,6 +32371,55 @@ components:
             $ref: '#/components/schemas/Colleague'
         page:
           $ref: '#/components/schemas/PageInfo'
+    SearchType:
+      type: string
+      enum:
+        - screen
+        - student
+        - guardian
+        - class
+        - staff
+    SearchHit:
+      type: object
+      required:
+        - id
+        - title
+        - subtitle
+        - screenId
+      properties:
+        id:
+          type: string
+          description: A screen id for type screen, a record id (uuid) otherwise.
+        title:
+          type: string
+        subtitle:
+          type: string
+          nullable: true
+        screenId:
+          type: string
+          nullable: true
+          description: The screen that opens this hit, when it is in the caller's own menu; otherwise null.
+    SearchGroup:
+      type: object
+      required:
+        - type
+        - items
+      properties:
+        type:
+          $ref: '#/components/schemas/SearchType'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHit'
+    SearchResults:
+      type: object
+      required:
+        - groups
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchGroup'
     ApprovalStatus:
       type: string
       enum:
