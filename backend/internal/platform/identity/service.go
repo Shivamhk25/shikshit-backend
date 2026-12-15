@@ -104,10 +104,11 @@ func (s *Service) Login(ctx context.Context, username, password string, c Client
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
+		now0 := s.now()
 		if !found || hash == "" {
 			_, _ = VerifyPassword(password, s.dummyHash)
 			failure = ErrInvalidCredentials
-			return nil
+			return recordSignIn(ctx, tx, t.ID, "", "password", "invalid_credentials", c, now0)
 		}
 
 		match, verr := VerifyPassword(password, hash)
@@ -126,16 +127,16 @@ func (s *Service) Login(ctx context.Context, username, password string, c Client
 				return err
 			}
 			failure = ErrInvalidCredentials
-			return nil
+			return recordSignIn(ctx, tx, t.ID, id, "password", "invalid_credentials", c, now)
 		}
 		// Correct password: only now is it safe to tell the caller why they cannot sign in.
 		if lockedUntil != nil && lockedUntil.After(now) {
 			failure = ErrLocked
-			return nil
+			return recordSignIn(ctx, tx, t.ID, id, "password", "locked", c, now)
 		}
 		if status != "active" {
 			failure = ErrInvalidCredentials
-			return nil
+			return recordSignIn(ctx, tx, t.ID, id, "password", "inactive", c, now)
 		}
 		// A second step is needed: no tokens yet. The failure counter is deliberately not reset here, so someone who
 		// knows the password cannot sign in again after each few wrong codes and guess codes without ever locking.
@@ -148,6 +149,9 @@ func (s *Service) Login(ctx context.Context, username, password string, c Client
 			return nil
 		}
 		if _, err := tx.Exec(ctx, `UPDATE users SET failed_login_count = 0, locked_until = NULL, last_login_at = $2 WHERE id = $1`, id, now); err != nil {
+			return err
+		}
+		if err := recordSignIn(ctx, tx, t.ID, id, "password", "", c, now); err != nil {
 			return err
 		}
 		out, err = s.openSession(ctx, tx, t.ID, id, uuid.NewString(), c, now)

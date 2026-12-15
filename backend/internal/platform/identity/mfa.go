@@ -423,6 +423,9 @@ func (s *Service) secondStep(ctx context.Context, token string, c Client, check 
 		if ch.version != nil {
 			client.Version = *ch.version
 		}
+		if err := recordSignIn(ctx, tx, t.ID, ch.userID, "password_mfa", "", client, now); err != nil {
+			return err
+		}
 		out, err = s.openSession(ctx, tx, t.ID, ch.userID, uuid.NewString(), client, now)
 		out.MustChangePassword = u.mustChange
 		return err

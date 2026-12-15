@@ -34,6 +34,26 @@ const (
 	AcademicYearInputStatusInactive AcademicYearInputStatus = "inactive"
 )
 
+// Defines values for AccessReviewDecisionDecision.
+const (
+	AccessReviewDecisionDecisionKeep   AccessReviewDecisionDecision = "keep"
+	AccessReviewDecisionDecisionRevoke AccessReviewDecisionDecision = "revoke"
+)
+
+// Defines values for AccessReviewRowLastDecision.
+const (
+	AccessReviewRowLastDecisionKeep   AccessReviewRowLastDecision = "keep"
+	AccessReviewRowLastDecisionRevoke AccessReviewRowLastDecision = "revoke"
+)
+
+// Defines values for AccessReviewRowStatus.
+const (
+	AccessReviewRowStatusActive   AccessReviewRowStatus = "active"
+	AccessReviewRowStatusDisabled AccessReviewRowStatus = "disabled"
+	AccessReviewRowStatusInvited  AccessReviewRowStatus = "invited"
+	AccessReviewRowStatusLocked   AccessReviewRowStatus = "locked"
+)
+
 // Defines values for AccessTenantBrandPreset.
 const (
 	AccessTenantBrandPresetClassic  AccessTenantBrandPreset = "classic"
@@ -933,6 +953,32 @@ const (
 	LeaveRequestStatusWithdrawn LeaveRequestStatus = "withdrawn"
 )
 
+// Defines values for LoginEventClient.
+const (
+	LoginEventClientAndroid LoginEventClient = "android"
+	LoginEventClientIos     LoginEventClient = "ios"
+	LoginEventClientWeb     LoginEventClient = "web"
+)
+
+// Defines values for LoginEventFailureReason.
+const (
+	LoginEventFailureReasonInactive           LoginEventFailureReason = "inactive"
+	LoginEventFailureReasonInvalidCredentials LoginEventFailureReason = "invalid_credentials"
+	LoginEventFailureReasonLocked             LoginEventFailureReason = "locked"
+)
+
+// Defines values for LoginEventMethod.
+const (
+	Password    LoginEventMethod = "password"
+	PasswordMfa LoginEventMethod = "password_mfa"
+)
+
+// Defines values for LoginEventOutcome.
+const (
+	LoginEventOutcomeFailure LoginEventOutcome = "failure"
+	LoginEventOutcomeSuccess LoginEventOutcome = "success"
+)
+
 // Defines values for MfaChallengeMfaRequired.
 const (
 	Setup  MfaChallengeMfaRequired = "setup"
@@ -1186,9 +1232,9 @@ const (
 
 // Defines values for PromotionUpdateInputRollMode.
 const (
-	Alphabetical PromotionUpdateInputRollMode = "alphabetical"
-	Blank        PromotionUpdateInputRollMode = "blank"
-	Keep         PromotionUpdateInputRollMode = "keep"
+	PromotionUpdateInputRollModeAlphabetical PromotionUpdateInputRollMode = "alphabetical"
+	PromotionUpdateInputRollModeBlank        PromotionUpdateInputRollMode = "blank"
+	PromotionUpdateInputRollModeKeep         PromotionUpdateInputRollMode = "keep"
 )
 
 // Defines values for RegistrationPaymentMethod.
@@ -2003,6 +2049,12 @@ const (
 	ListAcademicYearsParamsStatusInactive ListAcademicYearsParamsStatus = "inactive"
 )
 
+// Defines values for DecideAccessReviewJSONBodyDecision.
+const (
+	DecideAccessReviewJSONBodyDecisionKeep   DecideAccessReviewJSONBodyDecision = "keep"
+	DecideAccessReviewJSONBodyDecisionRevoke DecideAccessReviewJSONBodyDecision = "revoke"
+)
+
 // Defines values for ListAdmissionsParamsState.
 const (
 	Admitted ListAdmissionsParamsState = "admitted"
@@ -2298,6 +2350,12 @@ const (
 	ListLateFeeRulesParamsStatusInactive ListLateFeeRulesParamsStatus = "inactive"
 )
 
+// Defines values for ListLoginHistoryParamsOutcome.
+const (
+	ListLoginHistoryParamsOutcomeFailure ListLoginHistoryParamsOutcome = "failure"
+	ListLoginHistoryParamsOutcomeSuccess ListLoginHistoryParamsOutcome = "success"
+)
+
 // Defines values for GetMyAccessParamsXClient.
 const (
 	GetMyAccessParamsXClientAndroid GetMyAccessParamsXClient = "android"
@@ -2371,9 +2429,9 @@ const (
 
 // Defines values for PlatformRefreshParamsXClient.
 const (
-	Android PlatformRefreshParamsXClient = "android"
-	Ios     PlatformRefreshParamsXClient = "ios"
-	Web     PlatformRefreshParamsXClient = "web"
+	PlatformRefreshParamsXClientAndroid PlatformRefreshParamsXClient = "android"
+	PlatformRefreshParamsXClientIos     PlatformRefreshParamsXClient = "ios"
+	PlatformRefreshParamsXClientWeb     PlatformRefreshParamsXClient = "web"
 )
 
 // Defines values for ListInstitutesParamsStatus.
@@ -2769,6 +2827,48 @@ type AccessPayload struct {
 		Navigation []NavItem `json:"navigation"`
 	} `json:"workspace"`
 }
+
+// AccessReviewDecision defines model for AccessReviewDecision.
+type AccessReviewDecision struct {
+	DecidedAt time.Time                    `json:"decidedAt"`
+	DecidedBy openapi_types.UUID           `json:"decidedBy"`
+	Decision  AccessReviewDecisionDecision `json:"decision"`
+	Id        openapi_types.UUID           `json:"id"`
+	Note      *string                      `json:"note"`
+	UserId    openapi_types.UUID           `json:"userId"`
+}
+
+// AccessReviewDecisionDecision defines model for AccessReviewDecision.Decision.
+type AccessReviewDecisionDecision string
+
+// AccessReviewPage defines model for AccessReviewPage.
+type AccessReviewPage struct {
+	Items []AccessReviewRow `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// AccessReviewRow defines model for AccessReviewRow.
+type AccessReviewRow struct {
+	DisplayName          string                       `json:"displayName"`
+	Dormant              bool                         `json:"dormant"`
+	LastDecision         *AccessReviewRowLastDecision `json:"lastDecision"`
+	LastDecisionAt       *time.Time                   `json:"lastDecisionAt"`
+	LastSignInAt         *time.Time                   `json:"lastSignInAt"`
+	PermissionCount      int                          `json:"permissionCount"`
+	Roles                []string                     `json:"roles"`
+	SensitivePermissions []string                     `json:"sensitivePermissions"`
+	Status               AccessReviewRowStatus        `json:"status"`
+	UserId               openapi_types.UUID           `json:"userId"`
+	Username             string                       `json:"username"`
+}
+
+// AccessReviewRowLastDecision defines model for AccessReviewRow.LastDecision.
+type AccessReviewRowLastDecision string
+
+// AccessReviewRowStatus defines model for AccessReviewRow.Status.
+type AccessReviewRowStatus string
 
 // AccessTenant The institute the session is bound to. Absent for platform-tier users who have not entered an institute.
 type AccessTenant struct {
@@ -6279,6 +6379,50 @@ type LinkedFeeType struct {
 	Code string             `json:"code"`
 	Id   openapi_types.UUID `json:"id"`
 	Name string             `json:"name"`
+}
+
+// LoginEvent defines model for LoginEvent.
+type LoginEvent struct {
+	Client        LoginEventClient         `json:"client"`
+	DisplayName   *string                  `json:"displayName"`
+	FailureReason *LoginEventFailureReason `json:"failureReason"`
+	Id            int64                    `json:"id"`
+
+	// Ip Null without iam.login_network.view.
+	Ip         *string           `json:"ip"`
+	Method     LoginEventMethod  `json:"method"`
+	OccurredAt time.Time         `json:"occurredAt"`
+	Outcome    LoginEventOutcome `json:"outcome"`
+
+	// UserAgent Null without iam.login_network.view.
+	UserAgent *string `json:"userAgent"`
+
+	// UserId Null when the username matched no account.
+	UserId   *openapi_types.UUID `json:"userId"`
+	Username *string             `json:"username"`
+}
+
+// LoginEventClient defines model for LoginEvent.Client.
+type LoginEventClient string
+
+// LoginEventFailureReason defines model for LoginEvent.FailureReason.
+type LoginEventFailureReason string
+
+// LoginEventMethod defines model for LoginEvent.Method.
+type LoginEventMethod string
+
+// LoginEventOutcome defines model for LoginEvent.Outcome.
+type LoginEventOutcome string
+
+// LoginEventPage defines model for LoginEventPage.
+type LoginEventPage struct {
+	Items []LoginEvent `json:"items"`
+
+	// NetworkVisible False when the caller lacks iam.login_network.view; ip and userAgent are then null.
+	NetworkVisible bool `json:"networkVisible"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
 }
 
 // LoginRequest defines model for LoginRequest.
@@ -9880,6 +10024,32 @@ type ListAcademicYearsParams struct {
 // ListAcademicYearsParamsStatus defines parameters for ListAcademicYears.
 type ListAcademicYearsParamsStatus string
 
+// ListAccessReviewParams defines parameters for ListAccessReview.
+type ListAccessReviewParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `displayName, username, lastSignInAt`.
+	Sort        *string `form:"sort,omitempty" json:"sort,omitempty"`
+	Q           *Search `form:"q,omitempty" json:"q,omitempty"`
+	DormantDays *int    `form:"dormantDays,omitempty" json:"dormantDays,omitempty"`
+
+	// Dormant Only dormant accounts.
+	Dormant *bool `form:"dormant,omitempty" json:"dormant,omitempty"`
+
+	// Sensitive Only users holding a sensitive permission.
+	Sensitive *bool `form:"sensitive,omitempty" json:"sensitive,omitempty"`
+}
+
+// DecideAccessReviewJSONBody defines parameters for DecideAccessReview.
+type DecideAccessReviewJSONBody struct {
+	Decision DecideAccessReviewJSONBodyDecision `json:"decision"`
+	Note     *string                            `json:"note"`
+}
+
+// DecideAccessReviewJSONBodyDecision defines parameters for DecideAccessReview.
+type DecideAccessReviewJSONBodyDecision string
+
 // GetAdmissionInsightsParams defines parameters for GetAdmissionInsights.
 type GetAdmissionInsightsParams struct {
 	YearId  *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
@@ -10590,6 +10760,19 @@ type ListLateFeeRulesParamsValueType string
 
 // ListLateFeeRulesParamsStatus defines parameters for ListLateFeeRules.
 type ListLateFeeRulesParamsStatus string
+
+// ListLoginHistoryParams defines parameters for ListLoginHistory.
+type ListLoginHistoryParams struct {
+	Page     *Page                          `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize                      `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	UserId   *openapi_types.UUID            `form:"userId,omitempty" json:"userId,omitempty"`
+	Outcome  *ListLoginHistoryParamsOutcome `form:"outcome,omitempty" json:"outcome,omitempty"`
+	From     *time.Time                     `form:"from,omitempty" json:"from,omitempty"`
+	To       *time.Time                     `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// ListLoginHistoryParamsOutcome defines parameters for ListLoginHistory.
+type ListLoginHistoryParamsOutcome string
 
 // GetMyAccessParams defines parameters for GetMyAccess.
 type GetMyAccessParams struct {
@@ -11479,6 +11662,9 @@ type CreateAcademicYearJSONRequestBody = AcademicYearInput
 // UpdateAcademicYearJSONRequestBody defines body for UpdateAcademicYear for application/json ContentType.
 type UpdateAcademicYearJSONRequestBody = AcademicYearInput
 
+// DecideAccessReviewJSONRequestBody defines body for DecideAccessReview for application/json ContentType.
+type DecideAccessReviewJSONRequestBody DecideAccessReviewJSONBody
+
 // AdmitRegistrationsJSONRequestBody defines body for AdmitRegistrations for application/json ContentType.
 type AdmitRegistrationsJSONRequestBody = AdmitBatch
 
@@ -12209,6 +12395,12 @@ type ServerInterface interface {
 	// Replace a academic year's fields
 	// (PUT /academic-years/{yearId})
 	UpdateAcademicYear(ctx echo.Context, yearId openapi_types.UUID) error
+	// Access review report
+	// (GET /access-review)
+	ListAccessReview(ctx echo.Context, params ListAccessReviewParams) error
+	// Record a keep or revoke decision
+	// (POST /access-review/{userId}/decisions)
+	DecideAccessReview(ctx echo.Context, userId openapi_types.UUID) error
 	// Admission insights dashboard (enquiries, follow-ups, registrations, conversion, monthly trend)
 	// (GET /admission-insights)
 	GetAdmissionInsights(ctx echo.Context, params GetAdmissionInsightsParams) error
@@ -12794,6 +12986,9 @@ type ServerInterface interface {
 	// Replace a late fee rule and its fee types
 	// (PUT /late-fee-rules/{ruleId})
 	UpdateLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error
+	// List sign-in attempts
+	// (GET /login-history)
+	ListLoginHistory(ctx echo.Context, params ListLoginHistoryParams) error
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx echo.Context, params GetMyAccessParams) error
@@ -13952,6 +14147,86 @@ func (w *ServerInterfaceWrapper) UpdateAcademicYear(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateAcademicYear(ctx, yearId)
+	return err
+}
+
+// ListAccessReview converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAccessReview(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAccessReviewParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "dormantDays" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dormantDays", ctx.QueryParams(), &params.DormantDays)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dormantDays: %s", err))
+	}
+
+	// ------------- Optional query parameter "dormant" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dormant", ctx.QueryParams(), &params.Dormant)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dormant: %s", err))
+	}
+
+	// ------------- Optional query parameter "sensitive" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sensitive", ctx.QueryParams(), &params.Sensitive)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sensitive: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAccessReview(ctx, params)
+	return err
+}
+
+// DecideAccessReview converts echo context to params.
+func (w *ServerInterfaceWrapper) DecideAccessReview(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "userId" -------------
+	var userId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", ctx.Param("userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter userId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DecideAccessReview(ctx, userId)
 	return err
 }
 
@@ -18900,6 +19175,61 @@ func (w *ServerInterfaceWrapper) UpdateLateFeeRule(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateLateFeeRule(ctx, ruleId)
+	return err
+}
+
+// ListLoginHistory converts echo context to params.
+func (w *ServerInterfaceWrapper) ListLoginHistory(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListLoginHistoryParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "userId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "userId", ctx.QueryParams(), &params.UserId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter userId: %s", err))
+	}
+
+	// ------------- Optional query parameter "outcome" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "outcome", ctx.QueryParams(), &params.Outcome)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter outcome: %s", err))
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListLoginHistory(ctx, params)
 	return err
 }
 
@@ -25535,6 +25865,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/academic-years/:yearId", wrapper.DeleteAcademicYear)
 	router.GET(baseURL+"/academic-years/:yearId", wrapper.GetAcademicYear)
 	router.PUT(baseURL+"/academic-years/:yearId", wrapper.UpdateAcademicYear)
+	router.GET(baseURL+"/access-review", wrapper.ListAccessReview)
+	router.POST(baseURL+"/access-review/:userId/decisions", wrapper.DecideAccessReview)
 	router.GET(baseURL+"/admission-insights", wrapper.GetAdmissionInsights)
 	router.GET(baseURL+"/admissions", wrapper.ListAdmissions)
 	router.POST(baseURL+"/admissions/bulk", wrapper.AdmitRegistrations)
@@ -25730,6 +26062,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/late-fee-rules/:ruleId", wrapper.DeleteLateFeeRule)
 	router.GET(baseURL+"/late-fee-rules/:ruleId", wrapper.GetLateFeeRule)
 	router.PUT(baseURL+"/late-fee-rules/:ruleId", wrapper.UpdateLateFeeRule)
+	router.GET(baseURL+"/login-history", wrapper.ListLoginHistory)
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
 	router.GET(baseURL+"/me/assignments", wrapper.ListMyAssignments)
 	router.GET(baseURL+"/me/assignments/:assignmentId", wrapper.GetMyAssignment)
@@ -26659,6 +26992,118 @@ type UpdateAcademicYear404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateAcademicYear404ApplicationProblemPlusJSONResponse) VisitUpdateAcademicYearResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessReviewRequestObject struct {
+	Params ListAccessReviewParams
+}
+
+type ListAccessReviewResponseObject interface {
+	VisitListAccessReviewResponse(w http.ResponseWriter) error
+}
+
+type ListAccessReview200JSONResponse AccessReviewPage
+
+func (response ListAccessReview200JSONResponse) VisitListAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessReview400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAccessReview400ApplicationProblemPlusJSONResponse) VisitListAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessReview401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAccessReview401ApplicationProblemPlusJSONResponse) VisitListAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessReview403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListAccessReview403ApplicationProblemPlusJSONResponse) VisitListAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DecideAccessReviewRequestObject struct {
+	UserId openapi_types.UUID `json:"userId"`
+	Body   *DecideAccessReviewJSONRequestBody
+}
+
+type DecideAccessReviewResponseObject interface {
+	VisitDecideAccessReviewResponse(w http.ResponseWriter) error
+}
+
+type DecideAccessReview201JSONResponse AccessReviewDecision
+
+func (response DecideAccessReview201JSONResponse) VisitDecideAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DecideAccessReview400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response DecideAccessReview400ApplicationProblemPlusJSONResponse) VisitDecideAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DecideAccessReview401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DecideAccessReview401ApplicationProblemPlusJSONResponse) VisitDecideAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DecideAccessReview403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DecideAccessReview403ApplicationProblemPlusJSONResponse) VisitDecideAccessReviewResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DecideAccessReview404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DecideAccessReview404ApplicationProblemPlusJSONResponse) VisitDecideAccessReviewResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -37655,6 +38100,56 @@ type UpdateLateFeeRule404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateLateFeeRule404ApplicationProblemPlusJSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLoginHistoryRequestObject struct {
+	Params ListLoginHistoryParams
+}
+
+type ListLoginHistoryResponseObject interface {
+	VisitListLoginHistoryResponse(w http.ResponseWriter) error
+}
+
+type ListLoginHistory200JSONResponse LoginEventPage
+
+func (response ListLoginHistory200JSONResponse) VisitListLoginHistoryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLoginHistory400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListLoginHistory400ApplicationProblemPlusJSONResponse) VisitListLoginHistoryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLoginHistory401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListLoginHistory401ApplicationProblemPlusJSONResponse) VisitListLoginHistoryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLoginHistory403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListLoginHistory403ApplicationProblemPlusJSONResponse) VisitListLoginHistoryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -54011,6 +54506,12 @@ type StrictServerInterface interface {
 	// Replace a academic year's fields
 	// (PUT /academic-years/{yearId})
 	UpdateAcademicYear(ctx context.Context, request UpdateAcademicYearRequestObject) (UpdateAcademicYearResponseObject, error)
+	// Access review report
+	// (GET /access-review)
+	ListAccessReview(ctx context.Context, request ListAccessReviewRequestObject) (ListAccessReviewResponseObject, error)
+	// Record a keep or revoke decision
+	// (POST /access-review/{userId}/decisions)
+	DecideAccessReview(ctx context.Context, request DecideAccessReviewRequestObject) (DecideAccessReviewResponseObject, error)
 	// Admission insights dashboard (enquiries, follow-ups, registrations, conversion, monthly trend)
 	// (GET /admission-insights)
 	GetAdmissionInsights(ctx context.Context, request GetAdmissionInsightsRequestObject) (GetAdmissionInsightsResponseObject, error)
@@ -54596,6 +55097,9 @@ type StrictServerInterface interface {
 	// Replace a late fee rule and its fee types
 	// (PUT /late-fee-rules/{ruleId})
 	UpdateLateFeeRule(ctx context.Context, request UpdateLateFeeRuleRequestObject) (UpdateLateFeeRuleResponseObject, error)
+	// List sign-in attempts
+	// (GET /login-history)
+	ListLoginHistory(ctx context.Context, request ListLoginHistoryRequestObject) (ListLoginHistoryResponseObject, error)
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx context.Context, request GetMyAccessRequestObject) (GetMyAccessResponseObject, error)
@@ -55772,6 +56276,62 @@ func (sh *strictHandler) UpdateAcademicYear(ctx echo.Context, yearId openapi_typ
 		return err
 	} else if validResponse, ok := response.(UpdateAcademicYearResponseObject); ok {
 		return validResponse.VisitUpdateAcademicYearResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListAccessReview operation middleware
+func (sh *strictHandler) ListAccessReview(ctx echo.Context, params ListAccessReviewParams) error {
+	var request ListAccessReviewRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAccessReview(ctx.Request().Context(), request.(ListAccessReviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAccessReview")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAccessReviewResponseObject); ok {
+		return validResponse.VisitListAccessReviewResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DecideAccessReview operation middleware
+func (sh *strictHandler) DecideAccessReview(ctx echo.Context, userId openapi_types.UUID) error {
+	var request DecideAccessReviewRequestObject
+
+	request.UserId = userId
+
+	var body DecideAccessReviewJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DecideAccessReview(ctx.Request().Context(), request.(DecideAccessReviewRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DecideAccessReview")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DecideAccessReviewResponseObject); ok {
+		return validResponse.VisitDecideAccessReviewResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -61027,6 +61587,31 @@ func (sh *strictHandler) UpdateLateFeeRule(ctx echo.Context, ruleId openapi_type
 		return err
 	} else if validResponse, ok := response.(UpdateLateFeeRuleResponseObject); ok {
 		return validResponse.VisitUpdateLateFeeRuleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListLoginHistory operation middleware
+func (sh *strictHandler) ListLoginHistory(ctx echo.Context, params ListLoginHistoryParams) error {
+	var request ListLoginHistoryRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListLoginHistory(ctx.Request().Context(), request.(ListLoginHistoryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLoginHistory")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListLoginHistoryResponseObject); ok {
+		return validResponse.VisitListLoginHistoryResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
