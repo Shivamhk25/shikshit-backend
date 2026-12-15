@@ -123,8 +123,9 @@ var spec = resource.Spec[Class, Input]{
 			+ (SELECT count(*) FROM textbooks WHERE class_id::text = $1 AND deleted_at IS NULL)
 			+ (SELECT count(*) FROM enquiries WHERE class_id::text = $1 AND deleted_at IS NULL)
 			+ (SELECT count(*) FROM student_registrations WHERE class_id::text = $1 AND deleted_at IS NULL)
+			+ (SELECT count(*) FROM report_card_templates WHERE class_id::text = $1 AND deleted_at IS NULL)
 			+ (SELECT count(*) FROM entrance_exam_classes WHERE class_id::text = $1 AND deleted_at IS NULL)`,
-			"Sections, subjects, textbooks, enquiries, student registrations or entrance exams are still mapped to this class. Remove them first.")
+			"Sections, subjects, textbooks, enquiries, student registrations, report card templates or entrance exams are still mapped to this class. Remove them first.")
 	},
 	Constraints: map[string]crud.FieldError{
 		"classes_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another class already uses this code."},

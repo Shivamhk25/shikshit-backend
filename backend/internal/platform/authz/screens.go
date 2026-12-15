@@ -48,6 +48,8 @@ var Screens = []Screen{
 	{ID: "subject_class_mappings", Label: "Class subjects", Icon: "list-checks", Order: 32, Permission: "aca.subject_class_mappings.view", Module: "aca"},
 	{ID: "textbooks", Label: "Textbooks", Icon: "book", Order: 33, Permission: "aca.textbooks.view", Module: "aca"},
 	{ID: "textbook_chapters", Label: "Textbook chapters", Icon: "list", Order: 34, Permission: "aca.textbook_chapters.view", Module: "aca"},
+	// Staff duties: school masters, read school-wide like rooms; no personal data beyond a staff member's name.
+	{ID: "duty_types", Label: "Duty types", Icon: "badge-check", Order: 34, Permission: "aca.duty_types.view", Module: "aca"},
 	// a teacher sees the diary of their own class sections (the API narrows it), so the screen is offered to them too
 	{ID: "daily_diary", Label: "Daily diary", Icon: "notebook-pen", Order: 34, Permission: "aca.daily_diary.view", Module: "aca", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "enquiries", Label: "Enquiries", Icon: "inbox", Order: 35, Permission: "adm.enquiry.view", Module: "adm", TenantWide: true},
@@ -90,9 +92,17 @@ var Screens = []Screen{
 	{ID: "attendance_registers", Label: "Attendance registers", Icon: "clipboard-list", Order: 51, Permission: "att.attendance_registers.view", Module: "att"},
 	{ID: "attendance_statuses", Label: "Attendance statuses", Icon: "list-checks", Order: 50, Permission: "att.attendance_statuses.view", Module: "att"},
 	{ID: "student_absences", Label: "Student absences", Icon: "user-x", Order: 52, Permission: "att.student_absences.view", Module: "att", TenantWide: true, NarrowScope: "class_section"},
+	{ID: "examination_types", Label: "Examination types", Icon: "list-ordered", Order: 53, Permission: "exm.examination_types.view", Module: "exm"},
+	{ID: "grade_scales", Label: "Grade scales", Icon: "award", Order: 53, Permission: "exm.grade_scales.view", Module: "exm"},
+	// examinations of a teacher's own class sections only (the API narrows the list)
+	{ID: "examinations", Label: "Examinations", Icon: "file-pen-line", Order: 53, Permission: "exm.examinations.view", Module: "exm", TenantWide: true, NarrowScope: "class_section"},
+	{ID: "entrance_exams", Label: "Entrance exams", Icon: "clipboard-list", Order: 53, Permission: "exm.entrance_exams.view", Module: "exm"},
 	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_insights", Label: "Assignment insights", Icon: "chart-column", Order: 53, Permission: "asg.assignment_insights.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
+	{ID: "certificate_templates", Label: "Certificate templates", Icon: "scroll-text", Order: 66, Permission: "crt.certificate_templates.view", Module: "crt"},
+	{ID: "print_templates", Label: "Print templates", Icon: "printer", Order: 67, Permission: "crt.print_templates.view", Module: "crt"},
+	{ID: "report_card_templates", Label: "Report card templates", Icon: "file-spreadsheet", Order: 68, Permission: "crt.report_card_templates.view", Module: "crt"},
 	{ID: "examination_types", Label: "Examination types", Icon: "list-ordered", Order: 53, Permission: "exm.examination_types.view", Module: "exm"},
 	{ID: "grade_scales", Label: "Grade scales", Icon: "award", Order: 53, Permission: "exm.grade_scales.view", Module: "exm"},
 	// examinations of a teacher's own class sections only (the API narrows the list)
@@ -107,6 +117,10 @@ var Screens = []Screen{
 	{ID: "roles", Label: "Roles", Icon: "shield", Order: 62, Permission: "iam.roles.view", Module: "iam"},
 	{ID: "parent_links", Label: "Parent accounts", Icon: "users-round", Order: 63, Permission: "iam.parent_links.view", Module: "iam"},
 	{ID: "appearance", Label: "Appearance", Icon: "palette", Order: 64, Permission: "iam.appearance.view", Module: "iam"},
+	// Transport masters: school-wide grants only, because a driver's or caretaker's route scope is not applied yet.
+	{ID: "transport_stops", Label: "Transport stops", Icon: "map-pin", Order: 66, Permission: "trn.transport_stops.view", Module: "trn", TenantWide: true},
+	{ID: "transport_routes", Label: "Transport routes", Icon: "route", Order: 67, Permission: "trn.transport_routes.view", Module: "trn", TenantWide: true},
+	{ID: "transport_vehicles", Label: "Transport vehicles", Icon: "bus", Order: 68, Permission: "trn.transport_vehicles.view", Module: "trn", TenantWide: true},
 	// Approvals: anyone may open it; the inbox shows only what the user may decide, and their own requests.
 	{ID: "approvals", Label: "Approvals", Icon: "clipboard-check", Order: 70, Module: "wfl"},
 	{ID: "profile", Label: "Profile", Icon: "user", Order: 90, MobileTab: true},

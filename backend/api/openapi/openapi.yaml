@@ -197,6 +197,10 @@ paths:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
   /daily-diary-entries/{entryId}:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries~1{entryId}'
+  /duty-types:
+    $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types'
+  /duty-types/{dutyTypeId}:
+    $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types~1{dutyTypeId}'
   /students:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:
@@ -249,6 +253,18 @@ paths:
     $ref: './modules/fee-transportfees.yaml#/paths/~1transport-fees'
   /transport-fees/{transportFeeId}:
     $ref: './modules/fee-transportfees.yaml#/paths/~1transport-fees~1{transportFeeId}'
+  /transport-stops:
+    $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops'
+  /transport-stops/{stopId}:
+    $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops~1{stopId}'
+  /transport-routes:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes'
+  /transport-routes/{routeId}:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes~1{routeId}'
+  /transport-vehicles:
+    $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles'
+  /transport-vehicles/{vehicleId}:
+    $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles~1{vehicleId}'
   /registration-payments:
     $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments'
   /registration-payments/{paymentId}:
@@ -313,6 +329,26 @@ paths:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences'
   /student-absences/{absenceId}:
     $ref: './modules/att-studentabsences.yaml#/paths/~1student-absences~1{absenceId}'
+  /certificate-templates:
+    $ref: './modules/crt-certificatetemplates.yaml#/paths/~1certificate-templates'
+  /certificate-templates/placeholders:
+    $ref: './modules/crt-placeholders.yaml#/paths/~1certificate-templates~1placeholders'
+  /certificate-templates/{templateId}:
+    $ref: './modules/crt-certificatetemplates.yaml#/paths/~1certificate-templates~1{templateId}'
+  /print-templates:
+    $ref: './modules/crt-printtemplates.yaml#/paths/~1print-templates'
+  /print-templates/tokens/{kind}:
+    $ref: './modules/crt-placeholders.yaml#/paths/~1print-templates~1tokens~1{kind}'
+  /print-templates/{templateId}:
+    $ref: './modules/crt-printtemplates.yaml#/paths/~1print-templates~1{templateId}'
+  /report-card-templates:
+    $ref: './modules/crt-reportcardtemplates.yaml#/paths/~1report-card-templates'
+  /report-card-templates/signature-options:
+    $ref: './modules/crt-reportcardtemplates-actions.yaml#/paths/~1report-card-templates~1signature-options'
+  /report-card-templates/{templateId}:
+    $ref: './modules/crt-reportcardtemplates.yaml#/paths/~1report-card-templates~1{templateId}'
+  /report-card-templates/{templateId}/copy:
+    $ref: './modules/crt-reportcardtemplates-actions.yaml#/paths/~1report-card-templates~1{templateId}~1copy'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:

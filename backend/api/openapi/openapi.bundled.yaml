@@ -5292,6 +5292,160 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /duty-types:
+    get:
+      operationId: listDutyTypes
+      summary: List duty types
+      tags:
+        - aca
+      x-permission: aca.duty_types.view
+      x-module: aca
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, staffType, startTime, displayOrder, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: staffType
+          in: query
+          schema:
+            type: string
+            enum:
+              - teaching
+              - non_teaching
+              - any
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyTypePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createDutyType
+      summary: Add a duty type
+      tags:
+        - aca
+      x-permission: aca.duty_types.create
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutyTypeInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /duty-types/{dutyTypeId}:
+    parameters:
+      - name: dutyTypeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getDutyType
+      summary: Get a duty type
+      tags:
+        - aca
+      x-permission: aca.duty_types.view
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '200':
+          description: The duty type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyType'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateDutyType
+      summary: Replace a duty type's fields
+      tags:
+        - aca
+      x-permission: aca.duty_types.edit
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutyTypeInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteDutyType
+      summary: Delete a duty type (soft delete; its code can be reused)
+      tags:
+        - aca
+      x-permission: aca.duty_types.delete
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /students:
     get:
       operationId: listStudents
@@ -6981,6 +7135,477 @@ paths:
         - fee
       x-permission: fee.transport_fees.delete
       x-module: fee
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-stops:
+    get:
+      operationId: listTransportStops
+      summary: List transport stops
+      tags:
+        - trn
+      x-permission: trn.transport_stops.view
+      x-module: trn
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, zone, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: zone
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStopPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransportStop
+      summary: Add a transport stop
+      tags:
+        - trn
+      x-permission: trn.transport_stops.create
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportStopInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStop'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-stops/{stopId}:
+    parameters:
+      - name: stopId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTransportStop
+      summary: Get a transport stop
+      tags:
+        - trn
+      x-permission: trn.transport_stops.view
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '200':
+          description: The transport stop.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStop'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTransportStop
+      summary: Replace a transport stop's fields
+      tags:
+        - trn
+      x-permission: trn.transport_stops.edit
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportStopInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportStop'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTransportStop
+      summary: Delete a transport stop (soft delete; its code can be reused)
+      tags:
+        - trn
+      x-permission: trn.transport_stops.delete
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-routes:
+    get:
+      operationId: listTransportRoutes
+      summary: List transport routes
+      tags:
+        - trn
+      x-permission: trn.transport_routes.view
+      x-module: trn
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: runs
+          in: query
+          schema:
+            type: string
+            enum:
+              - pickup
+              - drop
+              - both
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRoutePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransportRoute
+      summary: Add a transport route
+      tags:
+        - trn
+      x-permission: trn.transport_routes.create
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRouteInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRoute'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-routes/{routeId}:
+    parameters:
+      - name: routeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTransportRoute
+      summary: Get a transport route
+      tags:
+        - trn
+      x-permission: trn.transport_routes.view
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '200':
+          description: The transport route.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRoute'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTransportRoute
+      summary: Replace a transport route's fields
+      tags:
+        - trn
+      x-permission: trn.transport_routes.edit
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRouteInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRoute'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTransportRoute
+      summary: Delete a transport route (soft delete; its code can be reused)
+      tags:
+        - trn
+      x-permission: trn.transport_routes.delete
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-vehicles:
+    get:
+      operationId: listTransportVehicles
+      summary: List transport vehicles
+      tags:
+        - trn
+      x-permission: trn.transport_vehicles.view
+      x-module: trn
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: vehicleType
+          in: query
+          schema:
+            type: string
+            enum:
+              - bus
+              - mini_bus
+              - van
+              - auto
+              - car
+              - other
+        - name: fuelType
+          in: query
+          schema:
+            type: string
+            enum:
+              - diesel
+              - petrol
+              - cng
+              - lpg
+              - electric
+              - hybrid
+        - name: isOwned
+          in: query
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - under_maintenance
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportVehiclePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransportVehicle
+      summary: Add a transport vehicle
+      tags:
+        - trn
+      x-permission: trn.transport_vehicles.create
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportVehicleInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportVehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /transport-vehicles/{vehicleId}:
+    parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTransportVehicle
+      summary: Get a transport vehicle
+      tags:
+        - trn
+      x-permission: trn.transport_vehicles.view
+      x-module: trn
+      x-parity: Companion
+      responses:
+        '200':
+          description: The transport vehicle.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportVehicle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTransportVehicle
+      summary: Replace a transport vehicle's fields
+      tags:
+        - trn
+      x-permission: trn.transport_vehicles.edit
+      x-module: trn
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportVehicleInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportVehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTransportVehicle
+      summary: Delete a transport vehicle (soft delete; its code can be reused)
+      tags:
+        - trn
+      x-permission: trn.transport_vehicles.delete
+      x-module: trn
       x-parity: Companion
       responses:
         '204':
@@ -8899,6 +9524,570 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates:
+    get:
+      operationId: listCertificateTemplates
+      summary: List certificate templates
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createCertificateTemplate
+      summary: Add a certificate template
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates/placeholders:
+    get:
+      operationId: listCertificatePlaceholders
+      summary: Placeholders a certificate body may use
+      description: Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every supported placeholder, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePlaceholderList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getCertificateTemplate
+      summary: Get a certificate template
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The certificate template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateCertificateTemplate
+      summary: Replace a certificate template's fields
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteCertificateTemplate
+      summary: Delete a certificate template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates:
+    get:
+      operationId: listPrintTemplates
+      summary: List print templates
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: documentKind
+          in: query
+          schema:
+            type: string
+            enum:
+              - fee_receipt
+              - transfer_certificate
+        - name: isDefault
+          in: query
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createPrintTemplate
+      summary: Add a print template
+      tags:
+        - crt
+      x-permission: crt.print_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates/tokens/{kind}:
+    parameters:
+      - name: kind
+        in: path
+        required: true
+        description: A document kind; any other value is 404.
+        schema:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+    get:
+      operationId: listPrintTemplateTokens
+      summary: Tokens the note and footer of a print template may use, for one document kind
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every token of the kind, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplateTokens'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPrintTemplate
+      summary: Get a print template
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The print template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updatePrintTemplate
+      summary: Replace a print template's fields
+      tags:
+        - crt
+      x-permission: crt.print_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deletePrintTemplate
+      summary: Delete a print template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.print_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates:
+    get:
+      operationId: listReportCardTemplates
+      summary: List report card templates
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, classCode, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createReportCardTemplate
+      summary: Add a report card template
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/signature-options:
+    get:
+      operationId: listReportCardSignatureOptions
+      summary: Who may sign a report card
+      description: The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every signer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardSignatureOptionList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getReportCardTemplate
+      summary: Get a report card template
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The report card template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateReportCardTemplate
+      summary: Replace a report card template's fields
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteReportCardTemplate
+      summary: Delete a report card template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/{templateId}/copy:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: copyReportCardTemplate
+      summary: Copy a report card template under a new code
+      description: Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateCopyInput'
+      responses:
+        '201':
+          description: The copy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -20396,6 +21585,144 @@ components:
           nullable: true
           maxLength: 1000
           description: A note for parents and students.
+    DutyType:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - staffType
+        - startTime
+        - endTime
+        - staffNeeded
+        - needsFreePeriod
+        - displayOrder
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        staffType:
+          type: string
+          enum:
+            - teaching
+            - non_teaching
+            - any
+          description: 'Who may take this duty: teaching staff, non-teaching staff or anyone.'
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour. Set together with endTime or leave both empty.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour; after startTime.
+        staffNeeded:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: How many people the duty needs at a time.
+        needsFreePeriod:
+          type: boolean
+          description: The person on duty must have no class at that time.
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 100000
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DutyTypePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DutyType'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    DutyTypeInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+        - staffType
+        - staffNeeded
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        staffType:
+          type: string
+          enum:
+            - teaching
+            - non_teaching
+            - any
+          description: 'Who may take this duty: teaching staff, non-teaching staff or anyone.'
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour. Set together with endTime or leave both empty.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour; after startTime.
+        staffNeeded:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: How many people the duty needs at a time.
+        needsFreePeriod:
+          type: boolean
+          default: false
+          description: The person on duty must have no class at that time.
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
     Student:
       type: object
       required:
@@ -21954,6 +23281,414 @@ components:
           type: string
           enum:
             - active
+            - inactive
+          default: active
+    TransportStop:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - zone
+        - landmark
+        - latitude
+        - longitude
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        zone:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Free text, for example North or Sector 21; used to group stops.
+        landmark:
+          type: string
+          nullable: true
+          maxLength: 200
+        latitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -180
+          maximum: 180
+          description: Set together with latitude or leave both empty.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransportStopPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportStop'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TransportStopInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        zone:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Free text, for example North or Sector 21; used to group stops.
+        landmark:
+          type: string
+          nullable: true
+          maxLength: 200
+        latitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          nullable: true
+          minimum: -180
+          maximum: 180
+          description: Set together with latitude or leave both empty.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    TransportRoute:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - runs
+        - origin
+        - destination
+        - distanceMeters
+        - estimatedMinutes
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        runs:
+          type: string
+          enum:
+            - pickup
+            - drop
+            - both
+          description: 'Which trips the route makes: the morning pickup, the drop after school, or both.'
+        origin:
+          type: string
+          maxLength: 200
+        destination:
+          type: string
+          maxLength: 200
+        distanceMeters:
+          type: integer
+          minimum: 1
+          maximum: 500000
+          description: Approximate length in metres (12.5 km = 12500).
+        estimatedMinutes:
+          type: integer
+          minimum: 1
+          maximum: 600
+          description: Estimated time for one trip, in minutes.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransportRoutePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportRoute'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TransportRouteInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+        - runs
+        - origin
+        - destination
+        - distanceMeters
+        - estimatedMinutes
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        runs:
+          type: string
+          enum:
+            - pickup
+            - drop
+            - both
+          description: 'Which trips the route makes: the morning pickup, the drop after school, or both.'
+        origin:
+          type: string
+          maxLength: 200
+        destination:
+          type: string
+          maxLength: 200
+        distanceMeters:
+          type: integer
+          minimum: 1
+          maximum: 500000
+          description: Approximate length in metres (12.5 km = 12500).
+        estimatedMinutes:
+          type: integer
+          minimum: 1
+          maximum: 600
+          description: Estimated time for one trip, in minutes.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    TransportVehicle:
+      type: object
+      required:
+        - id
+        - code
+        - registrationNumber
+        - vehicleType
+        - make
+        - model
+        - color
+        - seatingCapacity
+        - fuelType
+        - isOwned
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+          description: The school's own fleet number, for example BUS-07.
+        registrationNumber:
+          type: string
+          maxLength: 15
+          description: 'The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'
+        vehicleType:
+          type: string
+          enum:
+            - bus
+            - mini_bus
+            - van
+            - auto
+            - car
+            - other
+        make:
+          type: string
+          nullable: true
+          maxLength: 50
+        model:
+          type: string
+          nullable: true
+          maxLength: 50
+        color:
+          type: string
+          nullable: true
+          maxLength: 30
+        seatingCapacity:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Seats for passengers, not counting the driver.
+        fuelType:
+          type: string
+          enum:
+            - diesel
+            - petrol
+            - cng
+            - lpg
+            - electric
+            - hybrid
+          nullable: true
+        isOwned:
+          type: boolean
+          description: Owned by the school; false when hired or contracted.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - under_maintenance
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TransportVehiclePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportVehicle'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TransportVehicleInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - registrationNumber
+        - vehicleType
+        - seatingCapacity
+      properties:
+        code:
+          type: string
+          maxLength: 20
+          description: The school's own fleet number, for example BUS-07.
+        registrationNumber:
+          type: string
+          maxLength: 15
+          description: 'The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'
+        vehicleType:
+          type: string
+          enum:
+            - bus
+            - mini_bus
+            - van
+            - auto
+            - car
+            - other
+        make:
+          type: string
+          nullable: true
+          maxLength: 50
+        model:
+          type: string
+          nullable: true
+          maxLength: 50
+        color:
+          type: string
+          nullable: true
+          maxLength: 30
+        seatingCapacity:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Seats for passengers, not counting the driver.
+        fuelType:
+          type: string
+          enum:
+            - diesel
+            - petrol
+            - cng
+            - lpg
+            - electric
+            - hybrid
+          nullable: true
+        isOwned:
+          type: boolean
+          default: true
+          description: Owned by the school; false when hired or contracted.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - under_maintenance
             - inactive
           default: active
     RegistrationPayment:
@@ -23664,6 +25399,555 @@ components:
           type: string
           nullable: true
           maxLength: 1000
+    CertificateTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - signedBy
+        - printQr
+        - salutation
+        - description
+        - body
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Bonafide Certificate.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Principal.
+        printQr:
+          type: boolean
+          description: Print a QR code on the certificate.
+        salutation:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: For example To whom it may concern. Plain text; may use the placeholders.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 10000
+          description: Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CertificateTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CertificateTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    CertificateTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - title
+        - body
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Bonafide Certificate.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Principal.
+        printQr:
+          type: boolean
+          default: false
+          description: Print a QR code on the certificate.
+        salutation:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: For example To whom it may concern. Plain text; may use the placeholders.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 10000
+          description: Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    TemplatePlaceholder:
+      type: object
+      required:
+        - name
+        - label
+        - example
+      properties:
+        name:
+          type: string
+          description: Written in the text as {{name}}.
+        label:
+          type: string
+        example:
+          type: string
+          description: A sample value, for previews.
+    TemplatePlaceholderList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePlaceholder'
+    PrintTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - documentKind
+        - title
+        - note
+        - noteOnlyWhenApplies
+        - signedBy
+        - perPage
+        - footerNote
+        - description
+        - isDefault
+        - printQr
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+          description: The printed document this template is for.
+        title:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+        noteOnlyWhenApplies:
+          type: boolean
+          description: Print the note only when every token it uses has a value on that document. Needs a note.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Cashier.
+        perPage:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text; may use the tokens of the document kind.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        isDefault:
+          type: boolean
+          description: Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+        printQr:
+          type: boolean
+          description: Print a QR code on the document.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PrintTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrintTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    PrintTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - documentKind
+        - title
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+          description: The printed document this template is for.
+        title:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+        noteOnlyWhenApplies:
+          type: boolean
+          default: false
+          description: Print the note only when every token it uses has a value on that document. Needs a note.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Cashier.
+        perPage:
+          type: integer
+          minimum: 1
+          maximum: 4
+          default: 1
+          description: Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text; may use the tokens of the document kind.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        isDefault:
+          type: boolean
+          default: false
+          description: Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+        printQr:
+          type: boolean
+          default: false
+          description: Print a QR code on the document.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    PrintTemplateTokens:
+      type: object
+      required:
+        - documentKind
+        - items
+      properties:
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePlaceholder'
+    ReportCardTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - classId
+        - classCode
+        - termIds
+        - termCodes
+        - showAttendance
+        - showGradeLegend
+        - showStudentPhoto
+        - showBoardLogo
+        - signatures
+        - classTeacherBlankLine
+        - printDigitalSignatures
+        - footerNote
+        - description
+        - marksHeading
+        - coScholasticHeading
+        - nonScholasticHeading
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Term 1 Report Card.
+        classId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The class this template is for; empty for every class.
+        classCode:
+          type: string
+          nullable: true
+        termIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 12
+          description: The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.
+        termCodes:
+          type: array
+          items:
+            type: string
+          description: Codes of termIds, in the same order.
+        showAttendance:
+          type: boolean
+          description: Print the student's attendance.
+        showGradeLegend:
+          type: boolean
+          description: Print the legend of the grade scale.
+        showStudentPhoto:
+          type: boolean
+        showBoardLogo:
+          type: boolean
+          description: Print the board's logo next to the school's.
+        signatures:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+          description: 'Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once.'
+        classTeacherBlankLine:
+          type: boolean
+          description: Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+        printDigitalSignatures:
+          type: boolean
+          description: Print each signer's stored signature image above their line.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text, no HTML.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        marksHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the marks grid, for example Scholastic Areas. Plain text.
+        coScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the co-scholastic grid. Plain text.
+        nonScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the non-scholastic grid. Plain text.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ReportCardTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    ReportCardTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - title
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Term 1 Report Card.
+        classId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The class this template is for; empty for every class.
+        termIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 12
+          description: The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.
+        showAttendance:
+          type: boolean
+          default: false
+          description: Print the student's attendance.
+        showGradeLegend:
+          type: boolean
+          default: false
+          description: Print the legend of the grade scale.
+        showStudentPhoto:
+          type: boolean
+          default: false
+        showBoardLogo:
+          type: boolean
+          default: false
+          description: Print the board's logo next to the school's.
+        signatures:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+          description: 'Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once.'
+        classTeacherBlankLine:
+          type: boolean
+          default: false
+          description: Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+        printDigitalSignatures:
+          type: boolean
+          default: false
+          description: Print each signer's stored signature image above their line.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text, no HTML.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        marksHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the marks grid, for example Scholastic Areas. Plain text.
+        coScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the co-scholastic grid. Plain text.
+        nonScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the non-scholastic grid. Plain text.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    ReportCardSignatureOption:
+      type: object
+      required:
+        - code
+        - label
+      properties:
+        code:
+          type: string
+          description: Stored in a template's signatures.
+        label:
+          type: string
+    ReportCardSignatureOptionList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardSignatureOption'
+    ReportCardTemplateCopyInput:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          maxLength: 20
+          description: The new template's code; unique in the institute.
+        title:
+          type: string
+          nullable: true
+          maxLength: 150
+          description: Leave empty to keep the source's title.
     StudentEnrollment:
       type: object
       required:
