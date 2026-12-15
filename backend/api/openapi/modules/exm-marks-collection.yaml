@@ -1,0 +1,141 @@
+# Marks collection (EXM-01, first slice). Written by hand: the sheet is a view of one examination (one paper of one
+# subject for one class section) and the bulk save writes the draft marks of its students.
+#
+# Only drafts exist here. Submit for approval, approval, lock after approval and corrections are EXM-06 and are not
+# built; a row that is no longer a draft is refused with 409 `locked` so a later approval cannot be overwritten.
+#
+# Scope: a grant limited to class sections (a teacher) works on the examinations of those class sections; any other
+# examination answers 404. A teacher-to-subject assignment (ACA-32) is not built, so the subject is not narrowed.
+#
+# Marks are half marks (A-30): at most two decimals, from 0 to the examination's maximum. A student is `entered` (with
+# marks), `absent` or `exempt` (without). The grade is derived from the examination's effective grade scale (its own
+# override, else its type's) when the sheet is read; it is null without marks or without a scale or band.
+paths:
+  /marks-collection:
+    get:
+      operationId: getMarksCollection
+      summary: The marks sheet of one examination
+      description: |
+        Needs `exm.marks_collection.view`. Lists every student enrolled in the examination's class section that year, ordered
+        by roll number, with their draft marks, if any. Not paged: a class section is at most a few hundred students.
+        404 when the examination does not exist or is not one of the caller's class sections. The read is audited: marks
+        are a child's results.
+      tags: [exm]
+      x-permission: exm.marks_collection.view
+      x-module: exm
+      x-parity: Both
+      parameters:
+        - { name: examinationId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The sheet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSheet'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    put:
+      operationId: saveMarksCollection
+      summary: Save the draft marks of one examination in one go
+      description: |
+        Needs `exm.marks_collection.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+        wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+        `duplicate_student`, `marks_required`, `marks_not_allowed`, `out_of_range`, `too_precise`, `above_max`). A student
+        not listed keeps what they have. Saving the same rows again changes nothing (idempotent). 409 `locked` when any
+        listed student's row is no longer a draft. Each save is audited with the rows before and after. At most 200 rows.
+      tags: [exm]
+      x-permission: exm.marks_collection.create
+      x-module: exm
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarksSave'
+      responses:
+        '200':
+          description: What was done.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarksSaveResult'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  schemas:
+    MarksExamination:
+      type: object
+      required: [id, title, examDate, className, sectionName, subjectName, maxMarks, passingMarks, gradeScaleCode]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        examDate: { type: string, format: date }
+        className: { type: string }
+        sectionName: { type: string }
+        subjectName: { type: string }
+        maxMarks: { type: integer }
+        passingMarks: { type: number, format: double, description: "May have two decimals." }
+        gradeScaleCode: { type: string, nullable: true, description: "The effective grade scale; null when none applies, so no grades are shown." }
+    MarksStudent:
+      type: object
+      required: [studentId, name, registrationCode, rollNumber, status, marks, percent, grade, gradePoint, state]
+      properties:
+        studentId: { type: string, format: uuid }
+        name: { type: string }
+        registrationCode: { type: string }
+        rollNumber: { type: string, nullable: true }
+        status: { type: string, enum: [entered, absent, exempt], nullable: true, description: "Null until a save." }
+        marks: { type: number, format: double, nullable: true }
+        percent: { type: number, format: double, nullable: true, description: "Marks over the maximum, two decimals." }
+        grade: { type: string, nullable: true, description: "Derived from the grade scale at read time; never stored." }
+        gradePoint: { type: number, format: double, nullable: true }
+        state: { type: string, enum: [draft, submitted, approved], nullable: true }
+    MarksSheet:
+      type: object
+      required: [examination, students, editable]
+      properties:
+        examination: { $ref: '#/components/schemas/MarksExamination' }
+        editable: { type: boolean, description: "Whether this caller may save this sheet: holds create and no row is past draft." }
+        students:
+          type: array
+          items: { $ref: '#/components/schemas/MarksStudent' }
+    MarksRow:
+      type: object
+      required: [studentId, status]
+      properties:
+        studentId: { type: string, format: uuid }
+        status: { type: string, enum: [entered, absent, exempt] }
+        marks: { type: number, format: double, nullable: true, description: "Required when `entered`, forbidden otherwise. Two decimals at most, 0 to the maximum." }
+    MarksSave:
+      type: object
+      required: [examinationId, rows]
+      properties:
+        examinationId: { type: string, format: uuid }
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { $ref: '#/components/schemas/MarksRow' }
+    MarksSaveResult:
+      type: object
+      required: [created, updated, unchanged]
+      properties:
+        created: { type: integer }
+        updated: { type: integer }
+        unchanged: { type: integer }

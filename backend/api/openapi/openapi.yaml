@@ -69,6 +69,8 @@ paths:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects'
   /subjects/{subjectId}:
     $ref: './modules/aca-subjects.yaml#/paths/~1subjects~1{subjectId}'
+  /marks-collection:
+    $ref: './modules/exm-marks-collection.yaml#/paths/~1marks-collection'
   /capture-attendance:
     $ref: './modules/att-capture.yaml#/paths/~1capture-attendance'
   /academic-year-calendar/overview:

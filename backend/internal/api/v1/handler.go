@@ -51,6 +51,7 @@ type Handler struct {
 	gradeScaleBands     GradeScaleBandService
 	examinations        ExaminationService
 	captureAttendance   CaptureAttendanceService
+	marksCollection     MarksCollectionService
 	attendanceInsights  AttendanceInsightsService
 	yearCalendar        YearCalendarService
 	entityConfigs       EntityConfigService
