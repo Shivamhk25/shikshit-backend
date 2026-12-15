@@ -652,6 +652,29 @@ RESOURCES += [
 ]
 
 
+RESOURCES += [
+    dict(
+        stem="lessonplans", nouns="lesson plans", module="aca", name="LessonPlan", plural="LessonPlans", path="/lesson-plans", idParam="planId",
+        perm="aca.lesson_plans", pkg="lessonplans", domain="Plan", field="lessonPlans", noun="lesson plan", in_use=False, conflicts=True,
+        sort="planDate, title, className, subjectName, createdAt",
+        filters=[dict(n="classSectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="status", k="enum", enum=["draft", "published"]), dict(n="from", k="date"), dict(n="to", k="date")],
+        fields=[
+            dict(n="classSectionId", k="uuid", req=True, desc="A class-section mapping. A teacher may only use the class sections assigned to them."),
+            dict(n="className", k="string", ro=True, desc="Class and section, for example 'Class 5 A'."),
+            dict(n="subjectId", k="uuid", req=True),
+            dict(n="subjectName", k="string", ro=True),
+            dict(n="title", k="string", req=True, max=200),
+            dict(n="objectives", k="string?", max=2000, desc="What pupils should be able to do afterwards."),
+            dict(n="content", k="string?", max=10000, desc="The plan itself."),
+            dict(n="planDate", k="date?", desc="The day the lesson is planned for, inside the class section's academic year."),
+            dict(n="period", k="int?", lo=1, hi=12, desc="A plain period number; not linked to the timetable."),
+            dict(n="status", k="enum", enum=["draft", "published"], default="draft", desc="A draft is seen by its author and school-wide readers only."),
+            dict(n="teacherName", k="string?", ro=True, desc="Who wrote the plan."),
+        ],
+    ),
+]
+
+
 FREQUENCIES = ["once", "monthly", "quarterly", "half_yearly", "annually"]
 APPLICABILITY = ["all", "new_students", "existing_students", "optional"]
 STATUS_FILTER = dict(n="status", k="enum", enum=["active", "inactive"])

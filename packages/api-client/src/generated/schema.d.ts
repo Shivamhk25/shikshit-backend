@@ -1791,6 +1791,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lesson-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List lesson plans */
+        get: operations["listLessonPlans"];
+        put?: never;
+        /** Add a lesson plan */
+        post: operations["createLessonPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lesson-plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a lesson plan */
+        get: operations["getLessonPlan"];
+        /** Replace a lesson plan's fields */
+        put: operations["updateLessonPlan"];
+        post?: never;
+        /** Delete a lesson plan (soft delete; its code can be reused) */
+        delete: operations["deleteLessonPlan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/duty-types": {
         parameters: {
             query?: never;
@@ -8849,6 +8888,75 @@ export interface components {
             homeworkDue?: string | null;
             /** @description A note for parents and students. */
             familyNote?: string | null;
+        };
+        LessonPlan: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description A class-section mapping. A teacher may only use the class sections assigned to them.
+             */
+            classSectionId: string;
+            /** @description Class and section, for example 'Class 5 A'. */
+            className: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName: string;
+            title: string;
+            /** @description What pupils should be able to do afterwards. */
+            objectives: string | null;
+            /** @description The plan itself. */
+            content: string | null;
+            /**
+             * Format: date
+             * @description The day the lesson is planned for, inside the class section's academic year.
+             */
+            planDate: string | null;
+            /** @description A plain period number; not linked to the timetable. */
+            period: number | null;
+            /**
+             * @description A draft is seen by its author and school-wide readers only.
+             * @enum {string}
+             */
+            status: "draft" | "published";
+            /** @description Who wrote the plan. */
+            teacherName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        LessonPlanPage: {
+            items: components["schemas"]["LessonPlan"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        LessonPlanInput: {
+            /**
+             * Format: uuid
+             * @description A class-section mapping. A teacher may only use the class sections assigned to them.
+             */
+            classSectionId: string;
+            /** Format: uuid */
+            subjectId: string;
+            title: string;
+            /** @description What pupils should be able to do afterwards. */
+            objectives?: string | null;
+            /** @description The plan itself. */
+            content?: string | null;
+            /**
+             * Format: date
+             * @description The day the lesson is planned for, inside the class section's academic year.
+             */
+            planDate?: string | null;
+            /** @description A plain period number; not linked to the timetable. */
+            period?: number | null;
+            /**
+             * @description A draft is seen by its author and school-wide readers only.
+             * @default draft
+             * @enum {string}
+             */
+            status: "draft" | "published";
         };
         DutyType: {
             /** Format: uuid */
@@ -18397,6 +18505,149 @@ export interface operations {
             header?: never;
             path: {
                 entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listLessonPlans: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `planDate, title, className, subjectName, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                classSectionId?: string;
+                subjectId?: string;
+                status?: "draft" | "published";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlanPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lesson plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPlanInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonPlan"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
             };
             cookie?: never;
         };
