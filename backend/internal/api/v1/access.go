@@ -185,31 +185,6 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateEntranceExam":        {"exm.entrance_exams.create", "exm"},
 	"UpdateEntranceExam":        {"exm.entrance_exams.edit", "exm"},
 	"DeleteEntranceExam":        {"exm.entrance_exams.delete", "exm"},
-	"ListExaminationTypes":      {"exm.examination_types.view", "exm"},
-	"GetExaminationType":        {"exm.examination_types.view", "exm"},
-	"CreateExaminationType":     {"exm.examination_types.create", "exm"},
-	"UpdateExaminationType":     {"exm.examination_types.edit", "exm"},
-	"DeleteExaminationType":     {"exm.examination_types.delete", "exm"},
-	"ListGradeScales":           {"exm.grade_scales.view", "exm"},
-	"GetGradeScale":             {"exm.grade_scales.view", "exm"},
-	"CreateGradeScale":          {"exm.grade_scales.create", "exm"},
-	"UpdateGradeScale":          {"exm.grade_scales.edit", "exm"},
-	"DeleteGradeScale":          {"exm.grade_scales.delete", "exm"},
-	"ListGradeScaleBands":       {"exm.grade_scales.view", "exm"},
-	"GetGradeScaleBand":         {"exm.grade_scales.view", "exm"},
-	"CreateGradeScaleBand":      {"exm.grade_scales.create", "exm"},
-	"UpdateGradeScaleBand":      {"exm.grade_scales.edit", "exm"},
-	"DeleteGradeScaleBand":      {"exm.grade_scales.delete", "exm"},
-	"ListExaminations":          {"exm.examinations.view", "exm"},
-	"GetExamination":            {"exm.examinations.view", "exm"},
-	"CreateExamination":         {"exm.examinations.create", "exm"},
-	"UpdateExamination":         {"exm.examinations.edit", "exm"},
-	"DeleteExamination":         {"exm.examinations.delete", "exm"},
-	"ListEntranceExams":         {"exm.entrance_exams.view", "exm"},
-	"GetEntranceExam":           {"exm.entrance_exams.view", "exm"},
-	"CreateEntranceExam":        {"exm.entrance_exams.create", "exm"},
-	"UpdateEntranceExam":        {"exm.entrance_exams.edit", "exm"},
-	"DeleteEntranceExam":        {"exm.entrance_exams.delete", "exm"},
 	"ListEntranceExamMappings":  {"exm.entrance_exam_mapping.view", "exm"},
 	"GetEntranceExamMapping":    {"exm.entrance_exam_mapping.view", "exm"},
 	"CreateEntranceExamMapping": {"exm.entrance_exam_mapping.create", "exm"},
@@ -514,8 +489,6 @@ var scopedResources = map[string]*scopePolicy{
 	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
 	"exm.examinations": {classSections: true, classSectionWrites: true},
 	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
-	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
-	"exm.examinations": {classSections: true, classSectionWrites: true},
 	// entrance exam candidates are applicants (a child's name, the class applied for) with no class section yet: tenant-wide
 	// grants only, like the admission registrations they come from (EXM-09). A class-section grant is refused; the default
 	// Teacher role holds a separate tenant-wide grant for this resource only (founder, A-35 a; migration 000083).
