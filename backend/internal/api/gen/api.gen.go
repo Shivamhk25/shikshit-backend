@@ -1706,6 +1706,18 @@ const (
 	SubjectInputStatusInactive SubjectInputStatus = "inactive"
 )
 
+// Defines values for TeacherStatus.
+const (
+	TeacherStatusActive   TeacherStatus = "active"
+	TeacherStatusInactive TeacherStatus = "inactive"
+)
+
+// Defines values for TeacherInputStatus.
+const (
+	TeacherInputStatusActive   TeacherInputStatus = "active"
+	TeacherInputStatusInactive TeacherInputStatus = "inactive"
+)
+
 // Defines values for TextbookStatus.
 const (
 	TextbookStatusActive   TextbookStatus = "active"
@@ -2440,6 +2452,12 @@ const (
 	ListSubjectsParamsStatusInactive ListSubjectsParamsStatus = "inactive"
 )
 
+// Defines values for ListTeachersParamsStatus.
+const (
+	ListTeachersParamsStatusActive   ListTeachersParamsStatus = "active"
+	ListTeachersParamsStatusInactive ListTeachersParamsStatus = "inactive"
+)
+
 // Defines values for ListTextbooksParamsStatus.
 const (
 	ListTextbooksParamsStatusActive   ListTextbooksParamsStatus = "active"
@@ -2474,10 +2492,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -8719,6 +8737,71 @@ type SupportVisitStart struct {
 	VisitId       openapi_types.UUID `json:"visitId"`
 }
 
+// Teacher defines model for Teacher.
+type Teacher struct {
+	// Code The school's teacher code; unique among live teachers.
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Department Department label, free text until HR departments exist.
+	Department *string `json:"department"`
+
+	// EmployeeCode The employee code, unique when set.
+	EmployeeCode *string            `json:"employeeCode"`
+	Id           openapi_types.UUID `json:"id"`
+
+	// Qualification A short summary such as 'B.Ed, M.Sc Physics'. Certificates are staff documents.
+	Qualification *string       `json:"qualification"`
+	Status        TeacherStatus `json:"status"`
+	UpdatedAt     time.Time     `json:"updatedAt"`
+
+	// UserId The staff account (GET /colleagues). One teaching record per account.
+	UserId openapi_types.UUID `json:"userId"`
+
+	// UserName The account's display name.
+	UserName string `json:"userName"`
+}
+
+// TeacherStatus defines model for Teacher.Status.
+type TeacherStatus string
+
+// TeacherContact defines model for TeacherContact.
+type TeacherContact struct {
+	PersonalEmail *string            `json:"personalEmail"`
+	PersonalPhone *string            `json:"personalPhone"`
+	TeacherId     openapi_types.UUID `json:"teacherId"`
+}
+
+// TeacherInput Every field is replaced on update. Blank optional text is stored as null.
+type TeacherInput struct {
+	// Code The school's teacher code; unique among live teachers.
+	Code string `json:"code"`
+
+	// Department Department label, free text until HR departments exist.
+	Department *string `json:"department"`
+
+	// EmployeeCode The employee code, unique when set.
+	EmployeeCode *string `json:"employeeCode"`
+
+	// Qualification A short summary such as 'B.Ed, M.Sc Physics'. Certificates are staff documents.
+	Qualification *string             `json:"qualification"`
+	Status        *TeacherInputStatus `json:"status,omitempty"`
+
+	// UserId The staff account (GET /colleagues). One teaching record per account.
+	UserId openapi_types.UUID `json:"userId"`
+}
+
+// TeacherInputStatus defines model for TeacherInput.Status.
+type TeacherInputStatus string
+
+// TeacherPage defines model for TeacherPage.
+type TeacherPage struct {
+	Items []Teacher `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // TemplatePlaceholder defines model for TemplatePlaceholder.
 type TemplatePlaceholder struct {
 	// Example A sample value, for previews.
@@ -10606,6 +10689,21 @@ type ListSubjectsParams struct {
 // ListSubjectsParamsStatus defines parameters for ListSubjects.
 type ListSubjectsParamsStatus string
 
+// ListTeachersParams defines parameters for ListTeachers.
+type ListTeachersParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, employeeCode, userName, department, status, createdAt`.
+	Sort   *string                   `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                   `form:"q,omitempty" json:"q,omitempty"`
+	UserId *openapi_types.UUID       `form:"userId,omitempty" json:"userId,omitempty"`
+	Status *ListTeachersParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTeachersParamsStatus defines parameters for ListTeachers.
+type ListTeachersParamsStatus string
+
 // ListTextbookChaptersParams defines parameters for ListTextbookChapters.
 type ListTextbookChaptersParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -11197,6 +11295,12 @@ type CreateSubjectJSONRequestBody = SubjectInput
 
 // UpdateSubjectJSONRequestBody defines body for UpdateSubject for application/json ContentType.
 type UpdateSubjectJSONRequestBody = SubjectInput
+
+// CreateTeacherJSONRequestBody defines body for CreateTeacher for application/json ContentType.
+type CreateTeacherJSONRequestBody = TeacherInput
+
+// UpdateTeacherJSONRequestBody defines body for UpdateTeacher for application/json ContentType.
+type UpdateTeacherJSONRequestBody = TeacherInput
 
 // CreateTextbookChapterJSONRequestBody defines body for CreateTextbookChapter for application/json ContentType.
 type CreateTextbookChapterJSONRequestBody = TextbookChapterInput
@@ -12624,6 +12728,24 @@ type ServerInterface interface {
 	// End the current support visit
 	// (POST /support-visit/end)
 	EndSupportVisit(ctx echo.Context) error
+	// List teachers
+	// (GET /teachers)
+	ListTeachers(ctx echo.Context, params ListTeachersParams) error
+	// Add a teacher
+	// (POST /teachers)
+	CreateTeacher(ctx echo.Context) error
+	// Delete a teacher (soft delete; its code can be reused)
+	// (DELETE /teachers/{teacherId})
+	DeleteTeacher(ctx echo.Context, teacherId openapi_types.UUID) error
+	// Get a teacher
+	// (GET /teachers/{teacherId})
+	GetTeacher(ctx echo.Context, teacherId openapi_types.UUID) error
+	// Replace a teacher's fields
+	// (PUT /teachers/{teacherId})
+	UpdateTeacher(ctx echo.Context, teacherId openapi_types.UUID) error
+	// A teacher's personal phone and email
+	// (GET /teachers/{teacherId}/contact)
+	GetTeacherContact(ctx echo.Context, teacherId openapi_types.UUID) error
 	// List textbook chapters
 	// (GET /textbook-chapters)
 	ListTextbookChapters(ctx echo.Context, params ListTextbookChaptersParams) error
@@ -22660,6 +22782,144 @@ func (w *ServerInterfaceWrapper) EndSupportVisit(ctx echo.Context) error {
 	return err
 }
 
+// ListTeachers converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTeachers(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTeachersParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "userId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "userId", ctx.QueryParams(), &params.UserId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter userId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTeachers(ctx, params)
+	return err
+}
+
+// CreateTeacher converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTeacher(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTeacher(ctx)
+	return err
+}
+
+// DeleteTeacher converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTeacher(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "teacherId" -------------
+	var teacherId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "teacherId", ctx.Param("teacherId"), &teacherId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter teacherId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTeacher(ctx, teacherId)
+	return err
+}
+
+// GetTeacher converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTeacher(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "teacherId" -------------
+	var teacherId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "teacherId", ctx.Param("teacherId"), &teacherId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter teacherId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTeacher(ctx, teacherId)
+	return err
+}
+
+// UpdateTeacher converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTeacher(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "teacherId" -------------
+	var teacherId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "teacherId", ctx.Param("teacherId"), &teacherId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter teacherId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTeacher(ctx, teacherId)
+	return err
+}
+
+// GetTeacherContact converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTeacherContact(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "teacherId" -------------
+	var teacherId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "teacherId", ctx.Param("teacherId"), &teacherId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter teacherId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTeacherContact(ctx, teacherId)
+	return err
+}
+
 // ListTextbookChapters converts echo context to params.
 func (w *ServerInterfaceWrapper) ListTextbookChapters(ctx echo.Context) error {
 	var err error
@@ -23998,6 +24258,12 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/subjects/:subjectId", wrapper.GetSubject)
 	router.PUT(baseURL+"/subjects/:subjectId", wrapper.UpdateSubject)
 	router.POST(baseURL+"/support-visit/end", wrapper.EndSupportVisit)
+	router.GET(baseURL+"/teachers", wrapper.ListTeachers)
+	router.POST(baseURL+"/teachers", wrapper.CreateTeacher)
+	router.DELETE(baseURL+"/teachers/:teacherId", wrapper.DeleteTeacher)
+	router.GET(baseURL+"/teachers/:teacherId", wrapper.GetTeacher)
+	router.PUT(baseURL+"/teachers/:teacherId", wrapper.UpdateTeacher)
+	router.GET(baseURL+"/teachers/:teacherId/contact", wrapper.GetTeacherContact)
 	router.GET(baseURL+"/textbook-chapters", wrapper.ListTextbookChapters)
 	router.POST(baseURL+"/textbook-chapters", wrapper.CreateTextbookChapter)
 	router.DELETE(baseURL+"/textbook-chapters/:chapterId", wrapper.DeleteTextbookChapter)
@@ -47423,6 +47689,339 @@ func (response EndSupportVisit403ApplicationProblemPlusJSONResponse) VisitEndSup
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTeachersRequestObject struct {
+	Params ListTeachersParams
+}
+
+type ListTeachersResponseObject interface {
+	VisitListTeachersResponse(w http.ResponseWriter) error
+}
+
+type ListTeachers200JSONResponse TeacherPage
+
+func (response ListTeachers200JSONResponse) VisitListTeachersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeachers400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeachers400ApplicationProblemPlusJSONResponse) VisitListTeachersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeachers401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeachers401ApplicationProblemPlusJSONResponse) VisitListTeachersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeachers403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeachers403ApplicationProblemPlusJSONResponse) VisitListTeachersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTeachers404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTeachers404ApplicationProblemPlusJSONResponse) VisitListTeachersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacherRequestObject struct {
+	Body *CreateTeacherJSONRequestBody
+}
+
+type CreateTeacherResponseObject interface {
+	VisitCreateTeacherResponse(w http.ResponseWriter) error
+}
+
+type CreateTeacher201JSONResponse Teacher
+
+func (response CreateTeacher201JSONResponse) VisitCreateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacher400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacher400ApplicationProblemPlusJSONResponse) VisitCreateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacher401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacher401ApplicationProblemPlusJSONResponse) VisitCreateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacher403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacher403ApplicationProblemPlusJSONResponse) VisitCreateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTeacher404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTeacher404ApplicationProblemPlusJSONResponse) VisitCreateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTeacherRequestObject struct {
+	TeacherId openapi_types.UUID `json:"teacherId"`
+}
+
+type DeleteTeacherResponseObject interface {
+	VisitDeleteTeacherResponse(w http.ResponseWriter) error
+}
+
+type DeleteTeacher204Response struct {
+}
+
+func (response DeleteTeacher204Response) VisitDeleteTeacherResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTeacher401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTeacher401ApplicationProblemPlusJSONResponse) VisitDeleteTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTeacher403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTeacher403ApplicationProblemPlusJSONResponse) VisitDeleteTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTeacher404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTeacher404ApplicationProblemPlusJSONResponse) VisitDeleteTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherRequestObject struct {
+	TeacherId openapi_types.UUID `json:"teacherId"`
+}
+
+type GetTeacherResponseObject interface {
+	VisitGetTeacherResponse(w http.ResponseWriter) error
+}
+
+type GetTeacher200JSONResponse Teacher
+
+func (response GetTeacher200JSONResponse) VisitGetTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacher401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacher401ApplicationProblemPlusJSONResponse) VisitGetTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacher403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacher403ApplicationProblemPlusJSONResponse) VisitGetTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacher404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacher404ApplicationProblemPlusJSONResponse) VisitGetTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacherRequestObject struct {
+	TeacherId openapi_types.UUID `json:"teacherId"`
+	Body      *UpdateTeacherJSONRequestBody
+}
+
+type UpdateTeacherResponseObject interface {
+	VisitUpdateTeacherResponse(w http.ResponseWriter) error
+}
+
+type UpdateTeacher200JSONResponse Teacher
+
+func (response UpdateTeacher200JSONResponse) VisitUpdateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacher400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacher400ApplicationProblemPlusJSONResponse) VisitUpdateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacher401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacher401ApplicationProblemPlusJSONResponse) VisitUpdateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacher403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacher403ApplicationProblemPlusJSONResponse) VisitUpdateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTeacher404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTeacher404ApplicationProblemPlusJSONResponse) VisitUpdateTeacherResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherContactRequestObject struct {
+	TeacherId openapi_types.UUID `json:"teacherId"`
+}
+
+type GetTeacherContactResponseObject interface {
+	VisitGetTeacherContactResponse(w http.ResponseWriter) error
+}
+
+type GetTeacherContact200JSONResponse TeacherContact
+
+func (response GetTeacherContact200JSONResponse) VisitGetTeacherContactResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherContact401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacherContact401ApplicationProblemPlusJSONResponse) VisitGetTeacherContactResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherContact403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacherContact403ApplicationProblemPlusJSONResponse) VisitGetTeacherContactResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTeacherContact404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTeacherContact404ApplicationProblemPlusJSONResponse) VisitGetTeacherContactResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListTextbookChaptersRequestObject struct {
 	Params ListTextbookChaptersParams
 }
@@ -50935,6 +51534,24 @@ type StrictServerInterface interface {
 	// End the current support visit
 	// (POST /support-visit/end)
 	EndSupportVisit(ctx context.Context, request EndSupportVisitRequestObject) (EndSupportVisitResponseObject, error)
+	// List teachers
+	// (GET /teachers)
+	ListTeachers(ctx context.Context, request ListTeachersRequestObject) (ListTeachersResponseObject, error)
+	// Add a teacher
+	// (POST /teachers)
+	CreateTeacher(ctx context.Context, request CreateTeacherRequestObject) (CreateTeacherResponseObject, error)
+	// Delete a teacher (soft delete; its code can be reused)
+	// (DELETE /teachers/{teacherId})
+	DeleteTeacher(ctx context.Context, request DeleteTeacherRequestObject) (DeleteTeacherResponseObject, error)
+	// Get a teacher
+	// (GET /teachers/{teacherId})
+	GetTeacher(ctx context.Context, request GetTeacherRequestObject) (GetTeacherResponseObject, error)
+	// Replace a teacher's fields
+	// (PUT /teachers/{teacherId})
+	UpdateTeacher(ctx context.Context, request UpdateTeacherRequestObject) (UpdateTeacherResponseObject, error)
+	// A teacher's personal phone and email
+	// (GET /teachers/{teacherId}/contact)
+	GetTeacherContact(ctx context.Context, request GetTeacherContactRequestObject) (GetTeacherContactResponseObject, error)
 	// List textbook chapters
 	// (GET /textbook-chapters)
 	ListTextbookChapters(ctx context.Context, request ListTextbookChaptersRequestObject) (ListTextbookChaptersResponseObject, error)
@@ -62282,6 +62899,166 @@ func (sh *strictHandler) EndSupportVisit(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(EndSupportVisitResponseObject); ok {
 		return validResponse.VisitEndSupportVisitResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTeachers operation middleware
+func (sh *strictHandler) ListTeachers(ctx echo.Context, params ListTeachersParams) error {
+	var request ListTeachersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTeachers(ctx.Request().Context(), request.(ListTeachersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTeachers")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTeachersResponseObject); ok {
+		return validResponse.VisitListTeachersResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTeacher operation middleware
+func (sh *strictHandler) CreateTeacher(ctx echo.Context) error {
+	var request CreateTeacherRequestObject
+
+	var body CreateTeacherJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTeacher(ctx.Request().Context(), request.(CreateTeacherRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTeacher")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTeacherResponseObject); ok {
+		return validResponse.VisitCreateTeacherResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTeacher operation middleware
+func (sh *strictHandler) DeleteTeacher(ctx echo.Context, teacherId openapi_types.UUID) error {
+	var request DeleteTeacherRequestObject
+
+	request.TeacherId = teacherId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTeacher(ctx.Request().Context(), request.(DeleteTeacherRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTeacher")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTeacherResponseObject); ok {
+		return validResponse.VisitDeleteTeacherResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTeacher operation middleware
+func (sh *strictHandler) GetTeacher(ctx echo.Context, teacherId openapi_types.UUID) error {
+	var request GetTeacherRequestObject
+
+	request.TeacherId = teacherId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTeacher(ctx.Request().Context(), request.(GetTeacherRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTeacher")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTeacherResponseObject); ok {
+		return validResponse.VisitGetTeacherResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTeacher operation middleware
+func (sh *strictHandler) UpdateTeacher(ctx echo.Context, teacherId openapi_types.UUID) error {
+	var request UpdateTeacherRequestObject
+
+	request.TeacherId = teacherId
+
+	var body UpdateTeacherJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTeacher(ctx.Request().Context(), request.(UpdateTeacherRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTeacher")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTeacherResponseObject); ok {
+		return validResponse.VisitUpdateTeacherResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTeacherContact operation middleware
+func (sh *strictHandler) GetTeacherContact(ctx echo.Context, teacherId openapi_types.UUID) error {
+	var request GetTeacherContactRequestObject
+
+	request.TeacherId = teacherId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTeacherContact(ctx.Request().Context(), request.(GetTeacherContactRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTeacherContact")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTeacherContactResponseObject); ok {
+		return validResponse.VisitGetTeacherContactResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

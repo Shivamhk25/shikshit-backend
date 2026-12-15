@@ -5920,6 +5920,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List teachers */
+        get: operations["listTeachers"];
+        put?: never;
+        /** Add a teacher */
+        post: operations["createTeacher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teachers/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a teacher */
+        get: operations["getTeacher"];
+        /** Replace a teacher's fields */
+        put: operations["updateTeacher"];
+        post?: never;
+        /** Delete a teacher (soft delete; its code can be reused) */
+        delete: operations["deleteTeacher"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teachers/{teacherId}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * A teacher's personal phone and email
+         * @description The personal phone and email the teacher keeps on their own staff profile (STF-02). Sensitive: needs
+         *     `hrp.staff_contacts.view`, which the teacher and registrar roles do not hold by default. Every read is audited
+         *     (`teachers.contact_view`); the audit row names the teacher and never holds the values. A field is `null` when
+         *     the teacher has not entered it.
+         */
+        get: operations["getTeacherContact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-identity": {
         parameters: {
             query?: never;
@@ -12047,6 +12111,62 @@ export interface components {
             link?: string;
             /** @description Present with a link. True when the link was also queued for email to the user. */
             emailQueued?: boolean;
+        };
+        Teacher: {
+            /** Format: uuid */
+            id: string;
+            /** @description The school's teacher code; unique among live teachers. */
+            code: string;
+            /**
+             * Format: uuid
+             * @description The staff account (GET /colleagues). One teaching record per account.
+             */
+            userId: string;
+            /** @description The account's display name. */
+            userName: string;
+            /** @description The employee code, unique when set. */
+            employeeCode: string | null;
+            /** @description Department label, free text until HR departments exist. */
+            department: string | null;
+            /** @description A short summary such as 'B.Ed, M.Sc Physics'. Certificates are staff documents. */
+            qualification: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TeacherPage: {
+            items: components["schemas"]["Teacher"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TeacherInput: {
+            /** @description The school's teacher code; unique among live teachers. */
+            code: string;
+            /**
+             * Format: uuid
+             * @description The staff account (GET /colleagues). One teaching record per account.
+             */
+            userId: string;
+            /** @description The employee code, unique when set. */
+            employeeCode?: string | null;
+            /** @description Department label, free text until HR departments exist. */
+            department?: string | null;
+            /** @description A short summary such as 'B.Ed, M.Sc Physics'. Certificates are staff documents. */
+            qualification?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TeacherContact: {
+            /** Format: uuid */
+            teacherId: string;
+            personalPhone: string | null;
+            personalEmail: string | null;
         };
         StudentIdentityMatch: {
             /** Format: uuid */
@@ -24786,6 +24906,169 @@ export interface operations {
                 content?: never;
             };
             400: components["responses"]["BadRequest"];
+        };
+    };
+    listTeachers: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, employeeCode, userName, department, status, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                userId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teacher"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The teacher. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teacher"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Teacher"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTeacherContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact details. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherContact"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     searchStudentIdentity: {

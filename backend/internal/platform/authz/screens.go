@@ -49,6 +49,7 @@ var Screens = []Screen{
 	{ID: "textbooks", Label: "Textbooks", Icon: "book", Order: 33, Permission: "aca.textbooks.view", Module: "aca"},
 	{ID: "textbook_chapters", Label: "Textbook chapters", Icon: "list", Order: 34, Permission: "aca.textbook_chapters.view", Module: "aca"},
 	// Staff duties: school masters, read school-wide like rooms; no personal data beyond a staff member's name.
+	{ID: "teachers", Label: "Teachers", Icon: "user-check", Order: 33, Permission: "aca.teachers.view", Module: "aca"},
 	{ID: "duty_types", Label: "Duty types", Icon: "badge-check", Order: 34, Permission: "aca.duty_types.view", Module: "aca"},
 	// a teacher sees the diary of their own class sections (the API narrows it), so the screen is offered to them too
 	{ID: "daily_diary", Label: "Daily diary", Icon: "notebook-pen", Order: 34, Permission: "aca.daily_diary.view", Module: "aca", TenantWide: true, NarrowScope: "class_section"},

@@ -1251,6 +1251,25 @@ RESOURCES += [
     ),
 ]
 
+# ACA-23 teachers: the teaching record of a staff user (migration 000140). Contact details are a separate, audited read.
+RESOURCES += [
+    dict(
+        stem="teachers", nouns="teachers", module="aca", name="Teacher", plural="Teachers", path="/teachers", idParam="teacherId",
+        perm="aca.teachers", pkg="teachers", domain="Teacher", field="teachers", noun="teacher", in_use=False,
+        sort="code, employeeCode, userName, department, status, createdAt",
+        filters=[dict(n="userId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20, desc="The school's teacher code; unique among live teachers."),
+            dict(n="userId", k="uuid", req=True, desc="The staff account (GET /colleagues). One teaching record per account."),
+            dict(n="userName", k="string", ro=True, desc="The account's display name."),
+            dict(n="employeeCode", k="string?", max=40, desc="The employee code, unique when set."),
+            dict(n="department", k="string?", max=100, desc="Department label, free text until HR departments exist."),
+            dict(n="qualification", k="string?", max=200, desc="A short summary such as 'B.Ed, M.Sc Physics'. Certificates are staff documents."),
+            STATUS,
+        ],
+    ),
+]
+
 
 def main():
     go_files = []

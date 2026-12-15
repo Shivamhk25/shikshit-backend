@@ -1,0 +1,41 @@
+# Teacher contact details (ACA-23). Written by hand: one audited read, not a resource.
+paths:
+  /teachers/{teacherId}/contact:
+    parameters:
+      - name: teacherId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getTeacherContact
+      summary: A teacher's personal phone and email
+      description: |
+        The personal phone and email the teacher keeps on their own staff profile (STF-02). Sensitive: needs
+        `hrp.staff_contacts.view`, which the teacher and registrar roles do not hold by default. Every read is audited
+        (`teachers.contact_view`); the audit row names the teacher and never holds the values. A field is `null` when
+        the teacher has not entered it.
+      tags: [aca]
+      x-permission: hrp.staff_contacts.view
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '200':
+          description: The contact details.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TeacherContact' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    TeacherContact:
+      type: object
+      required: [teacherId, personalPhone, personalEmail]
+      properties:
+        teacherId: { type: string, format: uuid }
+        personalPhone: { type: string, nullable: true }
+        personalEmail: { type: string, nullable: true }

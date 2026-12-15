@@ -563,6 +563,12 @@ paths:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1users~1{userId}~1{action}'
   /platform/auth/invite/accept:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1auth~1invite~1accept'
+  /teachers:
+    $ref: './modules/aca-teachers.yaml#/paths/~1teachers'
+  /teachers/{teacherId}:
+    $ref: './modules/aca-teachers.yaml#/paths/~1teachers~1{teacherId}'
+  /teachers/{teacherId}/contact:
+    $ref: './modules/aca-teacher-contact.yaml#/paths/~1teachers~1{teacherId}~1contact'
   /student-identity:
     $ref: './modules/stu-identity.yaml#/paths/~1student-identity'
   /student-identity/{studentId}:

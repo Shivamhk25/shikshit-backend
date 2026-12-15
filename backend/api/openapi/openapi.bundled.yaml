@@ -14951,6 +14951,189 @@ paths:
           description: Password set; the user can sign in.
         '400':
           $ref: '#/components/responses/BadRequest'
+  /teachers:
+    get:
+      operationId: listTeachers
+      summary: List teachers
+      tags:
+        - aca
+      x-permission: aca.teachers.view
+      x-module: aca
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, employeeCode, userName, department, status, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: userId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTeacher
+      summary: Add a teacher
+      tags:
+        - aca
+      x-permission: aca.teachers.create
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /teachers/{teacherId}:
+    parameters:
+      - name: teacherId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTeacher
+      summary: Get a teacher
+      tags:
+        - aca
+      x-permission: aca.teachers.view
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '200':
+          description: The teacher.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTeacher
+      summary: Replace a teacher's fields
+      tags:
+        - aca
+      x-permission: aca.teachers.edit
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teacher'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteTeacher
+      summary: Delete a teacher (soft delete; its code can be reused)
+      tags:
+        - aca
+      x-permission: aca.teachers.delete
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /teachers/{teacherId}/contact:
+    parameters:
+      - name: teacherId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTeacherContact
+      summary: A teacher's personal phone and email
+      description: |
+        The personal phone and email the teacher keeps on their own staff profile (STF-02). Sensitive: needs
+        `hrp.staff_contacts.view`, which the teacher and registrar roles do not hold by default. Every read is audited
+        (`teachers.contact_view`); the audit row names the teacher and never holds the values. A field is `null` when
+        the teacher has not entered it.
+      tags:
+        - aca
+      x-permission: hrp.staff_contacts.view
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '200':
+          description: The contact details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherContact'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /student-identity:
     get:
       operationId: searchStudentIdentity
@@ -28981,6 +29164,124 @@ components:
             emailQueued:
               type: boolean
               description: Present with a link. True when the link was also queued for email to the user.
+    Teacher:
+      type: object
+      required:
+        - id
+        - code
+        - userId
+        - userName
+        - employeeCode
+        - department
+        - qualification
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+          description: The school's teacher code; unique among live teachers.
+        userId:
+          type: string
+          format: uuid
+          description: The staff account (GET /colleagues). One teaching record per account.
+        userName:
+          type: string
+          description: The account's display name.
+        employeeCode:
+          type: string
+          nullable: true
+          maxLength: 40
+          description: The employee code, unique when set.
+        department:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Department label, free text until HR departments exist.
+        qualification:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: A short summary such as 'B.Ed, M.Sc Physics'. Certificates are staff documents.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TeacherPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Teacher'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TeacherInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - userId
+      properties:
+        code:
+          type: string
+          maxLength: 20
+          description: The school's teacher code; unique among live teachers.
+        userId:
+          type: string
+          format: uuid
+          description: The staff account (GET /colleagues). One teaching record per account.
+        employeeCode:
+          type: string
+          nullable: true
+          maxLength: 40
+          description: The employee code, unique when set.
+        department:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Department label, free text until HR departments exist.
+        qualification:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: A short summary such as 'B.Ed, M.Sc Physics'. Certificates are staff documents.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    TeacherContact:
+      type: object
+      required:
+        - teacherId
+        - personalPhone
+        - personalEmail
+      properties:
+        teacherId:
+          type: string
+          format: uuid
+        personalPhone:
+          type: string
+          nullable: true
+        personalEmail:
+          type: string
+          nullable: true
     StudentIdentityMatch:
       type: object
       required:

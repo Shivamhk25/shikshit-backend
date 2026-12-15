@@ -216,6 +216,14 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"UpdateDutyType":            {"aca.duty_types.edit", "aca"},
 	"DeleteDutyType":            {"aca.duty_types.delete", "aca"},
 	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
+	// teachers (ACA-23): the teaching record is school data, institute-wide; personal contacts need the sensitive
+	// hrp.staff_contacts.view and every read is audited
+	"ListTeachers":               {"aca.teachers.view", "aca"},
+	"GetTeacher":                 {"aca.teachers.view", "aca"},
+	"CreateTeacher":              {"aca.teachers.create", "aca"},
+	"UpdateTeacher":              {"aca.teachers.edit", "aca"},
+	"DeleteTeacher":              {"aca.teachers.delete", "aca"},
+	"GetTeacherContact":          {"hrp.staff_contacts.view", "aca"},
 	"ListDailyDiaryEntries":      {"aca.daily_diary.view", "aca"},
 	"GetDailyDiaryEntry":         {"aca.daily_diary.view", "aca"},
 	"CreateDailyDiaryEntry":      {"aca.daily_diary.create", "aca"},

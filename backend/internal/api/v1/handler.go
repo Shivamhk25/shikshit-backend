@@ -63,6 +63,8 @@ type Handler struct {
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
 	dutyTypes            DutyTypeService
+	teachers             TeacherService
+	teacherContacts      TeacherContactService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
