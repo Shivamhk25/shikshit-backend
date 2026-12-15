@@ -47,6 +47,9 @@ type Handler struct {
 	attendanceRegisters AttendanceRegisterService
 	attendanceStatuses  AttendanceStatusService
 	examinationTypes    ExaminationTypeService
+	gradeScales         GradeScaleService
+	gradeScaleBands     GradeScaleBandService
+	examinations        ExaminationService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
 	yearCalendar        YearCalendarService
@@ -57,6 +60,8 @@ type Handler struct {
 	electiveGroups      ElectiveGroupService
 
 	classSectionMappings ClassSectionMappingService
+	entranceExams        EntranceExamService
+	entranceExamMappings EntranceExamMappingService
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
@@ -65,6 +70,14 @@ type Handler struct {
 	dutyTypes            DutyTypeService
 	teachers             TeacherService
 	teacherContacts      TeacherContactService
+	dutyRosters          DutyRosterService
+
+	// transport route mappings (TRN-19, TRN-16)
+	transportRouteStopMappings    TransportRouteStopMappingService
+	transportRouteVehicleMappings TransportRouteVehicleMappingService
+
+	// EXM-09 candidates (personal data: audited reads)
+	entranceRegistrations EntranceRegistrationService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
@@ -111,6 +124,8 @@ type Handler struct {
 	feeReports             FeeReportService
 	transportFees          TransportFeeService
 	transportStops         TransportStopService
+	transportRoutes        TransportRouteService
+	transportVehicles      TransportVehicleService
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService

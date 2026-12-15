@@ -684,6 +684,305 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/grade-scales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List grade scales */
+        get: operations["listGradeScales"];
+        put?: never;
+        /** Add a grade scale */
+        post: operations["createGradeScale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scales/{scaleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a grade scale */
+        get: operations["getGradeScale"];
+        /** Replace a grade scale's fields */
+        put: operations["updateGradeScale"];
+        post?: never;
+        /** Delete a grade scale (soft delete; its code can be reused) */
+        delete: operations["deleteGradeScale"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scale-bands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List grade scale bands */
+        get: operations["listGradeScaleBands"];
+        put?: never;
+        /** Add a grade scale band */
+        post: operations["createGradeScaleBand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scale-bands/{bandId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a grade scale band */
+        get: operations["getGradeScaleBand"];
+        /** Replace a grade scale band's fields */
+        put: operations["updateGradeScaleBand"];
+        post?: never;
+        /** Delete a grade scale band (soft delete; its code can be reused) */
+        delete: operations["deleteGradeScaleBand"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List examinations */
+        get: operations["listExaminations"];
+        put?: never;
+        /** Add a examination */
+        post: operations["createExamination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examinations/{examinationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a examination */
+        get: operations["getExamination"];
+        /** Replace a examination's fields */
+        put: operations["updateExamination"];
+        post?: never;
+        /** Delete a examination (soft delete; its code can be reused) */
+        delete: operations["deleteExamination"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List entrance exams */
+        get: operations["listEntranceExams"];
+        put?: never;
+        /** Add a entrance exam */
+        post: operations["createEntranceExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exams/{entranceExamId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a entrance exam */
+        get: operations["getEntranceExam"];
+        /** Replace a entrance exam's fields */
+        put: operations["updateEntranceExam"];
+        post?: never;
+        /** Delete a entrance exam (soft delete; its code can be reused) */
+        delete: operations["deleteEntranceExam"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List entrance exam mappings */
+        get: operations["listEntranceExamMappings"];
+        put?: never;
+        /** Add a entrance exam mapping */
+        post: operations["createEntranceExamMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a entrance exam mapping */
+        get: operations["getEntranceExamMapping"];
+        /** Replace a entrance exam mapping's fields */
+        put: operations["updateEntranceExamMapping"];
+        post?: never;
+        /** Delete a entrance exam mapping (soft delete; its code can be reused) */
+        delete: operations["deleteEntranceExamMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List entrance exam candidates
+         * @description Needs `exm.entrance_exam_registrations.view` institute-wide. Every read is audited (never the search text). `q`
+         *     matches the roll number, the exam code, the application number (REG-) or the applicant's name.
+         */
+        get: operations["listEntranceExamRegistrations"];
+        put?: never;
+        /**
+         * Register applicants for an entrance exam
+         * @description Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
+         *     transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
+         *     reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
+         *     candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
+         *     roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
+         *     with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
+         *     or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
+         *     is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
+         *     candidates, not to those already registered.
+         */
+        post: operations["createEntranceExamRegistrations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the entrance exam candidates as a CSV file
+         * @description Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
+         *     list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+         *     date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+         *     that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+         *     run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+         *     audited with the filters and the row count, never the search text.
+         */
+        get: operations["exportEntranceExamRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations/{entranceRegistrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One entrance exam candidate
+         * @description Needs `exm.entrance_exam_registrations.view` institute-wide. The read is audited.
+         */
+        get: operations["getEntranceExamRegistration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations/{entranceRegistrationId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a candidate from the exam
+         * @description Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
+         *     given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
+         *     them again with `POST /entrance-exam-registrations` (same row, same roll number).
+         */
+        post: operations["withdrawEntranceExamRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -1531,6 +1830,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/duty-rosters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List duty rosters */
+        get: operations["listDutyRosters"];
+        put?: never;
+        /** Add a duty roster */
+        post: operations["createDutyRoster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-rosters/{dutyRosterId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a duty roster */
+        get: operations["getDutyRoster"];
+        /** Replace a duty roster's fields */
+        put: operations["updateDutyRoster"];
+        post?: never;
+        /** Delete a duty roster (soft delete; its code can be reused) */
+        delete: operations["deleteDutyRoster"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students": {
         parameters: {
             query?: never;
@@ -2098,6 +2436,162 @@ export interface paths {
         post?: never;
         /** Delete a transport stop (soft delete; its code can be reused) */
         delete: operations["deleteTransportStop"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transport routes */
+        get: operations["listTransportRoutes"];
+        put?: never;
+        /** Add a transport route */
+        post: operations["createTransportRoute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-routes/{routeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a transport route */
+        get: operations["getTransportRoute"];
+        /** Replace a transport route's fields */
+        put: operations["updateTransportRoute"];
+        post?: never;
+        /** Delete a transport route (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRoute"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List transport vehicles */
+        get: operations["listTransportVehicles"];
+        put?: never;
+        /** Add a transport vehicle */
+        post: operations["createTransportVehicle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-vehicles/{vehicleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a transport vehicle */
+        get: operations["getTransportVehicle"];
+        /** Replace a transport vehicle's fields */
+        put: operations["updateTransportVehicle"];
+        post?: never;
+        /** Delete a transport vehicle (soft delete; its code can be reused) */
+        delete: operations["deleteTransportVehicle"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-stop-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List route stops */
+        get: operations["listTransportRouteStopMappings"];
+        put?: never;
+        /** Add a route stop */
+        post: operations["createTransportRouteStopMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-stop-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a route stop */
+        get: operations["getTransportRouteStopMapping"];
+        /** Replace a route stop's fields */
+        put: operations["updateTransportRouteStopMapping"];
+        post?: never;
+        /** Delete a route stop (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRouteStopMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-vehicle-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List route vehicles */
+        get: operations["listTransportRouteVehicleMappings"];
+        put?: never;
+        /** Add a route vehicle */
+        post: operations["createTransportRouteVehicleMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-vehicle-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a route vehicle */
+        get: operations["getTransportRouteVehicleMapping"];
+        /** Replace a route vehicle's fields */
+        put: operations["updateTransportRouteVehicleMapping"];
+        post?: never;
+        /** Delete a route vehicle (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRouteVehicleMapping"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7128,6 +7622,362 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        GradeScale: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description: string | null;
+            /** @description How many bands the scale has (GET /grade-scale-bands?scaleId=...). */
+            bandCount: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GradeScalePage: {
+            items: components["schemas"]["GradeScale"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        GradeScaleInput: {
+            code: string;
+            name: string;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        GradeScaleBand: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The grade scale the band belongs to.
+             */
+            scaleId: string;
+            scaleName: string;
+            /** @description The label, such as A1 or 7. Unique within the scale. */
+            grade: string;
+            /** @description Lowest percentage, in basis points (91% = 9100), included. */
+            minPercent: number;
+            /** @description Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap. */
+            maxPercent: number;
+            /**
+             * Format: double
+             * @description Optional grade point, such as 10 or 3.7; at most two decimals.
+             */
+            gradePoint: number | null;
+            /** @description Hex colour such as #2E7D32. */
+            color: string | null;
+            remarks: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GradeScaleBandPage: {
+            items: components["schemas"]["GradeScaleBand"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        GradeScaleBandInput: {
+            /**
+             * Format: uuid
+             * @description The grade scale the band belongs to.
+             */
+            scaleId: string;
+            /** @description The label, such as A1 or 7. Unique within the scale. */
+            grade: string;
+            /** @description Lowest percentage, in basis points (91% = 9100), included. */
+            minPercent: number;
+            /** @description Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap. */
+            maxPercent: number;
+            /**
+             * Format: double
+             * @description Optional grade point, such as 10 or 3.7; at most two decimals.
+             */
+            gradePoint?: number | null;
+            /** @description Hex colour such as #2E7D32. */
+            color?: string | null;
+            remarks?: string | null;
+        };
+        Examination: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active examination type.
+             */
+            examinationTypeId: string;
+            examinationTypeCode: string;
+            examinationTypeName: string;
+            /**
+             * Format: uuid
+             * @description The academic term; the examination belongs to the term's academic year.
+             */
+            termId: string;
+            termTitle: string;
+            /** Format: uuid */
+            yearId: string;
+            yearName: string;
+            /** Format: uuid */
+            classId: string;
+            classCode: string;
+            className: string;
+            /**
+             * Format: uuid
+             * @description A section mapped to the class in the term's academic year.
+             */
+            sectionId: string;
+            sectionCode: string;
+            sectionName: string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectCode: string;
+            subjectName: string;
+            /**
+             * Format: uuid
+             * @description An active staff member (GET /colleagues).
+             */
+            teacherId: string | null;
+            teacherName: string | null;
+            /**
+             * Format: date
+             * @description A day inside the academic term.
+             */
+            examDate: string;
+            /** @description 24-hour HH:MM, India time. */
+            startTime: string | null;
+            /** @description 24-hour HH:MM, after the start time; needs a start time. */
+            endTime: string | null;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExaminationPage: {
+            items: components["schemas"]["Examination"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        ExaminationInput: {
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active examination type.
+             */
+            examinationTypeId: string;
+            /**
+             * Format: uuid
+             * @description The academic term; the examination belongs to the term's academic year.
+             */
+            termId: string;
+            /** Format: uuid */
+            classId: string;
+            /**
+             * Format: uuid
+             * @description A section mapped to the class in the term's academic year.
+             */
+            sectionId: string;
+            /** Format: uuid */
+            subjectId: string;
+            /**
+             * Format: uuid
+             * @description An active staff member (GET /colleagues).
+             */
+            teacherId?: string | null;
+            /**
+             * Format: date
+             * @description A day inside the academic term.
+             */
+            examDate: string;
+            /** @description 24-hour HH:MM, India time. */
+            startTime?: string | null;
+            /** @description 24-hour HH:MM, after the start time; needs a start time. */
+            endTime?: string | null;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
+        };
+        EntranceExam: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given automatically, per institute (EEX-000045); never changes and is not reused. */
+            code: string;
+            /**
+             * Format: uuid
+             * @description The academic year applicants are admitted to.
+             */
+            yearId: string;
+            yearName: string;
+            title: string;
+            /**
+             * Format: date
+             * @description May be before the academic year starts.
+             */
+            examDate: string;
+            /** @description Where the exam is held. */
+            examCentre: string | null;
+            /** @description 24-hour HH:MM, India time. */
+            startTime: string;
+            /** @description 24-hour HH:MM, after the start time. */
+            endTime: string;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
+            instructions: string | null;
+            /** @description Classes the exam is mapped to (GET /entrance-exam-mappings). */
+            classCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntranceExamPage: {
+            items: components["schemas"]["EntranceExam"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        EntranceExamInput: {
+            /**
+             * Format: uuid
+             * @description The academic year applicants are admitted to.
+             */
+            yearId: string;
+            title: string;
+            /**
+             * Format: date
+             * @description May be before the academic year starts.
+             */
+            examDate: string;
+            /** @description Where the exam is held. */
+            examCentre?: string | null;
+            /** @description 24-hour HH:MM, India time. */
+            startTime: string;
+            /** @description 24-hour HH:MM, after the start time. */
+            endTime: string;
+            maxMarks: number;
+            /** @description Not above maxMarks. */
+            passingMarks: number;
+            instructions?: string | null;
+        };
+        EntranceExamMapping: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entranceExamId: string;
+            entranceExamCode: string;
+            entranceExamTitle: string;
+            /**
+             * Format: uuid
+             * @description The entrance exam's academic year.
+             */
+            yearId: string;
+            yearName: string;
+            /**
+             * Format: uuid
+             * @description An active class. Applicants registered for this class in the exam's year take the exam.
+             */
+            classId: string;
+            classCode: string;
+            className: string;
+            /** @description Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths. */
+            minAgeMonths: number | null;
+            /** @description Oldest age allowed, in whole completed months on ageOnDate. */
+            maxAgeMonths: number | null;
+            /**
+             * Format: date
+             * @description The date the age is measured on. Required when an age is given, and only then.
+             */
+            ageOnDate: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntranceExamMappingPage: {
+            items: components["schemas"]["EntranceExamMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        EntranceExamMappingInput: {
+            /** Format: uuid */
+            entranceExamId: string;
+            /**
+             * Format: uuid
+             * @description An active class. Applicants registered for this class in the exam's year take the exam.
+             */
+            classId: string;
+            /** @description Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths. */
+            minAgeMonths?: number | null;
+            /** @description Oldest age allowed, in whole completed months on ageOnDate. */
+            maxAgeMonths?: number | null;
+            /**
+             * Format: date
+             * @description The date the age is measured on. Required when an age is given, and only then.
+             */
+            ageOnDate?: string | null;
+        };
+        /** @enum {string} */
+        EntranceExamRegistrationStatus: "registered" | "withdrawn";
+        EntranceExamRegistration: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entranceExamId: string;
+            /** @description EEX-000001 */
+            entranceExamCode: string;
+            entranceExamTitle: string;
+            /** Format: date */
+            examDate: string;
+            /** @description Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again. */
+            rollNumber: number;
+            /** Format: uuid */
+            studentRegistrationId: string;
+            /** @description The admission registration's number, REG-000045. */
+            applicationNumber: string;
+            applicantName: string;
+            /**
+             * Format: uuid
+             * @description The class the applicant applied for.
+             */
+            classId: string;
+            className: string;
+            status: components["schemas"]["EntranceExamRegistrationStatus"];
+            /** Format: date-time */
+            withdrawnAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntranceExamRegistrationPage: {
+            items: components["schemas"]["EntranceExamRegistration"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        EntranceExamRegistrationCreate: {
+            /** Format: uuid */
+            entranceExamId: string;
+            studentRegistrationIds: string[];
+        };
+        EntranceExamRegistrationBatch: {
+            items: components["schemas"]["EntranceExamRegistration"][];
+            /** @description Applicants registered for the first time by this call. */
+            created: number;
+            /** @description Withdrawn candidates registered again by this call, each keeping their roll number. */
+            reRegistered: number;
+            /** @description Applicants that were registered already and are returned unchanged. */
+            alreadyRegistered: number;
+        };
         EntityConfig: {
             /** Format: uuid */
             id: string;
@@ -8038,6 +8888,92 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        DutyRoster: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            dutyTypeName: string;
+            /** @enum {string} */
+            repeats: "daily" | "weekly" | "monthly";
+            /**
+             * @description Required when weekly; ignored (returned empty) otherwise.
+             * @enum {string|null}
+             */
+            weekday: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | null;
+            /** @description Required when monthly; ignored (returned empty) otherwise. */
+            dayOfMonth: number | null;
+            /** Format: date */
+            fromDate: string;
+            /**
+             * Format: date
+             * @description On or after fromDate; empty = no end.
+             */
+            untilDate: string | null;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime: string | null;
+            /** @description The duty also runs on holidays and other days the school is closed. */
+            includeClosedDays: boolean;
+            notes: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DutyRosterPage: {
+            items: components["schemas"]["DutyRoster"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DutyRosterInput: {
+            code: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            /** @enum {string} */
+            repeats: "daily" | "weekly" | "monthly";
+            /**
+             * @description Required when weekly; ignored (returned empty) otherwise.
+             * @enum {string|null}
+             */
+            weekday?: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | null;
+            /** @description Required when monthly; ignored (returned empty) otherwise. */
+            dayOfMonth?: number | null;
+            /** Format: date */
+            fromDate: string;
+            /**
+             * Format: date
+             * @description On or after fromDate; empty = no end.
+             */
+            untilDate?: string | null;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime?: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime?: string | null;
+            /**
+             * @description The duty also runs on holidays and other days the school is closed.
+             * @default false
+             */
+            includeClosedDays: boolean;
+            notes?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
         Student: {
             /** Format: uuid */
             id: string;
@@ -8758,6 +9694,317 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        TransportRoute: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /**
+             * @description Which trips the route makes: the morning pickup, the drop after school, or both.
+             * @enum {string}
+             */
+            runs: "pickup" | "drop" | "both";
+            origin: string;
+            destination: string;
+            /** @description Approximate length in metres (12.5 km = 12500). */
+            distanceMeters: number;
+            /** @description Estimated time for one trip, in minutes. */
+            estimatedMinutes: number;
+            /** @description Optional, for example Morning shift. The list filter matches it ignoring case. */
+            shift: string | null;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRoutePage: {
+            items: components["schemas"]["TransportRoute"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteInput: {
+            code: string;
+            name: string;
+            /**
+             * @description Which trips the route makes: the morning pickup, the drop after school, or both.
+             * @enum {string}
+             */
+            runs: "pickup" | "drop" | "both";
+            origin: string;
+            destination: string;
+            /** @description Approximate length in metres (12.5 km = 12500). */
+            distanceMeters: number;
+            /** @description Estimated time for one trip, in minutes. */
+            estimatedMinutes: number;
+            /** @description Optional, for example Morning shift. The list filter matches it ignoring case. */
+            shift?: string | null;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TransportVehicle: {
+            /** Format: uuid */
+            id: string;
+            /** @description The school's own fleet number, for example BUS-07. */
+            code: string;
+            /** @description The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens. */
+            registrationNumber: string;
+            /** @enum {string} */
+            vehicleType: "bus" | "mini_bus" | "van" | "auto" | "car" | "other";
+            make: string | null;
+            model: string | null;
+            color: string | null;
+            /** @description Seats for passengers, not counting the driver. */
+            seatingCapacity: number;
+            /** @enum {string|null} */
+            fuelType: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid" | null;
+            /** @description Owned by the school; false when hired or contracted. */
+            isOwned: boolean;
+            /**
+             * Format: date
+             * @description Last valid day of the fitness certificate.
+             */
+            fitnessExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the permit.
+             */
+            permitExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the insurance.
+             */
+            insuranceExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the pollution-under-control (PUC) certificate.
+             */
+            pucExpiresOn: string | null;
+            /**
+             * @description From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.
+             * @enum {string|null}
+             */
+            documentStatus: "valid" | "expiring_soon" | "expired" | null;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "under_maintenance" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportVehiclePage: {
+            items: components["schemas"]["TransportVehicle"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportVehicleInput: {
+            /** @description The school's own fleet number, for example BUS-07. */
+            code: string;
+            /** @description The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens. */
+            registrationNumber: string;
+            /** @enum {string} */
+            vehicleType: "bus" | "mini_bus" | "van" | "auto" | "car" | "other";
+            make?: string | null;
+            model?: string | null;
+            color?: string | null;
+            /** @description Seats for passengers, not counting the driver. */
+            seatingCapacity: number;
+            /** @enum {string|null} */
+            fuelType?: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid" | null;
+            /**
+             * @description Owned by the school; false when hired or contracted.
+             * @default true
+             */
+            isOwned: boolean;
+            /**
+             * Format: date
+             * @description Last valid day of the fitness certificate.
+             */
+            fitnessExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the permit.
+             */
+            permitExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the insurance.
+             */
+            insuranceExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the pollution-under-control (PUC) certificate.
+             */
+            pucExpiresOn?: string | null;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "under_maintenance" | "inactive";
+        };
+        TransportRouteStopMapping: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Cannot change once added: remove the stop and add it to the other route.
+             */
+            routeId: string;
+            routeCode: string;
+            routeName: string;
+            /**
+             * Format: uuid
+             * @description A stop is on a route at most once.
+             */
+            stopId: string;
+            stopCode: string;
+            stopName: string;
+            /** @description Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down. */
+            stopNumber: number;
+            /**
+             * @description Whether students board here, get off here, or both.
+             * @enum {string}
+             */
+            stopType: "pickup" | "drop" | "both";
+            /** @description HH:MM. Pickup times must not go back as the stop number rises (active stops). */
+            pickupArrival: string | null;
+            /** @description HH:MM; not before the arrival. */
+            pickupDeparture: string | null;
+            /** @description HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises. */
+            dropArrival: string | null;
+            /** @description HH:MM; not before the arrival. */
+            dropDeparture: string | null;
+            /** @description Whole metres from the stop before (1.2 km = 1200). */
+            distanceFromPreviousMeters: number | null;
+            remarks: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRouteStopMappingPage: {
+            items: components["schemas"]["TransportRouteStopMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteStopMappingInput: {
+            /**
+             * Format: uuid
+             * @description Cannot change once added: remove the stop and add it to the other route.
+             */
+            routeId: string;
+            /**
+             * Format: uuid
+             * @description A stop is on a route at most once.
+             */
+            stopId: string;
+            /** @description Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down. */
+            stopNumber: number;
+            /**
+             * @description Whether students board here, get off here, or both.
+             * @enum {string}
+             */
+            stopType: "pickup" | "drop" | "both";
+            /** @description HH:MM. Pickup times must not go back as the stop number rises (active stops). */
+            pickupArrival?: string | null;
+            /** @description HH:MM; not before the arrival. */
+            pickupDeparture?: string | null;
+            /** @description HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises. */
+            dropArrival?: string | null;
+            /** @description HH:MM; not before the arrival. */
+            dropDeparture?: string | null;
+            /** @description Whole metres from the stop before (1.2 km = 1200). */
+            distanceFromPreviousMeters?: number | null;
+            remarks?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TransportRouteVehicleMapping: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            routeId: string;
+            routeCode: string;
+            routeName: string;
+            /**
+             * Format: uuid
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+             */
+            vehicleId: string;
+            vehicleCode: string;
+            registrationNumber: string;
+            /** @description The vehicle's seating capacity. */
+            seats: number;
+            /**
+             * @description A conflict when not active: the vehicle is under maintenance or out of use.
+             * @enum {string}
+             */
+            vehicleStatus: "active" | "under_maintenance" | "inactive";
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description The last day, included. Empty: until further notice.
+             */
+            effectiveTo: string | null;
+            /** @description HH:MM. */
+            morningTripStart: string | null;
+            /** @description HH:MM. */
+            eveningTripStart: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            remarks: string | null;
+            /** @description A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one. */
+            otherVehiclesOnRoute: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRouteVehicleMappingPage: {
+            items: components["schemas"]["TransportRouteVehicleMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteVehicleMappingInput: {
+            /** Format: uuid */
+            routeId: string;
+            /**
+             * Format: uuid
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+             */
+            vehicleId: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description The last day, included. Empty: until further notice.
+             */
+            effectiveTo?: string | null;
+            /** @description HH:MM. */
+            morningTripStart?: string | null;
+            /** @description HH:MM. */
+            eveningTripStart?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            remarks?: string | null;
         };
         RegistrationPayment: {
             /** Format: uuid */
@@ -12348,6 +13595,7 @@ export interface components {
         PageSize: number;
         Search: string;
         RolloverStep: components["schemas"]["RolloverStepId"];
+        EntranceRegistrationIdPath: string;
         OnboardingDomain: "academic" | "students" | "staff" | "fees" | "library" | "transport" | "residential" | "cafeteria" | "inventory" | "health" | "devices" | "communication" | "certificates";
         BatchId: string;
         /** @description Required on money, posting and send operations; repeating a key returns the original result. */
@@ -14149,6 +15397,853 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listGradeScales: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScalePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The grade scale. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGradeScaleBands: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                scaleId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBandPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleBandInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The grade scale band. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleBandInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listExaminations: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                yearId?: string;
+                termId?: string;
+                examinationTypeId?: string;
+                classId?: string;
+                sectionId?: string;
+                subjectId?: string;
+                teacherId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Examination"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The examination. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Examination"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Examination"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteExamination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listEntranceExams: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, examDate, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                yearId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExam"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entrance exam. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExam"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExam"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteEntranceExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listEntranceExamMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `className, entranceExamCode, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                yearId?: string;
+                classId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entrance exam mapping. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listEntranceExamRegistrations: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                status?: components["schemas"]["EntranceExamRegistrationStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistrationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createEntranceExamRegistrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamRegistrationCreate"];
+            };
+        };
+        responses: {
+            /** @description The registrations of every requested applicant, and how many were new, registered again or already registered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistrationBatch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    exportEntranceExamRegistrations: {
+        parameters: {
+            query?: {
+                /** @description As in the list. Default `entranceExamCode,rollNumber`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                status?: components["schemas"]["EntranceExamRegistrationStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CSV file. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="entrance-exam-candidates-<YYYY-MM-DD>.csv"` (the date in India). */
+                    "Content-Disposition"?: string;
+                    /** @description `no-store` */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description More than 5000 candidates match (code `export_too_large`); narrow the filters and export again. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getEntranceExamRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The candidate. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistration"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    withdrawEntranceExamRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The candidate after the withdrawal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistration"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listEntityConfigs: {
@@ -16371,6 +18466,145 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    listDutyRosters: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                dutyTypeId?: string;
+                repeats?: "daily" | "weekly" | "monthly";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRosterPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyRosterInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The duty roster. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyRosterInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listStudents: {
         parameters: {
             query?: {
@@ -17907,6 +20141,568 @@ export interface operations {
             header?: never;
             path: {
                 stopId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listTransportRoutes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                runs?: "pickup" | "drop" | "both";
+                shift?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoutePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoute"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transport route. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoute"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRoute"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listTransportVehicles: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                vehicleType?: "bus" | "mini_bus" | "van" | "auto" | "car" | "other";
+                fuelType?: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid";
+                isOwned?: boolean;
+                status?: "active" | "under_maintenance" | "inactive";
+                documentStatus?: "valid" | "expiring_soon" | "expired";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehiclePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportVehicleInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehicle"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transport vehicle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehicle"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportVehicleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportVehicle"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportVehicle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listTransportRouteStopMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                routeId?: string;
+                stopId?: string;
+                stopType?: "pickup" | "drop" | "both";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteStopMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The route stop. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteStopMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportRouteVehicleMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                routeId?: string;
+                vehicleId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteVehicleMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The route vehicle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteVehicleMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
             };
             cookie?: never;
         };
@@ -21078,6 +23874,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getAdmissionInsights: {

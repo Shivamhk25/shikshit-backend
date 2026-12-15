@@ -89,6 +89,34 @@ paths:
     $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types'
   /examination-types/{examinationTypeId}:
     $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types~1{examinationTypeId}'
+  /grade-scales:
+    $ref: './modules/exm-gradescales.yaml#/paths/~1grade-scales'
+  /grade-scales/{scaleId}:
+    $ref: './modules/exm-gradescales.yaml#/paths/~1grade-scales~1{scaleId}'
+  /grade-scale-bands:
+    $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands'
+  /grade-scale-bands/{bandId}:
+    $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands~1{bandId}'
+  /examinations:
+    $ref: './modules/exm-examinations.yaml#/paths/~1examinations'
+  /examinations/{examinationId}:
+    $ref: './modules/exm-examinations.yaml#/paths/~1examinations~1{examinationId}'
+  /entrance-exams:
+    $ref: './modules/exm-entranceexams.yaml#/paths/~1entrance-exams'
+  /entrance-exams/{entranceExamId}:
+    $ref: './modules/exm-entranceexams.yaml#/paths/~1entrance-exams~1{entranceExamId}'
+  /entrance-exam-mappings:
+    $ref: './modules/exm-entranceexammappings.yaml#/paths/~1entrance-exam-mappings'
+  /entrance-exam-mappings/{mappingId}:
+    $ref: './modules/exm-entranceexammappings.yaml#/paths/~1entrance-exam-mappings~1{mappingId}'
+  /entrance-exam-registrations:
+    $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations'
+  /entrance-exam-registrations/export.csv:
+    $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations~1export.csv'
+  /entrance-exam-registrations/{entranceRegistrationId}:
+    $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations~1{entranceRegistrationId}'
+  /entrance-exam-registrations/{entranceRegistrationId}/withdraw:
+    $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations~1{entranceRegistrationId}~1withdraw'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:
@@ -173,6 +201,10 @@ paths:
     $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types'
   /duty-types/{dutyTypeId}:
     $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types~1{dutyTypeId}'
+  /duty-rosters:
+    $ref: './modules/aca-dutyrosters.yaml#/paths/~1duty-rosters'
+  /duty-rosters/{dutyRosterId}:
+    $ref: './modules/aca-dutyrosters.yaml#/paths/~1duty-rosters~1{dutyRosterId}'
   /students:
     $ref: './modules/stu-students.yaml#/paths/~1students'
   /students/{studentId}:
@@ -229,6 +261,22 @@ paths:
     $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops'
   /transport-stops/{stopId}:
     $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops~1{stopId}'
+  /transport-routes:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes'
+  /transport-routes/{routeId}:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes~1{routeId}'
+  /transport-vehicles:
+    $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles'
+  /transport-vehicles/{vehicleId}:
+    $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles~1{vehicleId}'
+  /transport-route-stop-mappings:
+    $ref: './modules/trn-routestops.yaml#/paths/~1transport-route-stop-mappings'
+  /transport-route-stop-mappings/{mappingId}:
+    $ref: './modules/trn-routestops.yaml#/paths/~1transport-route-stop-mappings~1{mappingId}'
+  /transport-route-vehicle-mappings:
+    $ref: './modules/trn-routevehicles.yaml#/paths/~1transport-route-vehicle-mappings'
+  /transport-route-vehicle-mappings/{mappingId}:
+    $ref: './modules/trn-routevehicles.yaml#/paths/~1transport-route-vehicle-mappings~1{mappingId}'
   /registration-payments:
     $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments'
   /registration-payments/{paymentId}:

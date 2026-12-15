@@ -7,6 +7,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/refs"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
@@ -92,6 +95,11 @@ var spec = resource.Spec[Stop, Input]{
 	SearchColumns: []string{"code", "name", "zone", "landmark"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
+	// Writers of a route stop share-lock the stop row, and the delete locks it for update, so this count cannot miss one.
+	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
+		return refs.Used(ctx, tx, id, `SELECT count(*) FROM transport_route_stops WHERE stop_id::text = $1 AND deleted_at IS NULL`,
+			"This stop is on a route. Remove it from the route first.")
+	},
 	Constraints: map[string]crud.FieldError{
 		"transport_stops_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another stop already uses this code."},
 	},
@@ -129,7 +137,7 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 	return s.store().Update(ctx, a, id, in)
 }
 
-// Delete soft-deletes a stop.
+// Delete soft-deletes a stop that no route uses.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
 	return s.store().Delete(ctx, a, id)
 }

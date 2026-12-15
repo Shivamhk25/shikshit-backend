@@ -337,6 +337,54 @@ const (
 	ControlTowerStateChangeToReview ControlTowerStateChangeTo = "review"
 )
 
+// Defines values for DutyRosterRepeats.
+const (
+	DutyRosterRepeatsDaily   DutyRosterRepeats = "daily"
+	DutyRosterRepeatsMonthly DutyRosterRepeats = "monthly"
+	DutyRosterRepeatsWeekly  DutyRosterRepeats = "weekly"
+)
+
+// Defines values for DutyRosterStatus.
+const (
+	DutyRosterStatusActive   DutyRosterStatus = "active"
+	DutyRosterStatusInactive DutyRosterStatus = "inactive"
+)
+
+// Defines values for DutyRosterWeekday.
+const (
+	DutyRosterWeekdayFriday    DutyRosterWeekday = "friday"
+	DutyRosterWeekdayMonday    DutyRosterWeekday = "monday"
+	DutyRosterWeekdaySaturday  DutyRosterWeekday = "saturday"
+	DutyRosterWeekdaySunday    DutyRosterWeekday = "sunday"
+	DutyRosterWeekdayThursday  DutyRosterWeekday = "thursday"
+	DutyRosterWeekdayTuesday   DutyRosterWeekday = "tuesday"
+	DutyRosterWeekdayWednesday DutyRosterWeekday = "wednesday"
+)
+
+// Defines values for DutyRosterInputRepeats.
+const (
+	DutyRosterInputRepeatsDaily   DutyRosterInputRepeats = "daily"
+	DutyRosterInputRepeatsMonthly DutyRosterInputRepeats = "monthly"
+	DutyRosterInputRepeatsWeekly  DutyRosterInputRepeats = "weekly"
+)
+
+// Defines values for DutyRosterInputStatus.
+const (
+	DutyRosterInputStatusActive   DutyRosterInputStatus = "active"
+	DutyRosterInputStatusInactive DutyRosterInputStatus = "inactive"
+)
+
+// Defines values for DutyRosterInputWeekday.
+const (
+	DutyRosterInputWeekdayFriday    DutyRosterInputWeekday = "friday"
+	DutyRosterInputWeekdayMonday    DutyRosterInputWeekday = "monday"
+	DutyRosterInputWeekdaySaturday  DutyRosterInputWeekday = "saturday"
+	DutyRosterInputWeekdaySunday    DutyRosterInputWeekday = "sunday"
+	DutyRosterInputWeekdayThursday  DutyRosterInputWeekday = "thursday"
+	DutyRosterInputWeekdayTuesday   DutyRosterInputWeekday = "tuesday"
+	DutyRosterInputWeekdayWednesday DutyRosterInputWeekday = "wednesday"
+)
+
 // Defines values for DutyTypeStaffType.
 const (
 	DutyTypeStaffTypeAny         DutyTypeStaffType = "any"
@@ -521,6 +569,12 @@ const (
 const (
 	EntityConfigInputStatusActive   EntityConfigInputStatus = "active"
 	EntityConfigInputStatusInactive EntityConfigInputStatus = "inactive"
+)
+
+// Defines values for EntranceExamRegistrationStatus.
+const (
+	EntranceExamRegistrationStatusRegistered EntranceExamRegistrationStatus = "registered"
+	EntranceExamRegistrationStatusWithdrawn  EntranceExamRegistrationStatus = "withdrawn"
 )
 
 // Defines values for ExaminationTypeStatus.
@@ -762,6 +816,18 @@ const (
 	GoLiveGateTenantStatusLive       GoLiveGateTenantStatus = "live"
 	GoLiveGateTenantStatusOnboarding GoLiveGateTenantStatus = "onboarding"
 	GoLiveGateTenantStatusSuspended  GoLiveGateTenantStatus = "suspended"
+)
+
+// Defines values for GradeScaleStatus.
+const (
+	GradeScaleStatusActive   GradeScaleStatus = "active"
+	GradeScaleStatusInactive GradeScaleStatus = "inactive"
+)
+
+// Defines values for GradeScaleInputStatus.
+const (
+	GradeScaleInputStatusActive   GradeScaleInputStatus = "active"
+	GradeScaleInputStatusInactive GradeScaleInputStatus = "inactive"
 )
 
 // Defines values for HealthStatus.
@@ -1810,6 +1876,77 @@ const (
 	TransportFeeInputTransportTypeVan   TransportFeeInputTransportType = "van"
 )
 
+// Defines values for TransportRouteRuns.
+const (
+	TransportRouteRunsBoth   TransportRouteRuns = "both"
+	TransportRouteRunsDrop   TransportRouteRuns = "drop"
+	TransportRouteRunsPickup TransportRouteRuns = "pickup"
+)
+
+// Defines values for TransportRouteStatus.
+const (
+	TransportRouteStatusActive   TransportRouteStatus = "active"
+	TransportRouteStatusInactive TransportRouteStatus = "inactive"
+)
+
+// Defines values for TransportRouteInputRuns.
+const (
+	TransportRouteInputRunsBoth   TransportRouteInputRuns = "both"
+	TransportRouteInputRunsDrop   TransportRouteInputRuns = "drop"
+	TransportRouteInputRunsPickup TransportRouteInputRuns = "pickup"
+)
+
+// Defines values for TransportRouteInputStatus.
+const (
+	TransportRouteInputStatusActive   TransportRouteInputStatus = "active"
+	TransportRouteInputStatusInactive TransportRouteInputStatus = "inactive"
+)
+
+// Defines values for TransportRouteStopMappingStatus.
+const (
+	TransportRouteStopMappingStatusActive   TransportRouteStopMappingStatus = "active"
+	TransportRouteStopMappingStatusInactive TransportRouteStopMappingStatus = "inactive"
+)
+
+// Defines values for TransportRouteStopMappingStopType.
+const (
+	TransportRouteStopMappingStopTypeBoth   TransportRouteStopMappingStopType = "both"
+	TransportRouteStopMappingStopTypeDrop   TransportRouteStopMappingStopType = "drop"
+	TransportRouteStopMappingStopTypePickup TransportRouteStopMappingStopType = "pickup"
+)
+
+// Defines values for TransportRouteStopMappingInputStatus.
+const (
+	TransportRouteStopMappingInputStatusActive   TransportRouteStopMappingInputStatus = "active"
+	TransportRouteStopMappingInputStatusInactive TransportRouteStopMappingInputStatus = "inactive"
+)
+
+// Defines values for TransportRouteStopMappingInputStopType.
+const (
+	TransportRouteStopMappingInputStopTypeBoth   TransportRouteStopMappingInputStopType = "both"
+	TransportRouteStopMappingInputStopTypeDrop   TransportRouteStopMappingInputStopType = "drop"
+	TransportRouteStopMappingInputStopTypePickup TransportRouteStopMappingInputStopType = "pickup"
+)
+
+// Defines values for TransportRouteVehicleMappingStatus.
+const (
+	TransportRouteVehicleMappingStatusActive   TransportRouteVehicleMappingStatus = "active"
+	TransportRouteVehicleMappingStatusInactive TransportRouteVehicleMappingStatus = "inactive"
+)
+
+// Defines values for TransportRouteVehicleMappingVehicleStatus.
+const (
+	TransportRouteVehicleMappingVehicleStatusActive           TransportRouteVehicleMappingVehicleStatus = "active"
+	TransportRouteVehicleMappingVehicleStatusInactive         TransportRouteVehicleMappingVehicleStatus = "inactive"
+	TransportRouteVehicleMappingVehicleStatusUnderMaintenance TransportRouteVehicleMappingVehicleStatus = "under_maintenance"
+)
+
+// Defines values for TransportRouteVehicleMappingInputStatus.
+const (
+	TransportRouteVehicleMappingInputStatusActive   TransportRouteVehicleMappingInputStatus = "active"
+	TransportRouteVehicleMappingInputStatusInactive TransportRouteVehicleMappingInputStatus = "inactive"
+)
+
 // Defines values for TransportStopStatus.
 const (
 	TransportStopStatusActive   TransportStopStatus = "active"
@@ -1820,6 +1957,67 @@ const (
 const (
 	TransportStopInputStatusActive   TransportStopInputStatus = "active"
 	TransportStopInputStatusInactive TransportStopInputStatus = "inactive"
+)
+
+// Defines values for TransportVehicleDocumentStatus.
+const (
+	TransportVehicleDocumentStatusExpired      TransportVehicleDocumentStatus = "expired"
+	TransportVehicleDocumentStatusExpiringSoon TransportVehicleDocumentStatus = "expiring_soon"
+	TransportVehicleDocumentStatusValid        TransportVehicleDocumentStatus = "valid"
+)
+
+// Defines values for TransportVehicleFuelType.
+const (
+	TransportVehicleFuelTypeCng      TransportVehicleFuelType = "cng"
+	TransportVehicleFuelTypeDiesel   TransportVehicleFuelType = "diesel"
+	TransportVehicleFuelTypeElectric TransportVehicleFuelType = "electric"
+	TransportVehicleFuelTypeHybrid   TransportVehicleFuelType = "hybrid"
+	TransportVehicleFuelTypeLpg      TransportVehicleFuelType = "lpg"
+	TransportVehicleFuelTypePetrol   TransportVehicleFuelType = "petrol"
+)
+
+// Defines values for TransportVehicleStatus.
+const (
+	TransportVehicleStatusActive           TransportVehicleStatus = "active"
+	TransportVehicleStatusInactive         TransportVehicleStatus = "inactive"
+	TransportVehicleStatusUnderMaintenance TransportVehicleStatus = "under_maintenance"
+)
+
+// Defines values for TransportVehicleVehicleType.
+const (
+	TransportVehicleVehicleTypeAuto    TransportVehicleVehicleType = "auto"
+	TransportVehicleVehicleTypeBus     TransportVehicleVehicleType = "bus"
+	TransportVehicleVehicleTypeCar     TransportVehicleVehicleType = "car"
+	TransportVehicleVehicleTypeMiniBus TransportVehicleVehicleType = "mini_bus"
+	TransportVehicleVehicleTypeOther   TransportVehicleVehicleType = "other"
+	TransportVehicleVehicleTypeVan     TransportVehicleVehicleType = "van"
+)
+
+// Defines values for TransportVehicleInputFuelType.
+const (
+	TransportVehicleInputFuelTypeCng      TransportVehicleInputFuelType = "cng"
+	TransportVehicleInputFuelTypeDiesel   TransportVehicleInputFuelType = "diesel"
+	TransportVehicleInputFuelTypeElectric TransportVehicleInputFuelType = "electric"
+	TransportVehicleInputFuelTypeHybrid   TransportVehicleInputFuelType = "hybrid"
+	TransportVehicleInputFuelTypeLpg      TransportVehicleInputFuelType = "lpg"
+	TransportVehicleInputFuelTypePetrol   TransportVehicleInputFuelType = "petrol"
+)
+
+// Defines values for TransportVehicleInputStatus.
+const (
+	TransportVehicleInputStatusActive           TransportVehicleInputStatus = "active"
+	TransportVehicleInputStatusInactive         TransportVehicleInputStatus = "inactive"
+	TransportVehicleInputStatusUnderMaintenance TransportVehicleInputStatus = "under_maintenance"
+)
+
+// Defines values for TransportVehicleInputVehicleType.
+const (
+	TransportVehicleInputVehicleTypeAuto    TransportVehicleInputVehicleType = "auto"
+	TransportVehicleInputVehicleTypeBus     TransportVehicleInputVehicleType = "bus"
+	TransportVehicleInputVehicleTypeCar     TransportVehicleInputVehicleType = "car"
+	TransportVehicleInputVehicleTypeMiniBus TransportVehicleInputVehicleType = "mini_bus"
+	TransportVehicleInputVehicleTypeOther   TransportVehicleInputVehicleType = "other"
+	TransportVehicleInputVehicleTypeVan     TransportVehicleInputVehicleType = "van"
 )
 
 // Defines values for UserPersonType.
@@ -2041,6 +2239,19 @@ const (
 	ListConcessionTypesParamsStatusInactive ListConcessionTypesParamsStatus = "inactive"
 )
 
+// Defines values for ListDutyRostersParamsRepeats.
+const (
+	ListDutyRostersParamsRepeatsDaily   ListDutyRostersParamsRepeats = "daily"
+	ListDutyRostersParamsRepeatsMonthly ListDutyRostersParamsRepeats = "monthly"
+	ListDutyRostersParamsRepeatsWeekly  ListDutyRostersParamsRepeats = "weekly"
+)
+
+// Defines values for ListDutyRostersParamsStatus.
+const (
+	ListDutyRostersParamsStatusActive   ListDutyRostersParamsStatus = "active"
+	ListDutyRostersParamsStatusInactive ListDutyRostersParamsStatus = "inactive"
+)
+
 // Defines values for ListDutyTypesParamsStaffType.
 const (
 	Any         ListDutyTypesParamsStaffType = "any"
@@ -2158,11 +2369,11 @@ const (
 
 // Defines values for ListFeeTypesParamsFrequency.
 const (
-	ListFeeTypesParamsFrequencyAnnually   ListFeeTypesParamsFrequency = "annually"
-	ListFeeTypesParamsFrequencyHalfYearly ListFeeTypesParamsFrequency = "half_yearly"
-	ListFeeTypesParamsFrequencyMonthly    ListFeeTypesParamsFrequency = "monthly"
-	ListFeeTypesParamsFrequencyOnce       ListFeeTypesParamsFrequency = "once"
-	ListFeeTypesParamsFrequencyQuarterly  ListFeeTypesParamsFrequency = "quarterly"
+	Annually   ListFeeTypesParamsFrequency = "annually"
+	HalfYearly ListFeeTypesParamsFrequency = "half_yearly"
+	Monthly    ListFeeTypesParamsFrequency = "monthly"
+	Once       ListFeeTypesParamsFrequency = "once"
+	Quarterly  ListFeeTypesParamsFrequency = "quarterly"
 )
 
 // Defines values for ListFeeTypesParamsApplicability.
@@ -2177,6 +2388,12 @@ const (
 const (
 	ListFeeTypesParamsStatusActive   ListFeeTypesParamsStatus = "active"
 	ListFeeTypesParamsStatusInactive ListFeeTypesParamsStatus = "inactive"
+)
+
+// Defines values for ListGradeScalesParamsStatus.
+const (
+	ListGradeScalesParamsStatusActive   ListGradeScalesParamsStatus = "active"
+	ListGradeScalesParamsStatusInactive ListGradeScalesParamsStatus = "inactive"
 )
 
 // Defines values for ListHolidaysParamsHolidayType.
@@ -2472,10 +2689,10 @@ const (
 
 // Defines values for ListTransportFeesParamsTransportType.
 const (
-	Auto  ListTransportFeesParamsTransportType = "auto"
-	Bus   ListTransportFeesParamsTransportType = "bus"
-	Other ListTransportFeesParamsTransportType = "other"
-	Van   ListTransportFeesParamsTransportType = "van"
+	ListTransportFeesParamsTransportTypeAuto  ListTransportFeesParamsTransportType = "auto"
+	ListTransportFeesParamsTransportTypeBus   ListTransportFeesParamsTransportType = "bus"
+	ListTransportFeesParamsTransportTypeOther ListTransportFeesParamsTransportType = "other"
+	ListTransportFeesParamsTransportTypeVan   ListTransportFeesParamsTransportType = "van"
 )
 
 // Defines values for ListTransportFeesParamsStatus.
@@ -2484,10 +2701,76 @@ const (
 	ListTransportFeesParamsStatusInactive ListTransportFeesParamsStatus = "inactive"
 )
 
+// Defines values for ListTransportRouteStopMappingsParamsStopType.
+const (
+	ListTransportRouteStopMappingsParamsStopTypeBoth   ListTransportRouteStopMappingsParamsStopType = "both"
+	ListTransportRouteStopMappingsParamsStopTypeDrop   ListTransportRouteStopMappingsParamsStopType = "drop"
+	ListTransportRouteStopMappingsParamsStopTypePickup ListTransportRouteStopMappingsParamsStopType = "pickup"
+)
+
+// Defines values for ListTransportRouteStopMappingsParamsStatus.
+const (
+	ListTransportRouteStopMappingsParamsStatusActive   ListTransportRouteStopMappingsParamsStatus = "active"
+	ListTransportRouteStopMappingsParamsStatusInactive ListTransportRouteStopMappingsParamsStatus = "inactive"
+)
+
+// Defines values for ListTransportRouteVehicleMappingsParamsStatus.
+const (
+	ListTransportRouteVehicleMappingsParamsStatusActive   ListTransportRouteVehicleMappingsParamsStatus = "active"
+	ListTransportRouteVehicleMappingsParamsStatusInactive ListTransportRouteVehicleMappingsParamsStatus = "inactive"
+)
+
+// Defines values for ListTransportRoutesParamsRuns.
+const (
+	ListTransportRoutesParamsRunsBoth   ListTransportRoutesParamsRuns = "both"
+	ListTransportRoutesParamsRunsDrop   ListTransportRoutesParamsRuns = "drop"
+	ListTransportRoutesParamsRunsPickup ListTransportRoutesParamsRuns = "pickup"
+)
+
+// Defines values for ListTransportRoutesParamsStatus.
+const (
+	ListTransportRoutesParamsStatusActive   ListTransportRoutesParamsStatus = "active"
+	ListTransportRoutesParamsStatusInactive ListTransportRoutesParamsStatus = "inactive"
+)
+
 // Defines values for ListTransportStopsParamsStatus.
 const (
 	ListTransportStopsParamsStatusActive   ListTransportStopsParamsStatus = "active"
 	ListTransportStopsParamsStatusInactive ListTransportStopsParamsStatus = "inactive"
+)
+
+// Defines values for ListTransportVehiclesParamsVehicleType.
+const (
+	ListTransportVehiclesParamsVehicleTypeAuto    ListTransportVehiclesParamsVehicleType = "auto"
+	ListTransportVehiclesParamsVehicleTypeBus     ListTransportVehiclesParamsVehicleType = "bus"
+	ListTransportVehiclesParamsVehicleTypeCar     ListTransportVehiclesParamsVehicleType = "car"
+	ListTransportVehiclesParamsVehicleTypeMiniBus ListTransportVehiclesParamsVehicleType = "mini_bus"
+	ListTransportVehiclesParamsVehicleTypeOther   ListTransportVehiclesParamsVehicleType = "other"
+	ListTransportVehiclesParamsVehicleTypeVan     ListTransportVehiclesParamsVehicleType = "van"
+)
+
+// Defines values for ListTransportVehiclesParamsFuelType.
+const (
+	Cng      ListTransportVehiclesParamsFuelType = "cng"
+	Diesel   ListTransportVehiclesParamsFuelType = "diesel"
+	Electric ListTransportVehiclesParamsFuelType = "electric"
+	Hybrid   ListTransportVehiclesParamsFuelType = "hybrid"
+	Lpg      ListTransportVehiclesParamsFuelType = "lpg"
+	Petrol   ListTransportVehiclesParamsFuelType = "petrol"
+)
+
+// Defines values for ListTransportVehiclesParamsStatus.
+const (
+	ListTransportVehiclesParamsStatusActive           ListTransportVehiclesParamsStatus = "active"
+	ListTransportVehiclesParamsStatusInactive         ListTransportVehiclesParamsStatus = "inactive"
+	ListTransportVehiclesParamsStatusUnderMaintenance ListTransportVehiclesParamsStatus = "under_maintenance"
+)
+
+// Defines values for ListTransportVehiclesParamsDocumentStatus.
+const (
+	ListTransportVehiclesParamsDocumentStatusExpired      ListTransportVehiclesParamsDocumentStatus = "expired"
+	ListTransportVehiclesParamsDocumentStatusExpiringSoon ListTransportVehiclesParamsDocumentStatus = "expiring_soon"
+	ListTransportVehiclesParamsDocumentStatusValid        ListTransportVehiclesParamsDocumentStatus = "valid"
 )
 
 // Defines values for ListUsersParamsStatus.
@@ -4038,6 +4321,98 @@ type DailyDiaryEntryPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// DutyRoster defines model for DutyRoster.
+type DutyRoster struct {
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DayOfMonth Required when monthly; ignored (returned empty) otherwise.
+	DayOfMonth *int `json:"dayOfMonth"`
+
+	// DutyTypeId An active duty type.
+	DutyTypeId   openapi_types.UUID `json:"dutyTypeId"`
+	DutyTypeName string             `json:"dutyTypeName"`
+
+	// EndTime HH:MM, 24-hour; after startTime.
+	EndTime  *string            `json:"endTime"`
+	FromDate openapi_types.Date `json:"fromDate"`
+	Id       openapi_types.UUID `json:"id"`
+
+	// IncludeClosedDays The duty also runs on holidays and other days the school is closed.
+	IncludeClosedDays bool              `json:"includeClosedDays"`
+	Notes             *string           `json:"notes"`
+	Repeats           DutyRosterRepeats `json:"repeats"`
+
+	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
+	StartTime *string          `json:"startTime"`
+	Status    DutyRosterStatus `json:"status"`
+	Title     string           `json:"title"`
+
+	// UntilDate On or after fromDate; empty = no end.
+	UntilDate *openapi_types.Date `json:"untilDate"`
+	UpdatedAt time.Time           `json:"updatedAt"`
+
+	// Weekday Required when weekly; ignored (returned empty) otherwise.
+	Weekday *DutyRosterWeekday `json:"weekday"`
+}
+
+// DutyRosterRepeats defines model for DutyRoster.Repeats.
+type DutyRosterRepeats string
+
+// DutyRosterStatus defines model for DutyRoster.Status.
+type DutyRosterStatus string
+
+// DutyRosterWeekday Required when weekly; ignored (returned empty) otherwise.
+type DutyRosterWeekday string
+
+// DutyRosterInput Every field is replaced on update. Blank optional text is stored as null.
+type DutyRosterInput struct {
+	Code string `json:"code"`
+
+	// DayOfMonth Required when monthly; ignored (returned empty) otherwise.
+	DayOfMonth *int `json:"dayOfMonth"`
+
+	// DutyTypeId An active duty type.
+	DutyTypeId openapi_types.UUID `json:"dutyTypeId"`
+
+	// EndTime HH:MM, 24-hour; after startTime.
+	EndTime  *string            `json:"endTime"`
+	FromDate openapi_types.Date `json:"fromDate"`
+
+	// IncludeClosedDays The duty also runs on holidays and other days the school is closed.
+	IncludeClosedDays *bool                  `json:"includeClosedDays,omitempty"`
+	Notes             *string                `json:"notes"`
+	Repeats           DutyRosterInputRepeats `json:"repeats"`
+
+	// StartTime HH:MM, 24-hour. Set together with endTime or leave both empty.
+	StartTime *string                `json:"startTime"`
+	Status    *DutyRosterInputStatus `json:"status,omitempty"`
+	Title     string                 `json:"title"`
+
+	// UntilDate On or after fromDate; empty = no end.
+	UntilDate *openapi_types.Date `json:"untilDate"`
+
+	// Weekday Required when weekly; ignored (returned empty) otherwise.
+	Weekday *DutyRosterInputWeekday `json:"weekday"`
+}
+
+// DutyRosterInputRepeats defines model for DutyRosterInput.Repeats.
+type DutyRosterInputRepeats string
+
+// DutyRosterInputStatus defines model for DutyRosterInput.Status.
+type DutyRosterInputStatus string
+
+// DutyRosterInputWeekday Required when weekly; ignored (returned empty) otherwise.
+type DutyRosterInputWeekday string
+
+// DutyRosterPage defines model for DutyRosterPage.
+type DutyRosterPage struct {
+	Items []DutyRoster `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // DutyType defines model for DutyType.
 type DutyType struct {
 	Code         string    `json:"code"`
@@ -4436,6 +4811,267 @@ type EntityConfigInputStatus string
 // EntityConfigPage defines model for EntityConfigPage.
 type EntityConfigPage struct {
 	Items []EntityConfig `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// EntranceExam defines model for EntranceExam.
+type EntranceExam struct {
+	// ClassCount Classes the exam is mapped to (GET /entrance-exam-mappings).
+	ClassCount int `json:"classCount"`
+
+	// Code Given automatically, per institute (EEX-000045); never changes and is not reused.
+	Code      string    `json:"code"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// EndTime 24-hour HH:MM, after the start time.
+	EndTime string `json:"endTime"`
+
+	// ExamCentre Where the exam is held.
+	ExamCentre *string `json:"examCentre"`
+
+	// ExamDate May be before the academic year starts.
+	ExamDate     openapi_types.Date `json:"examDate"`
+	Id           openapi_types.UUID `json:"id"`
+	Instructions *string            `json:"instructions"`
+	MaxMarks     int                `json:"maxMarks"`
+
+	// PassingMarks Not above maxMarks.
+	PassingMarks int `json:"passingMarks"`
+
+	// StartTime 24-hour HH:MM, India time.
+	StartTime string    `json:"startTime"`
+	Title     string    `json:"title"`
+	UpdatedAt time.Time `json:"updatedAt"`
+
+	// YearId The academic year applicants are admitted to.
+	YearId   openapi_types.UUID `json:"yearId"`
+	YearName string             `json:"yearName"`
+}
+
+// EntranceExamInput Every field is replaced on update. Blank optional text is stored as null.
+type EntranceExamInput struct {
+	// EndTime 24-hour HH:MM, after the start time.
+	EndTime string `json:"endTime"`
+
+	// ExamCentre Where the exam is held.
+	ExamCentre *string `json:"examCentre"`
+
+	// ExamDate May be before the academic year starts.
+	ExamDate     openapi_types.Date `json:"examDate"`
+	Instructions *string            `json:"instructions"`
+	MaxMarks     int                `json:"maxMarks"`
+
+	// PassingMarks Not above maxMarks.
+	PassingMarks int `json:"passingMarks"`
+
+	// StartTime 24-hour HH:MM, India time.
+	StartTime string `json:"startTime"`
+	Title     string `json:"title"`
+
+	// YearId The academic year applicants are admitted to.
+	YearId openapi_types.UUID `json:"yearId"`
+}
+
+// EntranceExamMapping defines model for EntranceExamMapping.
+type EntranceExamMapping struct {
+	// AgeOnDate The date the age is measured on. Required when an age is given, and only then.
+	AgeOnDate *openapi_types.Date `json:"ageOnDate"`
+	ClassCode string              `json:"classCode"`
+
+	// ClassId An active class. Applicants registered for this class in the exam's year take the exam.
+	ClassId           openapi_types.UUID `json:"classId"`
+	ClassName         string             `json:"className"`
+	CreatedAt         time.Time          `json:"createdAt"`
+	EntranceExamCode  string             `json:"entranceExamCode"`
+	EntranceExamId    openapi_types.UUID `json:"entranceExamId"`
+	EntranceExamTitle string             `json:"entranceExamTitle"`
+	Id                openapi_types.UUID `json:"id"`
+
+	// MaxAgeMonths Oldest age allowed, in whole completed months on ageOnDate.
+	MaxAgeMonths *int `json:"maxAgeMonths"`
+
+	// MinAgeMonths Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.
+	MinAgeMonths *int      `json:"minAgeMonths"`
+	UpdatedAt    time.Time `json:"updatedAt"`
+
+	// YearId The entrance exam's academic year.
+	YearId   openapi_types.UUID `json:"yearId"`
+	YearName string             `json:"yearName"`
+}
+
+// EntranceExamMappingInput Every field is replaced on update. Blank optional text is stored as null.
+type EntranceExamMappingInput struct {
+	// AgeOnDate The date the age is measured on. Required when an age is given, and only then.
+	AgeOnDate *openapi_types.Date `json:"ageOnDate"`
+
+	// ClassId An active class. Applicants registered for this class in the exam's year take the exam.
+	ClassId        openapi_types.UUID `json:"classId"`
+	EntranceExamId openapi_types.UUID `json:"entranceExamId"`
+
+	// MaxAgeMonths Oldest age allowed, in whole completed months on ageOnDate.
+	MaxAgeMonths *int `json:"maxAgeMonths"`
+
+	// MinAgeMonths Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.
+	MinAgeMonths *int `json:"minAgeMonths"`
+}
+
+// EntranceExamMappingPage defines model for EntranceExamMappingPage.
+type EntranceExamMappingPage struct {
+	Items []EntranceExamMapping `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// EntranceExamPage defines model for EntranceExamPage.
+type EntranceExamPage struct {
+	Items []EntranceExam `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// EntranceExamRegistration defines model for EntranceExamRegistration.
+type EntranceExamRegistration struct {
+	ApplicantName string `json:"applicantName"`
+
+	// ApplicationNumber The admission registration's number, REG-000045.
+	ApplicationNumber string `json:"applicationNumber"`
+
+	// ClassId The class the applicant applied for.
+	ClassId   openapi_types.UUID `json:"classId"`
+	ClassName string             `json:"className"`
+	CreatedAt time.Time          `json:"createdAt"`
+
+	// EntranceExamCode EEX-000001
+	EntranceExamCode  string             `json:"entranceExamCode"`
+	EntranceExamId    openapi_types.UUID `json:"entranceExamId"`
+	EntranceExamTitle string             `json:"entranceExamTitle"`
+	ExamDate          openapi_types.Date `json:"examDate"`
+	Id                openapi_types.UUID `json:"id"`
+
+	// RollNumber Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.
+	RollNumber            int                            `json:"rollNumber"`
+	Status                EntranceExamRegistrationStatus `json:"status"`
+	StudentRegistrationId openapi_types.UUID             `json:"studentRegistrationId"`
+	UpdatedAt             time.Time                      `json:"updatedAt"`
+	WithdrawnAt           *time.Time                     `json:"withdrawnAt"`
+}
+
+// EntranceExamRegistrationBatch defines model for EntranceExamRegistrationBatch.
+type EntranceExamRegistrationBatch struct {
+	// AlreadyRegistered Applicants that were registered already and are returned unchanged.
+	AlreadyRegistered int `json:"alreadyRegistered"`
+
+	// Created Applicants registered for the first time by this call.
+	Created int                        `json:"created"`
+	Items   []EntranceExamRegistration `json:"items"`
+
+	// ReRegistered Withdrawn candidates registered again by this call, each keeping their roll number.
+	ReRegistered int `json:"reRegistered"`
+}
+
+// EntranceExamRegistrationCreate defines model for EntranceExamRegistrationCreate.
+type EntranceExamRegistrationCreate struct {
+	EntranceExamId         openapi_types.UUID   `json:"entranceExamId"`
+	StudentRegistrationIds []openapi_types.UUID `json:"studentRegistrationIds"`
+}
+
+// EntranceExamRegistrationPage defines model for EntranceExamRegistrationPage.
+type EntranceExamRegistrationPage struct {
+	Items []EntranceExamRegistration `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// EntranceExamRegistrationStatus defines model for EntranceExamRegistrationStatus.
+type EntranceExamRegistrationStatus string
+
+// Examination defines model for Examination.
+type Examination struct {
+	ClassCode string             `json:"classCode"`
+	ClassId   openapi_types.UUID `json:"classId"`
+	ClassName string             `json:"className"`
+	CreatedAt time.Time          `json:"createdAt"`
+
+	// EndTime 24-hour HH:MM, after the start time; needs a start time.
+	EndTime *string `json:"endTime"`
+
+	// ExamDate A day inside the academic term.
+	ExamDate            openapi_types.Date `json:"examDate"`
+	ExaminationTypeCode string             `json:"examinationTypeCode"`
+
+	// ExaminationTypeId An active examination type.
+	ExaminationTypeId   openapi_types.UUID `json:"examinationTypeId"`
+	ExaminationTypeName string             `json:"examinationTypeName"`
+	Id                  openapi_types.UUID `json:"id"`
+	MaxMarks            int                `json:"maxMarks"`
+
+	// PassingMarks Not above maxMarks.
+	PassingMarks int    `json:"passingMarks"`
+	SectionCode  string `json:"sectionCode"`
+
+	// SectionId A section mapped to the class in the term's academic year.
+	SectionId   openapi_types.UUID `json:"sectionId"`
+	SectionName string             `json:"sectionName"`
+
+	// StartTime 24-hour HH:MM, India time.
+	StartTime   *string            `json:"startTime"`
+	SubjectCode string             `json:"subjectCode"`
+	SubjectId   openapi_types.UUID `json:"subjectId"`
+	SubjectName string             `json:"subjectName"`
+
+	// TeacherId An active staff member (GET /colleagues).
+	TeacherId   *openapi_types.UUID `json:"teacherId"`
+	TeacherName *string             `json:"teacherName"`
+
+	// TermId The academic term; the examination belongs to the term's academic year.
+	TermId    openapi_types.UUID `json:"termId"`
+	TermTitle string             `json:"termTitle"`
+	Title     string             `json:"title"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+	YearId    openapi_types.UUID `json:"yearId"`
+	YearName  string             `json:"yearName"`
+}
+
+// ExaminationInput Every field is replaced on update. Blank optional text is stored as null.
+type ExaminationInput struct {
+	ClassId openapi_types.UUID `json:"classId"`
+
+	// EndTime 24-hour HH:MM, after the start time; needs a start time.
+	EndTime *string `json:"endTime"`
+
+	// ExamDate A day inside the academic term.
+	ExamDate openapi_types.Date `json:"examDate"`
+
+	// ExaminationTypeId An active examination type.
+	ExaminationTypeId openapi_types.UUID `json:"examinationTypeId"`
+	MaxMarks          int                `json:"maxMarks"`
+
+	// PassingMarks Not above maxMarks.
+	PassingMarks int `json:"passingMarks"`
+
+	// SectionId A section mapped to the class in the term's academic year.
+	SectionId openapi_types.UUID `json:"sectionId"`
+
+	// StartTime 24-hour HH:MM, India time.
+	StartTime *string            `json:"startTime"`
+	SubjectId openapi_types.UUID `json:"subjectId"`
+
+	// TeacherId An active staff member (GET /colleagues).
+	TeacherId *openapi_types.UUID `json:"teacherId"`
+
+	// TermId The academic term; the examination belongs to the term's academic year.
+	TermId openapi_types.UUID `json:"termId"`
+	Title  string             `json:"title"`
+}
+
+// ExaminationPage defines model for ExaminationPage.
+type ExaminationPage struct {
+	Items []Examination `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -5255,6 +5891,97 @@ type GoLiveSignoff struct {
 
 	// Snapshot The readiness of every domain at the moment of sign-off.
 	Snapshot []GoLiveDomain `json:"snapshot"`
+}
+
+// GradeScale defines model for GradeScale.
+type GradeScale struct {
+	// BandCount How many bands the scale has (GET /grade-scale-bands?scaleId=...).
+	BandCount   int                `json:"bandCount"`
+	Code        string             `json:"code"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	Description *string            `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
+	Status      GradeScaleStatus   `json:"status"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+}
+
+// GradeScaleStatus defines model for GradeScale.Status.
+type GradeScaleStatus string
+
+// GradeScaleBand defines model for GradeScaleBand.
+type GradeScaleBand struct {
+	// Color Hex colour such as #2E7D32.
+	Color     *string   `json:"color"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Grade The label, such as A1 or 7. Unique within the scale.
+	Grade string `json:"grade"`
+
+	// GradePoint Optional grade point, such as 10 or 3.7; at most two decimals.
+	GradePoint *float64           `json:"gradePoint"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// MaxPercent Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+	MaxPercent int `json:"maxPercent"`
+
+	// MinPercent Lowest percentage, in basis points (91% = 9100), included.
+	MinPercent int     `json:"minPercent"`
+	Remarks    *string `json:"remarks"`
+
+	// ScaleId The grade scale the band belongs to.
+	ScaleId   openapi_types.UUID `json:"scaleId"`
+	ScaleName string             `json:"scaleName"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+}
+
+// GradeScaleBandInput Every field is replaced on update. Blank optional text is stored as null.
+type GradeScaleBandInput struct {
+	// Color Hex colour such as #2E7D32.
+	Color *string `json:"color"`
+
+	// Grade The label, such as A1 or 7. Unique within the scale.
+	Grade string `json:"grade"`
+
+	// GradePoint Optional grade point, such as 10 or 3.7; at most two decimals.
+	GradePoint *float64 `json:"gradePoint"`
+
+	// MaxPercent Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+	MaxPercent int `json:"maxPercent"`
+
+	// MinPercent Lowest percentage, in basis points (91% = 9100), included.
+	MinPercent int     `json:"minPercent"`
+	Remarks    *string `json:"remarks"`
+
+	// ScaleId The grade scale the band belongs to.
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+// GradeScaleBandPage defines model for GradeScaleBandPage.
+type GradeScaleBandPage struct {
+	Items []GradeScaleBand `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// GradeScaleInput Every field is replaced on update. Blank optional text is stored as null.
+type GradeScaleInput struct {
+	Code        string                 `json:"code"`
+	Description *string                `json:"description"`
+	Name        string                 `json:"name"`
+	Status      *GradeScaleInputStatus `json:"status,omitempty"`
+}
+
+// GradeScaleInputStatus defines model for GradeScaleInput.Status.
+type GradeScaleInputStatus string
+
+// GradeScalePage defines model for GradeScalePage.
+type GradeScalePage struct {
+	Items []GradeScale `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
 }
 
 // Guardian defines model for Guardian.
@@ -9042,6 +9769,238 @@ type TransportFeePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// TransportRoute defines model for TransportRoute.
+type TransportRoute struct {
+	Code        string    `json:"code"`
+	CreatedAt   time.Time `json:"createdAt"`
+	Description *string   `json:"description"`
+	Destination string    `json:"destination"`
+
+	// DistanceMeters Approximate length in metres (12.5 km = 12500).
+	DistanceMeters int `json:"distanceMeters"`
+
+	// EstimatedMinutes Estimated time for one trip, in minutes.
+	EstimatedMinutes int                `json:"estimatedMinutes"`
+	Id               openapi_types.UUID `json:"id"`
+	Name             string             `json:"name"`
+	Origin           string             `json:"origin"`
+
+	// Runs Which trips the route makes: the morning pickup, the drop after school, or both.
+	Runs TransportRouteRuns `json:"runs"`
+
+	// Shift Optional, for example Morning shift. The list filter matches it ignoring case.
+	Shift     *string              `json:"shift"`
+	Status    TransportRouteStatus `json:"status"`
+	UpdatedAt time.Time            `json:"updatedAt"`
+}
+
+// TransportRouteRuns Which trips the route makes: the morning pickup, the drop after school, or both.
+type TransportRouteRuns string
+
+// TransportRouteStatus defines model for TransportRoute.Status.
+type TransportRouteStatus string
+
+// TransportRouteInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportRouteInput struct {
+	Code        string  `json:"code"`
+	Description *string `json:"description"`
+	Destination string  `json:"destination"`
+
+	// DistanceMeters Approximate length in metres (12.5 km = 12500).
+	DistanceMeters int `json:"distanceMeters"`
+
+	// EstimatedMinutes Estimated time for one trip, in minutes.
+	EstimatedMinutes int    `json:"estimatedMinutes"`
+	Name             string `json:"name"`
+	Origin           string `json:"origin"`
+
+	// Runs Which trips the route makes: the morning pickup, the drop after school, or both.
+	Runs TransportRouteInputRuns `json:"runs"`
+
+	// Shift Optional, for example Morning shift. The list filter matches it ignoring case.
+	Shift  *string                    `json:"shift"`
+	Status *TransportRouteInputStatus `json:"status,omitempty"`
+}
+
+// TransportRouteInputRuns Which trips the route makes: the morning pickup, the drop after school, or both.
+type TransportRouteInputRuns string
+
+// TransportRouteInputStatus defines model for TransportRouteInput.Status.
+type TransportRouteInputStatus string
+
+// TransportRoutePage defines model for TransportRoutePage.
+type TransportRoutePage struct {
+	Items []TransportRoute `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// TransportRouteStopMapping defines model for TransportRouteStopMapping.
+type TransportRouteStopMapping struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DistanceFromPreviousMeters Whole metres from the stop before (1.2 km = 1200).
+	DistanceFromPreviousMeters *int `json:"distanceFromPreviousMeters"`
+
+	// DropArrival HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.
+	DropArrival *string `json:"dropArrival"`
+
+	// DropDeparture HH:MM; not before the arrival.
+	DropDeparture *string            `json:"dropDeparture"`
+	Id            openapi_types.UUID `json:"id"`
+
+	// PickupArrival HH:MM. Pickup times must not go back as the stop number rises (active stops).
+	PickupArrival *string `json:"pickupArrival"`
+
+	// PickupDeparture HH:MM; not before the arrival.
+	PickupDeparture *string `json:"pickupDeparture"`
+	Remarks         *string `json:"remarks"`
+	RouteCode       string  `json:"routeCode"`
+
+	// RouteId Cannot change once added: remove the stop and add it to the other route.
+	RouteId   openapi_types.UUID              `json:"routeId"`
+	RouteName string                          `json:"routeName"`
+	Status    TransportRouteStopMappingStatus `json:"status"`
+	StopCode  string                          `json:"stopCode"`
+
+	// StopId A stop is on a route at most once.
+	StopId   openapi_types.UUID `json:"stopId"`
+	StopName string             `json:"stopName"`
+
+	// StopNumber Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.
+	StopNumber int `json:"stopNumber"`
+
+	// StopType Whether students board here, get off here, or both.
+	StopType  TransportRouteStopMappingStopType `json:"stopType"`
+	UpdatedAt time.Time                         `json:"updatedAt"`
+}
+
+// TransportRouteStopMappingStatus defines model for TransportRouteStopMapping.Status.
+type TransportRouteStopMappingStatus string
+
+// TransportRouteStopMappingStopType Whether students board here, get off here, or both.
+type TransportRouteStopMappingStopType string
+
+// TransportRouteStopMappingInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportRouteStopMappingInput struct {
+	// DistanceFromPreviousMeters Whole metres from the stop before (1.2 km = 1200).
+	DistanceFromPreviousMeters *int `json:"distanceFromPreviousMeters"`
+
+	// DropArrival HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.
+	DropArrival *string `json:"dropArrival"`
+
+	// DropDeparture HH:MM; not before the arrival.
+	DropDeparture *string `json:"dropDeparture"`
+
+	// PickupArrival HH:MM. Pickup times must not go back as the stop number rises (active stops).
+	PickupArrival *string `json:"pickupArrival"`
+
+	// PickupDeparture HH:MM; not before the arrival.
+	PickupDeparture *string `json:"pickupDeparture"`
+	Remarks         *string `json:"remarks"`
+
+	// RouteId Cannot change once added: remove the stop and add it to the other route.
+	RouteId openapi_types.UUID                    `json:"routeId"`
+	Status  *TransportRouteStopMappingInputStatus `json:"status,omitempty"`
+
+	// StopId A stop is on a route at most once.
+	StopId openapi_types.UUID `json:"stopId"`
+
+	// StopNumber Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.
+	StopNumber int `json:"stopNumber"`
+
+	// StopType Whether students board here, get off here, or both.
+	StopType TransportRouteStopMappingInputStopType `json:"stopType"`
+}
+
+// TransportRouteStopMappingInputStatus defines model for TransportRouteStopMappingInput.Status.
+type TransportRouteStopMappingInputStatus string
+
+// TransportRouteStopMappingInputStopType Whether students board here, get off here, or both.
+type TransportRouteStopMappingInputStopType string
+
+// TransportRouteStopMappingPage defines model for TransportRouteStopMappingPage.
+type TransportRouteStopMappingPage struct {
+	Items []TransportRouteStopMapping `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// TransportRouteVehicleMapping defines model for TransportRouteVehicleMapping.
+type TransportRouteVehicleMapping struct {
+	CreatedAt     time.Time          `json:"createdAt"`
+	EffectiveFrom openapi_types.Date `json:"effectiveFrom"`
+
+	// EffectiveTo The last day, included. Empty: until further notice.
+	EffectiveTo *openapi_types.Date `json:"effectiveTo"`
+
+	// EveningTripStart HH:MM.
+	EveningTripStart *string            `json:"eveningTripStart"`
+	Id               openapi_types.UUID `json:"id"`
+
+	// MorningTripStart HH:MM.
+	MorningTripStart *string `json:"morningTripStart"`
+
+	// OtherVehiclesOnRoute A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.
+	OtherVehiclesOnRoute int                `json:"otherVehiclesOnRoute"`
+	RegistrationNumber   string             `json:"registrationNumber"`
+	Remarks              *string            `json:"remarks"`
+	RouteCode            string             `json:"routeCode"`
+	RouteId              openapi_types.UUID `json:"routeId"`
+	RouteName            string             `json:"routeName"`
+
+	// Seats The vehicle's seating capacity.
+	Seats       int                                `json:"seats"`
+	Status      TransportRouteVehicleMappingStatus `json:"status"`
+	UpdatedAt   time.Time                          `json:"updatedAt"`
+	VehicleCode string                             `json:"vehicleCode"`
+
+	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+
+	// VehicleStatus A conflict when not active: the vehicle is under maintenance or out of use.
+	VehicleStatus TransportRouteVehicleMappingVehicleStatus `json:"vehicleStatus"`
+}
+
+// TransportRouteVehicleMappingStatus defines model for TransportRouteVehicleMapping.Status.
+type TransportRouteVehicleMappingStatus string
+
+// TransportRouteVehicleMappingVehicleStatus A conflict when not active: the vehicle is under maintenance or out of use.
+type TransportRouteVehicleMappingVehicleStatus string
+
+// TransportRouteVehicleMappingInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportRouteVehicleMappingInput struct {
+	EffectiveFrom openapi_types.Date `json:"effectiveFrom"`
+
+	// EffectiveTo The last day, included. Empty: until further notice.
+	EffectiveTo *openapi_types.Date `json:"effectiveTo"`
+
+	// EveningTripStart HH:MM.
+	EveningTripStart *string `json:"eveningTripStart"`
+
+	// MorningTripStart HH:MM.
+	MorningTripStart *string                                  `json:"morningTripStart"`
+	Remarks          *string                                  `json:"remarks"`
+	RouteId          openapi_types.UUID                       `json:"routeId"`
+	Status           *TransportRouteVehicleMappingInputStatus `json:"status,omitempty"`
+
+	// VehicleId A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+// TransportRouteVehicleMappingInputStatus defines model for TransportRouteVehicleMappingInput.Status.
+type TransportRouteVehicleMappingInputStatus string
+
+// TransportRouteVehicleMappingPage defines model for TransportRouteVehicleMappingPage.
+type TransportRouteVehicleMappingPage struct {
+	Items []TransportRouteVehicleMapping `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // TransportStop defines model for TransportStop.
 type TransportStop struct {
 	Code        string             `json:"code"`
@@ -9086,6 +10045,109 @@ type TransportStopInputStatus string
 // TransportStopPage defines model for TransportStopPage.
 type TransportStopPage struct {
 	Items []TransportStop `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// TransportVehicle defines model for TransportVehicle.
+type TransportVehicle struct {
+	// Code The school's own fleet number, for example BUS-07.
+	Code        string    `json:"code"`
+	Color       *string   `json:"color"`
+	CreatedAt   time.Time `json:"createdAt"`
+	Description *string   `json:"description"`
+
+	// DocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.
+	DocumentStatus *TransportVehicleDocumentStatus `json:"documentStatus"`
+
+	// FitnessExpiresOn Last valid day of the fitness certificate.
+	FitnessExpiresOn *openapi_types.Date       `json:"fitnessExpiresOn"`
+	FuelType         *TransportVehicleFuelType `json:"fuelType"`
+	Id               openapi_types.UUID        `json:"id"`
+
+	// InsuranceExpiresOn Last valid day of the insurance.
+	InsuranceExpiresOn *openapi_types.Date `json:"insuranceExpiresOn"`
+
+	// IsOwned Owned by the school; false when hired or contracted.
+	IsOwned bool    `json:"isOwned"`
+	Make    *string `json:"make"`
+	Model   *string `json:"model"`
+
+	// PermitExpiresOn Last valid day of the permit.
+	PermitExpiresOn *openapi_types.Date `json:"permitExpiresOn"`
+
+	// PucExpiresOn Last valid day of the pollution-under-control (PUC) certificate.
+	PucExpiresOn *openapi_types.Date `json:"pucExpiresOn"`
+
+	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
+	RegistrationNumber string `json:"registrationNumber"`
+
+	// SeatingCapacity Seats for passengers, not counting the driver.
+	SeatingCapacity int                         `json:"seatingCapacity"`
+	Status          TransportVehicleStatus      `json:"status"`
+	UpdatedAt       time.Time                   `json:"updatedAt"`
+	VehicleType     TransportVehicleVehicleType `json:"vehicleType"`
+}
+
+// TransportVehicleDocumentStatus From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.
+type TransportVehicleDocumentStatus string
+
+// TransportVehicleFuelType defines model for TransportVehicle.FuelType.
+type TransportVehicleFuelType string
+
+// TransportVehicleStatus defines model for TransportVehicle.Status.
+type TransportVehicleStatus string
+
+// TransportVehicleVehicleType defines model for TransportVehicle.VehicleType.
+type TransportVehicleVehicleType string
+
+// TransportVehicleInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportVehicleInput struct {
+	// Code The school's own fleet number, for example BUS-07.
+	Code        string  `json:"code"`
+	Color       *string `json:"color"`
+	Description *string `json:"description"`
+
+	// FitnessExpiresOn Last valid day of the fitness certificate.
+	FitnessExpiresOn *openapi_types.Date            `json:"fitnessExpiresOn"`
+	FuelType         *TransportVehicleInputFuelType `json:"fuelType"`
+
+	// InsuranceExpiresOn Last valid day of the insurance.
+	InsuranceExpiresOn *openapi_types.Date `json:"insuranceExpiresOn"`
+
+	// IsOwned Owned by the school; false when hired or contracted.
+	IsOwned *bool   `json:"isOwned,omitempty"`
+	Make    *string `json:"make"`
+	Model   *string `json:"model"`
+
+	// PermitExpiresOn Last valid day of the permit.
+	PermitExpiresOn *openapi_types.Date `json:"permitExpiresOn"`
+
+	// PucExpiresOn Last valid day of the pollution-under-control (PUC) certificate.
+	PucExpiresOn *openapi_types.Date `json:"pucExpiresOn"`
+
+	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
+	RegistrationNumber string `json:"registrationNumber"`
+
+	// SeatingCapacity Seats for passengers, not counting the driver.
+	SeatingCapacity int                              `json:"seatingCapacity"`
+	Status          *TransportVehicleInputStatus     `json:"status,omitempty"`
+	VehicleType     TransportVehicleInputVehicleType `json:"vehicleType"`
+}
+
+// TransportVehicleInputFuelType defines model for TransportVehicleInput.FuelType.
+type TransportVehicleInputFuelType string
+
+// TransportVehicleInputStatus defines model for TransportVehicleInput.Status.
+type TransportVehicleInputStatus string
+
+// TransportVehicleInputVehicleType defines model for TransportVehicleInput.VehicleType.
+type TransportVehicleInputVehicleType string
+
+// TransportVehiclePage defines model for TransportVehiclePage.
+type TransportVehiclePage struct {
+	Items []TransportVehicle `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -9232,6 +10294,9 @@ type ChoiceIdPath = openapi_types.UUID
 
 // DocumentIdPath defines model for DocumentIdPath.
 type DocumentIdPath = openapi_types.UUID
+
+// EntranceRegistrationIdPath defines model for EntranceRegistrationIdPath.
+type EntranceRegistrationIdPath = openapi_types.UUID
 
 // IdempotencyKey defines model for IdempotencyKey.
 type IdempotencyKey = string
@@ -9679,6 +10744,25 @@ type ListDailyDiaryEntriesParams struct {
 	To             *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
 }
 
+// ListDutyRostersParams defines parameters for ListDutyRosters.
+type ListDutyRostersParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`.
+	Sort       *string                       `form:"sort,omitempty" json:"sort,omitempty"`
+	Q          *Search                       `form:"q,omitempty" json:"q,omitempty"`
+	DutyTypeId *openapi_types.UUID           `form:"dutyTypeId,omitempty" json:"dutyTypeId,omitempty"`
+	Repeats    *ListDutyRostersParamsRepeats `form:"repeats,omitempty" json:"repeats,omitempty"`
+	Status     *ListDutyRostersParamsStatus  `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListDutyRostersParamsRepeats defines parameters for ListDutyRosters.
+type ListDutyRostersParamsRepeats string
+
+// ListDutyRostersParamsStatus defines parameters for ListDutyRosters.
+type ListDutyRostersParamsStatus string
+
 // ListDutyTypesParams defines parameters for ListDutyTypes.
 type ListDutyTypesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9772,6 +10856,51 @@ type ListEntityConfigsParamsConfigType string
 // ListEntityConfigsParamsStatus defines parameters for ListEntityConfigs.
 type ListEntityConfigsParamsStatus string
 
+// ListEntranceExamMappingsParams defines parameters for ListEntranceExamMappings.
+type ListEntranceExamMappingsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `className, entranceExamCode, createdAt`.
+	Sort           *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search             `form:"q,omitempty" json:"q,omitempty"`
+	EntranceExamId *openapi_types.UUID `form:"entranceExamId,omitempty" json:"entranceExamId,omitempty"`
+	YearId         *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+	ClassId        *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+}
+
+// ListEntranceExamRegistrationsParams defines parameters for ListEntranceExamRegistrations.
+type ListEntranceExamRegistrationsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`.
+	Sort           *string                         `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                         `form:"q,omitempty" json:"q,omitempty"`
+	EntranceExamId *openapi_types.UUID             `form:"entranceExamId,omitempty" json:"entranceExamId,omitempty"`
+	Status         *EntranceExamRegistrationStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ExportEntranceExamRegistrationsParams defines parameters for ExportEntranceExamRegistrations.
+type ExportEntranceExamRegistrationsParams struct {
+	// Sort As in the list. Default `entranceExamCode,rollNumber`.
+	Sort           *string                         `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                         `form:"q,omitempty" json:"q,omitempty"`
+	EntranceExamId *openapi_types.UUID             `form:"entranceExamId,omitempty" json:"entranceExamId,omitempty"`
+	Status         *EntranceExamRegistrationStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListEntranceExamsParams defines parameters for ListEntranceExams.
+type ListEntranceExamsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, title, examDate, createdAt`.
+	Sort   *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search             `form:"q,omitempty" json:"q,omitempty"`
+	YearId *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+}
+
 // ListExaminationTypesParams defines parameters for ListExaminationTypes.
 type ListExaminationTypesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -9785,6 +10914,23 @@ type ListExaminationTypesParams struct {
 
 // ListExaminationTypesParamsStatus defines parameters for ListExaminationTypes.
 type ListExaminationTypesParamsStatus string
+
+// ListExaminationsParams defines parameters for ListExaminations.
+type ListExaminationsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`.
+	Sort              *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q                 *Search             `form:"q,omitempty" json:"q,omitempty"`
+	YearId            *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
+	TermId            *openapi_types.UUID `form:"termId,omitempty" json:"termId,omitempty"`
+	ExaminationTypeId *openapi_types.UUID `form:"examinationTypeId,omitempty" json:"examinationTypeId,omitempty"`
+	ClassId           *openapi_types.UUID `form:"classId,omitempty" json:"classId,omitempty"`
+	SectionId         *openapi_types.UUID `form:"sectionId,omitempty" json:"sectionId,omitempty"`
+	SubjectId         *openapi_types.UUID `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+	TeacherId         *openapi_types.UUID `form:"teacherId,omitempty" json:"teacherId,omitempty"`
+}
 
 // ListFeeCategoriesParams defines parameters for ListFeeCategories.
 type ListFeeCategoriesParams struct {
@@ -9904,6 +11050,31 @@ type ListFeeTypesParamsApplicability string
 
 // ListFeeTypesParamsStatus defines parameters for ListFeeTypes.
 type ListFeeTypesParamsStatus string
+
+// ListGradeScaleBandsParams defines parameters for ListGradeScaleBands.
+type ListGradeScaleBandsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.
+	Sort    *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q       *Search             `form:"q,omitempty" json:"q,omitempty"`
+	ScaleId *openapi_types.UUID `form:"scaleId,omitempty" json:"scaleId,omitempty"`
+}
+
+// ListGradeScalesParams defines parameters for ListGradeScales.
+type ListGradeScalesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.
+	Sort   *string                      `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                      `form:"q,omitempty" json:"q,omitempty"`
+	Status *ListGradeScalesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListGradeScalesParamsStatus defines parameters for ListGradeScales.
+type ListGradeScalesParamsStatus string
 
 // ListGuardiansParams defines parameters for ListGuardians.
 type ListGuardiansParams struct {
@@ -10753,6 +11924,61 @@ type ListTransportFeesParamsTransportType string
 // ListTransportFeesParamsStatus defines parameters for ListTransportFees.
 type ListTransportFeesParamsStatus string
 
+// ListTransportRouteStopMappingsParams defines parameters for ListTransportRouteStopMappings.
+type ListTransportRouteStopMappingsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`.
+	Sort     *string                                       `form:"sort,omitempty" json:"sort,omitempty"`
+	Q        *Search                                       `form:"q,omitempty" json:"q,omitempty"`
+	RouteId  *openapi_types.UUID                           `form:"routeId,omitempty" json:"routeId,omitempty"`
+	StopId   *openapi_types.UUID                           `form:"stopId,omitempty" json:"stopId,omitempty"`
+	StopType *ListTransportRouteStopMappingsParamsStopType `form:"stopType,omitempty" json:"stopType,omitempty"`
+	Status   *ListTransportRouteStopMappingsParamsStatus   `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportRouteStopMappingsParamsStopType defines parameters for ListTransportRouteStopMappings.
+type ListTransportRouteStopMappingsParamsStopType string
+
+// ListTransportRouteStopMappingsParamsStatus defines parameters for ListTransportRouteStopMappings.
+type ListTransportRouteStopMappingsParamsStatus string
+
+// ListTransportRouteVehicleMappingsParams defines parameters for ListTransportRouteVehicleMappings.
+type ListTransportRouteVehicleMappingsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`.
+	Sort      *string                                        `form:"sort,omitempty" json:"sort,omitempty"`
+	Q         *Search                                        `form:"q,omitempty" json:"q,omitempty"`
+	RouteId   *openapi_types.UUID                            `form:"routeId,omitempty" json:"routeId,omitempty"`
+	VehicleId *openapi_types.UUID                            `form:"vehicleId,omitempty" json:"vehicleId,omitempty"`
+	Status    *ListTransportRouteVehicleMappingsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportRouteVehicleMappingsParamsStatus defines parameters for ListTransportRouteVehicleMappings.
+type ListTransportRouteVehicleMappingsParamsStatus string
+
+// ListTransportRoutesParams defines parameters for ListTransportRoutes.
+type ListTransportRoutesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`.
+	Sort   *string                          `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                          `form:"q,omitempty" json:"q,omitempty"`
+	Runs   *ListTransportRoutesParamsRuns   `form:"runs,omitempty" json:"runs,omitempty"`
+	Shift  *string                          `form:"shift,omitempty" json:"shift,omitempty"`
+	Status *ListTransportRoutesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportRoutesParamsRuns defines parameters for ListTransportRoutes.
+type ListTransportRoutesParamsRuns string
+
+// ListTransportRoutesParamsStatus defines parameters for ListTransportRoutes.
+type ListTransportRoutesParamsStatus string
+
 // ListTransportStopsParams defines parameters for ListTransportStops.
 type ListTransportStopsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -10767,6 +11993,33 @@ type ListTransportStopsParams struct {
 
 // ListTransportStopsParamsStatus defines parameters for ListTransportStops.
 type ListTransportStopsParamsStatus string
+
+// ListTransportVehiclesParams defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.
+	Sort           *string                                    `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                                    `form:"q,omitempty" json:"q,omitempty"`
+	VehicleType    *ListTransportVehiclesParamsVehicleType    `form:"vehicleType,omitempty" json:"vehicleType,omitempty"`
+	FuelType       *ListTransportVehiclesParamsFuelType       `form:"fuelType,omitempty" json:"fuelType,omitempty"`
+	IsOwned        *bool                                      `form:"isOwned,omitempty" json:"isOwned,omitempty"`
+	Status         *ListTransportVehiclesParamsStatus         `form:"status,omitempty" json:"status,omitempty"`
+	DocumentStatus *ListTransportVehiclesParamsDocumentStatus `form:"documentStatus,omitempty" json:"documentStatus,omitempty"`
+}
+
+// ListTransportVehiclesParamsVehicleType defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsVehicleType string
+
+// ListTransportVehiclesParamsFuelType defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsFuelType string
+
+// ListTransportVehiclesParamsStatus defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsStatus string
+
+// ListTransportVehiclesParamsDocumentStatus defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsDocumentStatus string
 
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
@@ -10933,6 +12186,12 @@ type CreateDailyDiaryEntryJSONRequestBody = DailyDiaryEntryInput
 // UpdateDailyDiaryEntryJSONRequestBody defines body for UpdateDailyDiaryEntry for application/json ContentType.
 type UpdateDailyDiaryEntryJSONRequestBody = DailyDiaryEntryInput
 
+// CreateDutyRosterJSONRequestBody defines body for CreateDutyRoster for application/json ContentType.
+type CreateDutyRosterJSONRequestBody = DutyRosterInput
+
+// UpdateDutyRosterJSONRequestBody defines body for UpdateDutyRoster for application/json ContentType.
+type UpdateDutyRosterJSONRequestBody = DutyRosterInput
+
 // CreateDutyTypeJSONRequestBody defines body for CreateDutyType for application/json ContentType.
 type CreateDutyTypeJSONRequestBody = DutyTypeInput
 
@@ -10966,11 +12225,32 @@ type CreateEntityConfigJSONRequestBody = EntityConfigInput
 // UpdateEntityConfigJSONRequestBody defines body for UpdateEntityConfig for application/json ContentType.
 type UpdateEntityConfigJSONRequestBody = EntityConfigInput
 
+// CreateEntranceExamMappingJSONRequestBody defines body for CreateEntranceExamMapping for application/json ContentType.
+type CreateEntranceExamMappingJSONRequestBody = EntranceExamMappingInput
+
+// UpdateEntranceExamMappingJSONRequestBody defines body for UpdateEntranceExamMapping for application/json ContentType.
+type UpdateEntranceExamMappingJSONRequestBody = EntranceExamMappingInput
+
+// CreateEntranceExamRegistrationsJSONRequestBody defines body for CreateEntranceExamRegistrations for application/json ContentType.
+type CreateEntranceExamRegistrationsJSONRequestBody = EntranceExamRegistrationCreate
+
+// CreateEntranceExamJSONRequestBody defines body for CreateEntranceExam for application/json ContentType.
+type CreateEntranceExamJSONRequestBody = EntranceExamInput
+
+// UpdateEntranceExamJSONRequestBody defines body for UpdateEntranceExam for application/json ContentType.
+type UpdateEntranceExamJSONRequestBody = EntranceExamInput
+
 // CreateExaminationTypeJSONRequestBody defines body for CreateExaminationType for application/json ContentType.
 type CreateExaminationTypeJSONRequestBody = ExaminationTypeInput
 
 // UpdateExaminationTypeJSONRequestBody defines body for UpdateExaminationType for application/json ContentType.
 type UpdateExaminationTypeJSONRequestBody = ExaminationTypeInput
+
+// CreateExaminationJSONRequestBody defines body for CreateExamination for application/json ContentType.
+type CreateExaminationJSONRequestBody = ExaminationInput
+
+// UpdateExaminationJSONRequestBody defines body for UpdateExamination for application/json ContentType.
+type UpdateExaminationJSONRequestBody = ExaminationInput
 
 // CreateFeeCategoryJSONRequestBody defines body for CreateFeeCategory for application/json ContentType.
 type CreateFeeCategoryJSONRequestBody = FeeCategoryInput
@@ -10998,6 +12278,18 @@ type CreateFeeTypeJSONRequestBody = FeeTypeInput
 
 // UpdateFeeTypeJSONRequestBody defines body for UpdateFeeType for application/json ContentType.
 type UpdateFeeTypeJSONRequestBody = FeeTypeInput
+
+// CreateGradeScaleBandJSONRequestBody defines body for CreateGradeScaleBand for application/json ContentType.
+type CreateGradeScaleBandJSONRequestBody = GradeScaleBandInput
+
+// UpdateGradeScaleBandJSONRequestBody defines body for UpdateGradeScaleBand for application/json ContentType.
+type UpdateGradeScaleBandJSONRequestBody = GradeScaleBandInput
+
+// CreateGradeScaleJSONRequestBody defines body for CreateGradeScale for application/json ContentType.
+type CreateGradeScaleJSONRequestBody = GradeScaleInput
+
+// UpdateGradeScaleJSONRequestBody defines body for UpdateGradeScale for application/json ContentType.
+type UpdateGradeScaleJSONRequestBody = GradeScaleInput
 
 // CreateGuardianJSONRequestBody defines body for CreateGuardian for application/json ContentType.
 type CreateGuardianJSONRequestBody = GuardianInput
@@ -11320,11 +12612,35 @@ type CreateTransportFeeJSONRequestBody = TransportFeeInput
 // UpdateTransportFeeJSONRequestBody defines body for UpdateTransportFee for application/json ContentType.
 type UpdateTransportFeeJSONRequestBody = TransportFeeInput
 
+// CreateTransportRouteStopMappingJSONRequestBody defines body for CreateTransportRouteStopMapping for application/json ContentType.
+type CreateTransportRouteStopMappingJSONRequestBody = TransportRouteStopMappingInput
+
+// UpdateTransportRouteStopMappingJSONRequestBody defines body for UpdateTransportRouteStopMapping for application/json ContentType.
+type UpdateTransportRouteStopMappingJSONRequestBody = TransportRouteStopMappingInput
+
+// CreateTransportRouteVehicleMappingJSONRequestBody defines body for CreateTransportRouteVehicleMapping for application/json ContentType.
+type CreateTransportRouteVehicleMappingJSONRequestBody = TransportRouteVehicleMappingInput
+
+// UpdateTransportRouteVehicleMappingJSONRequestBody defines body for UpdateTransportRouteVehicleMapping for application/json ContentType.
+type UpdateTransportRouteVehicleMappingJSONRequestBody = TransportRouteVehicleMappingInput
+
+// CreateTransportRouteJSONRequestBody defines body for CreateTransportRoute for application/json ContentType.
+type CreateTransportRouteJSONRequestBody = TransportRouteInput
+
+// UpdateTransportRouteJSONRequestBody defines body for UpdateTransportRoute for application/json ContentType.
+type UpdateTransportRouteJSONRequestBody = TransportRouteInput
+
 // CreateTransportStopJSONRequestBody defines body for CreateTransportStop for application/json ContentType.
 type CreateTransportStopJSONRequestBody = TransportStopInput
 
 // UpdateTransportStopJSONRequestBody defines body for UpdateTransportStop for application/json ContentType.
 type UpdateTransportStopJSONRequestBody = TransportStopInput
+
+// CreateTransportVehicleJSONRequestBody defines body for CreateTransportVehicle for application/json ContentType.
+type CreateTransportVehicleJSONRequestBody = TransportVehicleInput
+
+// UpdateTransportVehicleJSONRequestBody defines body for UpdateTransportVehicle for application/json ContentType.
+type UpdateTransportVehicleJSONRequestBody = TransportVehicleInput
 
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = UserCreateInput
@@ -11774,6 +13090,21 @@ type ServerInterface interface {
 	// Replace a daily diary entry's fields
 	// (PUT /daily-diary-entries/{entryId})
 	UpdateDailyDiaryEntry(ctx echo.Context, entryId openapi_types.UUID) error
+	// List duty rosters
+	// (GET /duty-rosters)
+	ListDutyRosters(ctx echo.Context, params ListDutyRostersParams) error
+	// Add a duty roster
+	// (POST /duty-rosters)
+	CreateDutyRoster(ctx echo.Context) error
+	// Delete a duty roster (soft delete; its code can be reused)
+	// (DELETE /duty-rosters/{dutyRosterId})
+	DeleteDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error
+	// Get a duty roster
+	// (GET /duty-rosters/{dutyRosterId})
+	GetDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error
+	// Replace a duty roster's fields
+	// (PUT /duty-rosters/{dutyRosterId})
+	UpdateDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error
 	// List duty types
 	// (GET /duty-types)
 	ListDutyTypes(ctx echo.Context, params ListDutyTypesParams) error
@@ -11852,6 +13183,51 @@ type ServerInterface interface {
 	// Replace a entity config's fields
 	// (PUT /entity-configs/{configId})
 	UpdateEntityConfig(ctx echo.Context, configId openapi_types.UUID) error
+	// List entrance exam mappings
+	// (GET /entrance-exam-mappings)
+	ListEntranceExamMappings(ctx echo.Context, params ListEntranceExamMappingsParams) error
+	// Add a entrance exam mapping
+	// (POST /entrance-exam-mappings)
+	CreateEntranceExamMapping(ctx echo.Context) error
+	// Delete a entrance exam mapping (soft delete; its code can be reused)
+	// (DELETE /entrance-exam-mappings/{mappingId})
+	DeleteEntranceExamMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Get a entrance exam mapping
+	// (GET /entrance-exam-mappings/{mappingId})
+	GetEntranceExamMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Replace a entrance exam mapping's fields
+	// (PUT /entrance-exam-mappings/{mappingId})
+	UpdateEntranceExamMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// List entrance exam candidates
+	// (GET /entrance-exam-registrations)
+	ListEntranceExamRegistrations(ctx echo.Context, params ListEntranceExamRegistrationsParams) error
+	// Register applicants for an entrance exam
+	// (POST /entrance-exam-registrations)
+	CreateEntranceExamRegistrations(ctx echo.Context) error
+	// Download the entrance exam candidates as a CSV file
+	// (GET /entrance-exam-registrations/export.csv)
+	ExportEntranceExamRegistrations(ctx echo.Context, params ExportEntranceExamRegistrationsParams) error
+	// One entrance exam candidate
+	// (GET /entrance-exam-registrations/{entranceRegistrationId})
+	GetEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error
+	// Withdraw a candidate from the exam
+	// (POST /entrance-exam-registrations/{entranceRegistrationId}/withdraw)
+	WithdrawEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error
+	// List entrance exams
+	// (GET /entrance-exams)
+	ListEntranceExams(ctx echo.Context, params ListEntranceExamsParams) error
+	// Add a entrance exam
+	// (POST /entrance-exams)
+	CreateEntranceExam(ctx echo.Context) error
+	// Delete a entrance exam (soft delete; its code can be reused)
+	// (DELETE /entrance-exams/{entranceExamId})
+	DeleteEntranceExam(ctx echo.Context, entranceExamId openapi_types.UUID) error
+	// Get a entrance exam
+	// (GET /entrance-exams/{entranceExamId})
+	GetEntranceExam(ctx echo.Context, entranceExamId openapi_types.UUID) error
+	// Replace a entrance exam's fields
+	// (PUT /entrance-exams/{entranceExamId})
+	UpdateEntranceExam(ctx echo.Context, entranceExamId openapi_types.UUID) error
 	// List examination types
 	// (GET /examination-types)
 	ListExaminationTypes(ctx echo.Context, params ListExaminationTypesParams) error
@@ -11867,6 +13243,21 @@ type ServerInterface interface {
 	// Replace a examination type's fields
 	// (PUT /examination-types/{examinationTypeId})
 	UpdateExaminationType(ctx echo.Context, examinationTypeId openapi_types.UUID) error
+	// List examinations
+	// (GET /examinations)
+	ListExaminations(ctx echo.Context, params ListExaminationsParams) error
+	// Add a examination
+	// (POST /examinations)
+	CreateExamination(ctx echo.Context) error
+	// Delete a examination (soft delete; its code can be reused)
+	// (DELETE /examinations/{examinationId})
+	DeleteExamination(ctx echo.Context, examinationId openapi_types.UUID) error
+	// Get a examination
+	// (GET /examinations/{examinationId})
+	GetExamination(ctx echo.Context, examinationId openapi_types.UUID) error
+	// Replace a examination's fields
+	// (PUT /examinations/{examinationId})
+	UpdateExamination(ctx echo.Context, examinationId openapi_types.UUID) error
 	// List fee categories
 	// (GET /fee-categories)
 	ListFeeCategories(ctx echo.Context, params ListFeeCategoriesParams) error
@@ -11948,6 +13339,36 @@ type ServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx echo.Context, feeTypeId openapi_types.UUID) error
+	// List grade scale bands
+	// (GET /grade-scale-bands)
+	ListGradeScaleBands(ctx echo.Context, params ListGradeScaleBandsParams) error
+	// Add a grade scale band
+	// (POST /grade-scale-bands)
+	CreateGradeScaleBand(ctx echo.Context) error
+	// Delete a grade scale band (soft delete; its code can be reused)
+	// (DELETE /grade-scale-bands/{bandId})
+	DeleteGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// Get a grade scale band
+	// (GET /grade-scale-bands/{bandId})
+	GetGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// Replace a grade scale band's fields
+	// (PUT /grade-scale-bands/{bandId})
+	UpdateGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// List grade scales
+	// (GET /grade-scales)
+	ListGradeScales(ctx echo.Context, params ListGradeScalesParams) error
+	// Add a grade scale
+	// (POST /grade-scales)
+	CreateGradeScale(ctx echo.Context) error
+	// Delete a grade scale (soft delete; its code can be reused)
+	// (DELETE /grade-scales/{scaleId})
+	DeleteGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
+	// Get a grade scale
+	// (GET /grade-scales/{scaleId})
+	GetGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
+	// Replace a grade scale's fields
+	// (PUT /grade-scales/{scaleId})
+	UpdateGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx echo.Context, params ListGuardiansParams) error
@@ -12791,6 +14212,51 @@ type ServerInterface interface {
 	// Replace a transport fee's fields
 	// (PUT /transport-fees/{transportFeeId})
 	UpdateTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error
+	// List route stops
+	// (GET /transport-route-stop-mappings)
+	ListTransportRouteStopMappings(ctx echo.Context, params ListTransportRouteStopMappingsParams) error
+	// Add a route stop
+	// (POST /transport-route-stop-mappings)
+	CreateTransportRouteStopMapping(ctx echo.Context) error
+	// Delete a route stop (soft delete; its code can be reused)
+	// (DELETE /transport-route-stop-mappings/{mappingId})
+	DeleteTransportRouteStopMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Get a route stop
+	// (GET /transport-route-stop-mappings/{mappingId})
+	GetTransportRouteStopMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Replace a route stop's fields
+	// (PUT /transport-route-stop-mappings/{mappingId})
+	UpdateTransportRouteStopMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// List route vehicles
+	// (GET /transport-route-vehicle-mappings)
+	ListTransportRouteVehicleMappings(ctx echo.Context, params ListTransportRouteVehicleMappingsParams) error
+	// Add a route vehicle
+	// (POST /transport-route-vehicle-mappings)
+	CreateTransportRouteVehicleMapping(ctx echo.Context) error
+	// Delete a route vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-route-vehicle-mappings/{mappingId})
+	DeleteTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Get a route vehicle
+	// (GET /transport-route-vehicle-mappings/{mappingId})
+	GetTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// Replace a route vehicle's fields
+	// (PUT /transport-route-vehicle-mappings/{mappingId})
+	UpdateTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error
+	// List transport routes
+	// (GET /transport-routes)
+	ListTransportRoutes(ctx echo.Context, params ListTransportRoutesParams) error
+	// Add a transport route
+	// (POST /transport-routes)
+	CreateTransportRoute(ctx echo.Context) error
+	// Delete a transport route (soft delete; its code can be reused)
+	// (DELETE /transport-routes/{routeId})
+	DeleteTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error
+	// Get a transport route
+	// (GET /transport-routes/{routeId})
+	GetTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error
+	// Replace a transport route's fields
+	// (PUT /transport-routes/{routeId})
+	UpdateTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error
 	// List transport stops
 	// (GET /transport-stops)
 	ListTransportStops(ctx echo.Context, params ListTransportStopsParams) error
@@ -12806,6 +14272,21 @@ type ServerInterface interface {
 	// Replace a transport stop's fields
 	// (PUT /transport-stops/{stopId})
 	UpdateTransportStop(ctx echo.Context, stopId openapi_types.UUID) error
+	// List transport vehicles
+	// (GET /transport-vehicles)
+	ListTransportVehicles(ctx echo.Context, params ListTransportVehiclesParams) error
+	// Add a transport vehicle
+	// (POST /transport-vehicles)
+	CreateTransportVehicle(ctx echo.Context) error
+	// Delete a transport vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-vehicles/{vehicleId})
+	DeleteTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
+	// Get a transport vehicle
+	// (GET /transport-vehicles/{vehicleId})
+	GetTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
+	// Replace a transport vehicle's fields
+	// (PUT /transport-vehicles/{vehicleId})
+	UpdateTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
 	// List users
 	// (GET /users)
 	ListUsers(ctx echo.Context, params ListUsersParams) error
@@ -15470,6 +16951,133 @@ func (w *ServerInterfaceWrapper) UpdateDailyDiaryEntry(ctx echo.Context) error {
 	return err
 }
 
+// ListDutyRosters converts echo context to params.
+func (w *ServerInterfaceWrapper) ListDutyRosters(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListDutyRostersParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "dutyTypeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "dutyTypeId", ctx.QueryParams(), &params.DutyTypeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyTypeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "repeats" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "repeats", ctx.QueryParams(), &params.Repeats)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter repeats: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListDutyRosters(ctx, params)
+	return err
+}
+
+// CreateDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateDutyRoster(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateDutyRoster(ctx)
+	return err
+}
+
+// DeleteDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteDutyRoster(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyRosterId" -------------
+	var dutyRosterId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyRosterId", ctx.Param("dutyRosterId"), &dutyRosterId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyRosterId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteDutyRoster(ctx, dutyRosterId)
+	return err
+}
+
+// GetDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) GetDutyRoster(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyRosterId" -------------
+	var dutyRosterId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyRosterId", ctx.Param("dutyRosterId"), &dutyRosterId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyRosterId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetDutyRoster(ctx, dutyRosterId)
+	return err
+}
+
+// UpdateDutyRoster converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateDutyRoster(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "dutyRosterId" -------------
+	var dutyRosterId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dutyRosterId", ctx.Param("dutyRosterId"), &dutyRosterId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter dutyRosterId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateDutyRoster(ctx, dutyRosterId)
+	return err
+}
+
 // ListDutyTypes converts echo context to params.
 func (w *ServerInterfaceWrapper) ListDutyTypes(ctx echo.Context) error {
 	var err error
@@ -16109,6 +17717,389 @@ func (w *ServerInterfaceWrapper) UpdateEntityConfig(ctx echo.Context) error {
 	return err
 }
 
+// ListEntranceExamMappings converts echo context to params.
+func (w *ServerInterfaceWrapper) ListEntranceExamMappings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListEntranceExamMappingsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "entranceExamId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "entranceExamId", ctx.QueryParams(), &params.EntranceExamId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListEntranceExamMappings(ctx, params)
+	return err
+}
+
+// CreateEntranceExamMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateEntranceExamMapping(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateEntranceExamMapping(ctx)
+	return err
+}
+
+// DeleteEntranceExamMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteEntranceExamMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteEntranceExamMapping(ctx, mappingId)
+	return err
+}
+
+// GetEntranceExamMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) GetEntranceExamMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetEntranceExamMapping(ctx, mappingId)
+	return err
+}
+
+// UpdateEntranceExamMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateEntranceExamMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateEntranceExamMapping(ctx, mappingId)
+	return err
+}
+
+// ListEntranceExamRegistrations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListEntranceExamRegistrations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListEntranceExamRegistrationsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "entranceExamId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "entranceExamId", ctx.QueryParams(), &params.EntranceExamId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListEntranceExamRegistrations(ctx, params)
+	return err
+}
+
+// CreateEntranceExamRegistrations converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateEntranceExamRegistrations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateEntranceExamRegistrations(ctx)
+	return err
+}
+
+// ExportEntranceExamRegistrations converts echo context to params.
+func (w *ServerInterfaceWrapper) ExportEntranceExamRegistrations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ExportEntranceExamRegistrationsParams
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "entranceExamId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "entranceExamId", ctx.QueryParams(), &params.EntranceExamId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ExportEntranceExamRegistrations(ctx, params)
+	return err
+}
+
+// GetEntranceExamRegistration converts echo context to params.
+func (w *ServerInterfaceWrapper) GetEntranceExamRegistration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entranceRegistrationId" -------------
+	var entranceRegistrationId EntranceRegistrationIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entranceRegistrationId", ctx.Param("entranceRegistrationId"), &entranceRegistrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceRegistrationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetEntranceExamRegistration(ctx, entranceRegistrationId)
+	return err
+}
+
+// WithdrawEntranceExamRegistration converts echo context to params.
+func (w *ServerInterfaceWrapper) WithdrawEntranceExamRegistration(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entranceRegistrationId" -------------
+	var entranceRegistrationId EntranceRegistrationIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entranceRegistrationId", ctx.Param("entranceRegistrationId"), &entranceRegistrationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceRegistrationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.WithdrawEntranceExamRegistration(ctx, entranceRegistrationId)
+	return err
+}
+
+// ListEntranceExams converts echo context to params.
+func (w *ServerInterfaceWrapper) ListEntranceExams(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListEntranceExamsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListEntranceExams(ctx, params)
+	return err
+}
+
+// CreateEntranceExam converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateEntranceExam(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateEntranceExam(ctx)
+	return err
+}
+
+// DeleteEntranceExam converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteEntranceExam(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entranceExamId" -------------
+	var entranceExamId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entranceExamId", ctx.Param("entranceExamId"), &entranceExamId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteEntranceExam(ctx, entranceExamId)
+	return err
+}
+
+// GetEntranceExam converts echo context to params.
+func (w *ServerInterfaceWrapper) GetEntranceExam(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entranceExamId" -------------
+	var entranceExamId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entranceExamId", ctx.Param("entranceExamId"), &entranceExamId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetEntranceExam(ctx, entranceExamId)
+	return err
+}
+
+// UpdateEntranceExam converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateEntranceExam(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "entranceExamId" -------------
+	var entranceExamId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "entranceExamId", ctx.Param("entranceExamId"), &entranceExamId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter entranceExamId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateEntranceExam(ctx, entranceExamId)
+	return err
+}
+
 // ListExaminationTypes converts echo context to params.
 func (w *ServerInterfaceWrapper) ListExaminationTypes(ctx echo.Context) error {
 	var err error
@@ -16219,6 +18210,161 @@ func (w *ServerInterfaceWrapper) UpdateExaminationType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateExaminationType(ctx, examinationTypeId)
+	return err
+}
+
+// ListExaminations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListExaminations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListExaminationsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "termId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "termId", ctx.QueryParams(), &params.TermId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter termId: %s", err))
+	}
+
+	// ------------- Optional query parameter "examinationTypeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "examinationTypeId", ctx.QueryParams(), &params.ExaminationTypeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationTypeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "sectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sectionId", ctx.QueryParams(), &params.SectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "subjectId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "subjectId", ctx.QueryParams(), &params.SubjectId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter subjectId: %s", err))
+	}
+
+	// ------------- Optional query parameter "teacherId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "teacherId", ctx.QueryParams(), &params.TeacherId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter teacherId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListExaminations(ctx, params)
+	return err
+}
+
+// CreateExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateExamination(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateExamination(ctx)
+	return err
+}
+
+// DeleteExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteExamination(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "examinationId" -------------
+	var examinationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "examinationId", ctx.Param("examinationId"), &examinationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteExamination(ctx, examinationId)
+	return err
+}
+
+// GetExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) GetExamination(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "examinationId" -------------
+	var examinationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "examinationId", ctx.Param("examinationId"), &examinationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetExamination(ctx, examinationId)
+	return err
+}
+
+// UpdateExamination converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateExamination(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "examinationId" -------------
+	var examinationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "examinationId", ctx.Param("examinationId"), &examinationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateExamination(ctx, examinationId)
 	return err
 }
 
@@ -16934,6 +19080,232 @@ func (w *ServerInterfaceWrapper) UpdateFeeType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateFeeType(ctx, feeTypeId)
+	return err
+}
+
+// ListGradeScaleBands converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGradeScaleBands(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGradeScaleBandsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "scaleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "scaleId", ctx.QueryParams(), &params.ScaleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGradeScaleBands(ctx, params)
+	return err
+}
+
+// CreateGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateGradeScaleBand(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateGradeScaleBand(ctx)
+	return err
+}
+
+// DeleteGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// GetGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// UpdateGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// ListGradeScales converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGradeScales(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGradeScalesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGradeScales(ctx, params)
+	return err
+}
+
+// CreateGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateGradeScale(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateGradeScale(ctx)
+	return err
+}
+
+// DeleteGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteGradeScale(ctx, scaleId)
+	return err
+}
+
+// GetGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGradeScale(ctx, scaleId)
+	return err
+}
+
+// UpdateGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateGradeScale(ctx, scaleId)
 	return err
 }
 
@@ -23287,6 +25659,394 @@ func (w *ServerInterfaceWrapper) UpdateTransportFee(ctx echo.Context) error {
 	return err
 }
 
+// ListTransportRouteStopMappings converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportRouteStopMappings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportRouteStopMappingsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "routeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "routeId", ctx.QueryParams(), &params.RouteId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "stopId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "stopId", ctx.QueryParams(), &params.StopId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter stopId: %s", err))
+	}
+
+	// ------------- Optional query parameter "stopType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "stopType", ctx.QueryParams(), &params.StopType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter stopType: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportRouteStopMappings(ctx, params)
+	return err
+}
+
+// CreateTransportRouteStopMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportRouteStopMapping(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportRouteStopMapping(ctx)
+	return err
+}
+
+// DeleteTransportRouteStopMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportRouteStopMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportRouteStopMapping(ctx, mappingId)
+	return err
+}
+
+// GetTransportRouteStopMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportRouteStopMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportRouteStopMapping(ctx, mappingId)
+	return err
+}
+
+// UpdateTransportRouteStopMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportRouteStopMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportRouteStopMapping(ctx, mappingId)
+	return err
+}
+
+// ListTransportRouteVehicleMappings converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportRouteVehicleMappings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportRouteVehicleMappingsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "routeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "routeId", ctx.QueryParams(), &params.RouteId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "vehicleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "vehicleId", ctx.QueryParams(), &params.VehicleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportRouteVehicleMappings(ctx, params)
+	return err
+}
+
+// CreateTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportRouteVehicleMapping(ctx)
+	return err
+}
+
+// DeleteTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportRouteVehicleMapping(ctx, mappingId)
+	return err
+}
+
+// GetTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportRouteVehicleMapping(ctx, mappingId)
+	return err
+}
+
+// UpdateTransportRouteVehicleMapping converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportRouteVehicleMapping(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "mappingId" -------------
+	var mappingId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "mappingId", ctx.Param("mappingId"), &mappingId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mappingId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportRouteVehicleMapping(ctx, mappingId)
+	return err
+}
+
+// ListTransportRoutes converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportRoutes(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportRoutesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "runs" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "runs", ctx.QueryParams(), &params.Runs)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter runs: %s", err))
+	}
+
+	// ------------- Optional query parameter "shift" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "shift", ctx.QueryParams(), &params.Shift)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter shift: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportRoutes(ctx, params)
+	return err
+}
+
+// CreateTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportRoute(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportRoute(ctx)
+	return err
+}
+
+// DeleteTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportRoute(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "routeId" -------------
+	var routeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "routeId", ctx.Param("routeId"), &routeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportRoute(ctx, routeId)
+	return err
+}
+
+// GetTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportRoute(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "routeId" -------------
+	var routeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "routeId", ctx.Param("routeId"), &routeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportRoute(ctx, routeId)
+	return err
+}
+
+// UpdateTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportRoute(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "routeId" -------------
+	var routeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "routeId", ctx.Param("routeId"), &routeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportRoute(ctx, routeId)
+	return err
+}
+
 // ListTransportStops converts echo context to params.
 func (w *ServerInterfaceWrapper) ListTransportStops(ctx echo.Context) error {
 	var err error
@@ -23404,6 +26164,147 @@ func (w *ServerInterfaceWrapper) UpdateTransportStop(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateTransportStop(ctx, stopId)
+	return err
+}
+
+// ListTransportVehicles converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportVehicles(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportVehiclesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "vehicleType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "vehicleType", ctx.QueryParams(), &params.VehicleType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleType: %s", err))
+	}
+
+	// ------------- Optional query parameter "fuelType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "fuelType", ctx.QueryParams(), &params.FuelType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter fuelType: %s", err))
+	}
+
+	// ------------- Optional query parameter "isOwned" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "isOwned", ctx.QueryParams(), &params.IsOwned)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter isOwned: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "documentStatus" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "documentStatus", ctx.QueryParams(), &params.DocumentStatus)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter documentStatus: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportVehicles(ctx, params)
+	return err
+}
+
+// CreateTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportVehicle(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportVehicle(ctx)
+	return err
+}
+
+// DeleteTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportVehicle(ctx, vehicleId)
+	return err
+}
+
+// GetTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportVehicle(ctx, vehicleId)
+	return err
+}
+
+// UpdateTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportVehicle(ctx, vehicleId)
 	return err
 }
 
@@ -23940,6 +26841,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/daily-diary-entries/:entryId", wrapper.DeleteDailyDiaryEntry)
 	router.GET(baseURL+"/daily-diary-entries/:entryId", wrapper.GetDailyDiaryEntry)
 	router.PUT(baseURL+"/daily-diary-entries/:entryId", wrapper.UpdateDailyDiaryEntry)
+	router.GET(baseURL+"/duty-rosters", wrapper.ListDutyRosters)
+	router.POST(baseURL+"/duty-rosters", wrapper.CreateDutyRoster)
+	router.DELETE(baseURL+"/duty-rosters/:dutyRosterId", wrapper.DeleteDutyRoster)
+	router.GET(baseURL+"/duty-rosters/:dutyRosterId", wrapper.GetDutyRoster)
+	router.PUT(baseURL+"/duty-rosters/:dutyRosterId", wrapper.UpdateDutyRoster)
 	router.GET(baseURL+"/duty-types", wrapper.ListDutyTypes)
 	router.POST(baseURL+"/duty-types", wrapper.CreateDutyType)
 	router.DELETE(baseURL+"/duty-types/:dutyTypeId", wrapper.DeleteDutyType)
@@ -23966,11 +26872,31 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/entity-configs/:configId", wrapper.DeleteEntityConfig)
 	router.GET(baseURL+"/entity-configs/:configId", wrapper.GetEntityConfig)
 	router.PUT(baseURL+"/entity-configs/:configId", wrapper.UpdateEntityConfig)
+	router.GET(baseURL+"/entrance-exam-mappings", wrapper.ListEntranceExamMappings)
+	router.POST(baseURL+"/entrance-exam-mappings", wrapper.CreateEntranceExamMapping)
+	router.DELETE(baseURL+"/entrance-exam-mappings/:mappingId", wrapper.DeleteEntranceExamMapping)
+	router.GET(baseURL+"/entrance-exam-mappings/:mappingId", wrapper.GetEntranceExamMapping)
+	router.PUT(baseURL+"/entrance-exam-mappings/:mappingId", wrapper.UpdateEntranceExamMapping)
+	router.GET(baseURL+"/entrance-exam-registrations", wrapper.ListEntranceExamRegistrations)
+	router.POST(baseURL+"/entrance-exam-registrations", wrapper.CreateEntranceExamRegistrations)
+	router.GET(baseURL+"/entrance-exam-registrations/export.csv", wrapper.ExportEntranceExamRegistrations)
+	router.GET(baseURL+"/entrance-exam-registrations/:entranceRegistrationId", wrapper.GetEntranceExamRegistration)
+	router.POST(baseURL+"/entrance-exam-registrations/:entranceRegistrationId/withdraw", wrapper.WithdrawEntranceExamRegistration)
+	router.GET(baseURL+"/entrance-exams", wrapper.ListEntranceExams)
+	router.POST(baseURL+"/entrance-exams", wrapper.CreateEntranceExam)
+	router.DELETE(baseURL+"/entrance-exams/:entranceExamId", wrapper.DeleteEntranceExam)
+	router.GET(baseURL+"/entrance-exams/:entranceExamId", wrapper.GetEntranceExam)
+	router.PUT(baseURL+"/entrance-exams/:entranceExamId", wrapper.UpdateEntranceExam)
 	router.GET(baseURL+"/examination-types", wrapper.ListExaminationTypes)
 	router.POST(baseURL+"/examination-types", wrapper.CreateExaminationType)
 	router.DELETE(baseURL+"/examination-types/:examinationTypeId", wrapper.DeleteExaminationType)
 	router.GET(baseURL+"/examination-types/:examinationTypeId", wrapper.GetExaminationType)
 	router.PUT(baseURL+"/examination-types/:examinationTypeId", wrapper.UpdateExaminationType)
+	router.GET(baseURL+"/examinations", wrapper.ListExaminations)
+	router.POST(baseURL+"/examinations", wrapper.CreateExamination)
+	router.DELETE(baseURL+"/examinations/:examinationId", wrapper.DeleteExamination)
+	router.GET(baseURL+"/examinations/:examinationId", wrapper.GetExamination)
+	router.PUT(baseURL+"/examinations/:examinationId", wrapper.UpdateExamination)
 	router.GET(baseURL+"/fee-categories", wrapper.ListFeeCategories)
 	router.POST(baseURL+"/fee-categories", wrapper.CreateFeeCategory)
 	router.DELETE(baseURL+"/fee-categories/:categoryId", wrapper.DeleteFeeCategory)
@@ -23998,6 +26924,16 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-types/:feeTypeId", wrapper.DeleteFeeType)
 	router.GET(baseURL+"/fee-types/:feeTypeId", wrapper.GetFeeType)
 	router.PUT(baseURL+"/fee-types/:feeTypeId", wrapper.UpdateFeeType)
+	router.GET(baseURL+"/grade-scale-bands", wrapper.ListGradeScaleBands)
+	router.POST(baseURL+"/grade-scale-bands", wrapper.CreateGradeScaleBand)
+	router.DELETE(baseURL+"/grade-scale-bands/:bandId", wrapper.DeleteGradeScaleBand)
+	router.GET(baseURL+"/grade-scale-bands/:bandId", wrapper.GetGradeScaleBand)
+	router.PUT(baseURL+"/grade-scale-bands/:bandId", wrapper.UpdateGradeScaleBand)
+	router.GET(baseURL+"/grade-scales", wrapper.ListGradeScales)
+	router.POST(baseURL+"/grade-scales", wrapper.CreateGradeScale)
+	router.DELETE(baseURL+"/grade-scales/:scaleId", wrapper.DeleteGradeScale)
+	router.GET(baseURL+"/grade-scales/:scaleId", wrapper.GetGradeScale)
+	router.PUT(baseURL+"/grade-scales/:scaleId", wrapper.UpdateGradeScale)
 	router.GET(baseURL+"/guardians", wrapper.ListGuardians)
 	router.POST(baseURL+"/guardians", wrapper.CreateGuardian)
 	router.DELETE(baseURL+"/guardians/:guardianId", wrapper.DeleteGuardian)
@@ -24279,11 +27215,31 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/transport-fees/:transportFeeId", wrapper.DeleteTransportFee)
 	router.GET(baseURL+"/transport-fees/:transportFeeId", wrapper.GetTransportFee)
 	router.PUT(baseURL+"/transport-fees/:transportFeeId", wrapper.UpdateTransportFee)
+	router.GET(baseURL+"/transport-route-stop-mappings", wrapper.ListTransportRouteStopMappings)
+	router.POST(baseURL+"/transport-route-stop-mappings", wrapper.CreateTransportRouteStopMapping)
+	router.DELETE(baseURL+"/transport-route-stop-mappings/:mappingId", wrapper.DeleteTransportRouteStopMapping)
+	router.GET(baseURL+"/transport-route-stop-mappings/:mappingId", wrapper.GetTransportRouteStopMapping)
+	router.PUT(baseURL+"/transport-route-stop-mappings/:mappingId", wrapper.UpdateTransportRouteStopMapping)
+	router.GET(baseURL+"/transport-route-vehicle-mappings", wrapper.ListTransportRouteVehicleMappings)
+	router.POST(baseURL+"/transport-route-vehicle-mappings", wrapper.CreateTransportRouteVehicleMapping)
+	router.DELETE(baseURL+"/transport-route-vehicle-mappings/:mappingId", wrapper.DeleteTransportRouteVehicleMapping)
+	router.GET(baseURL+"/transport-route-vehicle-mappings/:mappingId", wrapper.GetTransportRouteVehicleMapping)
+	router.PUT(baseURL+"/transport-route-vehicle-mappings/:mappingId", wrapper.UpdateTransportRouteVehicleMapping)
+	router.GET(baseURL+"/transport-routes", wrapper.ListTransportRoutes)
+	router.POST(baseURL+"/transport-routes", wrapper.CreateTransportRoute)
+	router.DELETE(baseURL+"/transport-routes/:routeId", wrapper.DeleteTransportRoute)
+	router.GET(baseURL+"/transport-routes/:routeId", wrapper.GetTransportRoute)
+	router.PUT(baseURL+"/transport-routes/:routeId", wrapper.UpdateTransportRoute)
 	router.GET(baseURL+"/transport-stops", wrapper.ListTransportStops)
 	router.POST(baseURL+"/transport-stops", wrapper.CreateTransportStop)
 	router.DELETE(baseURL+"/transport-stops/:stopId", wrapper.DeleteTransportStop)
 	router.GET(baseURL+"/transport-stops/:stopId", wrapper.GetTransportStop)
 	router.PUT(baseURL+"/transport-stops/:stopId", wrapper.UpdateTransportStop)
+	router.GET(baseURL+"/transport-vehicles", wrapper.ListTransportVehicles)
+	router.POST(baseURL+"/transport-vehicles", wrapper.CreateTransportVehicle)
+	router.DELETE(baseURL+"/transport-vehicles/:vehicleId", wrapper.DeleteTransportVehicle)
+	router.GET(baseURL+"/transport-vehicles/:vehicleId", wrapper.GetTransportVehicle)
+	router.PUT(baseURL+"/transport-vehicles/:vehicleId", wrapper.UpdateTransportVehicle)
 	router.GET(baseURL+"/users", wrapper.ListUsers)
 	router.POST(baseURL+"/users", wrapper.CreateUser)
 	router.GET(baseURL+"/users/:userId", wrapper.GetUser)
@@ -29831,6 +32787,289 @@ func (response UpdateDailyDiaryEntry409ApplicationProblemPlusJSONResponse) Visit
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListDutyRostersRequestObject struct {
+	Params ListDutyRostersParams
+}
+
+type ListDutyRostersResponseObject interface {
+	VisitListDutyRostersResponse(w http.ResponseWriter) error
+}
+
+type ListDutyRosters200JSONResponse DutyRosterPage
+
+func (response ListDutyRosters200JSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters400ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters401ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters403ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListDutyRosters404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListDutyRosters404ApplicationProblemPlusJSONResponse) VisitListDutyRostersResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRosterRequestObject struct {
+	Body *CreateDutyRosterJSONRequestBody
+}
+
+type CreateDutyRosterResponseObject interface {
+	VisitCreateDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type CreateDutyRoster201JSONResponse DutyRoster
+
+func (response CreateDutyRoster201JSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster400ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster401ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster403ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateDutyRoster404ApplicationProblemPlusJSONResponse) VisitCreateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyRosterRequestObject struct {
+	DutyRosterId openapi_types.UUID `json:"dutyRosterId"`
+}
+
+type DeleteDutyRosterResponseObject interface {
+	VisitDeleteDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type DeleteDutyRoster204Response struct {
+}
+
+func (response DeleteDutyRoster204Response) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyRoster401ApplicationProblemPlusJSONResponse) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyRoster403ApplicationProblemPlusJSONResponse) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteDutyRoster404ApplicationProblemPlusJSONResponse) VisitDeleteDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRosterRequestObject struct {
+	DutyRosterId openapi_types.UUID `json:"dutyRosterId"`
+}
+
+type GetDutyRosterResponseObject interface {
+	VisitGetDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type GetDutyRoster200JSONResponse DutyRoster
+
+func (response GetDutyRoster200JSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyRoster401ApplicationProblemPlusJSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyRoster403ApplicationProblemPlusJSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetDutyRoster404ApplicationProblemPlusJSONResponse) VisitGetDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRosterRequestObject struct {
+	DutyRosterId openapi_types.UUID `json:"dutyRosterId"`
+	Body         *UpdateDutyRosterJSONRequestBody
+}
+
+type UpdateDutyRosterResponseObject interface {
+	VisitUpdateDutyRosterResponse(w http.ResponseWriter) error
+}
+
+type UpdateDutyRoster200JSONResponse DutyRoster
+
+func (response UpdateDutyRoster200JSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster400ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster401ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster403ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateDutyRoster404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateDutyRoster404ApplicationProblemPlusJSONResponse) VisitUpdateDutyRosterResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListDutyTypesRequestObject struct {
 	Params ListDutyTypesParams
 }
@@ -31341,6 +34580,882 @@ func (response UpdateEntityConfig404ApplicationProblemPlusJSONResponse) VisitUpd
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListEntranceExamMappingsRequestObject struct {
+	Params ListEntranceExamMappingsParams
+}
+
+type ListEntranceExamMappingsResponseObject interface {
+	VisitListEntranceExamMappingsResponse(w http.ResponseWriter) error
+}
+
+type ListEntranceExamMappings200JSONResponse EntranceExamMappingPage
+
+func (response ListEntranceExamMappings200JSONResponse) VisitListEntranceExamMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamMappings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamMappings400ApplicationProblemPlusJSONResponse) VisitListEntranceExamMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamMappings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamMappings401ApplicationProblemPlusJSONResponse) VisitListEntranceExamMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamMappings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamMappings403ApplicationProblemPlusJSONResponse) VisitListEntranceExamMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamMappings404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamMappings404ApplicationProblemPlusJSONResponse) VisitListEntranceExamMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamMappingRequestObject struct {
+	Body *CreateEntranceExamMappingJSONRequestBody
+}
+
+type CreateEntranceExamMappingResponseObject interface {
+	VisitCreateEntranceExamMappingResponse(w http.ResponseWriter) error
+}
+
+type CreateEntranceExamMapping201JSONResponse EntranceExamMapping
+
+func (response CreateEntranceExamMapping201JSONResponse) VisitCreateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamMapping400ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamMapping401ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamMapping403ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamMapping404ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntranceExamMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type DeleteEntranceExamMappingResponseObject interface {
+	VisitDeleteEntranceExamMappingResponse(w http.ResponseWriter) error
+}
+
+type DeleteEntranceExamMapping204Response struct {
+}
+
+func (response DeleteEntranceExamMapping204Response) VisitDeleteEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteEntranceExamMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntranceExamMapping401ApplicationProblemPlusJSONResponse) VisitDeleteEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntranceExamMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntranceExamMapping403ApplicationProblemPlusJSONResponse) VisitDeleteEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntranceExamMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntranceExamMapping404ApplicationProblemPlusJSONResponse) VisitDeleteEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type GetEntranceExamMappingResponseObject interface {
+	VisitGetEntranceExamMappingResponse(w http.ResponseWriter) error
+}
+
+type GetEntranceExamMapping200JSONResponse EntranceExamMapping
+
+func (response GetEntranceExamMapping200JSONResponse) VisitGetEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamMapping401ApplicationProblemPlusJSONResponse) VisitGetEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamMapping403ApplicationProblemPlusJSONResponse) VisitGetEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamMapping404ApplicationProblemPlusJSONResponse) VisitGetEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExamMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+	Body      *UpdateEntranceExamMappingJSONRequestBody
+}
+
+type UpdateEntranceExamMappingResponseObject interface {
+	VisitUpdateEntranceExamMappingResponse(w http.ResponseWriter) error
+}
+
+type UpdateEntranceExamMapping200JSONResponse EntranceExamMapping
+
+func (response UpdateEntranceExamMapping200JSONResponse) VisitUpdateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExamMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExamMapping400ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExamMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExamMapping401ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExamMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExamMapping403ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExamMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExamMapping404ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrationsRequestObject struct {
+	Params ListEntranceExamRegistrationsParams
+}
+
+type ListEntranceExamRegistrationsResponseObject interface {
+	VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ListEntranceExamRegistrations200JSONResponse EntranceExamRegistrationPage
+
+func (response ListEntranceExamRegistrations200JSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamRegistrations400ApplicationProblemPlusJSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamRegistrations401ApplicationProblemPlusJSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamRegistrations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExamRegistrations403ApplicationProblemPlusJSONResponse) VisitListEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrationsRequestObject struct {
+	Body *CreateEntranceExamRegistrationsJSONRequestBody
+}
+
+type CreateEntranceExamRegistrationsResponseObject interface {
+	VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type CreateEntranceExamRegistrations200JSONResponse EntranceExamRegistrationBatch
+
+func (response CreateEntranceExamRegistrations200JSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations400ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations401ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations403ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRegistrations409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExamRegistrations409ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrationsRequestObject struct {
+	Params ExportEntranceExamRegistrationsParams
+}
+
+type ExportEntranceExamRegistrationsResponseObject interface {
+	VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error
+}
+
+type ExportEntranceExamRegistrations200ResponseHeaders struct {
+	CacheControl       string
+	ContentDisposition string
+}
+
+type ExportEntranceExamRegistrations200TextcsvResponse struct {
+	Body          io.Reader
+	Headers       ExportEntranceExamRegistrations200ResponseHeaders
+	ContentLength int64
+}
+
+func (response ExportEntranceExamRegistrations200TextcsvResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "text/csv")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.Header().Set("Cache-Control", fmt.Sprint(response.Headers.CacheControl))
+	w.Header().Set("Content-Disposition", fmt.Sprint(response.Headers.ContentDisposition))
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type ExportEntranceExamRegistrations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ExportEntranceExamRegistrations400ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ExportEntranceExamRegistrations401ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ExportEntranceExamRegistrations403ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ExportEntranceExamRegistrations422ApplicationProblemPlusJSONResponse Problem
+
+func (response ExportEntranceExamRegistrations422ApplicationProblemPlusJSONResponse) VisitExportEntranceExamRegistrationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistrationRequestObject struct {
+	EntranceRegistrationId EntranceRegistrationIdPath `json:"entranceRegistrationId"`
+}
+
+type GetEntranceExamRegistrationResponseObject interface {
+	VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error
+}
+
+type GetEntranceExamRegistration200JSONResponse EntranceExamRegistration
+
+func (response GetEntranceExamRegistration200JSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamRegistration401ApplicationProblemPlusJSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamRegistration403ApplicationProblemPlusJSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRegistration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExamRegistration404ApplicationProblemPlusJSONResponse) VisitGetEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistrationRequestObject struct {
+	EntranceRegistrationId EntranceRegistrationIdPath `json:"entranceRegistrationId"`
+}
+
+type WithdrawEntranceExamRegistrationResponseObject interface {
+	VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error
+}
+
+type WithdrawEntranceExamRegistration200JSONResponse EntranceExamRegistration
+
+func (response WithdrawEntranceExamRegistration200JSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration401ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration403ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration404ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawEntranceExamRegistration409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawEntranceExamRegistration409ApplicationProblemPlusJSONResponse) VisitWithdrawEntranceExamRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExamsRequestObject struct {
+	Params ListEntranceExamsParams
+}
+
+type ListEntranceExamsResponseObject interface {
+	VisitListEntranceExamsResponse(w http.ResponseWriter) error
+}
+
+type ListEntranceExams200JSONResponse EntranceExamPage
+
+func (response ListEntranceExams200JSONResponse) VisitListEntranceExamsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExams400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExams400ApplicationProblemPlusJSONResponse) VisitListEntranceExamsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExams401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExams401ApplicationProblemPlusJSONResponse) VisitListEntranceExamsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExams403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExams403ApplicationProblemPlusJSONResponse) VisitListEntranceExamsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListEntranceExams404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListEntranceExams404ApplicationProblemPlusJSONResponse) VisitListEntranceExamsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExamRequestObject struct {
+	Body *CreateEntranceExamJSONRequestBody
+}
+
+type CreateEntranceExamResponseObject interface {
+	VisitCreateEntranceExamResponse(w http.ResponseWriter) error
+}
+
+type CreateEntranceExam201JSONResponse EntranceExam
+
+func (response CreateEntranceExam201JSONResponse) VisitCreateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExam400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExam400ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExam401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExam401ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExam403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExam403ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateEntranceExam404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateEntranceExam404ApplicationProblemPlusJSONResponse) VisitCreateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntranceExamRequestObject struct {
+	EntranceExamId openapi_types.UUID `json:"entranceExamId"`
+}
+
+type DeleteEntranceExamResponseObject interface {
+	VisitDeleteEntranceExamResponse(w http.ResponseWriter) error
+}
+
+type DeleteEntranceExam204Response struct {
+}
+
+func (response DeleteEntranceExam204Response) VisitDeleteEntranceExamResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteEntranceExam401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntranceExam401ApplicationProblemPlusJSONResponse) VisitDeleteEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntranceExam403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntranceExam403ApplicationProblemPlusJSONResponse) VisitDeleteEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntranceExam404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntranceExam404ApplicationProblemPlusJSONResponse) VisitDeleteEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteEntranceExam409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteEntranceExam409ApplicationProblemPlusJSONResponse) VisitDeleteEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExamRequestObject struct {
+	EntranceExamId openapi_types.UUID `json:"entranceExamId"`
+}
+
+type GetEntranceExamResponseObject interface {
+	VisitGetEntranceExamResponse(w http.ResponseWriter) error
+}
+
+type GetEntranceExam200JSONResponse EntranceExam
+
+func (response GetEntranceExam200JSONResponse) VisitGetEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExam401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExam401ApplicationProblemPlusJSONResponse) VisitGetEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExam403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExam403ApplicationProblemPlusJSONResponse) VisitGetEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetEntranceExam404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetEntranceExam404ApplicationProblemPlusJSONResponse) VisitGetEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExamRequestObject struct {
+	EntranceExamId openapi_types.UUID `json:"entranceExamId"`
+	Body           *UpdateEntranceExamJSONRequestBody
+}
+
+type UpdateEntranceExamResponseObject interface {
+	VisitUpdateEntranceExamResponse(w http.ResponseWriter) error
+}
+
+type UpdateEntranceExam200JSONResponse EntranceExam
+
+func (response UpdateEntranceExam200JSONResponse) VisitUpdateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExam400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExam400ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExam401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExam401ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExam403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExam403ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateEntranceExam404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateEntranceExam404ApplicationProblemPlusJSONResponse) VisitUpdateEntranceExamResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListExaminationTypesRequestObject struct {
 	Params ListExaminationTypesParams
 }
@@ -31512,6 +35627,17 @@ func (response DeleteExaminationType404ApplicationProblemPlusJSONResponse) Visit
 	return json.NewEncoder(w).Encode(response)
 }
 
+type DeleteExaminationType409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExaminationType409ApplicationProblemPlusJSONResponse) VisitDeleteExaminationTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetExaminationTypeRequestObject struct {
 	ExaminationTypeId openapi_types.UUID `json:"examinationTypeId"`
 }
@@ -31618,6 +35744,289 @@ type UpdateExaminationType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateExaminationType404ApplicationProblemPlusJSONResponse) VisitUpdateExaminationTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminationsRequestObject struct {
+	Params ListExaminationsParams
+}
+
+type ListExaminationsResponseObject interface {
+	VisitListExaminationsResponse(w http.ResponseWriter) error
+}
+
+type ListExaminations200JSONResponse ExaminationPage
+
+func (response ListExaminations200JSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations400ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations401ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations403ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListExaminations404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListExaminations404ApplicationProblemPlusJSONResponse) VisitListExaminationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExaminationRequestObject struct {
+	Body *CreateExaminationJSONRequestBody
+}
+
+type CreateExaminationResponseObject interface {
+	VisitCreateExaminationResponse(w http.ResponseWriter) error
+}
+
+type CreateExamination201JSONResponse Examination
+
+func (response CreateExamination201JSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination400ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination401ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination403ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateExamination404ApplicationProblemPlusJSONResponse) VisitCreateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteExaminationRequestObject struct {
+	ExaminationId openapi_types.UUID `json:"examinationId"`
+}
+
+type DeleteExaminationResponseObject interface {
+	VisitDeleteExaminationResponse(w http.ResponseWriter) error
+}
+
+type DeleteExamination204Response struct {
+}
+
+func (response DeleteExamination204Response) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExamination401ApplicationProblemPlusJSONResponse) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExamination403ApplicationProblemPlusJSONResponse) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteExamination404ApplicationProblemPlusJSONResponse) VisitDeleteExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExaminationRequestObject struct {
+	ExaminationId openapi_types.UUID `json:"examinationId"`
+}
+
+type GetExaminationResponseObject interface {
+	VisitGetExaminationResponse(w http.ResponseWriter) error
+}
+
+type GetExamination200JSONResponse Examination
+
+func (response GetExamination200JSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetExamination401ApplicationProblemPlusJSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetExamination403ApplicationProblemPlusJSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetExamination404ApplicationProblemPlusJSONResponse) VisitGetExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExaminationRequestObject struct {
+	ExaminationId openapi_types.UUID `json:"examinationId"`
+	Body          *UpdateExaminationJSONRequestBody
+}
+
+type UpdateExaminationResponseObject interface {
+	VisitUpdateExaminationResponse(w http.ResponseWriter) error
+}
+
+type UpdateExamination200JSONResponse Examination
+
+func (response UpdateExamination200JSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination400ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination401ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination403ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateExamination404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateExamination404ApplicationProblemPlusJSONResponse) VisitUpdateExaminationResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -33213,6 +37622,572 @@ type UpdateFeeType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateFeeType404ApplicationProblemPlusJSONResponse) VisitUpdateFeeTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBandsRequestObject struct {
+	Params ListGradeScaleBandsParams
+}
+
+type ListGradeScaleBandsResponseObject interface {
+	VisitListGradeScaleBandsResponse(w http.ResponseWriter) error
+}
+
+type ListGradeScaleBands200JSONResponse GradeScaleBandPage
+
+func (response ListGradeScaleBands200JSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands400ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands401ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands403ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands404ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBandRequestObject struct {
+	Body *CreateGradeScaleBandJSONRequestBody
+}
+
+type CreateGradeScaleBandResponseObject interface {
+	VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type CreateGradeScaleBand201JSONResponse GradeScaleBand
+
+func (response CreateGradeScaleBand201JSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand400ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+}
+
+type DeleteGradeScaleBandResponseObject interface {
+	VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type DeleteGradeScaleBand204Response struct {
+}
+
+func (response DeleteGradeScaleBand204Response) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+}
+
+type GetGradeScaleBandResponseObject interface {
+	VisitGetGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type GetGradeScaleBand200JSONResponse GradeScaleBand
+
+func (response GetGradeScaleBand200JSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+	Body   *UpdateGradeScaleBandJSONRequestBody
+}
+
+type UpdateGradeScaleBandResponseObject interface {
+	VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type UpdateGradeScaleBand200JSONResponse GradeScaleBand
+
+func (response UpdateGradeScaleBand200JSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand400ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScalesRequestObject struct {
+	Params ListGradeScalesParams
+}
+
+type ListGradeScalesResponseObject interface {
+	VisitListGradeScalesResponse(w http.ResponseWriter) error
+}
+
+type ListGradeScales200JSONResponse GradeScalePage
+
+func (response ListGradeScales200JSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales400ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales401ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales403ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales404ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleRequestObject struct {
+	Body *CreateGradeScaleJSONRequestBody
+}
+
+type CreateGradeScaleResponseObject interface {
+	VisitCreateGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type CreateGradeScale201JSONResponse GradeScale
+
+func (response CreateGradeScale201JSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale400ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale401ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale403ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale404ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+type DeleteGradeScaleResponseObject interface {
+	VisitDeleteGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type DeleteGradeScale204Response struct {
+}
+
+func (response DeleteGradeScale204Response) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale401ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale403ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale404ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+type GetGradeScaleResponseObject interface {
+	VisitGetGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type GetGradeScale200JSONResponse GradeScale
+
+func (response GetGradeScale200JSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale401ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale403ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale404ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+	Body    *UpdateGradeScaleJSONRequestBody
+}
+
+type UpdateGradeScaleResponseObject interface {
+	VisitUpdateGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type UpdateGradeScale200JSONResponse GradeScale
+
+func (response UpdateGradeScale200JSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale400ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale401ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale403ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale404ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -45532,6 +50507,17 @@ func (response DeleteStudentRegistration404ApplicationProblemPlusJSONResponse) V
 	return json.NewEncoder(w).Encode(response)
 }
 
+type DeleteStudentRegistration409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteStudentRegistration409ApplicationProblemPlusJSONResponse) VisitDeleteStudentRegistrationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetStudentRegistrationRequestObject struct {
 	RegistrationId openapi_types.UUID `json:"registrationId"`
 }
@@ -48882,6 +53868,866 @@ func (response UpdateTransportFee404ApplicationProblemPlusJSONResponse) VisitUpd
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTransportRouteStopMappingsRequestObject struct {
+	Params ListTransportRouteStopMappingsParams
+}
+
+type ListTransportRouteStopMappingsResponseObject interface {
+	VisitListTransportRouteStopMappingsResponse(w http.ResponseWriter) error
+}
+
+type ListTransportRouteStopMappings200JSONResponse TransportRouteStopMappingPage
+
+func (response ListTransportRouteStopMappings200JSONResponse) VisitListTransportRouteStopMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteStopMappings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteStopMappings400ApplicationProblemPlusJSONResponse) VisitListTransportRouteStopMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteStopMappings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteStopMappings401ApplicationProblemPlusJSONResponse) VisitListTransportRouteStopMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteStopMappings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteStopMappings403ApplicationProblemPlusJSONResponse) VisitListTransportRouteStopMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteStopMappings404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteStopMappings404ApplicationProblemPlusJSONResponse) VisitListTransportRouteStopMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteStopMappingRequestObject struct {
+	Body *CreateTransportRouteStopMappingJSONRequestBody
+}
+
+type CreateTransportRouteStopMappingResponseObject interface {
+	VisitCreateTransportRouteStopMappingResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportRouteStopMapping201JSONResponse TransportRouteStopMapping
+
+func (response CreateTransportRouteStopMapping201JSONResponse) VisitCreateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteStopMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteStopMapping400ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteStopMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteStopMapping401ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteStopMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteStopMapping403ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteStopMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteStopMapping404ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteStopMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type DeleteTransportRouteStopMappingResponseObject interface {
+	VisitDeleteTransportRouteStopMappingResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportRouteStopMapping204Response struct {
+}
+
+func (response DeleteTransportRouteStopMapping204Response) VisitDeleteTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportRouteStopMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteStopMapping401ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteStopMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteStopMapping403ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteStopMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteStopMapping404ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteStopMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type GetTransportRouteStopMappingResponseObject interface {
+	VisitGetTransportRouteStopMappingResponse(w http.ResponseWriter) error
+}
+
+type GetTransportRouteStopMapping200JSONResponse TransportRouteStopMapping
+
+func (response GetTransportRouteStopMapping200JSONResponse) VisitGetTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteStopMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteStopMapping401ApplicationProblemPlusJSONResponse) VisitGetTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteStopMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteStopMapping403ApplicationProblemPlusJSONResponse) VisitGetTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteStopMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteStopMapping404ApplicationProblemPlusJSONResponse) VisitGetTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteStopMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+	Body      *UpdateTransportRouteStopMappingJSONRequestBody
+}
+
+type UpdateTransportRouteStopMappingResponseObject interface {
+	VisitUpdateTransportRouteStopMappingResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportRouteStopMapping200JSONResponse TransportRouteStopMapping
+
+func (response UpdateTransportRouteStopMapping200JSONResponse) VisitUpdateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteStopMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteStopMapping400ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteStopMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteStopMapping401ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteStopMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteStopMapping403ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteStopMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteStopMapping404ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteStopMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappingsRequestObject struct {
+	Params ListTransportRouteVehicleMappingsParams
+}
+
+type ListTransportRouteVehicleMappingsResponseObject interface {
+	VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error
+}
+
+type ListTransportRouteVehicleMappings200JSONResponse TransportRouteVehicleMappingPage
+
+func (response ListTransportRouteVehicleMappings200JSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings400ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings401ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings403ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRouteVehicleMappings404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRouteVehicleMappings404ApplicationProblemPlusJSONResponse) VisitListTransportRouteVehicleMappingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMappingRequestObject struct {
+	Body *CreateTransportRouteVehicleMappingJSONRequestBody
+}
+
+type CreateTransportRouteVehicleMappingResponseObject interface {
+	VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportRouteVehicleMapping201JSONResponse TransportRouteVehicleMapping
+
+func (response CreateTransportRouteVehicleMapping201JSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteVehicleMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type DeleteTransportRouteVehicleMappingResponseObject interface {
+	VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportRouteVehicleMapping204Response struct {
+}
+
+func (response DeleteTransportRouteVehicleMapping204Response) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+}
+
+type GetTransportRouteVehicleMappingResponseObject interface {
+	VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type GetTransportRouteVehicleMapping200JSONResponse TransportRouteVehicleMapping
+
+func (response GetTransportRouteVehicleMapping200JSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitGetTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMappingRequestObject struct {
+	MappingId openapi_types.UUID `json:"mappingId"`
+	Body      *UpdateTransportRouteVehicleMappingJSONRequestBody
+}
+
+type UpdateTransportRouteVehicleMappingResponseObject interface {
+	VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportRouteVehicleMapping200JSONResponse TransportRouteVehicleMapping
+
+func (response UpdateTransportRouteVehicleMapping200JSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping400ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping401ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping403ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRouteVehicleMapping404ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteVehicleMappingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutesRequestObject struct {
+	Params ListTransportRoutesParams
+}
+
+type ListTransportRoutesResponseObject interface {
+	VisitListTransportRoutesResponse(w http.ResponseWriter) error
+}
+
+type ListTransportRoutes200JSONResponse TransportRoutePage
+
+func (response ListTransportRoutes200JSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes400ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes401ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes403ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes404ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteRequestObject struct {
+	Body *CreateTransportRouteJSONRequestBody
+}
+
+type CreateTransportRouteResponseObject interface {
+	VisitCreateTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportRoute201JSONResponse TransportRoute
+
+func (response CreateTransportRoute201JSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute400ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute401ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute403ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute404ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteRequestObject struct {
+	RouteId openapi_types.UUID `json:"routeId"`
+}
+
+type DeleteTransportRouteResponseObject interface {
+	VisitDeleteTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportRoute204Response struct {
+}
+
+func (response DeleteTransportRoute204Response) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRoute401ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRoute403ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRoute404ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRoute409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRoute409ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteRequestObject struct {
+	RouteId openapi_types.UUID `json:"routeId"`
+}
+
+type GetTransportRouteResponseObject interface {
+	VisitGetTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type GetTransportRoute200JSONResponse TransportRoute
+
+func (response GetTransportRoute200JSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRoute401ApplicationProblemPlusJSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRoute403ApplicationProblemPlusJSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRoute404ApplicationProblemPlusJSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteRequestObject struct {
+	RouteId openapi_types.UUID `json:"routeId"`
+	Body    *UpdateTransportRouteJSONRequestBody
+}
+
+type UpdateTransportRouteResponseObject interface {
+	VisitUpdateTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportRoute200JSONResponse TransportRoute
+
+func (response UpdateTransportRoute200JSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute400ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute401ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute403ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute404ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListTransportStopsRequestObject struct {
 	Params ListTransportStopsParams
 }
@@ -49053,6 +54899,17 @@ func (response DeleteTransportStop404ApplicationProblemPlusJSONResponse) VisitDe
 	return json.NewEncoder(w).Encode(response)
 }
 
+type DeleteTransportStop409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportStop409ApplicationProblemPlusJSONResponse) VisitDeleteTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetTransportStopRequestObject struct {
 	StopId openapi_types.UUID `json:"stopId"`
 }
@@ -49159,6 +55016,300 @@ type UpdateTransportStop404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateTransportStop404ApplicationProblemPlusJSONResponse) VisitUpdateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehiclesRequestObject struct {
+	Params ListTransportVehiclesParams
+}
+
+type ListTransportVehiclesResponseObject interface {
+	VisitListTransportVehiclesResponse(w http.ResponseWriter) error
+}
+
+type ListTransportVehicles200JSONResponse TransportVehiclePage
+
+func (response ListTransportVehicles200JSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles400ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles401ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles403ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles404ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicleRequestObject struct {
+	Body *CreateTransportVehicleJSONRequestBody
+}
+
+type CreateTransportVehicleResponseObject interface {
+	VisitCreateTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportVehicle201JSONResponse TransportVehicle
+
+func (response CreateTransportVehicle201JSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle400ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle401ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle403ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle404ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+type DeleteTransportVehicleResponseObject interface {
+	VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportVehicle204Response struct {
+}
+
+func (response DeleteTransportVehicle204Response) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle401ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle403ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle404ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle409ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+type GetTransportVehicleResponseObject interface {
+	VisitGetTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type GetTransportVehicle200JSONResponse TransportVehicle
+
+func (response GetTransportVehicle200JSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle401ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle403ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle404ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+	Body      *UpdateTransportVehicleJSONRequestBody
+}
+
+type UpdateTransportVehicleResponseObject interface {
+	VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportVehicle200JSONResponse TransportVehicle
+
+func (response UpdateTransportVehicle200JSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle400ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle401ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle403ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle404ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -50580,6 +56731,21 @@ type StrictServerInterface interface {
 	// Replace a daily diary entry's fields
 	// (PUT /daily-diary-entries/{entryId})
 	UpdateDailyDiaryEntry(ctx context.Context, request UpdateDailyDiaryEntryRequestObject) (UpdateDailyDiaryEntryResponseObject, error)
+	// List duty rosters
+	// (GET /duty-rosters)
+	ListDutyRosters(ctx context.Context, request ListDutyRostersRequestObject) (ListDutyRostersResponseObject, error)
+	// Add a duty roster
+	// (POST /duty-rosters)
+	CreateDutyRoster(ctx context.Context, request CreateDutyRosterRequestObject) (CreateDutyRosterResponseObject, error)
+	// Delete a duty roster (soft delete; its code can be reused)
+	// (DELETE /duty-rosters/{dutyRosterId})
+	DeleteDutyRoster(ctx context.Context, request DeleteDutyRosterRequestObject) (DeleteDutyRosterResponseObject, error)
+	// Get a duty roster
+	// (GET /duty-rosters/{dutyRosterId})
+	GetDutyRoster(ctx context.Context, request GetDutyRosterRequestObject) (GetDutyRosterResponseObject, error)
+	// Replace a duty roster's fields
+	// (PUT /duty-rosters/{dutyRosterId})
+	UpdateDutyRoster(ctx context.Context, request UpdateDutyRosterRequestObject) (UpdateDutyRosterResponseObject, error)
 	// List duty types
 	// (GET /duty-types)
 	ListDutyTypes(ctx context.Context, request ListDutyTypesRequestObject) (ListDutyTypesResponseObject, error)
@@ -50658,6 +56824,51 @@ type StrictServerInterface interface {
 	// Replace a entity config's fields
 	// (PUT /entity-configs/{configId})
 	UpdateEntityConfig(ctx context.Context, request UpdateEntityConfigRequestObject) (UpdateEntityConfigResponseObject, error)
+	// List entrance exam mappings
+	// (GET /entrance-exam-mappings)
+	ListEntranceExamMappings(ctx context.Context, request ListEntranceExamMappingsRequestObject) (ListEntranceExamMappingsResponseObject, error)
+	// Add a entrance exam mapping
+	// (POST /entrance-exam-mappings)
+	CreateEntranceExamMapping(ctx context.Context, request CreateEntranceExamMappingRequestObject) (CreateEntranceExamMappingResponseObject, error)
+	// Delete a entrance exam mapping (soft delete; its code can be reused)
+	// (DELETE /entrance-exam-mappings/{mappingId})
+	DeleteEntranceExamMapping(ctx context.Context, request DeleteEntranceExamMappingRequestObject) (DeleteEntranceExamMappingResponseObject, error)
+	// Get a entrance exam mapping
+	// (GET /entrance-exam-mappings/{mappingId})
+	GetEntranceExamMapping(ctx context.Context, request GetEntranceExamMappingRequestObject) (GetEntranceExamMappingResponseObject, error)
+	// Replace a entrance exam mapping's fields
+	// (PUT /entrance-exam-mappings/{mappingId})
+	UpdateEntranceExamMapping(ctx context.Context, request UpdateEntranceExamMappingRequestObject) (UpdateEntranceExamMappingResponseObject, error)
+	// List entrance exam candidates
+	// (GET /entrance-exam-registrations)
+	ListEntranceExamRegistrations(ctx context.Context, request ListEntranceExamRegistrationsRequestObject) (ListEntranceExamRegistrationsResponseObject, error)
+	// Register applicants for an entrance exam
+	// (POST /entrance-exam-registrations)
+	CreateEntranceExamRegistrations(ctx context.Context, request CreateEntranceExamRegistrationsRequestObject) (CreateEntranceExamRegistrationsResponseObject, error)
+	// Download the entrance exam candidates as a CSV file
+	// (GET /entrance-exam-registrations/export.csv)
+	ExportEntranceExamRegistrations(ctx context.Context, request ExportEntranceExamRegistrationsRequestObject) (ExportEntranceExamRegistrationsResponseObject, error)
+	// One entrance exam candidate
+	// (GET /entrance-exam-registrations/{entranceRegistrationId})
+	GetEntranceExamRegistration(ctx context.Context, request GetEntranceExamRegistrationRequestObject) (GetEntranceExamRegistrationResponseObject, error)
+	// Withdraw a candidate from the exam
+	// (POST /entrance-exam-registrations/{entranceRegistrationId}/withdraw)
+	WithdrawEntranceExamRegistration(ctx context.Context, request WithdrawEntranceExamRegistrationRequestObject) (WithdrawEntranceExamRegistrationResponseObject, error)
+	// List entrance exams
+	// (GET /entrance-exams)
+	ListEntranceExams(ctx context.Context, request ListEntranceExamsRequestObject) (ListEntranceExamsResponseObject, error)
+	// Add a entrance exam
+	// (POST /entrance-exams)
+	CreateEntranceExam(ctx context.Context, request CreateEntranceExamRequestObject) (CreateEntranceExamResponseObject, error)
+	// Delete a entrance exam (soft delete; its code can be reused)
+	// (DELETE /entrance-exams/{entranceExamId})
+	DeleteEntranceExam(ctx context.Context, request DeleteEntranceExamRequestObject) (DeleteEntranceExamResponseObject, error)
+	// Get a entrance exam
+	// (GET /entrance-exams/{entranceExamId})
+	GetEntranceExam(ctx context.Context, request GetEntranceExamRequestObject) (GetEntranceExamResponseObject, error)
+	// Replace a entrance exam's fields
+	// (PUT /entrance-exams/{entranceExamId})
+	UpdateEntranceExam(ctx context.Context, request UpdateEntranceExamRequestObject) (UpdateEntranceExamResponseObject, error)
 	// List examination types
 	// (GET /examination-types)
 	ListExaminationTypes(ctx context.Context, request ListExaminationTypesRequestObject) (ListExaminationTypesResponseObject, error)
@@ -50673,6 +56884,21 @@ type StrictServerInterface interface {
 	// Replace a examination type's fields
 	// (PUT /examination-types/{examinationTypeId})
 	UpdateExaminationType(ctx context.Context, request UpdateExaminationTypeRequestObject) (UpdateExaminationTypeResponseObject, error)
+	// List examinations
+	// (GET /examinations)
+	ListExaminations(ctx context.Context, request ListExaminationsRequestObject) (ListExaminationsResponseObject, error)
+	// Add a examination
+	// (POST /examinations)
+	CreateExamination(ctx context.Context, request CreateExaminationRequestObject) (CreateExaminationResponseObject, error)
+	// Delete a examination (soft delete; its code can be reused)
+	// (DELETE /examinations/{examinationId})
+	DeleteExamination(ctx context.Context, request DeleteExaminationRequestObject) (DeleteExaminationResponseObject, error)
+	// Get a examination
+	// (GET /examinations/{examinationId})
+	GetExamination(ctx context.Context, request GetExaminationRequestObject) (GetExaminationResponseObject, error)
+	// Replace a examination's fields
+	// (PUT /examinations/{examinationId})
+	UpdateExamination(ctx context.Context, request UpdateExaminationRequestObject) (UpdateExaminationResponseObject, error)
 	// List fee categories
 	// (GET /fee-categories)
 	ListFeeCategories(ctx context.Context, request ListFeeCategoriesRequestObject) (ListFeeCategoriesResponseObject, error)
@@ -50754,6 +56980,36 @@ type StrictServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx context.Context, request UpdateFeeTypeRequestObject) (UpdateFeeTypeResponseObject, error)
+	// List grade scale bands
+	// (GET /grade-scale-bands)
+	ListGradeScaleBands(ctx context.Context, request ListGradeScaleBandsRequestObject) (ListGradeScaleBandsResponseObject, error)
+	// Add a grade scale band
+	// (POST /grade-scale-bands)
+	CreateGradeScaleBand(ctx context.Context, request CreateGradeScaleBandRequestObject) (CreateGradeScaleBandResponseObject, error)
+	// Delete a grade scale band (soft delete; its code can be reused)
+	// (DELETE /grade-scale-bands/{bandId})
+	DeleteGradeScaleBand(ctx context.Context, request DeleteGradeScaleBandRequestObject) (DeleteGradeScaleBandResponseObject, error)
+	// Get a grade scale band
+	// (GET /grade-scale-bands/{bandId})
+	GetGradeScaleBand(ctx context.Context, request GetGradeScaleBandRequestObject) (GetGradeScaleBandResponseObject, error)
+	// Replace a grade scale band's fields
+	// (PUT /grade-scale-bands/{bandId})
+	UpdateGradeScaleBand(ctx context.Context, request UpdateGradeScaleBandRequestObject) (UpdateGradeScaleBandResponseObject, error)
+	// List grade scales
+	// (GET /grade-scales)
+	ListGradeScales(ctx context.Context, request ListGradeScalesRequestObject) (ListGradeScalesResponseObject, error)
+	// Add a grade scale
+	// (POST /grade-scales)
+	CreateGradeScale(ctx context.Context, request CreateGradeScaleRequestObject) (CreateGradeScaleResponseObject, error)
+	// Delete a grade scale (soft delete; its code can be reused)
+	// (DELETE /grade-scales/{scaleId})
+	DeleteGradeScale(ctx context.Context, request DeleteGradeScaleRequestObject) (DeleteGradeScaleResponseObject, error)
+	// Get a grade scale
+	// (GET /grade-scales/{scaleId})
+	GetGradeScale(ctx context.Context, request GetGradeScaleRequestObject) (GetGradeScaleResponseObject, error)
+	// Replace a grade scale's fields
+	// (PUT /grade-scales/{scaleId})
+	UpdateGradeScale(ctx context.Context, request UpdateGradeScaleRequestObject) (UpdateGradeScaleResponseObject, error)
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx context.Context, request ListGuardiansRequestObject) (ListGuardiansResponseObject, error)
@@ -51597,6 +57853,51 @@ type StrictServerInterface interface {
 	// Replace a transport fee's fields
 	// (PUT /transport-fees/{transportFeeId})
 	UpdateTransportFee(ctx context.Context, request UpdateTransportFeeRequestObject) (UpdateTransportFeeResponseObject, error)
+	// List route stops
+	// (GET /transport-route-stop-mappings)
+	ListTransportRouteStopMappings(ctx context.Context, request ListTransportRouteStopMappingsRequestObject) (ListTransportRouteStopMappingsResponseObject, error)
+	// Add a route stop
+	// (POST /transport-route-stop-mappings)
+	CreateTransportRouteStopMapping(ctx context.Context, request CreateTransportRouteStopMappingRequestObject) (CreateTransportRouteStopMappingResponseObject, error)
+	// Delete a route stop (soft delete; its code can be reused)
+	// (DELETE /transport-route-stop-mappings/{mappingId})
+	DeleteTransportRouteStopMapping(ctx context.Context, request DeleteTransportRouteStopMappingRequestObject) (DeleteTransportRouteStopMappingResponseObject, error)
+	// Get a route stop
+	// (GET /transport-route-stop-mappings/{mappingId})
+	GetTransportRouteStopMapping(ctx context.Context, request GetTransportRouteStopMappingRequestObject) (GetTransportRouteStopMappingResponseObject, error)
+	// Replace a route stop's fields
+	// (PUT /transport-route-stop-mappings/{mappingId})
+	UpdateTransportRouteStopMapping(ctx context.Context, request UpdateTransportRouteStopMappingRequestObject) (UpdateTransportRouteStopMappingResponseObject, error)
+	// List route vehicles
+	// (GET /transport-route-vehicle-mappings)
+	ListTransportRouteVehicleMappings(ctx context.Context, request ListTransportRouteVehicleMappingsRequestObject) (ListTransportRouteVehicleMappingsResponseObject, error)
+	// Add a route vehicle
+	// (POST /transport-route-vehicle-mappings)
+	CreateTransportRouteVehicleMapping(ctx context.Context, request CreateTransportRouteVehicleMappingRequestObject) (CreateTransportRouteVehicleMappingResponseObject, error)
+	// Delete a route vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-route-vehicle-mappings/{mappingId})
+	DeleteTransportRouteVehicleMapping(ctx context.Context, request DeleteTransportRouteVehicleMappingRequestObject) (DeleteTransportRouteVehicleMappingResponseObject, error)
+	// Get a route vehicle
+	// (GET /transport-route-vehicle-mappings/{mappingId})
+	GetTransportRouteVehicleMapping(ctx context.Context, request GetTransportRouteVehicleMappingRequestObject) (GetTransportRouteVehicleMappingResponseObject, error)
+	// Replace a route vehicle's fields
+	// (PUT /transport-route-vehicle-mappings/{mappingId})
+	UpdateTransportRouteVehicleMapping(ctx context.Context, request UpdateTransportRouteVehicleMappingRequestObject) (UpdateTransportRouteVehicleMappingResponseObject, error)
+	// List transport routes
+	// (GET /transport-routes)
+	ListTransportRoutes(ctx context.Context, request ListTransportRoutesRequestObject) (ListTransportRoutesResponseObject, error)
+	// Add a transport route
+	// (POST /transport-routes)
+	CreateTransportRoute(ctx context.Context, request CreateTransportRouteRequestObject) (CreateTransportRouteResponseObject, error)
+	// Delete a transport route (soft delete; its code can be reused)
+	// (DELETE /transport-routes/{routeId})
+	DeleteTransportRoute(ctx context.Context, request DeleteTransportRouteRequestObject) (DeleteTransportRouteResponseObject, error)
+	// Get a transport route
+	// (GET /transport-routes/{routeId})
+	GetTransportRoute(ctx context.Context, request GetTransportRouteRequestObject) (GetTransportRouteResponseObject, error)
+	// Replace a transport route's fields
+	// (PUT /transport-routes/{routeId})
+	UpdateTransportRoute(ctx context.Context, request UpdateTransportRouteRequestObject) (UpdateTransportRouteResponseObject, error)
 	// List transport stops
 	// (GET /transport-stops)
 	ListTransportStops(ctx context.Context, request ListTransportStopsRequestObject) (ListTransportStopsResponseObject, error)
@@ -51612,6 +57913,21 @@ type StrictServerInterface interface {
 	// Replace a transport stop's fields
 	// (PUT /transport-stops/{stopId})
 	UpdateTransportStop(ctx context.Context, request UpdateTransportStopRequestObject) (UpdateTransportStopResponseObject, error)
+	// List transport vehicles
+	// (GET /transport-vehicles)
+	ListTransportVehicles(ctx context.Context, request ListTransportVehiclesRequestObject) (ListTransportVehiclesResponseObject, error)
+	// Add a transport vehicle
+	// (POST /transport-vehicles)
+	CreateTransportVehicle(ctx context.Context, request CreateTransportVehicleRequestObject) (CreateTransportVehicleResponseObject, error)
+	// Delete a transport vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-vehicles/{vehicleId})
+	DeleteTransportVehicle(ctx context.Context, request DeleteTransportVehicleRequestObject) (DeleteTransportVehicleResponseObject, error)
+	// Get a transport vehicle
+	// (GET /transport-vehicles/{vehicleId})
+	GetTransportVehicle(ctx context.Context, request GetTransportVehicleRequestObject) (GetTransportVehicleResponseObject, error)
+	// Replace a transport vehicle's fields
+	// (PUT /transport-vehicles/{vehicleId})
+	UpdateTransportVehicle(ctx context.Context, request UpdateTransportVehicleRequestObject) (UpdateTransportVehicleResponseObject, error)
 	// List users
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -54391,6 +60707,141 @@ func (sh *strictHandler) UpdateDailyDiaryEntry(ctx echo.Context, entryId openapi
 	return nil
 }
 
+// ListDutyRosters operation middleware
+func (sh *strictHandler) ListDutyRosters(ctx echo.Context, params ListDutyRostersParams) error {
+	var request ListDutyRostersRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListDutyRosters(ctx.Request().Context(), request.(ListDutyRostersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListDutyRosters")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListDutyRostersResponseObject); ok {
+		return validResponse.VisitListDutyRostersResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateDutyRoster operation middleware
+func (sh *strictHandler) CreateDutyRoster(ctx echo.Context) error {
+	var request CreateDutyRosterRequestObject
+
+	var body CreateDutyRosterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateDutyRoster(ctx.Request().Context(), request.(CreateDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateDutyRosterResponseObject); ok {
+		return validResponse.VisitCreateDutyRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteDutyRoster operation middleware
+func (sh *strictHandler) DeleteDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error {
+	var request DeleteDutyRosterRequestObject
+
+	request.DutyRosterId = dutyRosterId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteDutyRoster(ctx.Request().Context(), request.(DeleteDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteDutyRosterResponseObject); ok {
+		return validResponse.VisitDeleteDutyRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetDutyRoster operation middleware
+func (sh *strictHandler) GetDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error {
+	var request GetDutyRosterRequestObject
+
+	request.DutyRosterId = dutyRosterId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetDutyRoster(ctx.Request().Context(), request.(GetDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetDutyRosterResponseObject); ok {
+		return validResponse.VisitGetDutyRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateDutyRoster operation middleware
+func (sh *strictHandler) UpdateDutyRoster(ctx echo.Context, dutyRosterId openapi_types.UUID) error {
+	var request UpdateDutyRosterRequestObject
+
+	request.DutyRosterId = dutyRosterId
+
+	var body UpdateDutyRosterJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateDutyRoster(ctx.Request().Context(), request.(UpdateDutyRosterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateDutyRoster")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateDutyRosterResponseObject); ok {
+		return validResponse.VisitUpdateDutyRosterResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListDutyTypes operation middleware
 func (sh *strictHandler) ListDutyTypes(ctx echo.Context, params ListDutyTypesParams) error {
 	var request ListDutyTypesRequestObject
@@ -55097,6 +61548,405 @@ func (sh *strictHandler) UpdateEntityConfig(ctx echo.Context, configId openapi_t
 	return nil
 }
 
+// ListEntranceExamMappings operation middleware
+func (sh *strictHandler) ListEntranceExamMappings(ctx echo.Context, params ListEntranceExamMappingsParams) error {
+	var request ListEntranceExamMappingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListEntranceExamMappings(ctx.Request().Context(), request.(ListEntranceExamMappingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListEntranceExamMappings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListEntranceExamMappingsResponseObject); ok {
+		return validResponse.VisitListEntranceExamMappingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateEntranceExamMapping operation middleware
+func (sh *strictHandler) CreateEntranceExamMapping(ctx echo.Context) error {
+	var request CreateEntranceExamMappingRequestObject
+
+	var body CreateEntranceExamMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateEntranceExamMapping(ctx.Request().Context(), request.(CreateEntranceExamMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateEntranceExamMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateEntranceExamMappingResponseObject); ok {
+		return validResponse.VisitCreateEntranceExamMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteEntranceExamMapping operation middleware
+func (sh *strictHandler) DeleteEntranceExamMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request DeleteEntranceExamMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteEntranceExamMapping(ctx.Request().Context(), request.(DeleteEntranceExamMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteEntranceExamMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteEntranceExamMappingResponseObject); ok {
+		return validResponse.VisitDeleteEntranceExamMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetEntranceExamMapping operation middleware
+func (sh *strictHandler) GetEntranceExamMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request GetEntranceExamMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetEntranceExamMapping(ctx.Request().Context(), request.(GetEntranceExamMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetEntranceExamMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetEntranceExamMappingResponseObject); ok {
+		return validResponse.VisitGetEntranceExamMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateEntranceExamMapping operation middleware
+func (sh *strictHandler) UpdateEntranceExamMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request UpdateEntranceExamMappingRequestObject
+
+	request.MappingId = mappingId
+
+	var body UpdateEntranceExamMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateEntranceExamMapping(ctx.Request().Context(), request.(UpdateEntranceExamMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateEntranceExamMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateEntranceExamMappingResponseObject); ok {
+		return validResponse.VisitUpdateEntranceExamMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListEntranceExamRegistrations operation middleware
+func (sh *strictHandler) ListEntranceExamRegistrations(ctx echo.Context, params ListEntranceExamRegistrationsParams) error {
+	var request ListEntranceExamRegistrationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListEntranceExamRegistrations(ctx.Request().Context(), request.(ListEntranceExamRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListEntranceExamRegistrations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListEntranceExamRegistrationsResponseObject); ok {
+		return validResponse.VisitListEntranceExamRegistrationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateEntranceExamRegistrations operation middleware
+func (sh *strictHandler) CreateEntranceExamRegistrations(ctx echo.Context) error {
+	var request CreateEntranceExamRegistrationsRequestObject
+
+	var body CreateEntranceExamRegistrationsJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateEntranceExamRegistrations(ctx.Request().Context(), request.(CreateEntranceExamRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateEntranceExamRegistrations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateEntranceExamRegistrationsResponseObject); ok {
+		return validResponse.VisitCreateEntranceExamRegistrationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ExportEntranceExamRegistrations operation middleware
+func (sh *strictHandler) ExportEntranceExamRegistrations(ctx echo.Context, params ExportEntranceExamRegistrationsParams) error {
+	var request ExportEntranceExamRegistrationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ExportEntranceExamRegistrations(ctx.Request().Context(), request.(ExportEntranceExamRegistrationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ExportEntranceExamRegistrations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ExportEntranceExamRegistrationsResponseObject); ok {
+		return validResponse.VisitExportEntranceExamRegistrationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetEntranceExamRegistration operation middleware
+func (sh *strictHandler) GetEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error {
+	var request GetEntranceExamRegistrationRequestObject
+
+	request.EntranceRegistrationId = entranceRegistrationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetEntranceExamRegistration(ctx.Request().Context(), request.(GetEntranceExamRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetEntranceExamRegistration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetEntranceExamRegistrationResponseObject); ok {
+		return validResponse.VisitGetEntranceExamRegistrationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// WithdrawEntranceExamRegistration operation middleware
+func (sh *strictHandler) WithdrawEntranceExamRegistration(ctx echo.Context, entranceRegistrationId EntranceRegistrationIdPath) error {
+	var request WithdrawEntranceExamRegistrationRequestObject
+
+	request.EntranceRegistrationId = entranceRegistrationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.WithdrawEntranceExamRegistration(ctx.Request().Context(), request.(WithdrawEntranceExamRegistrationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "WithdrawEntranceExamRegistration")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(WithdrawEntranceExamRegistrationResponseObject); ok {
+		return validResponse.VisitWithdrawEntranceExamRegistrationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListEntranceExams operation middleware
+func (sh *strictHandler) ListEntranceExams(ctx echo.Context, params ListEntranceExamsParams) error {
+	var request ListEntranceExamsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListEntranceExams(ctx.Request().Context(), request.(ListEntranceExamsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListEntranceExams")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListEntranceExamsResponseObject); ok {
+		return validResponse.VisitListEntranceExamsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateEntranceExam operation middleware
+func (sh *strictHandler) CreateEntranceExam(ctx echo.Context) error {
+	var request CreateEntranceExamRequestObject
+
+	var body CreateEntranceExamJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateEntranceExam(ctx.Request().Context(), request.(CreateEntranceExamRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateEntranceExam")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateEntranceExamResponseObject); ok {
+		return validResponse.VisitCreateEntranceExamResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteEntranceExam operation middleware
+func (sh *strictHandler) DeleteEntranceExam(ctx echo.Context, entranceExamId openapi_types.UUID) error {
+	var request DeleteEntranceExamRequestObject
+
+	request.EntranceExamId = entranceExamId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteEntranceExam(ctx.Request().Context(), request.(DeleteEntranceExamRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteEntranceExam")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteEntranceExamResponseObject); ok {
+		return validResponse.VisitDeleteEntranceExamResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetEntranceExam operation middleware
+func (sh *strictHandler) GetEntranceExam(ctx echo.Context, entranceExamId openapi_types.UUID) error {
+	var request GetEntranceExamRequestObject
+
+	request.EntranceExamId = entranceExamId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetEntranceExam(ctx.Request().Context(), request.(GetEntranceExamRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetEntranceExam")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetEntranceExamResponseObject); ok {
+		return validResponse.VisitGetEntranceExamResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateEntranceExam operation middleware
+func (sh *strictHandler) UpdateEntranceExam(ctx echo.Context, entranceExamId openapi_types.UUID) error {
+	var request UpdateEntranceExamRequestObject
+
+	request.EntranceExamId = entranceExamId
+
+	var body UpdateEntranceExamJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateEntranceExam(ctx.Request().Context(), request.(UpdateEntranceExamRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateEntranceExam")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateEntranceExamResponseObject); ok {
+		return validResponse.VisitUpdateEntranceExamResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListExaminationTypes operation middleware
 func (sh *strictHandler) ListExaminationTypes(ctx echo.Context, params ListExaminationTypesParams) error {
 	var request ListExaminationTypesRequestObject
@@ -55226,6 +62076,141 @@ func (sh *strictHandler) UpdateExaminationType(ctx echo.Context, examinationType
 		return err
 	} else if validResponse, ok := response.(UpdateExaminationTypeResponseObject); ok {
 		return validResponse.VisitUpdateExaminationTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListExaminations operation middleware
+func (sh *strictHandler) ListExaminations(ctx echo.Context, params ListExaminationsParams) error {
+	var request ListExaminationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListExaminations(ctx.Request().Context(), request.(ListExaminationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListExaminations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListExaminationsResponseObject); ok {
+		return validResponse.VisitListExaminationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateExamination operation middleware
+func (sh *strictHandler) CreateExamination(ctx echo.Context) error {
+	var request CreateExaminationRequestObject
+
+	var body CreateExaminationJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateExamination(ctx.Request().Context(), request.(CreateExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateExaminationResponseObject); ok {
+		return validResponse.VisitCreateExaminationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteExamination operation middleware
+func (sh *strictHandler) DeleteExamination(ctx echo.Context, examinationId openapi_types.UUID) error {
+	var request DeleteExaminationRequestObject
+
+	request.ExaminationId = examinationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteExamination(ctx.Request().Context(), request.(DeleteExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteExaminationResponseObject); ok {
+		return validResponse.VisitDeleteExaminationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetExamination operation middleware
+func (sh *strictHandler) GetExamination(ctx echo.Context, examinationId openapi_types.UUID) error {
+	var request GetExaminationRequestObject
+
+	request.ExaminationId = examinationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetExamination(ctx.Request().Context(), request.(GetExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetExaminationResponseObject); ok {
+		return validResponse.VisitGetExaminationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateExamination operation middleware
+func (sh *strictHandler) UpdateExamination(ctx echo.Context, examinationId openapi_types.UUID) error {
+	var request UpdateExaminationRequestObject
+
+	request.ExaminationId = examinationId
+
+	var body UpdateExaminationJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateExamination(ctx.Request().Context(), request.(UpdateExaminationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateExamination")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateExaminationResponseObject); ok {
+		return validResponse.VisitUpdateExaminationResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -55943,6 +62928,276 @@ func (sh *strictHandler) UpdateFeeType(ctx echo.Context, feeTypeId openapi_types
 		return err
 	} else if validResponse, ok := response.(UpdateFeeTypeResponseObject); ok {
 		return validResponse.VisitUpdateFeeTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGradeScaleBands operation middleware
+func (sh *strictHandler) ListGradeScaleBands(ctx echo.Context, params ListGradeScaleBandsParams) error {
+	var request ListGradeScaleBandsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGradeScaleBands(ctx.Request().Context(), request.(ListGradeScaleBandsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGradeScaleBands")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGradeScaleBandsResponseObject); ok {
+		return validResponse.VisitListGradeScaleBandsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateGradeScaleBand operation middleware
+func (sh *strictHandler) CreateGradeScaleBand(ctx echo.Context) error {
+	var request CreateGradeScaleBandRequestObject
+
+	var body CreateGradeScaleBandJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateGradeScaleBand(ctx.Request().Context(), request.(CreateGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateGradeScaleBandResponseObject); ok {
+		return validResponse.VisitCreateGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteGradeScaleBand operation middleware
+func (sh *strictHandler) DeleteGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request DeleteGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteGradeScaleBand(ctx.Request().Context(), request.(DeleteGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteGradeScaleBandResponseObject); ok {
+		return validResponse.VisitDeleteGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGradeScaleBand operation middleware
+func (sh *strictHandler) GetGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request GetGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGradeScaleBand(ctx.Request().Context(), request.(GetGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGradeScaleBandResponseObject); ok {
+		return validResponse.VisitGetGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateGradeScaleBand operation middleware
+func (sh *strictHandler) UpdateGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request UpdateGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	var body UpdateGradeScaleBandJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateGradeScaleBand(ctx.Request().Context(), request.(UpdateGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateGradeScaleBandResponseObject); ok {
+		return validResponse.VisitUpdateGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGradeScales operation middleware
+func (sh *strictHandler) ListGradeScales(ctx echo.Context, params ListGradeScalesParams) error {
+	var request ListGradeScalesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGradeScales(ctx.Request().Context(), request.(ListGradeScalesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGradeScales")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGradeScalesResponseObject); ok {
+		return validResponse.VisitListGradeScalesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateGradeScale operation middleware
+func (sh *strictHandler) CreateGradeScale(ctx echo.Context) error {
+	var request CreateGradeScaleRequestObject
+
+	var body CreateGradeScaleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateGradeScale(ctx.Request().Context(), request.(CreateGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateGradeScaleResponseObject); ok {
+		return validResponse.VisitCreateGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteGradeScale operation middleware
+func (sh *strictHandler) DeleteGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request DeleteGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteGradeScale(ctx.Request().Context(), request.(DeleteGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteGradeScaleResponseObject); ok {
+		return validResponse.VisitDeleteGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGradeScale operation middleware
+func (sh *strictHandler) GetGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request GetGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGradeScale(ctx.Request().Context(), request.(GetGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGradeScaleResponseObject); ok {
+		return validResponse.VisitGetGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateGradeScale operation middleware
+func (sh *strictHandler) UpdateGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request UpdateGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	var body UpdateGradeScaleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateGradeScale(ctx.Request().Context(), request.(UpdateGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateGradeScaleResponseObject); ok {
+		return validResponse.VisitUpdateGradeScaleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -63470,6 +70725,411 @@ func (sh *strictHandler) UpdateTransportFee(ctx echo.Context, transportFeeId ope
 	return nil
 }
 
+// ListTransportRouteStopMappings operation middleware
+func (sh *strictHandler) ListTransportRouteStopMappings(ctx echo.Context, params ListTransportRouteStopMappingsParams) error {
+	var request ListTransportRouteStopMappingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportRouteStopMappings(ctx.Request().Context(), request.(ListTransportRouteStopMappingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportRouteStopMappings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportRouteStopMappingsResponseObject); ok {
+		return validResponse.VisitListTransportRouteStopMappingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportRouteStopMapping operation middleware
+func (sh *strictHandler) CreateTransportRouteStopMapping(ctx echo.Context) error {
+	var request CreateTransportRouteStopMappingRequestObject
+
+	var body CreateTransportRouteStopMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportRouteStopMapping(ctx.Request().Context(), request.(CreateTransportRouteStopMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportRouteStopMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportRouteStopMappingResponseObject); ok {
+		return validResponse.VisitCreateTransportRouteStopMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportRouteStopMapping operation middleware
+func (sh *strictHandler) DeleteTransportRouteStopMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request DeleteTransportRouteStopMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportRouteStopMapping(ctx.Request().Context(), request.(DeleteTransportRouteStopMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportRouteStopMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportRouteStopMappingResponseObject); ok {
+		return validResponse.VisitDeleteTransportRouteStopMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportRouteStopMapping operation middleware
+func (sh *strictHandler) GetTransportRouteStopMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request GetTransportRouteStopMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportRouteStopMapping(ctx.Request().Context(), request.(GetTransportRouteStopMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportRouteStopMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportRouteStopMappingResponseObject); ok {
+		return validResponse.VisitGetTransportRouteStopMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportRouteStopMapping operation middleware
+func (sh *strictHandler) UpdateTransportRouteStopMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request UpdateTransportRouteStopMappingRequestObject
+
+	request.MappingId = mappingId
+
+	var body UpdateTransportRouteStopMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportRouteStopMapping(ctx.Request().Context(), request.(UpdateTransportRouteStopMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportRouteStopMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportRouteStopMappingResponseObject); ok {
+		return validResponse.VisitUpdateTransportRouteStopMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportRouteVehicleMappings operation middleware
+func (sh *strictHandler) ListTransportRouteVehicleMappings(ctx echo.Context, params ListTransportRouteVehicleMappingsParams) error {
+	var request ListTransportRouteVehicleMappingsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportRouteVehicleMappings(ctx.Request().Context(), request.(ListTransportRouteVehicleMappingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportRouteVehicleMappings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportRouteVehicleMappingsResponseObject); ok {
+		return validResponse.VisitListTransportRouteVehicleMappingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) CreateTransportRouteVehicleMapping(ctx echo.Context) error {
+	var request CreateTransportRouteVehicleMappingRequestObject
+
+	var body CreateTransportRouteVehicleMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportRouteVehicleMapping(ctx.Request().Context(), request.(CreateTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitCreateTransportRouteVehicleMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) DeleteTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request DeleteTransportRouteVehicleMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportRouteVehicleMapping(ctx.Request().Context(), request.(DeleteTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitDeleteTransportRouteVehicleMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) GetTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request GetTransportRouteVehicleMappingRequestObject
+
+	request.MappingId = mappingId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportRouteVehicleMapping(ctx.Request().Context(), request.(GetTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitGetTransportRouteVehicleMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportRouteVehicleMapping operation middleware
+func (sh *strictHandler) UpdateTransportRouteVehicleMapping(ctx echo.Context, mappingId openapi_types.UUID) error {
+	var request UpdateTransportRouteVehicleMappingRequestObject
+
+	request.MappingId = mappingId
+
+	var body UpdateTransportRouteVehicleMappingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportRouteVehicleMapping(ctx.Request().Context(), request.(UpdateTransportRouteVehicleMappingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportRouteVehicleMapping")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportRouteVehicleMappingResponseObject); ok {
+		return validResponse.VisitUpdateTransportRouteVehicleMappingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportRoutes operation middleware
+func (sh *strictHandler) ListTransportRoutes(ctx echo.Context, params ListTransportRoutesParams) error {
+	var request ListTransportRoutesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportRoutes(ctx.Request().Context(), request.(ListTransportRoutesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportRoutes")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportRoutesResponseObject); ok {
+		return validResponse.VisitListTransportRoutesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportRoute operation middleware
+func (sh *strictHandler) CreateTransportRoute(ctx echo.Context) error {
+	var request CreateTransportRouteRequestObject
+
+	var body CreateTransportRouteJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportRoute(ctx.Request().Context(), request.(CreateTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportRouteResponseObject); ok {
+		return validResponse.VisitCreateTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportRoute operation middleware
+func (sh *strictHandler) DeleteTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error {
+	var request DeleteTransportRouteRequestObject
+
+	request.RouteId = routeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportRoute(ctx.Request().Context(), request.(DeleteTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportRouteResponseObject); ok {
+		return validResponse.VisitDeleteTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportRoute operation middleware
+func (sh *strictHandler) GetTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error {
+	var request GetTransportRouteRequestObject
+
+	request.RouteId = routeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportRoute(ctx.Request().Context(), request.(GetTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportRouteResponseObject); ok {
+		return validResponse.VisitGetTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportRoute operation middleware
+func (sh *strictHandler) UpdateTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error {
+	var request UpdateTransportRouteRequestObject
+
+	request.RouteId = routeId
+
+	var body UpdateTransportRouteJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportRoute(ctx.Request().Context(), request.(UpdateTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportRouteResponseObject); ok {
+		return validResponse.VisitUpdateTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListTransportStops operation middleware
 func (sh *strictHandler) ListTransportStops(ctx echo.Context, params ListTransportStopsParams) error {
 	var request ListTransportStopsRequestObject
@@ -63599,6 +71259,141 @@ func (sh *strictHandler) UpdateTransportStop(ctx echo.Context, stopId openapi_ty
 		return err
 	} else if validResponse, ok := response.(UpdateTransportStopResponseObject); ok {
 		return validResponse.VisitUpdateTransportStopResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportVehicles operation middleware
+func (sh *strictHandler) ListTransportVehicles(ctx echo.Context, params ListTransportVehiclesParams) error {
+	var request ListTransportVehiclesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportVehicles(ctx.Request().Context(), request.(ListTransportVehiclesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportVehicles")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportVehiclesResponseObject); ok {
+		return validResponse.VisitListTransportVehiclesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportVehicle operation middleware
+func (sh *strictHandler) CreateTransportVehicle(ctx echo.Context) error {
+	var request CreateTransportVehicleRequestObject
+
+	var body CreateTransportVehicleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportVehicle(ctx.Request().Context(), request.(CreateTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportVehicleResponseObject); ok {
+		return validResponse.VisitCreateTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportVehicle operation middleware
+func (sh *strictHandler) DeleteTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request DeleteTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportVehicle(ctx.Request().Context(), request.(DeleteTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportVehicleResponseObject); ok {
+		return validResponse.VisitDeleteTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportVehicle operation middleware
+func (sh *strictHandler) GetTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request GetTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportVehicle(ctx.Request().Context(), request.(GetTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportVehicleResponseObject); ok {
+		return validResponse.VisitGetTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportVehicle operation middleware
+func (sh *strictHandler) UpdateTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request UpdateTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	var body UpdateTransportVehicleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportVehicle(ctx.Request().Context(), request.(UpdateTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportVehicleResponseObject); ok {
+		return validResponse.VisitUpdateTransportVehicleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

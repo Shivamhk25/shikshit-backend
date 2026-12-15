@@ -510,7 +510,7 @@ RESOURCES += [
     dict(
         stem="registrations", nouns="student registrations", module="adm", name="StudentRegistration", plural="StudentRegistrations",
         path="/student-registrations", idParam="registrationId", perm="adm.student_registrations", pkg="registrations", domain="Registration",
-        field="studentRegistrations", noun="student registration", in_use=False, audit_read=True, parity="Both",
+        field="studentRegistrations", noun="student registration", in_use=True, audit_read=True, parity="Both",
         sort="applicationNumber, appliedOn, applicant, dateOfBirth, status, createdAt",
         filters=[
             dict(n="status", k="enum", enum=["submitted", "under_review", "accepted", "rejected", "withdrawn"]),
@@ -765,7 +765,7 @@ RESOURCES += [
 RESOURCES += [
     dict(
         stem="transportstops", nouns="transport stops", module="trn", name="TransportStop", plural="TransportStops", path="/transport-stops", idParam="stopId",
-        perm="trn.transport_stops", pkg="transportstops", domain="Stop", field="transportStops", noun="transport stop", in_use=False,
+        perm="trn.transport_stops", pkg="transportstops", domain="Stop", field="transportStops", noun="transport stop", in_use=True,
         sort="code, name, zone, createdAt",
         filters=[dict(n="zone", k="string"), STATUS_FILTER],
         fields=[
@@ -781,12 +781,102 @@ RESOURCES += [
     ),
 ]
 
+ROUTE_RUNS = ["pickup", "drop", "both"]
+RESOURCES += [
+    dict(
+        stem="transportroutes", nouns="transport routes", module="trn", name="TransportRoute", plural="TransportRoutes", path="/transport-routes", idParam="routeId",
+        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=True,
+        sort="code, name, runs, distanceMeters, estimatedMinutes, createdAt",
+        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), dict(n="shift", k="string"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="runs", k="enum", enum=ROUTE_RUNS, req=True, desc="Which trips the route makes: the morning pickup, the drop after school, or both."),
+            dict(n="origin", k="string", req=True, max=200),
+            dict(n="destination", k="string", req=True, max=200),
+            dict(n="distanceMeters", k="int", req=True, lo=1, hi=500000, desc="Approximate length in metres (12.5 km = 12500)."),
+            dict(n="estimatedMinutes", k="int", req=True, lo=1, hi=600, desc="Estimated time for one trip, in minutes."),
+            dict(n="shift", k="string?", max=30, desc="Optional, for example Morning shift. The list filter matches it ignoring case."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+VEHICLE_TYPES = ["bus", "mini_bus", "van", "auto", "car", "other"]
+FUEL_TYPES = ["diesel", "petrol", "cng", "lpg", "electric", "hybrid"]
+VEHICLE_STATUSES = ["active", "under_maintenance", "inactive"]
+DOCUMENT_STATUSES = ["valid", "expiring_soon", "expired"]
+RESOURCES += [
+    dict(
+        stem="transportvehicles", nouns="transport vehicles", module="trn", name="TransportVehicle", plural="TransportVehicles", path="/transport-vehicles", idParam="vehicleId",
+        perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=True,
+        sort="code, registrationNumber, vehicleType, seatingCapacity, createdAt",
+        filters=[dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES), dict(n="fuelType", k="enum", enum=FUEL_TYPES), dict(n="isOwned", k="bool"),
+                 dict(n="status", k="enum", enum=VEHICLE_STATUSES), dict(n="documentStatus", k="enum", enum=DOCUMENT_STATUSES)],
+        fields=[
+            dict(n="code", k="string", req=True, max=20, desc="The school's own fleet number, for example BUS-07."),
+            dict(n="registrationNumber", k="string", req=True, max=15,
+                 desc="The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens."),
+            dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES, req=True),
+            dict(n="make", k="string?", max=50),
+            dict(n="model", k="string?", max=50),
+            dict(n="color", k="string?", max=30),
+            dict(n="seatingCapacity", k="int", req=True, lo=1, hi=100, desc="Seats for passengers, not counting the driver."),
+            dict(n="fuelType", k="enum?", enum=FUEL_TYPES),
+            dict(n="isOwned", k="bool", default=True, desc="Owned by the school; false when hired or contracted."),
+            dict(n="fitnessExpiresOn", k="date?", desc="Last valid day of the fitness certificate."),
+            dict(n="permitExpiresOn", k="date?", desc="Last valid day of the permit."),
+            dict(n="insuranceExpiresOn", k="date?", desc="Last valid day of the insurance."),
+            dict(n="pucExpiresOn", k="date?", desc="Last valid day of the pollution-under-control (PUC) certificate."),
+            dict(n="documentStatus", k="enum?", enum=DOCUMENT_STATUSES, ro=True,
+                 desc="From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day."),
+            dict(n="description", k="string?", max=500),
+            dict(n="status", k="enum", enum=VEHICLE_STATUSES, default="active"),
+        ],
+    ),
+]
+
+# Route mappings (TRN-19, TRN-16). Which stops a route serves, in order, and which vehicle runs it for which dates.
+# Drivers and caretakers (TRN-11, TRN-12) are left out until HR employee records exist.
+HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+STOP_TYPES = ["pickup", "drop", "both"]
+RESOURCES += [
+    dict(
+        stem="routestops", nouns="route stops", module="trn", name="TransportRouteStopMapping", plural="TransportRouteStopMappings", path="/transport-route-stop-mappings", idParam="mappingId",
+        perm="trn.transport_route_stop_mappings", pkg="routestops", domain="RouteStop", field="transportRouteStopMappings", noun="route stop", in_use=False,
+        sort="routeName, stopNumber, stopName, stopType, createdAt",
+        filters=[dict(n="routeId", k="uuid"), dict(n="stopId", k="uuid"), dict(n="stopType", k="enum", enum=STOP_TYPES), STATUS_FILTER],
+        fields=[
+            dict(n="routeId", k="uuid", req=True, desc="Cannot change once added: remove the stop and add it to the other route."),
+            dict(n="routeCode", k="string", ro=True),
+            dict(n="routeName", k="string", ro=True),
+            dict(n="stopId", k="uuid", req=True, desc="A stop is on a route at most once."),
+            dict(n="stopCode", k="string", ro=True),
+            dict(n="stopName", k="string", ro=True),
+            dict(n="stopNumber", k="int", req=True, lo=0, hi=200,
+                 desc="Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down."),
+            dict(n="stopType", k="enum", enum=STOP_TYPES, req=True, desc="Whether students board here, get off here, or both."),
+            dict(n="pickupArrival", k="string?", pattern=HHMM, desc="HH:MM. Pickup times must not go back as the stop number rises (active stops)."),
+            dict(n="pickupDeparture", k="string?", pattern=HHMM, desc="HH:MM; not before the arrival."),
+            dict(n="dropArrival", k="string?", pattern=HHMM,
+                 desc="HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises."),
+            dict(n="dropDeparture", k="string?", pattern=HHMM, desc="HH:MM; not before the arrival."),
+            dict(n="distanceFromPreviousMeters", k="int?", lo=0, hi=500000, desc="Whole metres from the stop before (1.2 km = 1200)."),
+            dict(n="remarks", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
 # Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
 HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
 DUTY_TIMES = [
     dict(n="startTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour. Set together with endTime or leave both empty."),
     dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
 ]
+REPEATS = ["daily", "weekly", "monthly"]
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 RESOURCES += [
     dict(
         stem="dutytypes", nouns="duty types", module="aca", name="DutyType", plural="DutyTypes", path="/duty-types", idParam="dutyTypeId",
@@ -805,13 +895,34 @@ RESOURCES += [
             STATUS,
         ],
     ),
+    dict(
+        stem="dutyrosters", nouns="duty rosters", module="aca", name="DutyRoster", plural="DutyRosters", path="/duty-rosters", idParam="dutyRosterId",
+        perm="aca.duty_rosters", pkg="dutyrosters", domain="Roster", field="dutyRosters", noun="duty roster", in_use=False,
+        sort="code, title, dutyTypeName, repeats, fromDate, createdAt",
+        filters=[dict(n="dutyTypeId", k="uuid"), dict(n="repeats", k="enum", enum=REPEATS), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=100),
+            dict(n="dutyTypeId", k="uuid", req=True, desc="An active duty type."),
+            dict(n="dutyTypeName", k="string", ro=True),
+            dict(n="repeats", k="enum", enum=REPEATS, req=True),
+            dict(n="weekday", k="enum?", enum=WEEKDAYS, desc="Required when weekly; ignored (returned empty) otherwise."),
+            dict(n="dayOfMonth", k="int?", lo=1, hi=31, desc="Required when monthly; ignored (returned empty) otherwise."),
+            dict(n="fromDate", k="date", req=True),
+            dict(n="untilDate", k="date?", desc="On or after fromDate; empty = no end."),
+            *DUTY_TIMES,
+            dict(n="includeClosedDays", k="bool", default=False, desc="The duty also runs on holidays and other days the school is closed."),
+            dict(n="notes", k="string?", max=1000),
+            STATUS,
+        ],
+    ),
 ]
 
 # EXM-10 examination types. Percentages are basis points.
 RESOURCES += [
     dict(
         stem="examinationtypes", nouns="examination types", module="exm", name="ExaminationType", plural="ExaminationTypes", path="/examination-types", idParam="examinationTypeId",
-        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=False,
+        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=True,
         sort="code, name, weightage, createdAt",
         filters=[STATUS_FILTER],
         fields=[
@@ -820,6 +931,39 @@ RESOURCES += [
             dict(n="weightage", k="int", req=True, lo=0, hi=10000, desc="Share in the final result, in basis points: 25% = 2500, at most 10000."),
             dict(n="description", k="string?", max=500),
             STATUS,
+        ],
+    ),
+]
+
+# EXM-07 grade scales and their bands. Percentages are basis points.
+RESOURCES += [
+    dict(
+        stem="gradescales", nouns="grade scales", module="exm", name="GradeScale", plural="GradeScales", path="/grade-scales", idParam="scaleId",
+        perm="exm.grade_scales", pkg="gradescales", domain="Scale", field="gradeScales", noun="grade scale", in_use=False,
+        sort="code, name, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="description", k="string?", max=500),
+            dict(n="bandCount", k="int", ro=True, desc="How many bands the scale has (GET /grade-scale-bands?scaleId=...)."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="gradescalebands", nouns="grade scale bands", module="exm", name="GradeScaleBand", plural="GradeScaleBands", path="/grade-scale-bands", idParam="bandId",
+        perm="exm.grade_scales", pkg="gradebands", domain="Band", field="gradeScaleBands", noun="grade scale band", in_use=False,
+        sort="grade, minPercent, maxPercent, gradePoint, createdAt",
+        filters=[dict(n="scaleId", k="uuid")],
+        fields=[
+            dict(n="scaleId", k="uuid", req=True, desc="The grade scale the band belongs to."),
+            dict(n="scaleName", k="string", ro=True),
+            dict(n="grade", k="string", req=True, max=20, desc="The label, such as A1 or 7. Unique within the scale."),
+            dict(n="minPercent", k="int", req=True, lo=0, hi=10000, desc="Lowest percentage, in basis points (91% = 9100), included."),
+            dict(n="maxPercent", k="int", req=True, lo=0, hi=10000, desc="Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap."),
+            dict(n="gradePoint", k="number?", lo=0, hi=100, desc="Optional grade point, such as 10 or 3.7; at most two decimals."),
+            dict(n="color", k="string?", pattern="^#[0-9A-Fa-f]{6}$", desc="Hex colour such as #2E7D32."),
+            dict(n="remarks", k="string?", max=200),
         ],
     ),
 ]
@@ -958,6 +1102,123 @@ RESOURCES += [
             dict(n="coScholasticHeading", k="string?", max=100, desc="Heading of the co-scholastic grid. Plain text."),
             dict(n="nonScholasticHeading", k="string?", max=100, desc="Heading of the non-scholastic grid. Plain text."),
             STATUS,
+        ],
+    ),
+]
+
+
+# EXM-02 examinations.
+RESOURCES += [
+    dict(
+        stem="examinations", nouns="examinations", module="exm", name="Examination", plural="Examinations", path="/examinations", idParam="examinationId",
+        perm="exm.examinations", pkg="examinations", domain="Examination", field="examinations", noun="examination", in_use=False,
+        sort="title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt",
+        filters=[dict(n="yearId", k="uuid"), dict(n="termId", k="uuid"), dict(n="examinationTypeId", k="uuid"), dict(n="classId", k="uuid"),
+                 dict(n="sectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="teacherId", k="uuid")],
+        fields=[
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="examinationTypeId", k="uuid", req=True, desc="An active examination type."),
+            dict(n="examinationTypeCode", k="string", ro=True),
+            dict(n="examinationTypeName", k="string", ro=True),
+            dict(n="termId", k="uuid", req=True, desc="The academic term; the examination belongs to the term's academic year."),
+            dict(n="termTitle", k="string", ro=True),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="classId", k="uuid", req=True),
+            dict(n="classCode", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="sectionId", k="uuid", req=True, desc="A section mapped to the class in the term's academic year."),
+            dict(n="sectionCode", k="string", ro=True),
+            dict(n="sectionName", k="string", ro=True),
+            dict(n="subjectId", k="uuid", req=True),
+            dict(n="subjectCode", k="string", ro=True),
+            dict(n="subjectName", k="string", ro=True),
+            dict(n="teacherId", k="uuid?", desc="An active staff member (GET /colleagues)."),
+            dict(n="teacherName", k="string?", ro=True),
+            dict(n="examDate", k="date", req=True, desc="A day inside the academic term."),
+            dict(n="startTime", k="string?", pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, India time."),
+            dict(n="endTime", k="string?", pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, after the start time; needs a start time."),
+            dict(n="maxMarks", k="int", req=True, lo=1, hi=1000),
+            dict(n="passingMarks", k="int", req=True, lo=0, hi=1000, desc="Not above maxMarks."),
+        ],
+    ),
+]
+
+
+# EXM-03 entrance exams: admission tests for applicants to an academic year.
+RESOURCES += [
+    dict(
+        stem="entranceexams", nouns="entrance exams", module="exm", name="EntranceExam", plural="EntranceExams", path="/entrance-exams", idParam="entranceExamId",
+        perm="exm.entrance_exams", pkg="entranceexams", domain="EntranceExam", field="entranceExams", noun="entrance exam", in_use=True,
+        sort="code, title, examDate, createdAt",
+        filters=[dict(n="yearId", k="uuid")],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (EEX-000045); never changes and is not reused."),
+            dict(n="yearId", k="uuid", req=True, desc="The academic year applicants are admitted to."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="examDate", k="date", req=True, desc="May be before the academic year starts."),
+            dict(n="examCentre", k="string?", max=200, desc="Where the exam is held."),
+            dict(n="startTime", k="string", req=True, pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, India time."),
+            dict(n="endTime", k="string", req=True, pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, after the start time."),
+            dict(n="maxMarks", k="int", req=True, lo=1, hi=1000),
+            dict(n="passingMarks", k="int", req=True, lo=0, hi=1000, desc="Not above maxMarks."),
+            dict(n="instructions", k="string?", max=2000),
+            dict(n="classCount", k="int", ro=True, desc="Classes the exam is mapped to (GET /entrance-exam-mappings)."),
+        ],
+    ),
+]
+
+
+# EXM-03 entrance exams (admission tests for applicants) and EXM-08 the classes each one is for.
+RESOURCES += [
+    dict(
+        stem="entranceexammappings", nouns="entrance exam mappings", module="exm", name="EntranceExamMapping", plural="EntranceExamMappings", path="/entrance-exam-mappings", idParam="mappingId",
+        perm="exm.entrance_exam_mapping", pkg="entranceexammappings", domain="Mapping", field="entranceExamMappings", noun="entrance exam mapping", in_use=False,
+        sort="className, entranceExamCode, createdAt",
+        filters=[dict(n="entranceExamId", k="uuid"), dict(n="yearId", k="uuid"), dict(n="classId", k="uuid")],
+        fields=[
+            dict(n="entranceExamId", k="uuid", req=True),
+            dict(n="entranceExamCode", k="string", ro=True),
+            dict(n="entranceExamTitle", k="string", ro=True),
+            dict(n="yearId", k="uuid", ro=True, desc="The entrance exam's academic year."),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="classId", k="uuid", req=True, desc="An active class. Applicants registered for this class in the exam's year take the exam."),
+            dict(n="classCode", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="minAgeMonths", k="int?", lo=0, hi=360, desc="Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths."),
+            dict(n="maxAgeMonths", k="int?", lo=0, hi=360, desc="Oldest age allowed, in whole completed months on ageOnDate."),
+            dict(n="ageOnDate", k="date?", desc="The date the age is measured on. Required when an age is given, and only then."),
+        ],
+    ),
+]
+
+
+RESOURCES += [
+    dict(
+        stem="routevehicles", nouns="route vehicles", module="trn", name="TransportRouteVehicleMapping", plural="TransportRouteVehicleMappings", path="/transport-route-vehicle-mappings", idParam="mappingId",
+        perm="trn.transport_route_vehicle_mappings", pkg="routevehicles", domain="RouteVehicle", field="transportRouteVehicleMappings", noun="route vehicle", in_use=False,
+        sort="routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt",
+        filters=[dict(n="routeId", k="uuid"), dict(n="vehicleId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="routeId", k="uuid", req=True),
+            dict(n="routeCode", k="string", ro=True),
+            dict(n="routeName", k="string", ro=True),
+            dict(n="vehicleId", k="uuid", req=True,
+                 desc="A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. "
+                      "An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed."),
+            dict(n="vehicleCode", k="string", ro=True),
+            dict(n="registrationNumber", k="string", ro=True),
+            dict(n="seats", k="int", ro=True, desc="The vehicle's seating capacity."),
+            dict(n="vehicleStatus", k="enum", enum=VEHICLE_STATUSES, ro=True, desc="A conflict when not active: the vehicle is under maintenance or out of use."),
+            dict(n="effectiveFrom", k="date", req=True),
+            dict(n="effectiveTo", k="date?", desc="The last day, included. Empty: until further notice."),
+            dict(n="morningTripStart", k="string?", pattern=HHMM, desc="HH:MM."),
+            dict(n="eveningTripStart", k="string?", pattern=HHMM, desc="HH:MM."),
+            STATUS,
+            dict(n="remarks", k="string?", max=500),
+            dict(n="otherVehiclesOnRoute", k="int", ro=True,
+                 desc="A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one."),
         ],
     ),
 ]

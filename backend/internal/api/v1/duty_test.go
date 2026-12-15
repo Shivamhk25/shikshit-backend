@@ -170,3 +170,103 @@ func TestDutyTypesFollowThePermissionMatrix(t *testing.T) {
 		t.Errorf("audit rows = %d, want at least 4", n)
 	}
 }
+
+// dutyType adds an active duty type through the API and returns its id.
+func (s accessStack) dutyType(t *testing.T, tok, code string) string {
+	t.Helper()
+	r := s.call("POST", "/duty-types", tok, `{"code":"`+code+`","name":"Duty `+code+`","staffType":"any","staffNeeded":1}`)
+	if r.Code != http.StatusCreated {
+		t.Fatalf("add duty type %s = %d %s", code, r.Code, r.Body)
+	}
+	return decode[struct{ ID string }](t, r).ID
+}
+
+// TestDutyRostersFollowThePermissionMatrix: the Principal manages duty rosters (ACA-09); see dutyMatrix for everyone
+// else. A weekly roster needs a weekday and a monthly one a day of the month, the dates and times must be in order, the
+// duty type must be this institute's and active, and a type a roster uses cannot be deleted.
+func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
+	s := newAccessStack(t)
+	pria := s.signIn(t, "pria").AccessToken
+	gate := s.dutyType(t, pria, "GATE")
+	body := `{"code":"R1","title":"Monday gate","dutyTypeId":"` + gate + `","repeats":"weekly","weekday":"monday","dayOfMonth":5,"fromDate":"2026-06-01","untilDate":"2027-03-31","startTime":"07:30","endTime":"08:15"}`
+	rec := s.call("POST", "/duty-rosters", pria, body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("principal create = %d %s", rec.Code, rec.Body)
+	}
+	got := decode[struct {
+		ID, Status, DutyTypeName, Weekday string
+		DayOfMonth                        *int
+		IncludeClosedDays                 bool
+	}](t, rec)
+	if got.Status != "active" || got.DutyTypeName != "Duty GATE" || got.Weekday != "monday" || got.DayOfMonth != nil || got.IncludeClosedDays {
+		t.Errorf("created = %+v (a weekly roster keeps no day of the month)", got)
+	}
+	one := "/duty-rosters/" + got.ID
+	s.dutyMatrix(t, "/duty-rosters", one, body, "duty_rosters")
+
+	rival := s.dutyRival(t)
+	var rivalType, rivalRoster string
+	if err := s.adm.QueryRow(bg, `INSERT INTO duty_types (tenant_id, code, name, staff_type) VALUES ($1, 'RT', 'Rival type', 'any') RETURNING id::text`, rival).Scan(&rivalType); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO duty_rosters (tenant_id, code, title, duty_type_id, repeats, from_date) VALUES ($1, 'RR', 'Rival roster', $2, 'daily', '2026-06-01') RETURNING id::text`, rival, rivalType).Scan(&rivalRoster); err != nil {
+		t.Fatal(err)
+	}
+	inactive := s.dutyType(t, pria, "OLD")
+	if r := s.call("PUT", "/duty-types/"+inactive, pria, `{"code":"OLD","name":"Old","staffType":"any","staffNeeded":1,"status":"inactive"}`); r.Code != http.StatusOK {
+		t.Fatalf("make type inactive = %d", r.Code)
+	}
+	for name, b := range map[string]string{
+		"code taken (any case)":  `{"code":"r1","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01"}`,
+		"weekly without weekday": `{"code":"R2","title":"x","dutyTypeId":"` + gate + `","repeats":"weekly","fromDate":"2026-06-01"}`,
+		"monthly without day":    `{"code":"R3","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","weekday":"monday","fromDate":"2026-06-01"}`,
+		"monthly day 32":         `{"code":"R4","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":32,"fromDate":"2026-06-01"}`,
+		"until before from":      `{"code":"R5","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","untilDate":"2026-05-31"}`,
+		"ends before starts":     `{"code":"R6","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","startTime":"09:00","endTime":"08:00"}`,
+		"only a start time":      `{"code":"R7","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","startTime":"09:00"}`,
+		"another school's type":  `{"code":"R8","title":"x","dutyTypeId":"` + rivalType + `","repeats":"daily","fromDate":"2026-06-01"}`,
+		"an inactive duty type":  `{"code":"R9","title":"x","dutyTypeId":"` + inactive + `","repeats":"daily","fromDate":"2026-06-01"}`,
+	} {
+		if r := s.call("POST", "/duty-rosters", pria, b); r.Code != http.StatusBadRequest {
+			t.Errorf("%s = %d %s", name, r.Code, r.Body)
+		}
+	}
+	s.dutyNotFoundElsewhere(t, "/duty-rosters/"+rivalRoster, pria, body)
+	monthly := `{"code":"R10","title":"Fee day","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":10,"fromDate":"2026-06-01","includeClosedDays":true}`
+	if r := s.call("POST", "/duty-rosters", pria, monthly); r.Code != http.StatusCreated {
+		t.Errorf("monthly roster = %d %s", r.Code, r.Body)
+	}
+	if n := s.dutyTotal(t, "/duty-rosters?dutyTypeId="+gate+"&repeats=weekly", pria); n != 1 {
+		t.Errorf("weekly gate rosters = %d, want 1", n)
+	}
+	if n := s.dutyTotal(t, "/duty-rosters", pria); n != 2 {
+		t.Errorf("rosters = %d, want 2 (own institute only)", n)
+	}
+	// a type in use cannot be deleted; once its rosters are gone it can
+	if r := s.call("DELETE", "/duty-types/"+gate, pria, ""); r.Code != http.StatusConflict {
+		t.Errorf("delete a duty type in use = %d, want 409", r.Code)
+	}
+	// the roster keeps its type after the type is made inactive, so its other fields can still be edited
+	if r := s.call("PUT", "/duty-types/"+gate, pria, `{"code":"GATE","name":"Duty GATE","staffType":"any","staffNeeded":1,"status":"inactive"}`); r.Code != http.StatusOK {
+		t.Fatalf("make gate inactive = %d", r.Code)
+	}
+	if r := s.call("PUT", one, pria, `{"code":"R1","title":"Daily gate","dutyTypeId":"`+gate+`","repeats":"daily","weekday":"monday","fromDate":"2026-06-01","status":"inactive"}`); r.Code != http.StatusOK {
+		t.Errorf("edit a roster of an inactive type = %d %s", r.Code, r.Body)
+	} else if g := decode[struct{ Weekday *string }](t, s.call("GET", one, pria, "")); g.Weekday != nil {
+		t.Errorf("a daily roster kept weekday %q", *g.Weekday)
+	}
+	for _, r := range decode[struct{ Items []struct{ ID string } }](t, s.call("GET", "/duty-rosters", pria, "")).Items {
+		if c := s.call("DELETE", "/duty-rosters/"+r.ID, pria, ""); c.Code != http.StatusNoContent {
+			t.Errorf("delete roster = %d", c.Code)
+		}
+	}
+	if r := s.call("DELETE", "/duty-types/"+gate, pria, ""); r.Code != http.StatusNoContent {
+		t.Errorf("delete a duty type no longer used = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("POST", "/duty-rosters", pria, `{"code":"r1","title":"Again","dutyTypeId":"`+s.dutyType(t, pria, "LUNCH")+`","repeats":"daily","fromDate":"2026-06-01"}`); r.Code != http.StatusCreated {
+		t.Errorf("reuse a deleted roster's code = %d %s", r.Code, r.Body)
+	}
+	if n := s.dutyAudit(t, "duty_roster"); n < 5 {
+		t.Errorf("audit rows = %d, want at least 5", n)
+	}
+}

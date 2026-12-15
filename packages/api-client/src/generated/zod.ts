@@ -2607,6 +2607,1342 @@ export const DeleteExaminationTypeResponse = zod.void()
 
 
 /**
+ * @summary List grade scales
+ */
+export const listGradeScalesQueryPageDefault = 1;
+export const listGradeScalesQueryPageMin = 1;
+
+export const listGradeScalesQueryPageSizeDefault = 50;
+export const listGradeScalesQueryPageSizeMin = 1;
+export const listGradeScalesQueryPageSizeMax = 200;
+
+
+
+export const ListGradeScalesQueryParams = zod.object({
+  "page": zod.number().int().min(listGradeScalesQueryPageMin).default(listGradeScalesQueryPageDefault),
+  "pageSize": zod.number().int().min(listGradeScalesQueryPageSizeMin).max(listGradeScalesQueryPageSizeMax).default(listGradeScalesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listGradeScalesResponseItemsItemCodeMax = 20;
+
+export const listGradeScalesResponseItemsItemNameMax = 100;
+
+export const listGradeScalesResponseItemsItemDescriptionMax = 500;
+
+export const listGradeScalesResponsePageNumberMin = 1;
+
+export const listGradeScalesResponsePageSizeMin = 1;
+export const listGradeScalesResponsePageSizeMax = 200;
+
+export const listGradeScalesResponsePageTotalMin = 0;
+
+
+
+export const ListGradeScalesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listGradeScalesResponseItemsItemCodeMax),
+  "name": zod.string().max(listGradeScalesResponseItemsItemNameMax),
+  "description": zod.string().max(listGradeScalesResponseItemsItemDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listGradeScalesResponsePageNumberMin),
+  "size": zod.number().int().min(listGradeScalesResponsePageSizeMin).max(listGradeScalesResponsePageSizeMax),
+  "total": zod.number().int().min(listGradeScalesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale
+ */
+export const createGradeScaleBodyCodeMax = 20;
+
+export const createGradeScaleBodyNameMax = 100;
+
+export const createGradeScaleBodyDescriptionMax = 500;
+
+export const createGradeScaleBodyStatusDefault = `active`;
+
+export const CreateGradeScaleBody = zod.object({
+  "code": zod.string().max(createGradeScaleBodyCodeMax),
+  "name": zod.string().max(createGradeScaleBodyNameMax),
+  "description": zod.string().max(createGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createGradeScaleResponseCodeMax = 20;
+
+export const createGradeScaleResponseNameMax = 100;
+
+export const createGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const CreateGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createGradeScaleResponseCodeMax),
+  "name": zod.string().max(createGradeScaleResponseNameMax),
+  "description": zod.string().max(createGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a grade scale
+ */
+export const GetGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const getGradeScaleResponseCodeMax = 20;
+
+export const getGradeScaleResponseNameMax = 100;
+
+export const getGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const GetGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getGradeScaleResponseCodeMax),
+  "name": zod.string().max(getGradeScaleResponseNameMax),
+  "description": zod.string().max(getGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a grade scale's fields
+ */
+export const UpdateGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const updateGradeScaleBodyCodeMax = 20;
+
+export const updateGradeScaleBodyNameMax = 100;
+
+export const updateGradeScaleBodyDescriptionMax = 500;
+
+export const updateGradeScaleBodyStatusDefault = `active`;
+
+export const UpdateGradeScaleBody = zod.object({
+  "code": zod.string().max(updateGradeScaleBodyCodeMax),
+  "name": zod.string().max(updateGradeScaleBodyNameMax),
+  "description": zod.string().max(updateGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleResponseCodeMax = 20;
+
+export const updateGradeScaleResponseNameMax = 100;
+
+export const updateGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const UpdateGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateGradeScaleResponseCodeMax),
+  "name": zod.string().max(updateGradeScaleResponseNameMax),
+  "description": zod.string().max(updateGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a grade scale (soft delete; its code can be reused)
+ */
+export const DeleteGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const DeleteGradeScaleResponse = zod.void()
+
+
+/**
+ * @summary List grade scale bands
+ */
+export const listGradeScaleBandsQueryPageDefault = 1;
+export const listGradeScaleBandsQueryPageMin = 1;
+
+export const listGradeScaleBandsQueryPageSizeDefault = 50;
+export const listGradeScaleBandsQueryPageSizeMin = 1;
+export const listGradeScaleBandsQueryPageSizeMax = 200;
+
+
+
+export const ListGradeScaleBandsQueryParams = zod.object({
+  "page": zod.number().int().min(listGradeScaleBandsQueryPageMin).default(listGradeScaleBandsQueryPageDefault),
+  "pageSize": zod.number().int().min(listGradeScaleBandsQueryPageSizeMin).max(listGradeScaleBandsQueryPageSizeMax).default(listGradeScaleBandsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.'),
+  "q": zod.string().optional(),
+  "scaleId": zod.string().uuid().optional()
+})
+
+export const listGradeScaleBandsResponseItemsItemGradeMax = 20;
+
+export const listGradeScaleBandsResponseItemsItemMinPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMinPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemMaxPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMaxPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemGradePointMin = 0;
+export const listGradeScaleBandsResponseItemsItemGradePointMax = 100;
+
+export const listGradeScaleBandsResponseItemsItemColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const listGradeScaleBandsResponseItemsItemRemarksMax = 200;
+
+export const listGradeScaleBandsResponsePageNumberMin = 1;
+
+export const listGradeScaleBandsResponsePageSizeMin = 1;
+export const listGradeScaleBandsResponsePageSizeMax = 200;
+
+export const listGradeScaleBandsResponsePageTotalMin = 0;
+
+
+
+export const ListGradeScaleBandsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(listGradeScaleBandsResponseItemsItemGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(listGradeScaleBandsResponseItemsItemMinPercentMin).max(listGradeScaleBandsResponseItemsItemMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(listGradeScaleBandsResponseItemsItemMaxPercentMin).max(listGradeScaleBandsResponseItemsItemMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(listGradeScaleBandsResponseItemsItemGradePointMin).max(listGradeScaleBandsResponseItemsItemGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(listGradeScaleBandsResponseItemsItemColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(listGradeScaleBandsResponseItemsItemRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listGradeScaleBandsResponsePageNumberMin),
+  "size": zod.number().int().min(listGradeScaleBandsResponsePageSizeMin).max(listGradeScaleBandsResponsePageSizeMax),
+  "total": zod.number().int().min(listGradeScaleBandsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale band
+ */
+export const createGradeScaleBandBodyGradeMax = 20;
+
+export const createGradeScaleBandBodyMinPercentMin = 0;
+export const createGradeScaleBandBodyMinPercentMax = 10000;
+
+export const createGradeScaleBandBodyMaxPercentMin = 0;
+export const createGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const createGradeScaleBandBodyGradePointMin = 0;
+export const createGradeScaleBandBodyGradePointMax = 100;
+
+export const createGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const CreateGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(createGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(createGradeScaleBandBodyMinPercentMin).max(createGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(createGradeScaleBandBodyMaxPercentMin).max(createGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(createGradeScaleBandBodyGradePointMin).max(createGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(createGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(createGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createGradeScaleBandResponseGradeMax = 20;
+
+export const createGradeScaleBandResponseMinPercentMin = 0;
+export const createGradeScaleBandResponseMinPercentMax = 10000;
+
+export const createGradeScaleBandResponseMaxPercentMin = 0;
+export const createGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const createGradeScaleBandResponseGradePointMin = 0;
+export const createGradeScaleBandResponseGradePointMax = 100;
+
+export const createGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const CreateGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(createGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(createGradeScaleBandResponseMinPercentMin).max(createGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(createGradeScaleBandResponseMaxPercentMin).max(createGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(createGradeScaleBandResponseGradePointMin).max(createGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(createGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(createGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a grade scale band
+ */
+export const GetGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const getGradeScaleBandResponseGradeMax = 20;
+
+export const getGradeScaleBandResponseMinPercentMin = 0;
+export const getGradeScaleBandResponseMinPercentMax = 10000;
+
+export const getGradeScaleBandResponseMaxPercentMin = 0;
+export const getGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const getGradeScaleBandResponseGradePointMin = 0;
+export const getGradeScaleBandResponseGradePointMax = 100;
+
+export const getGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const GetGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(getGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(getGradeScaleBandResponseMinPercentMin).max(getGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(getGradeScaleBandResponseMaxPercentMin).max(getGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(getGradeScaleBandResponseGradePointMin).max(getGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(getGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(getGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a grade scale band's fields
+ */
+export const UpdateGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const updateGradeScaleBandBodyGradeMax = 20;
+
+export const updateGradeScaleBandBodyMinPercentMin = 0;
+export const updateGradeScaleBandBodyMinPercentMax = 10000;
+
+export const updateGradeScaleBandBodyMaxPercentMin = 0;
+export const updateGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const updateGradeScaleBandBodyGradePointMin = 0;
+export const updateGradeScaleBandBodyGradePointMax = 100;
+
+export const updateGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const UpdateGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(updateGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(updateGradeScaleBandBodyMinPercentMin).max(updateGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(updateGradeScaleBandBodyMaxPercentMin).max(updateGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandBodyGradePointMin).max(updateGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleBandResponseGradeMax = 20;
+
+export const updateGradeScaleBandResponseMinPercentMin = 0;
+export const updateGradeScaleBandResponseMinPercentMax = 10000;
+
+export const updateGradeScaleBandResponseMaxPercentMin = 0;
+export const updateGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const updateGradeScaleBandResponseGradePointMin = 0;
+export const updateGradeScaleBandResponseGradePointMax = 100;
+
+export const updateGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const UpdateGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(updateGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(updateGradeScaleBandResponseMinPercentMin).max(updateGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(updateGradeScaleBandResponseMaxPercentMin).max(updateGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandResponseGradePointMin).max(updateGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a grade scale band (soft delete; its code can be reused)
+ */
+export const DeleteGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const DeleteGradeScaleBandResponse = zod.void()
+
+
+/**
+ * @summary List examinations
+ */
+export const listExaminationsQueryPageDefault = 1;
+export const listExaminationsQueryPageMin = 1;
+
+export const listExaminationsQueryPageSizeDefault = 50;
+export const listExaminationsQueryPageSizeMin = 1;
+export const listExaminationsQueryPageSizeMax = 200;
+
+
+
+export const ListExaminationsQueryParams = zod.object({
+  "page": zod.number().int().min(listExaminationsQueryPageMin).default(listExaminationsQueryPageDefault),
+  "pageSize": zod.number().int().min(listExaminationsQueryPageSizeMin).max(listExaminationsQueryPageSizeMax).default(listExaminationsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "termId": zod.string().uuid().optional(),
+  "examinationTypeId": zod.string().uuid().optional(),
+  "classId": zod.string().uuid().optional(),
+  "sectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional(),
+  "teacherId": zod.string().uuid().optional()
+})
+
+export const listExaminationsResponseItemsItemTitleMax = 150;
+
+export const listExaminationsResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listExaminationsResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listExaminationsResponseItemsItemMaxMarksMin = 1;
+export const listExaminationsResponseItemsItemMaxMarksMax = 1000;
+
+export const listExaminationsResponseItemsItemPassingMarksMin = 0;
+export const listExaminationsResponseItemsItemPassingMarksMax = 1000;
+
+export const listExaminationsResponsePageNumberMin = 1;
+
+export const listExaminationsResponsePageSizeMin = 1;
+export const listExaminationsResponsePageSizeMax = 200;
+
+export const listExaminationsResponsePageTotalMin = 0;
+
+
+
+export const ListExaminationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(listExaminationsResponseItemsItemTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET /colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(listExaminationsResponseItemsItemStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(listExaminationsResponseItemsItemEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().int().min(listExaminationsResponseItemsItemMaxMarksMin).max(listExaminationsResponseItemsItemMaxMarksMax),
+  "passingMarks": zod.number().int().min(listExaminationsResponseItemsItemPassingMarksMin).max(listExaminationsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listExaminationsResponsePageNumberMin),
+  "size": zod.number().int().min(listExaminationsResponsePageSizeMin).max(listExaminationsResponsePageSizeMax),
+  "total": zod.number().int().min(listExaminationsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a examination
+ */
+export const createExaminationBodyTitleMax = 150;
+
+export const createExaminationBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationBodyMaxMarksMin = 1;
+export const createExaminationBodyMaxMarksMax = 1000;
+
+export const createExaminationBodyPassingMarksMin = 0;
+export const createExaminationBodyPassingMarksMax = 1000;
+
+
+
+export const CreateExaminationBody = zod.object({
+  "title": zod.string().max(createExaminationBodyTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "subjectId": zod.string().uuid(),
+  "teacherId": zod.string().uuid().nullish().describe('An active staff member (GET /colleagues).'),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(createExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().int().min(createExaminationBodyMaxMarksMin).max(createExaminationBodyMaxMarksMax),
+  "passingMarks": zod.number().int().min(createExaminationBodyPassingMarksMin).max(createExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createExaminationResponseTitleMax = 150;
+
+export const createExaminationResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationResponseMaxMarksMin = 1;
+export const createExaminationResponseMaxMarksMax = 1000;
+
+export const createExaminationResponsePassingMarksMin = 0;
+export const createExaminationResponsePassingMarksMax = 1000;
+
+
+
+export const CreateExaminationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(createExaminationResponseTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET /colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(createExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().int().min(createExaminationResponseMaxMarksMin).max(createExaminationResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(createExaminationResponsePassingMarksMin).max(createExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a examination
+ */
+export const GetExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+export const getExaminationResponseTitleMax = 150;
+
+export const getExaminationResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getExaminationResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getExaminationResponseMaxMarksMin = 1;
+export const getExaminationResponseMaxMarksMax = 1000;
+
+export const getExaminationResponsePassingMarksMin = 0;
+export const getExaminationResponsePassingMarksMax = 1000;
+
+
+
+export const GetExaminationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(getExaminationResponseTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET /colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(getExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(getExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().int().min(getExaminationResponseMaxMarksMin).max(getExaminationResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(getExaminationResponsePassingMarksMin).max(getExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a examination's fields
+ */
+export const UpdateExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+export const updateExaminationBodyTitleMax = 150;
+
+export const updateExaminationBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationBodyMaxMarksMin = 1;
+export const updateExaminationBodyMaxMarksMax = 1000;
+
+export const updateExaminationBodyPassingMarksMin = 0;
+export const updateExaminationBodyPassingMarksMax = 1000;
+
+
+
+export const UpdateExaminationBody = zod.object({
+  "title": zod.string().max(updateExaminationBodyTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "subjectId": zod.string().uuid(),
+  "teacherId": zod.string().uuid().nullish().describe('An active staff member (GET /colleagues).'),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(updateExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().int().min(updateExaminationBodyMaxMarksMin).max(updateExaminationBodyMaxMarksMax),
+  "passingMarks": zod.number().int().min(updateExaminationBodyPassingMarksMin).max(updateExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateExaminationResponseTitleMax = 150;
+
+export const updateExaminationResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationResponseMaxMarksMin = 1;
+export const updateExaminationResponseMaxMarksMax = 1000;
+
+export const updateExaminationResponsePassingMarksMin = 0;
+export const updateExaminationResponsePassingMarksMax = 1000;
+
+
+
+export const UpdateExaminationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(updateExaminationResponseTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET /colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(updateExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().int().min(updateExaminationResponseMaxMarksMin).max(updateExaminationResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(updateExaminationResponsePassingMarksMin).max(updateExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a examination (soft delete; its code can be reused)
+ */
+export const DeleteExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+export const DeleteExaminationResponse = zod.void()
+
+
+/**
+ * @summary List entrance exams
+ */
+export const listEntranceExamsQueryPageDefault = 1;
+export const listEntranceExamsQueryPageMin = 1;
+
+export const listEntranceExamsQueryPageSizeDefault = 50;
+export const listEntranceExamsQueryPageSizeMin = 1;
+export const listEntranceExamsQueryPageSizeMax = 200;
+
+
+
+export const ListEntranceExamsQueryParams = zod.object({
+  "page": zod.number().int().min(listEntranceExamsQueryPageMin).default(listEntranceExamsQueryPageDefault),
+  "pageSize": zod.number().int().min(listEntranceExamsQueryPageSizeMin).max(listEntranceExamsQueryPageSizeMax).default(listEntranceExamsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, examDate, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional()
+})
+
+export const listEntranceExamsResponseItemsItemTitleMax = 150;
+
+export const listEntranceExamsResponseItemsItemExamCentreMax = 200;
+
+export const listEntranceExamsResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listEntranceExamsResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listEntranceExamsResponseItemsItemMaxMarksMin = 1;
+export const listEntranceExamsResponseItemsItemMaxMarksMax = 1000;
+
+export const listEntranceExamsResponseItemsItemPassingMarksMin = 0;
+export const listEntranceExamsResponseItemsItemPassingMarksMax = 1000;
+
+export const listEntranceExamsResponseItemsItemInstructionsMax = 2000;
+
+export const listEntranceExamsResponsePageNumberMin = 1;
+
+export const listEntranceExamsResponsePageSizeMin = 1;
+export const listEntranceExamsResponsePageSizeMax = 200;
+
+export const listEntranceExamsResponsePageTotalMin = 0;
+
+
+
+export const ListEntranceExamsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(listEntranceExamsResponseItemsItemTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(listEntranceExamsResponseItemsItemExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(listEntranceExamsResponseItemsItemStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(listEntranceExamsResponseItemsItemEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().int().min(listEntranceExamsResponseItemsItemMaxMarksMin).max(listEntranceExamsResponseItemsItemMaxMarksMax),
+  "passingMarks": zod.number().int().min(listEntranceExamsResponseItemsItemPassingMarksMin).max(listEntranceExamsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(listEntranceExamsResponseItemsItemInstructionsMax).nullable(),
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listEntranceExamsResponsePageNumberMin),
+  "size": zod.number().int().min(listEntranceExamsResponsePageSizeMin).max(listEntranceExamsResponsePageSizeMax),
+  "total": zod.number().int().min(listEntranceExamsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a entrance exam
+ */
+export const createEntranceExamBodyTitleMax = 150;
+
+export const createEntranceExamBodyExamCentreMax = 200;
+
+export const createEntranceExamBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamBodyMaxMarksMin = 1;
+export const createEntranceExamBodyMaxMarksMax = 1000;
+
+export const createEntranceExamBodyPassingMarksMin = 0;
+export const createEntranceExamBodyPassingMarksMax = 1000;
+
+export const createEntranceExamBodyInstructionsMax = 2000;
+
+
+
+export const CreateEntranceExamBody = zod.object({
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "title": zod.string().max(createEntranceExamBodyTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(createEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(createEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().int().min(createEntranceExamBodyMaxMarksMin).max(createEntranceExamBodyMaxMarksMax),
+  "passingMarks": zod.number().int().min(createEntranceExamBodyPassingMarksMin).max(createEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(createEntranceExamBodyInstructionsMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createEntranceExamResponseTitleMax = 150;
+
+export const createEntranceExamResponseExamCentreMax = 200;
+
+export const createEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamResponseMaxMarksMin = 1;
+export const createEntranceExamResponseMaxMarksMax = 1000;
+
+export const createEntranceExamResponsePassingMarksMin = 0;
+export const createEntranceExamResponsePassingMarksMax = 1000;
+
+export const createEntranceExamResponseInstructionsMax = 2000;
+
+
+
+export const CreateEntranceExamResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(createEntranceExamResponseTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(createEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(createEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().int().min(createEntranceExamResponseMaxMarksMin).max(createEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(createEntranceExamResponsePassingMarksMin).max(createEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(createEntranceExamResponseInstructionsMax).nullable(),
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a entrance exam
+ */
+export const GetEntranceExamParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+export const getEntranceExamResponseTitleMax = 150;
+
+export const getEntranceExamResponseExamCentreMax = 200;
+
+export const getEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getEntranceExamResponseMaxMarksMin = 1;
+export const getEntranceExamResponseMaxMarksMax = 1000;
+
+export const getEntranceExamResponsePassingMarksMin = 0;
+export const getEntranceExamResponsePassingMarksMax = 1000;
+
+export const getEntranceExamResponseInstructionsMax = 2000;
+
+
+
+export const GetEntranceExamResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(getEntranceExamResponseTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(getEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(getEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(getEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().int().min(getEntranceExamResponseMaxMarksMin).max(getEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(getEntranceExamResponsePassingMarksMin).max(getEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(getEntranceExamResponseInstructionsMax).nullable(),
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a entrance exam's fields
+ */
+export const UpdateEntranceExamParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+export const updateEntranceExamBodyTitleMax = 150;
+
+export const updateEntranceExamBodyExamCentreMax = 200;
+
+export const updateEntranceExamBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamBodyMaxMarksMin = 1;
+export const updateEntranceExamBodyMaxMarksMax = 1000;
+
+export const updateEntranceExamBodyPassingMarksMin = 0;
+export const updateEntranceExamBodyPassingMarksMax = 1000;
+
+export const updateEntranceExamBodyInstructionsMax = 2000;
+
+
+
+export const UpdateEntranceExamBody = zod.object({
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "title": zod.string().max(updateEntranceExamBodyTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(updateEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(updateEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().int().min(updateEntranceExamBodyMaxMarksMin).max(updateEntranceExamBodyMaxMarksMax),
+  "passingMarks": zod.number().int().min(updateEntranceExamBodyPassingMarksMin).max(updateEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(updateEntranceExamBodyInstructionsMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateEntranceExamResponseTitleMax = 150;
+
+export const updateEntranceExamResponseExamCentreMax = 200;
+
+export const updateEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamResponseMaxMarksMin = 1;
+export const updateEntranceExamResponseMaxMarksMax = 1000;
+
+export const updateEntranceExamResponsePassingMarksMin = 0;
+export const updateEntranceExamResponsePassingMarksMax = 1000;
+
+export const updateEntranceExamResponseInstructionsMax = 2000;
+
+
+
+export const UpdateEntranceExamResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(updateEntranceExamResponseTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(updateEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(updateEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().int().min(updateEntranceExamResponseMaxMarksMin).max(updateEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(updateEntranceExamResponsePassingMarksMin).max(updateEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(updateEntranceExamResponseInstructionsMax).nullable(),
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a entrance exam (soft delete; its code can be reused)
+ */
+export const DeleteEntranceExamParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+export const DeleteEntranceExamResponse = zod.void()
+
+
+/**
+ * @summary List entrance exam mappings
+ */
+export const listEntranceExamMappingsQueryPageDefault = 1;
+export const listEntranceExamMappingsQueryPageMin = 1;
+
+export const listEntranceExamMappingsQueryPageSizeDefault = 50;
+export const listEntranceExamMappingsQueryPageSizeMin = 1;
+export const listEntranceExamMappingsQueryPageSizeMax = 200;
+
+
+
+export const ListEntranceExamMappingsQueryParams = zod.object({
+  "page": zod.number().int().min(listEntranceExamMappingsQueryPageMin).default(listEntranceExamMappingsQueryPageDefault),
+  "pageSize": zod.number().int().min(listEntranceExamMappingsQueryPageSizeMin).max(listEntranceExamMappingsQueryPageSizeMax).default(listEntranceExamMappingsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `className, entranceExamCode, createdAt`.'),
+  "q": zod.string().optional(),
+  "entranceExamId": zod.string().uuid().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "classId": zod.string().uuid().optional()
+})
+
+export const listEntranceExamMappingsResponseItemsItemMinAgeMonthsMin = 0;
+export const listEntranceExamMappingsResponseItemsItemMinAgeMonthsMax = 360;
+
+export const listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMin = 0;
+export const listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMax = 360;
+
+export const listEntranceExamMappingsResponsePageNumberMin = 1;
+
+export const listEntranceExamMappingsResponsePageSizeMin = 1;
+export const listEntranceExamMappingsResponsePageSizeMax = 200;
+
+export const listEntranceExamMappingsResponsePageTotalMin = 0;
+
+
+
+export const ListEntranceExamMappingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string(),
+  "entranceExamTitle": zod.string(),
+  "yearId": zod.string().uuid().describe('The entrance exam\'s academic year.'),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "minAgeMonths": zod.number().int().min(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listEntranceExamMappingsResponsePageNumberMin),
+  "size": zod.number().int().min(listEntranceExamMappingsResponsePageSizeMin).max(listEntranceExamMappingsResponsePageSizeMax),
+  "total": zod.number().int().min(listEntranceExamMappingsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a entrance exam mapping
+ */
+export const createEntranceExamMappingBodyMinAgeMonthsMin = 0;
+export const createEntranceExamMappingBodyMinAgeMonthsMax = 360;
+
+export const createEntranceExamMappingBodyMaxAgeMonthsMin = 0;
+export const createEntranceExamMappingBodyMaxAgeMonthsMax = 360;
+
+
+
+export const CreateEntranceExamMappingBody = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "minAgeMonths": zod.number().int().min(createEntranceExamMappingBodyMinAgeMonthsMin).max(createEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(createEntranceExamMappingBodyMaxAgeMonthsMin).max(createEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullish().describe('The date the age is measured on. Required when an age is given, and only then.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createEntranceExamMappingResponseMinAgeMonthsMin = 0;
+export const createEntranceExamMappingResponseMinAgeMonthsMax = 360;
+
+export const createEntranceExamMappingResponseMaxAgeMonthsMin = 0;
+export const createEntranceExamMappingResponseMaxAgeMonthsMax = 360;
+
+
+
+export const CreateEntranceExamMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string(),
+  "entranceExamTitle": zod.string(),
+  "yearId": zod.string().uuid().describe('The entrance exam\'s academic year.'),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "minAgeMonths": zod.number().int().min(createEntranceExamMappingResponseMinAgeMonthsMin).max(createEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(createEntranceExamMappingResponseMaxAgeMonthsMin).max(createEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a entrance exam mapping
+ */
+export const GetEntranceExamMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const getEntranceExamMappingResponseMinAgeMonthsMin = 0;
+export const getEntranceExamMappingResponseMinAgeMonthsMax = 360;
+
+export const getEntranceExamMappingResponseMaxAgeMonthsMin = 0;
+export const getEntranceExamMappingResponseMaxAgeMonthsMax = 360;
+
+
+
+export const GetEntranceExamMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string(),
+  "entranceExamTitle": zod.string(),
+  "yearId": zod.string().uuid().describe('The entrance exam\'s academic year.'),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "minAgeMonths": zod.number().int().min(getEntranceExamMappingResponseMinAgeMonthsMin).max(getEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(getEntranceExamMappingResponseMaxAgeMonthsMin).max(getEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a entrance exam mapping's fields
+ */
+export const UpdateEntranceExamMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const updateEntranceExamMappingBodyMinAgeMonthsMin = 0;
+export const updateEntranceExamMappingBodyMinAgeMonthsMax = 360;
+
+export const updateEntranceExamMappingBodyMaxAgeMonthsMin = 0;
+export const updateEntranceExamMappingBodyMaxAgeMonthsMax = 360;
+
+
+
+export const UpdateEntranceExamMappingBody = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "minAgeMonths": zod.number().int().min(updateEntranceExamMappingBodyMinAgeMonthsMin).max(updateEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(updateEntranceExamMappingBodyMaxAgeMonthsMin).max(updateEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullish().describe('The date the age is measured on. Required when an age is given, and only then.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateEntranceExamMappingResponseMinAgeMonthsMin = 0;
+export const updateEntranceExamMappingResponseMinAgeMonthsMax = 360;
+
+export const updateEntranceExamMappingResponseMaxAgeMonthsMin = 0;
+export const updateEntranceExamMappingResponseMaxAgeMonthsMax = 360;
+
+
+
+export const UpdateEntranceExamMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string(),
+  "entranceExamTitle": zod.string(),
+  "yearId": zod.string().uuid().describe('The entrance exam\'s academic year.'),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "minAgeMonths": zod.number().int().min(updateEntranceExamMappingResponseMinAgeMonthsMin).max(updateEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(updateEntranceExamMappingResponseMaxAgeMonthsMin).max(updateEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a entrance exam mapping (soft delete; its code can be reused)
+ */
+export const DeleteEntranceExamMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const DeleteEntranceExamMappingResponse = zod.void()
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.view` institute-wide. Every read is audited (never the search text). `q`
+ * matches the roll number, the exam code, the application number (REG-) or the applicant's name.
+ * @summary List entrance exam candidates
+ */
+export const listEntranceExamRegistrationsQueryPageDefault = 1;
+export const listEntranceExamRegistrationsQueryPageMin = 1;
+
+export const listEntranceExamRegistrationsQueryPageSizeDefault = 50;
+export const listEntranceExamRegistrationsQueryPageSizeMin = 1;
+export const listEntranceExamRegistrationsQueryPageSizeMax = 200;
+
+
+
+export const ListEntranceExamRegistrationsQueryParams = zod.object({
+  "page": zod.number().int().min(listEntranceExamRegistrationsQueryPageMin).default(listEntranceExamRegistrationsQueryPageDefault),
+  "pageSize": zod.number().int().min(listEntranceExamRegistrationsQueryPageSizeMin).max(listEntranceExamRegistrationsQueryPageSizeMax).default(listEntranceExamRegistrationsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`.'),
+  "q": zod.string().optional(),
+  "entranceExamId": zod.string().uuid().optional(),
+  "status": zod.enum(['registered', 'withdrawn']).optional()
+})
+
+export const listEntranceExamRegistrationsResponsePageNumberMin = 1;
+
+export const listEntranceExamRegistrationsResponsePageSizeMin = 1;
+export const listEntranceExamRegistrationsResponsePageSizeMax = 200;
+
+export const listEntranceExamRegistrationsResponsePageTotalMin = 0;
+
+
+
+export const ListEntranceExamRegistrationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listEntranceExamRegistrationsResponsePageNumberMin),
+  "size": zod.number().int().min(listEntranceExamRegistrationsResponsePageSizeMin).max(listEntranceExamRegistrationsResponsePageSizeMax),
+  "total": zod.number().int().min(listEntranceExamRegistrationsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
+ * transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
+ * reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
+ * candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
+ * roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
+ * with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
+ * or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
+ * is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
+ * candidates, not to those already registered.
+ * @summary Register applicants for an entrance exam
+ */
+export const createEntranceExamRegistrationsBodyStudentRegistrationIdsMin = 1;
+export const createEntranceExamRegistrationsBodyStudentRegistrationIdsMax = 200;
+
+
+
+export const CreateEntranceExamRegistrationsBody = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "studentRegistrationIds": zod.array(zod.string().uuid()).min(createEntranceExamRegistrationsBodyStudentRegistrationIdsMin).max(createEntranceExamRegistrationsBodyStudentRegistrationIdsMax)
+})
+
+export const CreateEntranceExamRegistrationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "created": zod.number().int().describe('Applicants registered for the first time by this call.'),
+  "reRegistered": zod.number().int().describe('Withdrawn candidates registered again by this call, each keeping their roll number.'),
+  "alreadyRegistered": zod.number().int().describe('Applicants that were registered already and are returned unchanged.')
+})
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
+ * list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+ * date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+ * that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+ * run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+ * audited with the filters and the row count, never the search text.
+ * @summary Download the entrance exam candidates as a CSV file
+ */
+export const ExportEntranceExamRegistrationsQueryParams = zod.object({
+  "sort": zod.string().optional().describe('As in the list. Default `entranceExamCode,rollNumber`.'),
+  "q": zod.string().optional(),
+  "entranceExamId": zod.string().uuid().optional(),
+  "status": zod.enum(['registered', 'withdrawn']).optional()
+})
+
+export const ExportEntranceExamRegistrationsResponse = zod.unknown()
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.view` institute-wide. The read is audited.
+ * @summary One entrance exam candidate
+ */
+export const GetEntranceExamRegistrationParams = zod.object({
+  "entranceRegistrationId": zod.string().uuid()
+})
+
+export const GetEntranceExamRegistrationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
+ * given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
+ * them again with `POST /entrance-exam-registrations` (same row, same roll number).
+ * @summary Withdraw a candidate from the exam
+ */
+export const WithdrawEntranceExamRegistrationParams = zod.object({
+  "entranceRegistrationId": zod.string().uuid()
+})
+
+export const WithdrawEntranceExamRegistrationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string().describe('EEX-000001'),
+  "entranceExamTitle": zod.string(),
+  "examDate": zod.string().date(),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "studentRegistrationId": zod.string().uuid(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "classId": zod.string().uuid().describe('The class the applicant applied for.'),
+  "className": zod.string(),
+  "status": zod.enum(['registered', 'withdrawn']),
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;
@@ -6236,6 +7572,265 @@ export const DeleteDutyTypeResponse = zod.void()
 
 
 /**
+ * @summary List duty rosters
+ */
+export const listDutyRostersQueryPageDefault = 1;
+export const listDutyRostersQueryPageMin = 1;
+
+export const listDutyRostersQueryPageSizeDefault = 50;
+export const listDutyRostersQueryPageSizeMin = 1;
+export const listDutyRostersQueryPageSizeMax = 200;
+
+
+
+export const ListDutyRostersQueryParams = zod.object({
+  "page": zod.number().int().min(listDutyRostersQueryPageMin).default(listDutyRostersQueryPageDefault),
+  "pageSize": zod.number().int().min(listDutyRostersQueryPageSizeMin).max(listDutyRostersQueryPageSizeMax).default(listDutyRostersQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`.'),
+  "q": zod.string().optional(),
+  "dutyTypeId": zod.string().uuid().optional(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listDutyRostersResponseItemsItemCodeMax = 20;
+
+export const listDutyRostersResponseItemsItemTitleMax = 100;
+
+export const listDutyRostersResponseItemsItemDayOfMonthMin = 1;
+export const listDutyRostersResponseItemsItemDayOfMonthMax = 31;
+
+export const listDutyRostersResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyRostersResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyRostersResponseItemsItemNotesMax = 1000;
+
+export const listDutyRostersResponsePageNumberMin = 1;
+
+export const listDutyRostersResponsePageSizeMin = 1;
+export const listDutyRostersResponsePageSizeMax = 200;
+
+export const listDutyRostersResponsePageTotalMin = 0;
+
+
+
+export const ListDutyRostersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listDutyRostersResponseItemsItemCodeMax),
+  "title": zod.string().max(listDutyRostersResponseItemsItemTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().int().min(listDutyRostersResponseItemsItemDayOfMonthMin).max(listDutyRostersResponseItemsItemDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(listDutyRostersResponseItemsItemStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(listDutyRostersResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(listDutyRostersResponseItemsItemNotesMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listDutyRostersResponsePageNumberMin),
+  "size": zod.number().int().min(listDutyRostersResponsePageSizeMin).max(listDutyRostersResponsePageSizeMax),
+  "total": zod.number().int().min(listDutyRostersResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a duty roster
+ */
+export const createDutyRosterBodyCodeMax = 20;
+
+export const createDutyRosterBodyTitleMax = 100;
+
+export const createDutyRosterBodyDayOfMonthMin = 1;
+export const createDutyRosterBodyDayOfMonthMax = 31;
+
+export const createDutyRosterBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyRosterBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyRosterBodyIncludeClosedDaysDefault = false;
+export const createDutyRosterBodyNotesMax = 1000;
+
+export const createDutyRosterBodyStatusDefault = `active`;
+
+export const CreateDutyRosterBody = zod.object({
+  "code": zod.string().max(createDutyRosterBodyCodeMax),
+  "title": zod.string().max(createDutyRosterBodyTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullish().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().int().min(createDutyRosterBodyDayOfMonthMin).max(createDutyRosterBodyDayOfMonthMax).nullish().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullish().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(createDutyRosterBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().default(createDutyRosterBodyIncludeClosedDaysDefault).describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(createDutyRosterBodyNotesMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createDutyRosterBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createDutyRosterResponseCodeMax = 20;
+
+export const createDutyRosterResponseTitleMax = 100;
+
+export const createDutyRosterResponseDayOfMonthMin = 1;
+export const createDutyRosterResponseDayOfMonthMax = 31;
+
+export const createDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyRosterResponseNotesMax = 1000;
+
+
+
+export const CreateDutyRosterResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createDutyRosterResponseCodeMax),
+  "title": zod.string().max(createDutyRosterResponseTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().int().min(createDutyRosterResponseDayOfMonthMin).max(createDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(createDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(createDutyRosterResponseNotesMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a duty roster
+ */
+export const GetDutyRosterParams = zod.object({
+  "dutyRosterId": zod.string().uuid()
+})
+
+export const getDutyRosterResponseCodeMax = 20;
+
+export const getDutyRosterResponseTitleMax = 100;
+
+export const getDutyRosterResponseDayOfMonthMin = 1;
+export const getDutyRosterResponseDayOfMonthMax = 31;
+
+export const getDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyRosterResponseNotesMax = 1000;
+
+
+
+export const GetDutyRosterResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getDutyRosterResponseCodeMax),
+  "title": zod.string().max(getDutyRosterResponseTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().int().min(getDutyRosterResponseDayOfMonthMin).max(getDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(getDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(getDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(getDutyRosterResponseNotesMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a duty roster's fields
+ */
+export const UpdateDutyRosterParams = zod.object({
+  "dutyRosterId": zod.string().uuid()
+})
+
+export const updateDutyRosterBodyCodeMax = 20;
+
+export const updateDutyRosterBodyTitleMax = 100;
+
+export const updateDutyRosterBodyDayOfMonthMin = 1;
+export const updateDutyRosterBodyDayOfMonthMax = 31;
+
+export const updateDutyRosterBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterBodyIncludeClosedDaysDefault = false;
+export const updateDutyRosterBodyNotesMax = 1000;
+
+export const updateDutyRosterBodyStatusDefault = `active`;
+
+export const UpdateDutyRosterBody = zod.object({
+  "code": zod.string().max(updateDutyRosterBodyCodeMax),
+  "title": zod.string().max(updateDutyRosterBodyTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullish().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().int().min(updateDutyRosterBodyDayOfMonthMin).max(updateDutyRosterBodyDayOfMonthMax).nullish().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullish().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(updateDutyRosterBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().default(updateDutyRosterBodyIncludeClosedDaysDefault).describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(updateDutyRosterBodyNotesMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateDutyRosterBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateDutyRosterResponseCodeMax = 20;
+
+export const updateDutyRosterResponseTitleMax = 100;
+
+export const updateDutyRosterResponseDayOfMonthMin = 1;
+export const updateDutyRosterResponseDayOfMonthMax = 31;
+
+export const updateDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyRosterResponseNotesMax = 1000;
+
+
+
+export const UpdateDutyRosterResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateDutyRosterResponseCodeMax),
+  "title": zod.string().max(updateDutyRosterResponseTitleMax),
+  "dutyTypeId": zod.string().uuid().describe('An active duty type.'),
+  "dutyTypeName": zod.string(),
+  "repeats": zod.enum(['daily', 'weekly', 'monthly']),
+  "weekday": zod.union([zod.literal('monday'),zod.literal('tuesday'),zod.literal('wednesday'),zod.literal('thursday'),zod.literal('friday'),zod.literal('saturday'),zod.literal('sunday'),zod.literal(null)]).nullable().describe('Required when weekly; ignored (returned empty) otherwise.'),
+  "dayOfMonth": zod.number().int().min(updateDutyRosterResponseDayOfMonthMin).max(updateDutyRosterResponseDayOfMonthMax).nullable().describe('Required when monthly; ignored (returned empty) otherwise.'),
+  "fromDate": zod.string().date(),
+  "untilDate": zod.string().date().nullable().describe('On or after fromDate; empty = no end.'),
+  "startTime": zod.string().regex(updateDutyRosterResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyRosterResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
+  "notes": zod.string().max(updateDutyRosterResponseNotesMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a duty roster (soft delete; its code can be reused)
+ */
+export const DeleteDutyRosterParams = zod.object({
+  "dutyRosterId": zod.string().uuid()
+})
+
+export const DeleteDutyRosterResponse = zod.void()
+
+
+/**
  * @summary List students
  */
 export const listStudentsQueryPageDefault = 1;
@@ -8548,6 +10143,1055 @@ export const DeleteTransportStopParams = zod.object({
 })
 
 export const DeleteTransportStopResponse = zod.void()
+
+
+/**
+ * @summary List transport routes
+ */
+export const listTransportRoutesQueryPageDefault = 1;
+export const listTransportRoutesQueryPageMin = 1;
+
+export const listTransportRoutesQueryPageSizeDefault = 50;
+export const listTransportRoutesQueryPageSizeMin = 1;
+export const listTransportRoutesQueryPageSizeMax = 200;
+
+
+
+export const ListTransportRoutesQueryParams = zod.object({
+  "page": zod.number().int().min(listTransportRoutesQueryPageMin).default(listTransportRoutesQueryPageDefault),
+  "pageSize": zod.number().int().min(listTransportRoutesQueryPageSizeMin).max(listTransportRoutesQueryPageSizeMax).default(listTransportRoutesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`.'),
+  "q": zod.string().optional(),
+  "runs": zod.enum(['pickup', 'drop', 'both']).optional(),
+  "shift": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRoutesResponseItemsItemCodeMax = 20;
+
+export const listTransportRoutesResponseItemsItemNameMax = 100;
+
+export const listTransportRoutesResponseItemsItemOriginMax = 200;
+
+export const listTransportRoutesResponseItemsItemDestinationMax = 200;
+
+export const listTransportRoutesResponseItemsItemDistanceMetersMin = 1;
+export const listTransportRoutesResponseItemsItemDistanceMetersMax = 500000;
+
+export const listTransportRoutesResponseItemsItemEstimatedMinutesMin = 1;
+export const listTransportRoutesResponseItemsItemEstimatedMinutesMax = 600;
+
+export const listTransportRoutesResponseItemsItemShiftMax = 30;
+
+export const listTransportRoutesResponseItemsItemDescriptionMax = 500;
+
+export const listTransportRoutesResponsePageNumberMin = 1;
+
+export const listTransportRoutesResponsePageSizeMin = 1;
+export const listTransportRoutesResponsePageSizeMax = 200;
+
+export const listTransportRoutesResponsePageTotalMin = 0;
+
+
+
+export const ListTransportRoutesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listTransportRoutesResponseItemsItemCodeMax),
+  "name": zod.string().max(listTransportRoutesResponseItemsItemNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(listTransportRoutesResponseItemsItemOriginMax),
+  "destination": zod.string().max(listTransportRoutesResponseItemsItemDestinationMax),
+  "distanceMeters": zod.number().int().min(listTransportRoutesResponseItemsItemDistanceMetersMin).max(listTransportRoutesResponseItemsItemDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(listTransportRoutesResponseItemsItemEstimatedMinutesMin).max(listTransportRoutesResponseItemsItemEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(listTransportRoutesResponseItemsItemShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
+  "description": zod.string().max(listTransportRoutesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listTransportRoutesResponsePageNumberMin),
+  "size": zod.number().int().min(listTransportRoutesResponsePageSizeMin).max(listTransportRoutesResponsePageSizeMax),
+  "total": zod.number().int().min(listTransportRoutesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a transport route
+ */
+export const createTransportRouteBodyCodeMax = 20;
+
+export const createTransportRouteBodyNameMax = 100;
+
+export const createTransportRouteBodyOriginMax = 200;
+
+export const createTransportRouteBodyDestinationMax = 200;
+
+export const createTransportRouteBodyDistanceMetersMin = 1;
+export const createTransportRouteBodyDistanceMetersMax = 500000;
+
+export const createTransportRouteBodyEstimatedMinutesMin = 1;
+export const createTransportRouteBodyEstimatedMinutesMax = 600;
+
+export const createTransportRouteBodyShiftMax = 30;
+
+export const createTransportRouteBodyDescriptionMax = 500;
+
+export const createTransportRouteBodyStatusDefault = `active`;
+
+export const CreateTransportRouteBody = zod.object({
+  "code": zod.string().max(createTransportRouteBodyCodeMax),
+  "name": zod.string().max(createTransportRouteBodyNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(createTransportRouteBodyOriginMax),
+  "destination": zod.string().max(createTransportRouteBodyDestinationMax),
+  "distanceMeters": zod.number().int().min(createTransportRouteBodyDistanceMetersMin).max(createTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(createTransportRouteBodyEstimatedMinutesMin).max(createTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(createTransportRouteBodyShiftMax).nullish().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
+  "description": zod.string().max(createTransportRouteBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createTransportRouteResponseCodeMax = 20;
+
+export const createTransportRouteResponseNameMax = 100;
+
+export const createTransportRouteResponseOriginMax = 200;
+
+export const createTransportRouteResponseDestinationMax = 200;
+
+export const createTransportRouteResponseDistanceMetersMin = 1;
+export const createTransportRouteResponseDistanceMetersMax = 500000;
+
+export const createTransportRouteResponseEstimatedMinutesMin = 1;
+export const createTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const createTransportRouteResponseShiftMax = 30;
+
+export const createTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const CreateTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createTransportRouteResponseCodeMax),
+  "name": zod.string().max(createTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(createTransportRouteResponseOriginMax),
+  "destination": zod.string().max(createTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().int().min(createTransportRouteResponseDistanceMetersMin).max(createTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(createTransportRouteResponseEstimatedMinutesMin).max(createTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(createTransportRouteResponseShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
+  "description": zod.string().max(createTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a transport route
+ */
+export const GetTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const getTransportRouteResponseCodeMax = 20;
+
+export const getTransportRouteResponseNameMax = 100;
+
+export const getTransportRouteResponseOriginMax = 200;
+
+export const getTransportRouteResponseDestinationMax = 200;
+
+export const getTransportRouteResponseDistanceMetersMin = 1;
+export const getTransportRouteResponseDistanceMetersMax = 500000;
+
+export const getTransportRouteResponseEstimatedMinutesMin = 1;
+export const getTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const getTransportRouteResponseShiftMax = 30;
+
+export const getTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const GetTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getTransportRouteResponseCodeMax),
+  "name": zod.string().max(getTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(getTransportRouteResponseOriginMax),
+  "destination": zod.string().max(getTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().int().min(getTransportRouteResponseDistanceMetersMin).max(getTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(getTransportRouteResponseEstimatedMinutesMin).max(getTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(getTransportRouteResponseShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
+  "description": zod.string().max(getTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a transport route's fields
+ */
+export const UpdateTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const updateTransportRouteBodyCodeMax = 20;
+
+export const updateTransportRouteBodyNameMax = 100;
+
+export const updateTransportRouteBodyOriginMax = 200;
+
+export const updateTransportRouteBodyDestinationMax = 200;
+
+export const updateTransportRouteBodyDistanceMetersMin = 1;
+export const updateTransportRouteBodyDistanceMetersMax = 500000;
+
+export const updateTransportRouteBodyEstimatedMinutesMin = 1;
+export const updateTransportRouteBodyEstimatedMinutesMax = 600;
+
+export const updateTransportRouteBodyShiftMax = 30;
+
+export const updateTransportRouteBodyDescriptionMax = 500;
+
+export const updateTransportRouteBodyStatusDefault = `active`;
+
+export const UpdateTransportRouteBody = zod.object({
+  "code": zod.string().max(updateTransportRouteBodyCodeMax),
+  "name": zod.string().max(updateTransportRouteBodyNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(updateTransportRouteBodyOriginMax),
+  "destination": zod.string().max(updateTransportRouteBodyDestinationMax),
+  "distanceMeters": zod.number().int().min(updateTransportRouteBodyDistanceMetersMin).max(updateTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(updateTransportRouteBodyEstimatedMinutesMin).max(updateTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(updateTransportRouteBodyShiftMax).nullish().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
+  "description": zod.string().max(updateTransportRouteBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteResponseCodeMax = 20;
+
+export const updateTransportRouteResponseNameMax = 100;
+
+export const updateTransportRouteResponseOriginMax = 200;
+
+export const updateTransportRouteResponseDestinationMax = 200;
+
+export const updateTransportRouteResponseDistanceMetersMin = 1;
+export const updateTransportRouteResponseDistanceMetersMax = 500000;
+
+export const updateTransportRouteResponseEstimatedMinutesMin = 1;
+export const updateTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const updateTransportRouteResponseShiftMax = 30;
+
+export const updateTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const UpdateTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateTransportRouteResponseCodeMax),
+  "name": zod.string().max(updateTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(updateTransportRouteResponseOriginMax),
+  "destination": zod.string().max(updateTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().int().min(updateTransportRouteResponseDistanceMetersMin).max(updateTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(updateTransportRouteResponseEstimatedMinutesMin).max(updateTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(updateTransportRouteResponseShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
+  "description": zod.string().max(updateTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a transport route (soft delete; its code can be reused)
+ */
+export const DeleteTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const DeleteTransportRouteResponse = zod.void()
+
+
+/**
+ * @summary List transport vehicles
+ */
+export const listTransportVehiclesQueryPageDefault = 1;
+export const listTransportVehiclesQueryPageMin = 1;
+
+export const listTransportVehiclesQueryPageSizeDefault = 50;
+export const listTransportVehiclesQueryPageSizeMin = 1;
+export const listTransportVehiclesQueryPageSizeMax = 200;
+
+
+
+export const ListTransportVehiclesQueryParams = zod.object({
+  "page": zod.number().int().min(listTransportVehiclesQueryPageMin).default(listTransportVehiclesQueryPageDefault),
+  "pageSize": zod.number().int().min(listTransportVehiclesQueryPageSizeMin).max(listTransportVehiclesQueryPageSizeMax).default(listTransportVehiclesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.'),
+  "q": zod.string().optional(),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']).optional(),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).optional(),
+  "isOwned": zod.boolean().optional(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).optional(),
+  "documentStatus": zod.enum(['valid', 'expiring_soon', 'expired']).optional()
+})
+
+export const listTransportVehiclesResponseItemsItemCodeMax = 20;
+
+export const listTransportVehiclesResponseItemsItemRegistrationNumberMax = 15;
+
+export const listTransportVehiclesResponseItemsItemMakeMax = 50;
+
+export const listTransportVehiclesResponseItemsItemModelMax = 50;
+
+export const listTransportVehiclesResponseItemsItemColorMax = 30;
+
+export const listTransportVehiclesResponseItemsItemSeatingCapacityMin = 1;
+export const listTransportVehiclesResponseItemsItemSeatingCapacityMax = 100;
+
+export const listTransportVehiclesResponseItemsItemDescriptionMax = 500;
+
+export const listTransportVehiclesResponsePageNumberMin = 1;
+
+export const listTransportVehiclesResponsePageSizeMin = 1;
+export const listTransportVehiclesResponsePageSizeMax = 200;
+
+export const listTransportVehiclesResponsePageTotalMin = 0;
+
+
+
+export const ListTransportVehiclesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listTransportVehiclesResponseItemsItemCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(listTransportVehiclesResponseItemsItemRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(listTransportVehiclesResponseItemsItemMakeMax).nullable(),
+  "model": zod.string().max(listTransportVehiclesResponseItemsItemModelMax).nullable(),
+  "color": zod.string().max(listTransportVehiclesResponseItemsItemColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(listTransportVehiclesResponseItemsItemSeatingCapacityMin).max(listTransportVehiclesResponseItemsItemSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
+  "description": zod.string().max(listTransportVehiclesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listTransportVehiclesResponsePageNumberMin),
+  "size": zod.number().int().min(listTransportVehiclesResponsePageSizeMin).max(listTransportVehiclesResponsePageSizeMax),
+  "total": zod.number().int().min(listTransportVehiclesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a transport vehicle
+ */
+export const createTransportVehicleBodyCodeMax = 20;
+
+export const createTransportVehicleBodyRegistrationNumberMax = 15;
+
+export const createTransportVehicleBodyMakeMax = 50;
+
+export const createTransportVehicleBodyModelMax = 50;
+
+export const createTransportVehicleBodyColorMax = 30;
+
+export const createTransportVehicleBodySeatingCapacityMin = 1;
+export const createTransportVehicleBodySeatingCapacityMax = 100;
+
+export const createTransportVehicleBodyIsOwnedDefault = true;
+export const createTransportVehicleBodyDescriptionMax = 500;
+
+export const createTransportVehicleBodyStatusDefault = `active`;
+
+export const CreateTransportVehicleBody = zod.object({
+  "code": zod.string().max(createTransportVehicleBodyCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(createTransportVehicleBodyRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(createTransportVehicleBodyMakeMax).nullish(),
+  "model": zod.string().max(createTransportVehicleBodyModelMax).nullish(),
+  "color": zod.string().max(createTransportVehicleBodyColorMax).nullish(),
+  "seatingCapacity": zod.number().int().min(createTransportVehicleBodySeatingCapacityMin).max(createTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullish(),
+  "isOwned": zod.boolean().default(createTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullish().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullish().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullish().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullish().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "description": zod.string().max(createTransportVehicleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(createTransportVehicleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createTransportVehicleResponseCodeMax = 20;
+
+export const createTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const createTransportVehicleResponseMakeMax = 50;
+
+export const createTransportVehicleResponseModelMax = 50;
+
+export const createTransportVehicleResponseColorMax = 30;
+
+export const createTransportVehicleResponseSeatingCapacityMin = 1;
+export const createTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const createTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const CreateTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(createTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(createTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(createTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(createTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(createTransportVehicleResponseSeatingCapacityMin).max(createTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
+  "description": zod.string().max(createTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a transport vehicle
+ */
+export const GetTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const getTransportVehicleResponseCodeMax = 20;
+
+export const getTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const getTransportVehicleResponseMakeMax = 50;
+
+export const getTransportVehicleResponseModelMax = 50;
+
+export const getTransportVehicleResponseColorMax = 30;
+
+export const getTransportVehicleResponseSeatingCapacityMin = 1;
+export const getTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const getTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const GetTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(getTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(getTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(getTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(getTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(getTransportVehicleResponseSeatingCapacityMin).max(getTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
+  "description": zod.string().max(getTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a transport vehicle's fields
+ */
+export const UpdateTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const updateTransportVehicleBodyCodeMax = 20;
+
+export const updateTransportVehicleBodyRegistrationNumberMax = 15;
+
+export const updateTransportVehicleBodyMakeMax = 50;
+
+export const updateTransportVehicleBodyModelMax = 50;
+
+export const updateTransportVehicleBodyColorMax = 30;
+
+export const updateTransportVehicleBodySeatingCapacityMin = 1;
+export const updateTransportVehicleBodySeatingCapacityMax = 100;
+
+export const updateTransportVehicleBodyIsOwnedDefault = true;
+export const updateTransportVehicleBodyDescriptionMax = 500;
+
+export const updateTransportVehicleBodyStatusDefault = `active`;
+
+export const UpdateTransportVehicleBody = zod.object({
+  "code": zod.string().max(updateTransportVehicleBodyCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(updateTransportVehicleBodyRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(updateTransportVehicleBodyMakeMax).nullish(),
+  "model": zod.string().max(updateTransportVehicleBodyModelMax).nullish(),
+  "color": zod.string().max(updateTransportVehicleBodyColorMax).nullish(),
+  "seatingCapacity": zod.number().int().min(updateTransportVehicleBodySeatingCapacityMin).max(updateTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullish(),
+  "isOwned": zod.boolean().default(updateTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullish().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullish().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullish().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullish().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "description": zod.string().max(updateTransportVehicleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(updateTransportVehicleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportVehicleResponseCodeMax = 20;
+
+export const updateTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const updateTransportVehicleResponseMakeMax = 50;
+
+export const updateTransportVehicleResponseModelMax = 50;
+
+export const updateTransportVehicleResponseColorMax = 30;
+
+export const updateTransportVehicleResponseSeatingCapacityMin = 1;
+export const updateTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const updateTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const UpdateTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(updateTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(updateTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(updateTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(updateTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(updateTransportVehicleResponseSeatingCapacityMin).max(updateTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
+  "description": zod.string().max(updateTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a transport vehicle (soft delete; its code can be reused)
+ */
+export const DeleteTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const DeleteTransportVehicleResponse = zod.void()
+
+
+/**
+ * @summary List route stops
+ */
+export const listTransportRouteStopMappingsQueryPageDefault = 1;
+export const listTransportRouteStopMappingsQueryPageMin = 1;
+
+export const listTransportRouteStopMappingsQueryPageSizeDefault = 50;
+export const listTransportRouteStopMappingsQueryPageSizeMin = 1;
+export const listTransportRouteStopMappingsQueryPageSizeMax = 200;
+
+
+
+export const ListTransportRouteStopMappingsQueryParams = zod.object({
+  "page": zod.number().int().min(listTransportRouteStopMappingsQueryPageMin).default(listTransportRouteStopMappingsQueryPageDefault),
+  "pageSize": zod.number().int().min(listTransportRouteStopMappingsQueryPageSizeMin).max(listTransportRouteStopMappingsQueryPageSizeMax).default(listTransportRouteStopMappingsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`.'),
+  "q": zod.string().optional(),
+  "routeId": zod.string().uuid().optional(),
+  "stopId": zod.string().uuid().optional(),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRouteStopMappingsResponseItemsItemStopNumberMin = 0;
+export const listTransportRouteStopMappingsResponseItemsItemStopNumberMax = 200;
+
+export const listTransportRouteStopMappingsResponseItemsItemPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMin = 0;
+export const listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMax = 500000;
+
+export const listTransportRouteStopMappingsResponseItemsItemRemarksMax = 500;
+
+export const listTransportRouteStopMappingsResponsePageNumberMin = 1;
+
+export const listTransportRouteStopMappingsResponsePageSizeMin = 1;
+export const listTransportRouteStopMappingsResponsePageSizeMax = 200;
+
+export const listTransportRouteStopMappingsResponsePageTotalMin = 0;
+
+
+
+export const ListTransportRouteStopMappingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(listTransportRouteStopMappingsResponseItemsItemStopNumberMin).max(listTransportRouteStopMappingsResponseItemsItemStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemPickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemPickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(listTransportRouteStopMappingsResponseItemsItemDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMin).max(listTransportRouteStopMappingsResponseItemsItemDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(listTransportRouteStopMappingsResponseItemsItemRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listTransportRouteStopMappingsResponsePageNumberMin),
+  "size": zod.number().int().min(listTransportRouteStopMappingsResponsePageSizeMin).max(listTransportRouteStopMappingsResponsePageSizeMax),
+  "total": zod.number().int().min(listTransportRouteStopMappingsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a route stop
+ */
+export const createTransportRouteStopMappingBodyStopNumberMin = 0;
+export const createTransportRouteStopMappingBodyStopNumberMax = 200;
+
+export const createTransportRouteStopMappingBodyPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingBodyDistanceFromPreviousMetersMin = 0;
+export const createTransportRouteStopMappingBodyDistanceFromPreviousMetersMax = 500000;
+
+export const createTransportRouteStopMappingBodyRemarksMax = 500;
+
+export const createTransportRouteStopMappingBodyStatusDefault = `active`;
+
+export const CreateTransportRouteStopMappingBody = zod.object({
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopNumber": zod.number().int().min(createTransportRouteStopMappingBodyStopNumberMin).max(createTransportRouteStopMappingBodyStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(createTransportRouteStopMappingBodyPickupArrivalRegExp).nullish().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(createTransportRouteStopMappingBodyPickupDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(createTransportRouteStopMappingBodyDropArrivalRegExp).nullish().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(createTransportRouteStopMappingBodyDropDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(createTransportRouteStopMappingBodyDistanceFromPreviousMetersMin).max(createTransportRouteStopMappingBodyDistanceFromPreviousMetersMax).nullish().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(createTransportRouteStopMappingBodyRemarksMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteStopMappingBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createTransportRouteStopMappingResponseStopNumberMin = 0;
+export const createTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const createTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const createTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const createTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const CreateTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(createTransportRouteStopMappingResponseStopNumberMin).max(createTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(createTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(createTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(createTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(createTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(createTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(createTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(createTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a route stop
+ */
+export const GetTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const getTransportRouteStopMappingResponseStopNumberMin = 0;
+export const getTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const getTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const getTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const getTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const GetTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(getTransportRouteStopMappingResponseStopNumberMin).max(getTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(getTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(getTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(getTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(getTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(getTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(getTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(getTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a route stop's fields
+ */
+export const UpdateTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const updateTransportRouteStopMappingBodyStopNumberMin = 0;
+export const updateTransportRouteStopMappingBodyStopNumberMax = 200;
+
+export const updateTransportRouteStopMappingBodyPickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyPickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMin = 0;
+export const updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMax = 500000;
+
+export const updateTransportRouteStopMappingBodyRemarksMax = 500;
+
+export const updateTransportRouteStopMappingBodyStatusDefault = `active`;
+
+export const UpdateTransportRouteStopMappingBody = zod.object({
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopNumber": zod.number().int().min(updateTransportRouteStopMappingBodyStopNumberMin).max(updateTransportRouteStopMappingBodyStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(updateTransportRouteStopMappingBodyPickupArrivalRegExp).nullish().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(updateTransportRouteStopMappingBodyPickupDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(updateTransportRouteStopMappingBodyDropArrivalRegExp).nullish().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(updateTransportRouteStopMappingBodyDropDepartureRegExp).nullish().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMin).max(updateTransportRouteStopMappingBodyDistanceFromPreviousMetersMax).nullish().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(updateTransportRouteStopMappingBodyRemarksMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteStopMappingBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteStopMappingResponseStopNumberMin = 0;
+export const updateTransportRouteStopMappingResponseStopNumberMax = 200;
+
+export const updateTransportRouteStopMappingResponsePickupArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponsePickupDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDropArrivalRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDropDepartureRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMin = 0;
+export const updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMax = 500000;
+
+export const updateTransportRouteStopMappingResponseRemarksMax = 500;
+
+
+
+export const UpdateTransportRouteStopMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid().describe('Cannot change once added: remove the stop and add it to the other route.'),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "stopId": zod.string().uuid().describe('A stop is on a route at most once.'),
+  "stopCode": zod.string(),
+  "stopName": zod.string(),
+  "stopNumber": zod.number().int().min(updateTransportRouteStopMappingResponseStopNumberMin).max(updateTransportRouteStopMappingResponseStopNumberMax).describe('Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down.'),
+  "stopType": zod.enum(['pickup', 'drop', 'both']).describe('Whether students board here, get off here, or both.'),
+  "pickupArrival": zod.string().regex(updateTransportRouteStopMappingResponsePickupArrivalRegExp).nullable().describe('HH:MM. Pickup times must not go back as the stop number rises (active stops).'),
+  "pickupDeparture": zod.string().regex(updateTransportRouteStopMappingResponsePickupDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "dropArrival": zod.string().regex(updateTransportRouteStopMappingResponseDropArrivalRegExp).nullable().describe('HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises.'),
+  "dropDeparture": zod.string().regex(updateTransportRouteStopMappingResponseDropDepartureRegExp).nullable().describe('HH:MM; not before the arrival.'),
+  "distanceFromPreviousMeters": zod.number().int().min(updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMin).max(updateTransportRouteStopMappingResponseDistanceFromPreviousMetersMax).nullable().describe('Whole metres from the stop before (1.2 km = 1200).'),
+  "remarks": zod.string().max(updateTransportRouteStopMappingResponseRemarksMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a route stop (soft delete; its code can be reused)
+ */
+export const DeleteTransportRouteStopMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const DeleteTransportRouteStopMappingResponse = zod.void()
+
+
+/**
+ * @summary List route vehicles
+ */
+export const listTransportRouteVehicleMappingsQueryPageDefault = 1;
+export const listTransportRouteVehicleMappingsQueryPageMin = 1;
+
+export const listTransportRouteVehicleMappingsQueryPageSizeDefault = 50;
+export const listTransportRouteVehicleMappingsQueryPageSizeMin = 1;
+export const listTransportRouteVehicleMappingsQueryPageSizeMax = 200;
+
+
+
+export const ListTransportRouteVehicleMappingsQueryParams = zod.object({
+  "page": zod.number().int().min(listTransportRouteVehicleMappingsQueryPageMin).default(listTransportRouteVehicleMappingsQueryPageDefault),
+  "pageSize": zod.number().int().min(listTransportRouteVehicleMappingsQueryPageSizeMin).max(listTransportRouteVehicleMappingsQueryPageSizeMax).default(listTransportRouteVehicleMappingsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`.'),
+  "q": zod.string().optional(),
+  "routeId": zod.string().uuid().optional(),
+  "vehicleId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRouteVehicleMappingsResponseItemsItemMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteVehicleMappingsResponseItemsItemEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTransportRouteVehicleMappingsResponseItemsItemRemarksMax = 500;
+
+export const listTransportRouteVehicleMappingsResponsePageNumberMin = 1;
+
+export const listTransportRouteVehicleMappingsResponsePageSizeMin = 1;
+export const listTransportRouteVehicleMappingsResponsePageSizeMax = 200;
+
+export const listTransportRouteVehicleMappingsResponsePageTotalMin = 0;
+
+
+
+export const ListTransportRouteVehicleMappingsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid(),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
+  "vehicleCode": zod.string(),
+  "registrationNumber": zod.string(),
+  "seats": zod.number().int().describe('The vehicle\'s seating capacity.'),
+  "vehicleStatus": zod.enum(['active', 'under_maintenance', 'inactive']).describe('A conflict when not active: the vehicle is under maintenance or out of use.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(listTransportRouteVehicleMappingsResponseItemsItemMorningTripStartRegExp).nullable().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(listTransportRouteVehicleMappingsResponseItemsItemEveningTripStartRegExp).nullable().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']),
+  "remarks": zod.string().max(listTransportRouteVehicleMappingsResponseItemsItemRemarksMax).nullable(),
+  "otherVehiclesOnRoute": zod.number().int().describe('A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listTransportRouteVehicleMappingsResponsePageNumberMin),
+  "size": zod.number().int().min(listTransportRouteVehicleMappingsResponsePageSizeMin).max(listTransportRouteVehicleMappingsResponsePageSizeMax),
+  "total": zod.number().int().min(listTransportRouteVehicleMappingsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a route vehicle
+ */
+export const createTransportRouteVehicleMappingBodyMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteVehicleMappingBodyEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteVehicleMappingBodyStatusDefault = `active`;
+export const createTransportRouteVehicleMappingBodyRemarksMax = 500;
+
+
+
+export const CreateTransportRouteVehicleMappingBody = zod.object({
+  "routeId": zod.string().uuid(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullish().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(createTransportRouteVehicleMappingBodyMorningTripStartRegExp).nullish().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(createTransportRouteVehicleMappingBodyEveningTripStartRegExp).nullish().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteVehicleMappingBodyStatusDefault),
+  "remarks": zod.string().max(createTransportRouteVehicleMappingBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createTransportRouteVehicleMappingResponseMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteVehicleMappingResponseEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTransportRouteVehicleMappingResponseRemarksMax = 500;
+
+
+
+export const CreateTransportRouteVehicleMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid(),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
+  "vehicleCode": zod.string(),
+  "registrationNumber": zod.string(),
+  "seats": zod.number().int().describe('The vehicle\'s seating capacity.'),
+  "vehicleStatus": zod.enum(['active', 'under_maintenance', 'inactive']).describe('A conflict when not active: the vehicle is under maintenance or out of use.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(createTransportRouteVehicleMappingResponseMorningTripStartRegExp).nullable().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(createTransportRouteVehicleMappingResponseEveningTripStartRegExp).nullable().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']),
+  "remarks": zod.string().max(createTransportRouteVehicleMappingResponseRemarksMax).nullable(),
+  "otherVehiclesOnRoute": zod.number().int().describe('A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a route vehicle
+ */
+export const GetTransportRouteVehicleMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const getTransportRouteVehicleMappingResponseMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteVehicleMappingResponseEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTransportRouteVehicleMappingResponseRemarksMax = 500;
+
+
+
+export const GetTransportRouteVehicleMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid(),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
+  "vehicleCode": zod.string(),
+  "registrationNumber": zod.string(),
+  "seats": zod.number().int().describe('The vehicle\'s seating capacity.'),
+  "vehicleStatus": zod.enum(['active', 'under_maintenance', 'inactive']).describe('A conflict when not active: the vehicle is under maintenance or out of use.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(getTransportRouteVehicleMappingResponseMorningTripStartRegExp).nullable().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(getTransportRouteVehicleMappingResponseEveningTripStartRegExp).nullable().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']),
+  "remarks": zod.string().max(getTransportRouteVehicleMappingResponseRemarksMax).nullable(),
+  "otherVehiclesOnRoute": zod.number().int().describe('A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a route vehicle's fields
+ */
+export const UpdateTransportRouteVehicleMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const updateTransportRouteVehicleMappingBodyMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingBodyEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingBodyStatusDefault = `active`;
+export const updateTransportRouteVehicleMappingBodyRemarksMax = 500;
+
+
+
+export const UpdateTransportRouteVehicleMappingBody = zod.object({
+  "routeId": zod.string().uuid(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullish().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(updateTransportRouteVehicleMappingBodyMorningTripStartRegExp).nullish().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(updateTransportRouteVehicleMappingBodyEveningTripStartRegExp).nullish().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteVehicleMappingBodyStatusDefault),
+  "remarks": zod.string().max(updateTransportRouteVehicleMappingBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteVehicleMappingResponseMorningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingResponseEveningTripStartRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTransportRouteVehicleMappingResponseRemarksMax = 500;
+
+
+
+export const UpdateTransportRouteVehicleMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "routeId": zod.string().uuid(),
+  "routeCode": zod.string(),
+  "routeName": zod.string(),
+  "vehicleId": zod.string().uuid().describe('A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.'),
+  "vehicleCode": zod.string(),
+  "registrationNumber": zod.string(),
+  "seats": zod.number().int().describe('The vehicle\'s seating capacity.'),
+  "vehicleStatus": zod.enum(['active', 'under_maintenance', 'inactive']).describe('A conflict when not active: the vehicle is under maintenance or out of use.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('The last day, included. Empty: until further notice.'),
+  "morningTripStart": zod.string().regex(updateTransportRouteVehicleMappingResponseMorningTripStartRegExp).nullable().describe('HH:MM.'),
+  "eveningTripStart": zod.string().regex(updateTransportRouteVehicleMappingResponseEveningTripStartRegExp).nullable().describe('HH:MM.'),
+  "status": zod.enum(['active', 'inactive']),
+  "remarks": zod.string().max(updateTransportRouteVehicleMappingResponseRemarksMax).nullable(),
+  "otherVehiclesOnRoute": zod.number().int().describe('A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a route vehicle (soft delete; its code can be reused)
+ */
+export const DeleteTransportRouteVehicleMappingParams = zod.object({
+  "mappingId": zod.string().uuid()
+})
+
+export const DeleteTransportRouteVehicleMappingResponse = zod.void()
 
 
 /**
