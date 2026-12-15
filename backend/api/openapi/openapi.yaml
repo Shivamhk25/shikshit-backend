@@ -89,6 +89,14 @@ paths:
     $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types'
   /examination-types/{examinationTypeId}:
     $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types~1{examinationTypeId}'
+  /grade-scales:
+    $ref: './modules/exm-gradescales.yaml#/paths/~1grade-scales'
+  /grade-scales/{scaleId}:
+    $ref: './modules/exm-gradescales.yaml#/paths/~1grade-scales~1{scaleId}'
+  /grade-scale-bands:
+    $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands'
+  /grade-scale-bands/{bandId}:
+    $ref: './modules/exm-gradescalebands.yaml#/paths/~1grade-scale-bands~1{bandId}'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:
@@ -229,6 +237,14 @@ paths:
     $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops'
   /transport-stops/{stopId}:
     $ref: './modules/trn-transportstops.yaml#/paths/~1transport-stops~1{stopId}'
+  /transport-routes:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes'
+  /transport-routes/{routeId}:
+    $ref: './modules/trn-transportroutes.yaml#/paths/~1transport-routes~1{routeId}'
+  /transport-vehicles:
+    $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles'
+  /transport-vehicles/{vehicleId}:
+    $ref: './modules/trn-transportvehicles.yaml#/paths/~1transport-vehicles~1{vehicleId}'
   /registration-payments:
     $ref: './modules/fee-regpayments.yaml#/paths/~1registration-payments'
   /registration-payments/{paymentId}:

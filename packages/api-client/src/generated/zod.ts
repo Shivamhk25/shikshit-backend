@@ -2607,6 +2607,414 @@ export const DeleteExaminationTypeResponse = zod.void()
 
 
 /**
+ * @summary List grade scales
+ */
+export const listGradeScalesQueryPageDefault = 1;
+export const listGradeScalesQueryPageMin = 1;
+
+export const listGradeScalesQueryPageSizeDefault = 50;
+export const listGradeScalesQueryPageSizeMin = 1;
+export const listGradeScalesQueryPageSizeMax = 200;
+
+
+
+export const ListGradeScalesQueryParams = zod.object({
+  "page": zod.number().int().min(listGradeScalesQueryPageMin).default(listGradeScalesQueryPageDefault),
+  "pageSize": zod.number().int().min(listGradeScalesQueryPageSizeMin).max(listGradeScalesQueryPageSizeMax).default(listGradeScalesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listGradeScalesResponseItemsItemCodeMax = 20;
+
+export const listGradeScalesResponseItemsItemNameMax = 100;
+
+export const listGradeScalesResponseItemsItemDescriptionMax = 500;
+
+export const listGradeScalesResponsePageNumberMin = 1;
+
+export const listGradeScalesResponsePageSizeMin = 1;
+export const listGradeScalesResponsePageSizeMax = 200;
+
+export const listGradeScalesResponsePageTotalMin = 0;
+
+
+
+export const ListGradeScalesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listGradeScalesResponseItemsItemCodeMax),
+  "name": zod.string().max(listGradeScalesResponseItemsItemNameMax),
+  "description": zod.string().max(listGradeScalesResponseItemsItemDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listGradeScalesResponsePageNumberMin),
+  "size": zod.number().int().min(listGradeScalesResponsePageSizeMin).max(listGradeScalesResponsePageSizeMax),
+  "total": zod.number().int().min(listGradeScalesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale
+ */
+export const createGradeScaleBodyCodeMax = 20;
+
+export const createGradeScaleBodyNameMax = 100;
+
+export const createGradeScaleBodyDescriptionMax = 500;
+
+export const createGradeScaleBodyStatusDefault = `active`;
+
+export const CreateGradeScaleBody = zod.object({
+  "code": zod.string().max(createGradeScaleBodyCodeMax),
+  "name": zod.string().max(createGradeScaleBodyNameMax),
+  "description": zod.string().max(createGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createGradeScaleResponseCodeMax = 20;
+
+export const createGradeScaleResponseNameMax = 100;
+
+export const createGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const CreateGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createGradeScaleResponseCodeMax),
+  "name": zod.string().max(createGradeScaleResponseNameMax),
+  "description": zod.string().max(createGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a grade scale
+ */
+export const GetGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const getGradeScaleResponseCodeMax = 20;
+
+export const getGradeScaleResponseNameMax = 100;
+
+export const getGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const GetGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getGradeScaleResponseCodeMax),
+  "name": zod.string().max(getGradeScaleResponseNameMax),
+  "description": zod.string().max(getGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a grade scale's fields
+ */
+export const UpdateGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const updateGradeScaleBodyCodeMax = 20;
+
+export const updateGradeScaleBodyNameMax = 100;
+
+export const updateGradeScaleBodyDescriptionMax = 500;
+
+export const updateGradeScaleBodyStatusDefault = `active`;
+
+export const UpdateGradeScaleBody = zod.object({
+  "code": zod.string().max(updateGradeScaleBodyCodeMax),
+  "name": zod.string().max(updateGradeScaleBodyNameMax),
+  "description": zod.string().max(updateGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleResponseCodeMax = 20;
+
+export const updateGradeScaleResponseNameMax = 100;
+
+export const updateGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const UpdateGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateGradeScaleResponseCodeMax),
+  "name": zod.string().max(updateGradeScaleResponseNameMax),
+  "description": zod.string().max(updateGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().int().describe('How many bands the scale has (GET /grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a grade scale (soft delete; its code can be reused)
+ */
+export const DeleteGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const DeleteGradeScaleResponse = zod.void()
+
+
+/**
+ * @summary List grade scale bands
+ */
+export const listGradeScaleBandsQueryPageDefault = 1;
+export const listGradeScaleBandsQueryPageMin = 1;
+
+export const listGradeScaleBandsQueryPageSizeDefault = 50;
+export const listGradeScaleBandsQueryPageSizeMin = 1;
+export const listGradeScaleBandsQueryPageSizeMax = 200;
+
+
+
+export const ListGradeScaleBandsQueryParams = zod.object({
+  "page": zod.number().int().min(listGradeScaleBandsQueryPageMin).default(listGradeScaleBandsQueryPageDefault),
+  "pageSize": zod.number().int().min(listGradeScaleBandsQueryPageSizeMin).max(listGradeScaleBandsQueryPageSizeMax).default(listGradeScaleBandsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.'),
+  "q": zod.string().optional(),
+  "scaleId": zod.string().uuid().optional()
+})
+
+export const listGradeScaleBandsResponseItemsItemGradeMax = 20;
+
+export const listGradeScaleBandsResponseItemsItemMinPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMinPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemMaxPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMaxPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemGradePointMin = 0;
+export const listGradeScaleBandsResponseItemsItemGradePointMax = 100;
+
+export const listGradeScaleBandsResponseItemsItemColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const listGradeScaleBandsResponseItemsItemRemarksMax = 200;
+
+export const listGradeScaleBandsResponsePageNumberMin = 1;
+
+export const listGradeScaleBandsResponsePageSizeMin = 1;
+export const listGradeScaleBandsResponsePageSizeMax = 200;
+
+export const listGradeScaleBandsResponsePageTotalMin = 0;
+
+
+
+export const ListGradeScaleBandsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(listGradeScaleBandsResponseItemsItemGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(listGradeScaleBandsResponseItemsItemMinPercentMin).max(listGradeScaleBandsResponseItemsItemMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(listGradeScaleBandsResponseItemsItemMaxPercentMin).max(listGradeScaleBandsResponseItemsItemMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(listGradeScaleBandsResponseItemsItemGradePointMin).max(listGradeScaleBandsResponseItemsItemGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(listGradeScaleBandsResponseItemsItemColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(listGradeScaleBandsResponseItemsItemRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listGradeScaleBandsResponsePageNumberMin),
+  "size": zod.number().int().min(listGradeScaleBandsResponsePageSizeMin).max(listGradeScaleBandsResponsePageSizeMax),
+  "total": zod.number().int().min(listGradeScaleBandsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale band
+ */
+export const createGradeScaleBandBodyGradeMax = 20;
+
+export const createGradeScaleBandBodyMinPercentMin = 0;
+export const createGradeScaleBandBodyMinPercentMax = 10000;
+
+export const createGradeScaleBandBodyMaxPercentMin = 0;
+export const createGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const createGradeScaleBandBodyGradePointMin = 0;
+export const createGradeScaleBandBodyGradePointMax = 100;
+
+export const createGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const CreateGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(createGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(createGradeScaleBandBodyMinPercentMin).max(createGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(createGradeScaleBandBodyMaxPercentMin).max(createGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(createGradeScaleBandBodyGradePointMin).max(createGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(createGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(createGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createGradeScaleBandResponseGradeMax = 20;
+
+export const createGradeScaleBandResponseMinPercentMin = 0;
+export const createGradeScaleBandResponseMinPercentMax = 10000;
+
+export const createGradeScaleBandResponseMaxPercentMin = 0;
+export const createGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const createGradeScaleBandResponseGradePointMin = 0;
+export const createGradeScaleBandResponseGradePointMax = 100;
+
+export const createGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const CreateGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(createGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(createGradeScaleBandResponseMinPercentMin).max(createGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(createGradeScaleBandResponseMaxPercentMin).max(createGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(createGradeScaleBandResponseGradePointMin).max(createGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(createGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(createGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a grade scale band
+ */
+export const GetGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const getGradeScaleBandResponseGradeMax = 20;
+
+export const getGradeScaleBandResponseMinPercentMin = 0;
+export const getGradeScaleBandResponseMinPercentMax = 10000;
+
+export const getGradeScaleBandResponseMaxPercentMin = 0;
+export const getGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const getGradeScaleBandResponseGradePointMin = 0;
+export const getGradeScaleBandResponseGradePointMax = 100;
+
+export const getGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const GetGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(getGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(getGradeScaleBandResponseMinPercentMin).max(getGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(getGradeScaleBandResponseMaxPercentMin).max(getGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(getGradeScaleBandResponseGradePointMin).max(getGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(getGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(getGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a grade scale band's fields
+ */
+export const UpdateGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const updateGradeScaleBandBodyGradeMax = 20;
+
+export const updateGradeScaleBandBodyMinPercentMin = 0;
+export const updateGradeScaleBandBodyMinPercentMax = 10000;
+
+export const updateGradeScaleBandBodyMaxPercentMin = 0;
+export const updateGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const updateGradeScaleBandBodyGradePointMin = 0;
+export const updateGradeScaleBandBodyGradePointMax = 100;
+
+export const updateGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const UpdateGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(updateGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(updateGradeScaleBandBodyMinPercentMin).max(updateGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(updateGradeScaleBandBodyMaxPercentMin).max(updateGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandBodyGradePointMin).max(updateGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleBandResponseGradeMax = 20;
+
+export const updateGradeScaleBandResponseMinPercentMin = 0;
+export const updateGradeScaleBandResponseMinPercentMax = 10000;
+
+export const updateGradeScaleBandResponseMaxPercentMin = 0;
+export const updateGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const updateGradeScaleBandResponseGradePointMin = 0;
+export const updateGradeScaleBandResponseGradePointMax = 100;
+
+export const updateGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const UpdateGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(updateGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().int().min(updateGradeScaleBandResponseMinPercentMin).max(updateGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().int().min(updateGradeScaleBandResponseMaxPercentMin).max(updateGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandResponseGradePointMin).max(updateGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a grade scale band (soft delete; its code can be reused)
+ */
+export const DeleteGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const DeleteGradeScaleBandResponse = zod.void()
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;
@@ -8548,6 +8956,532 @@ export const DeleteTransportStopParams = zod.object({
 })
 
 export const DeleteTransportStopResponse = zod.void()
+
+
+/**
+ * @summary List transport routes
+ */
+export const listTransportRoutesQueryPageDefault = 1;
+export const listTransportRoutesQueryPageMin = 1;
+
+export const listTransportRoutesQueryPageSizeDefault = 50;
+export const listTransportRoutesQueryPageSizeMin = 1;
+export const listTransportRoutesQueryPageSizeMax = 200;
+
+
+
+export const ListTransportRoutesQueryParams = zod.object({
+  "page": zod.number().int().min(listTransportRoutesQueryPageMin).default(listTransportRoutesQueryPageDefault),
+  "pageSize": zod.number().int().min(listTransportRoutesQueryPageSizeMin).max(listTransportRoutesQueryPageSizeMax).default(listTransportRoutesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`.'),
+  "q": zod.string().optional(),
+  "runs": zod.enum(['pickup', 'drop', 'both']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTransportRoutesResponseItemsItemCodeMax = 20;
+
+export const listTransportRoutesResponseItemsItemNameMax = 100;
+
+export const listTransportRoutesResponseItemsItemOriginMax = 200;
+
+export const listTransportRoutesResponseItemsItemDestinationMax = 200;
+
+export const listTransportRoutesResponseItemsItemDistanceMetersMin = 1;
+export const listTransportRoutesResponseItemsItemDistanceMetersMax = 500000;
+
+export const listTransportRoutesResponseItemsItemEstimatedMinutesMin = 1;
+export const listTransportRoutesResponseItemsItemEstimatedMinutesMax = 600;
+
+export const listTransportRoutesResponseItemsItemDescriptionMax = 500;
+
+export const listTransportRoutesResponsePageNumberMin = 1;
+
+export const listTransportRoutesResponsePageSizeMin = 1;
+export const listTransportRoutesResponsePageSizeMax = 200;
+
+export const listTransportRoutesResponsePageTotalMin = 0;
+
+
+
+export const ListTransportRoutesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listTransportRoutesResponseItemsItemCodeMax),
+  "name": zod.string().max(listTransportRoutesResponseItemsItemNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(listTransportRoutesResponseItemsItemOriginMax),
+  "destination": zod.string().max(listTransportRoutesResponseItemsItemDestinationMax),
+  "distanceMeters": zod.number().int().min(listTransportRoutesResponseItemsItemDistanceMetersMin).max(listTransportRoutesResponseItemsItemDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(listTransportRoutesResponseItemsItemEstimatedMinutesMin).max(listTransportRoutesResponseItemsItemEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(listTransportRoutesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listTransportRoutesResponsePageNumberMin),
+  "size": zod.number().int().min(listTransportRoutesResponsePageSizeMin).max(listTransportRoutesResponsePageSizeMax),
+  "total": zod.number().int().min(listTransportRoutesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a transport route
+ */
+export const createTransportRouteBodyCodeMax = 20;
+
+export const createTransportRouteBodyNameMax = 100;
+
+export const createTransportRouteBodyOriginMax = 200;
+
+export const createTransportRouteBodyDestinationMax = 200;
+
+export const createTransportRouteBodyDistanceMetersMin = 1;
+export const createTransportRouteBodyDistanceMetersMax = 500000;
+
+export const createTransportRouteBodyEstimatedMinutesMin = 1;
+export const createTransportRouteBodyEstimatedMinutesMax = 600;
+
+export const createTransportRouteBodyDescriptionMax = 500;
+
+export const createTransportRouteBodyStatusDefault = `active`;
+
+export const CreateTransportRouteBody = zod.object({
+  "code": zod.string().max(createTransportRouteBodyCodeMax),
+  "name": zod.string().max(createTransportRouteBodyNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(createTransportRouteBodyOriginMax),
+  "destination": zod.string().max(createTransportRouteBodyDestinationMax),
+  "distanceMeters": zod.number().int().min(createTransportRouteBodyDistanceMetersMin).max(createTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(createTransportRouteBodyEstimatedMinutesMin).max(createTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(createTransportRouteBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createTransportRouteBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createTransportRouteResponseCodeMax = 20;
+
+export const createTransportRouteResponseNameMax = 100;
+
+export const createTransportRouteResponseOriginMax = 200;
+
+export const createTransportRouteResponseDestinationMax = 200;
+
+export const createTransportRouteResponseDistanceMetersMin = 1;
+export const createTransportRouteResponseDistanceMetersMax = 500000;
+
+export const createTransportRouteResponseEstimatedMinutesMin = 1;
+export const createTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const createTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const CreateTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createTransportRouteResponseCodeMax),
+  "name": zod.string().max(createTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(createTransportRouteResponseOriginMax),
+  "destination": zod.string().max(createTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().int().min(createTransportRouteResponseDistanceMetersMin).max(createTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(createTransportRouteResponseEstimatedMinutesMin).max(createTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(createTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a transport route
+ */
+export const GetTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const getTransportRouteResponseCodeMax = 20;
+
+export const getTransportRouteResponseNameMax = 100;
+
+export const getTransportRouteResponseOriginMax = 200;
+
+export const getTransportRouteResponseDestinationMax = 200;
+
+export const getTransportRouteResponseDistanceMetersMin = 1;
+export const getTransportRouteResponseDistanceMetersMax = 500000;
+
+export const getTransportRouteResponseEstimatedMinutesMin = 1;
+export const getTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const getTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const GetTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getTransportRouteResponseCodeMax),
+  "name": zod.string().max(getTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(getTransportRouteResponseOriginMax),
+  "destination": zod.string().max(getTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().int().min(getTransportRouteResponseDistanceMetersMin).max(getTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(getTransportRouteResponseEstimatedMinutesMin).max(getTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(getTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a transport route's fields
+ */
+export const UpdateTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const updateTransportRouteBodyCodeMax = 20;
+
+export const updateTransportRouteBodyNameMax = 100;
+
+export const updateTransportRouteBodyOriginMax = 200;
+
+export const updateTransportRouteBodyDestinationMax = 200;
+
+export const updateTransportRouteBodyDistanceMetersMin = 1;
+export const updateTransportRouteBodyDistanceMetersMax = 500000;
+
+export const updateTransportRouteBodyEstimatedMinutesMin = 1;
+export const updateTransportRouteBodyEstimatedMinutesMax = 600;
+
+export const updateTransportRouteBodyDescriptionMax = 500;
+
+export const updateTransportRouteBodyStatusDefault = `active`;
+
+export const UpdateTransportRouteBody = zod.object({
+  "code": zod.string().max(updateTransportRouteBodyCodeMax),
+  "name": zod.string().max(updateTransportRouteBodyNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(updateTransportRouteBodyOriginMax),
+  "destination": zod.string().max(updateTransportRouteBodyDestinationMax),
+  "distanceMeters": zod.number().int().min(updateTransportRouteBodyDistanceMetersMin).max(updateTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(updateTransportRouteBodyEstimatedMinutesMin).max(updateTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(updateTransportRouteBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateTransportRouteBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportRouteResponseCodeMax = 20;
+
+export const updateTransportRouteResponseNameMax = 100;
+
+export const updateTransportRouteResponseOriginMax = 200;
+
+export const updateTransportRouteResponseDestinationMax = 200;
+
+export const updateTransportRouteResponseDistanceMetersMin = 1;
+export const updateTransportRouteResponseDistanceMetersMax = 500000;
+
+export const updateTransportRouteResponseEstimatedMinutesMin = 1;
+export const updateTransportRouteResponseEstimatedMinutesMax = 600;
+
+export const updateTransportRouteResponseDescriptionMax = 500;
+
+
+
+export const UpdateTransportRouteResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateTransportRouteResponseCodeMax),
+  "name": zod.string().max(updateTransportRouteResponseNameMax),
+  "runs": zod.enum(['pickup', 'drop', 'both']).describe('Which trips the route makes: the morning pickup, the drop after school, or both.'),
+  "origin": zod.string().max(updateTransportRouteResponseOriginMax),
+  "destination": zod.string().max(updateTransportRouteResponseDestinationMax),
+  "distanceMeters": zod.number().int().min(updateTransportRouteResponseDistanceMetersMin).max(updateTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
+  "estimatedMinutes": zod.number().int().min(updateTransportRouteResponseEstimatedMinutesMin).max(updateTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "description": zod.string().max(updateTransportRouteResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a transport route (soft delete; its code can be reused)
+ */
+export const DeleteTransportRouteParams = zod.object({
+  "routeId": zod.string().uuid()
+})
+
+export const DeleteTransportRouteResponse = zod.void()
+
+
+/**
+ * @summary List transport vehicles
+ */
+export const listTransportVehiclesQueryPageDefault = 1;
+export const listTransportVehiclesQueryPageMin = 1;
+
+export const listTransportVehiclesQueryPageSizeDefault = 50;
+export const listTransportVehiclesQueryPageSizeMin = 1;
+export const listTransportVehiclesQueryPageSizeMax = 200;
+
+
+
+export const ListTransportVehiclesQueryParams = zod.object({
+  "page": zod.number().int().min(listTransportVehiclesQueryPageMin).default(listTransportVehiclesQueryPageDefault),
+  "pageSize": zod.number().int().min(listTransportVehiclesQueryPageSizeMin).max(listTransportVehiclesQueryPageSizeMax).default(listTransportVehiclesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.'),
+  "q": zod.string().optional(),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']).optional(),
+  "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).optional(),
+  "isOwned": zod.boolean().optional(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).optional()
+})
+
+export const listTransportVehiclesResponseItemsItemCodeMax = 20;
+
+export const listTransportVehiclesResponseItemsItemRegistrationNumberMax = 15;
+
+export const listTransportVehiclesResponseItemsItemMakeMax = 50;
+
+export const listTransportVehiclesResponseItemsItemModelMax = 50;
+
+export const listTransportVehiclesResponseItemsItemColorMax = 30;
+
+export const listTransportVehiclesResponseItemsItemSeatingCapacityMin = 1;
+export const listTransportVehiclesResponseItemsItemSeatingCapacityMax = 100;
+
+export const listTransportVehiclesResponseItemsItemDescriptionMax = 500;
+
+export const listTransportVehiclesResponsePageNumberMin = 1;
+
+export const listTransportVehiclesResponsePageSizeMin = 1;
+export const listTransportVehiclesResponsePageSizeMax = 200;
+
+export const listTransportVehiclesResponsePageTotalMin = 0;
+
+
+
+export const ListTransportVehiclesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listTransportVehiclesResponseItemsItemCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(listTransportVehiclesResponseItemsItemRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(listTransportVehiclesResponseItemsItemMakeMax).nullable(),
+  "model": zod.string().max(listTransportVehiclesResponseItemsItemModelMax).nullable(),
+  "color": zod.string().max(listTransportVehiclesResponseItemsItemColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(listTransportVehiclesResponseItemsItemSeatingCapacityMin).max(listTransportVehiclesResponseItemsItemSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(listTransportVehiclesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listTransportVehiclesResponsePageNumberMin),
+  "size": zod.number().int().min(listTransportVehiclesResponsePageSizeMin).max(listTransportVehiclesResponsePageSizeMax),
+  "total": zod.number().int().min(listTransportVehiclesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a transport vehicle
+ */
+export const createTransportVehicleBodyCodeMax = 20;
+
+export const createTransportVehicleBodyRegistrationNumberMax = 15;
+
+export const createTransportVehicleBodyMakeMax = 50;
+
+export const createTransportVehicleBodyModelMax = 50;
+
+export const createTransportVehicleBodyColorMax = 30;
+
+export const createTransportVehicleBodySeatingCapacityMin = 1;
+export const createTransportVehicleBodySeatingCapacityMax = 100;
+
+export const createTransportVehicleBodyIsOwnedDefault = true;
+export const createTransportVehicleBodyDescriptionMax = 500;
+
+export const createTransportVehicleBodyStatusDefault = `active`;
+
+export const CreateTransportVehicleBody = zod.object({
+  "code": zod.string().max(createTransportVehicleBodyCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(createTransportVehicleBodyRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(createTransportVehicleBodyMakeMax).nullish(),
+  "model": zod.string().max(createTransportVehicleBodyModelMax).nullish(),
+  "color": zod.string().max(createTransportVehicleBodyColorMax).nullish(),
+  "seatingCapacity": zod.number().int().min(createTransportVehicleBodySeatingCapacityMin).max(createTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullish(),
+  "isOwned": zod.boolean().default(createTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(createTransportVehicleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(createTransportVehicleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createTransportVehicleResponseCodeMax = 20;
+
+export const createTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const createTransportVehicleResponseMakeMax = 50;
+
+export const createTransportVehicleResponseModelMax = 50;
+
+export const createTransportVehicleResponseColorMax = 30;
+
+export const createTransportVehicleResponseSeatingCapacityMin = 1;
+export const createTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const createTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const CreateTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(createTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(createTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(createTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(createTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(createTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(createTransportVehicleResponseSeatingCapacityMin).max(createTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(createTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a transport vehicle
+ */
+export const GetTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const getTransportVehicleResponseCodeMax = 20;
+
+export const getTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const getTransportVehicleResponseMakeMax = 50;
+
+export const getTransportVehicleResponseModelMax = 50;
+
+export const getTransportVehicleResponseColorMax = 30;
+
+export const getTransportVehicleResponseSeatingCapacityMin = 1;
+export const getTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const getTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const GetTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(getTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(getTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(getTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(getTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(getTransportVehicleResponseSeatingCapacityMin).max(getTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(getTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a transport vehicle's fields
+ */
+export const UpdateTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const updateTransportVehicleBodyCodeMax = 20;
+
+export const updateTransportVehicleBodyRegistrationNumberMax = 15;
+
+export const updateTransportVehicleBodyMakeMax = 50;
+
+export const updateTransportVehicleBodyModelMax = 50;
+
+export const updateTransportVehicleBodyColorMax = 30;
+
+export const updateTransportVehicleBodySeatingCapacityMin = 1;
+export const updateTransportVehicleBodySeatingCapacityMax = 100;
+
+export const updateTransportVehicleBodyIsOwnedDefault = true;
+export const updateTransportVehicleBodyDescriptionMax = 500;
+
+export const updateTransportVehicleBodyStatusDefault = `active`;
+
+export const UpdateTransportVehicleBody = zod.object({
+  "code": zod.string().max(updateTransportVehicleBodyCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(updateTransportVehicleBodyRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(updateTransportVehicleBodyMakeMax).nullish(),
+  "model": zod.string().max(updateTransportVehicleBodyModelMax).nullish(),
+  "color": zod.string().max(updateTransportVehicleBodyColorMax).nullish(),
+  "seatingCapacity": zod.number().int().min(updateTransportVehicleBodySeatingCapacityMin).max(updateTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullish(),
+  "isOwned": zod.boolean().default(updateTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(updateTransportVehicleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(updateTransportVehicleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateTransportVehicleResponseCodeMax = 20;
+
+export const updateTransportVehicleResponseRegistrationNumberMax = 15;
+
+export const updateTransportVehicleResponseMakeMax = 50;
+
+export const updateTransportVehicleResponseModelMax = 50;
+
+export const updateTransportVehicleResponseColorMax = 30;
+
+export const updateTransportVehicleResponseSeatingCapacityMin = 1;
+export const updateTransportVehicleResponseSeatingCapacityMax = 100;
+
+export const updateTransportVehicleResponseDescriptionMax = 500;
+
+
+
+export const UpdateTransportVehicleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateTransportVehicleResponseCodeMax).describe('The school\'s own fleet number, for example BUS-07.'),
+  "registrationNumber": zod.string().max(updateTransportVehicleResponseRegistrationNumberMax).describe('The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.'),
+  "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']),
+  "make": zod.string().max(updateTransportVehicleResponseMakeMax).nullable(),
+  "model": zod.string().max(updateTransportVehicleResponseModelMax).nullable(),
+  "color": zod.string().max(updateTransportVehicleResponseColorMax).nullable(),
+  "seatingCapacity": zod.number().int().min(updateTransportVehicleResponseSeatingCapacityMin).max(updateTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
+  "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
+  "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "description": zod.string().max(updateTransportVehicleResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a transport vehicle (soft delete; its code can be reused)
+ */
+export const DeleteTransportVehicleParams = zod.object({
+  "vehicleId": zod.string().uuid()
+})
+
+export const DeleteTransportVehicleResponse = zod.void()
 
 
 /**

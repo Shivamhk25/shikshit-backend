@@ -165,6 +165,16 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateExaminationType":     {"exm.examination_types.create", "exm"},
 	"UpdateExaminationType":     {"exm.examination_types.edit", "exm"},
 	"DeleteExaminationType":     {"exm.examination_types.delete", "exm"},
+	"ListGradeScales":           {"exm.grade_scales.view", "exm"},
+	"GetGradeScale":             {"exm.grade_scales.view", "exm"},
+	"CreateGradeScale":          {"exm.grade_scales.create", "exm"},
+	"UpdateGradeScale":          {"exm.grade_scales.edit", "exm"},
+	"DeleteGradeScale":          {"exm.grade_scales.delete", "exm"},
+	"ListGradeScaleBands":       {"exm.grade_scales.view", "exm"},
+	"GetGradeScaleBand":         {"exm.grade_scales.view", "exm"},
+	"CreateGradeScaleBand":      {"exm.grade_scales.create", "exm"},
+	"UpdateGradeScaleBand":      {"exm.grade_scales.edit", "exm"},
+	"DeleteGradeScaleBand":      {"exm.grade_scales.delete", "exm"},
 	"ListEntityConfigs":         {"ten.entity_configs.view", "ten"},
 	"GetEntityConfig":           {"ten.entity_configs.view", "ten"},
 	"CreateEntityConfig":        {"ten.entity_configs.create", "ten"},
@@ -256,6 +266,16 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTransportStop":        {"trn.transport_stops.create", "trn"},
 	"UpdateTransportStop":        {"trn.transport_stops.edit", "trn"},
 	"DeleteTransportStop":        {"trn.transport_stops.delete", "trn"},
+	"ListTransportRoutes":        {"trn.transport_routes.view", "trn"},
+	"GetTransportRoute":          {"trn.transport_routes.view", "trn"},
+	"CreateTransportRoute":       {"trn.transport_routes.create", "trn"},
+	"UpdateTransportRoute":       {"trn.transport_routes.edit", "trn"},
+	"DeleteTransportRoute":       {"trn.transport_routes.delete", "trn"},
+	"ListTransportVehicles":      {"trn.transport_vehicles.view", "trn"},
+	"GetTransportVehicle":        {"trn.transport_vehicles.view", "trn"},
+	"CreateTransportVehicle":     {"trn.transport_vehicles.create", "trn"},
+	"UpdateTransportVehicle":     {"trn.transport_vehicles.edit", "trn"},
+	"DeleteTransportVehicle":     {"trn.transport_vehicles.delete", "trn"},
 	"ListPayments":               {"fee.payments.view", "fee"},
 	"GetPayment":                 {"fee.payments.view", "fee"},
 	"ListStudentAbsences":        {"att.student_absences.view", "att"},
@@ -475,7 +495,9 @@ var scopedResources = map[string]*scopePolicy{
 	// transport masters are not personal data, but drivers and caretakers hold their trn grants for their assigned
 	// route only. Until route-vehicle mappings (TRN-16) let these services apply that scope, only school-wide grants may
 	// use them: a driver must not read or edit the whole fleet (TRN-13, TRN-14, TRN-15).
-	"trn.transport_stops": {},
+	"trn.transport_stops":    {},
+	"trn.transport_routes":   {},
+	"trn.transport_vehicles": {},
 	// assignments and their submissions: a teacher works on the class sections they are assigned to, reads and writes
 	// alike; both services narrow reads to those sections and answer as if anything else did not exist. Parents and
 	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).

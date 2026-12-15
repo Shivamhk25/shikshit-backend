@@ -764,6 +764,18 @@ const (
 	GoLiveGateTenantStatusSuspended  GoLiveGateTenantStatus = "suspended"
 )
 
+// Defines values for GradeScaleStatus.
+const (
+	GradeScaleStatusActive   GradeScaleStatus = "active"
+	GradeScaleStatusInactive GradeScaleStatus = "inactive"
+)
+
+// Defines values for GradeScaleInputStatus.
+const (
+	GradeScaleInputStatusActive   GradeScaleInputStatus = "active"
+	GradeScaleInputStatusInactive GradeScaleInputStatus = "inactive"
+)
+
 // Defines values for HealthStatus.
 const (
 	Ok HealthStatus = "ok"
@@ -1816,6 +1828,32 @@ const (
 	TransportFeeInputTransportTypeVan   TransportFeeInputTransportType = "van"
 )
 
+// Defines values for TransportRouteRuns.
+const (
+	TransportRouteRunsBoth   TransportRouteRuns = "both"
+	TransportRouteRunsDrop   TransportRouteRuns = "drop"
+	TransportRouteRunsPickup TransportRouteRuns = "pickup"
+)
+
+// Defines values for TransportRouteStatus.
+const (
+	TransportRouteStatusActive   TransportRouteStatus = "active"
+	TransportRouteStatusInactive TransportRouteStatus = "inactive"
+)
+
+// Defines values for TransportRouteInputRuns.
+const (
+	TransportRouteInputRunsBoth   TransportRouteInputRuns = "both"
+	TransportRouteInputRunsDrop   TransportRouteInputRuns = "drop"
+	TransportRouteInputRunsPickup TransportRouteInputRuns = "pickup"
+)
+
+// Defines values for TransportRouteInputStatus.
+const (
+	TransportRouteInputStatusActive   TransportRouteInputStatus = "active"
+	TransportRouteInputStatusInactive TransportRouteInputStatus = "inactive"
+)
+
 // Defines values for TransportStopStatus.
 const (
 	TransportStopStatusActive   TransportStopStatus = "active"
@@ -1826,6 +1864,60 @@ const (
 const (
 	TransportStopInputStatusActive   TransportStopInputStatus = "active"
 	TransportStopInputStatusInactive TransportStopInputStatus = "inactive"
+)
+
+// Defines values for TransportVehicleFuelType.
+const (
+	TransportVehicleFuelTypeCng      TransportVehicleFuelType = "cng"
+	TransportVehicleFuelTypeDiesel   TransportVehicleFuelType = "diesel"
+	TransportVehicleFuelTypeElectric TransportVehicleFuelType = "electric"
+	TransportVehicleFuelTypeHybrid   TransportVehicleFuelType = "hybrid"
+	TransportVehicleFuelTypeLpg      TransportVehicleFuelType = "lpg"
+	TransportVehicleFuelTypePetrol   TransportVehicleFuelType = "petrol"
+)
+
+// Defines values for TransportVehicleStatus.
+const (
+	TransportVehicleStatusActive           TransportVehicleStatus = "active"
+	TransportVehicleStatusInactive         TransportVehicleStatus = "inactive"
+	TransportVehicleStatusUnderMaintenance TransportVehicleStatus = "under_maintenance"
+)
+
+// Defines values for TransportVehicleVehicleType.
+const (
+	TransportVehicleVehicleTypeAuto    TransportVehicleVehicleType = "auto"
+	TransportVehicleVehicleTypeBus     TransportVehicleVehicleType = "bus"
+	TransportVehicleVehicleTypeCar     TransportVehicleVehicleType = "car"
+	TransportVehicleVehicleTypeMiniBus TransportVehicleVehicleType = "mini_bus"
+	TransportVehicleVehicleTypeOther   TransportVehicleVehicleType = "other"
+	TransportVehicleVehicleTypeVan     TransportVehicleVehicleType = "van"
+)
+
+// Defines values for TransportVehicleInputFuelType.
+const (
+	TransportVehicleInputFuelTypeCng      TransportVehicleInputFuelType = "cng"
+	TransportVehicleInputFuelTypeDiesel   TransportVehicleInputFuelType = "diesel"
+	TransportVehicleInputFuelTypeElectric TransportVehicleInputFuelType = "electric"
+	TransportVehicleInputFuelTypeHybrid   TransportVehicleInputFuelType = "hybrid"
+	TransportVehicleInputFuelTypeLpg      TransportVehicleInputFuelType = "lpg"
+	TransportVehicleInputFuelTypePetrol   TransportVehicleInputFuelType = "petrol"
+)
+
+// Defines values for TransportVehicleInputStatus.
+const (
+	TransportVehicleInputStatusActive           TransportVehicleInputStatus = "active"
+	TransportVehicleInputStatusInactive         TransportVehicleInputStatus = "inactive"
+	TransportVehicleInputStatusUnderMaintenance TransportVehicleInputStatus = "under_maintenance"
+)
+
+// Defines values for TransportVehicleInputVehicleType.
+const (
+	TransportVehicleInputVehicleTypeAuto    TransportVehicleInputVehicleType = "auto"
+	TransportVehicleInputVehicleTypeBus     TransportVehicleInputVehicleType = "bus"
+	TransportVehicleInputVehicleTypeCar     TransportVehicleInputVehicleType = "car"
+	TransportVehicleInputVehicleTypeMiniBus TransportVehicleInputVehicleType = "mini_bus"
+	TransportVehicleInputVehicleTypeOther   TransportVehicleInputVehicleType = "other"
+	TransportVehicleInputVehicleTypeVan     TransportVehicleInputVehicleType = "van"
 )
 
 // Defines values for UserPersonType.
@@ -2185,6 +2277,12 @@ const (
 	ListFeeTypesParamsStatusInactive ListFeeTypesParamsStatus = "inactive"
 )
 
+// Defines values for ListGradeScalesParamsStatus.
+const (
+	ListGradeScalesParamsStatusActive   ListGradeScalesParamsStatus = "active"
+	ListGradeScalesParamsStatusInactive ListGradeScalesParamsStatus = "inactive"
+)
+
 // Defines values for ListHolidaysParamsHolidayType.
 const (
 	ListHolidaysParamsHolidayTypeOther      ListHolidaysParamsHolidayType = "other"
@@ -2481,10 +2579,10 @@ const (
 
 // Defines values for ListTransportFeesParamsTransportType.
 const (
-	Auto  ListTransportFeesParamsTransportType = "auto"
-	Bus   ListTransportFeesParamsTransportType = "bus"
-	Other ListTransportFeesParamsTransportType = "other"
-	Van   ListTransportFeesParamsTransportType = "van"
+	ListTransportFeesParamsTransportTypeAuto  ListTransportFeesParamsTransportType = "auto"
+	ListTransportFeesParamsTransportTypeBus   ListTransportFeesParamsTransportType = "bus"
+	ListTransportFeesParamsTransportTypeOther ListTransportFeesParamsTransportType = "other"
+	ListTransportFeesParamsTransportTypeVan   ListTransportFeesParamsTransportType = "van"
 )
 
 // Defines values for ListTransportFeesParamsStatus.
@@ -2493,10 +2591,50 @@ const (
 	ListTransportFeesParamsStatusInactive ListTransportFeesParamsStatus = "inactive"
 )
 
+// Defines values for ListTransportRoutesParamsRuns.
+const (
+	Both   ListTransportRoutesParamsRuns = "both"
+	Drop   ListTransportRoutesParamsRuns = "drop"
+	Pickup ListTransportRoutesParamsRuns = "pickup"
+)
+
+// Defines values for ListTransportRoutesParamsStatus.
+const (
+	ListTransportRoutesParamsStatusActive   ListTransportRoutesParamsStatus = "active"
+	ListTransportRoutesParamsStatusInactive ListTransportRoutesParamsStatus = "inactive"
+)
+
 // Defines values for ListTransportStopsParamsStatus.
 const (
 	ListTransportStopsParamsStatusActive   ListTransportStopsParamsStatus = "active"
 	ListTransportStopsParamsStatusInactive ListTransportStopsParamsStatus = "inactive"
+)
+
+// Defines values for ListTransportVehiclesParamsVehicleType.
+const (
+	ListTransportVehiclesParamsVehicleTypeAuto    ListTransportVehiclesParamsVehicleType = "auto"
+	ListTransportVehiclesParamsVehicleTypeBus     ListTransportVehiclesParamsVehicleType = "bus"
+	ListTransportVehiclesParamsVehicleTypeCar     ListTransportVehiclesParamsVehicleType = "car"
+	ListTransportVehiclesParamsVehicleTypeMiniBus ListTransportVehiclesParamsVehicleType = "mini_bus"
+	ListTransportVehiclesParamsVehicleTypeOther   ListTransportVehiclesParamsVehicleType = "other"
+	ListTransportVehiclesParamsVehicleTypeVan     ListTransportVehiclesParamsVehicleType = "van"
+)
+
+// Defines values for ListTransportVehiclesParamsFuelType.
+const (
+	Cng      ListTransportVehiclesParamsFuelType = "cng"
+	Diesel   ListTransportVehiclesParamsFuelType = "diesel"
+	Electric ListTransportVehiclesParamsFuelType = "electric"
+	Hybrid   ListTransportVehiclesParamsFuelType = "hybrid"
+	Lpg      ListTransportVehiclesParamsFuelType = "lpg"
+	Petrol   ListTransportVehiclesParamsFuelType = "petrol"
+)
+
+// Defines values for ListTransportVehiclesParamsStatus.
+const (
+	ListTransportVehiclesParamsStatusActive           ListTransportVehiclesParamsStatus = "active"
+	ListTransportVehiclesParamsStatusInactive         ListTransportVehiclesParamsStatus = "inactive"
+	ListTransportVehiclesParamsStatusUnderMaintenance ListTransportVehiclesParamsStatus = "under_maintenance"
 )
 
 // Defines values for ListUsersParamsStatus.
@@ -5264,6 +5402,97 @@ type GoLiveSignoff struct {
 
 	// Snapshot The readiness of every domain at the moment of sign-off.
 	Snapshot []GoLiveDomain `json:"snapshot"`
+}
+
+// GradeScale defines model for GradeScale.
+type GradeScale struct {
+	// BandCount How many bands the scale has (GET /grade-scale-bands?scaleId=...).
+	BandCount   int                `json:"bandCount"`
+	Code        string             `json:"code"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	Description *string            `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+	Name        string             `json:"name"`
+	Status      GradeScaleStatus   `json:"status"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+}
+
+// GradeScaleStatus defines model for GradeScale.Status.
+type GradeScaleStatus string
+
+// GradeScaleBand defines model for GradeScaleBand.
+type GradeScaleBand struct {
+	// Color Hex colour such as #2E7D32.
+	Color     *string   `json:"color"`
+	CreatedAt time.Time `json:"createdAt"`
+
+	// Grade The label, such as A1 or 7. Unique within the scale.
+	Grade string `json:"grade"`
+
+	// GradePoint Optional grade point, such as 10 or 3.7; at most two decimals.
+	GradePoint *float64           `json:"gradePoint"`
+	Id         openapi_types.UUID `json:"id"`
+
+	// MaxPercent Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+	MaxPercent int `json:"maxPercent"`
+
+	// MinPercent Lowest percentage, in basis points (91% = 9100), included.
+	MinPercent int     `json:"minPercent"`
+	Remarks    *string `json:"remarks"`
+
+	// ScaleId The grade scale the band belongs to.
+	ScaleId   openapi_types.UUID `json:"scaleId"`
+	ScaleName string             `json:"scaleName"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+}
+
+// GradeScaleBandInput Every field is replaced on update. Blank optional text is stored as null.
+type GradeScaleBandInput struct {
+	// Color Hex colour such as #2E7D32.
+	Color *string `json:"color"`
+
+	// Grade The label, such as A1 or 7. Unique within the scale.
+	Grade string `json:"grade"`
+
+	// GradePoint Optional grade point, such as 10 or 3.7; at most two decimals.
+	GradePoint *float64 `json:"gradePoint"`
+
+	// MaxPercent Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+	MaxPercent int `json:"maxPercent"`
+
+	// MinPercent Lowest percentage, in basis points (91% = 9100), included.
+	MinPercent int     `json:"minPercent"`
+	Remarks    *string `json:"remarks"`
+
+	// ScaleId The grade scale the band belongs to.
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+// GradeScaleBandPage defines model for GradeScaleBandPage.
+type GradeScaleBandPage struct {
+	Items []GradeScaleBand `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// GradeScaleInput Every field is replaced on update. Blank optional text is stored as null.
+type GradeScaleInput struct {
+	Code        string                 `json:"code"`
+	Description *string                `json:"description"`
+	Name        string                 `json:"name"`
+	Status      *GradeScaleInputStatus `json:"status,omitempty"`
+}
+
+// GradeScaleInputStatus defines model for GradeScaleInput.Status.
+type GradeScaleInputStatus string
+
+// GradeScalePage defines model for GradeScalePage.
+type GradeScalePage struct {
+	Items []GradeScale `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
 }
 
 // Guardian defines model for Guardian.
@@ -9030,6 +9259,67 @@ type TransportFeePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// TransportRoute defines model for TransportRoute.
+type TransportRoute struct {
+	Code        string    `json:"code"`
+	CreatedAt   time.Time `json:"createdAt"`
+	Description *string   `json:"description"`
+	Destination string    `json:"destination"`
+
+	// DistanceMeters Approximate length in metres (12.5 km = 12500).
+	DistanceMeters int `json:"distanceMeters"`
+
+	// EstimatedMinutes Estimated time for one trip, in minutes.
+	EstimatedMinutes int                `json:"estimatedMinutes"`
+	Id               openapi_types.UUID `json:"id"`
+	Name             string             `json:"name"`
+	Origin           string             `json:"origin"`
+
+	// Runs Which trips the route makes: the morning pickup, the drop after school, or both.
+	Runs      TransportRouteRuns   `json:"runs"`
+	Status    TransportRouteStatus `json:"status"`
+	UpdatedAt time.Time            `json:"updatedAt"`
+}
+
+// TransportRouteRuns Which trips the route makes: the morning pickup, the drop after school, or both.
+type TransportRouteRuns string
+
+// TransportRouteStatus defines model for TransportRoute.Status.
+type TransportRouteStatus string
+
+// TransportRouteInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportRouteInput struct {
+	Code        string  `json:"code"`
+	Description *string `json:"description"`
+	Destination string  `json:"destination"`
+
+	// DistanceMeters Approximate length in metres (12.5 km = 12500).
+	DistanceMeters int `json:"distanceMeters"`
+
+	// EstimatedMinutes Estimated time for one trip, in minutes.
+	EstimatedMinutes int    `json:"estimatedMinutes"`
+	Name             string `json:"name"`
+	Origin           string `json:"origin"`
+
+	// Runs Which trips the route makes: the morning pickup, the drop after school, or both.
+	Runs   TransportRouteInputRuns    `json:"runs"`
+	Status *TransportRouteInputStatus `json:"status,omitempty"`
+}
+
+// TransportRouteInputRuns Which trips the route makes: the morning pickup, the drop after school, or both.
+type TransportRouteInputRuns string
+
+// TransportRouteInputStatus defines model for TransportRouteInput.Status.
+type TransportRouteInputStatus string
+
+// TransportRoutePage defines model for TransportRoutePage.
+type TransportRoutePage struct {
+	Items []TransportRoute `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // TransportStop defines model for TransportStop.
 type TransportStop struct {
 	Code        string             `json:"code"`
@@ -9074,6 +9364,79 @@ type TransportStopInputStatus string
 // TransportStopPage defines model for TransportStopPage.
 type TransportStopPage struct {
 	Items []TransportStop `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// TransportVehicle defines model for TransportVehicle.
+type TransportVehicle struct {
+	// Code The school's own fleet number, for example BUS-07.
+	Code        string                    `json:"code"`
+	Color       *string                   `json:"color"`
+	CreatedAt   time.Time                 `json:"createdAt"`
+	Description *string                   `json:"description"`
+	FuelType    *TransportVehicleFuelType `json:"fuelType"`
+	Id          openapi_types.UUID        `json:"id"`
+
+	// IsOwned Owned by the school; false when hired or contracted.
+	IsOwned bool    `json:"isOwned"`
+	Make    *string `json:"make"`
+	Model   *string `json:"model"`
+
+	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
+	RegistrationNumber string `json:"registrationNumber"`
+
+	// SeatingCapacity Seats for passengers, not counting the driver.
+	SeatingCapacity int                         `json:"seatingCapacity"`
+	Status          TransportVehicleStatus      `json:"status"`
+	UpdatedAt       time.Time                   `json:"updatedAt"`
+	VehicleType     TransportVehicleVehicleType `json:"vehicleType"`
+}
+
+// TransportVehicleFuelType defines model for TransportVehicle.FuelType.
+type TransportVehicleFuelType string
+
+// TransportVehicleStatus defines model for TransportVehicle.Status.
+type TransportVehicleStatus string
+
+// TransportVehicleVehicleType defines model for TransportVehicle.VehicleType.
+type TransportVehicleVehicleType string
+
+// TransportVehicleInput Every field is replaced on update. Blank optional text is stored as null.
+type TransportVehicleInput struct {
+	// Code The school's own fleet number, for example BUS-07.
+	Code        string                         `json:"code"`
+	Color       *string                        `json:"color"`
+	Description *string                        `json:"description"`
+	FuelType    *TransportVehicleInputFuelType `json:"fuelType"`
+
+	// IsOwned Owned by the school; false when hired or contracted.
+	IsOwned *bool   `json:"isOwned,omitempty"`
+	Make    *string `json:"make"`
+	Model   *string `json:"model"`
+
+	// RegistrationNumber The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens.
+	RegistrationNumber string `json:"registrationNumber"`
+
+	// SeatingCapacity Seats for passengers, not counting the driver.
+	SeatingCapacity int                              `json:"seatingCapacity"`
+	Status          *TransportVehicleInputStatus     `json:"status,omitempty"`
+	VehicleType     TransportVehicleInputVehicleType `json:"vehicleType"`
+}
+
+// TransportVehicleInputFuelType defines model for TransportVehicleInput.FuelType.
+type TransportVehicleInputFuelType string
+
+// TransportVehicleInputStatus defines model for TransportVehicleInput.Status.
+type TransportVehicleInputStatus string
+
+// TransportVehicleInputVehicleType defines model for TransportVehicleInput.VehicleType.
+type TransportVehicleInputVehicleType string
+
+// TransportVehiclePage defines model for TransportVehiclePage.
+type TransportVehiclePage struct {
+	Items []TransportVehicle `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -9892,6 +10255,31 @@ type ListFeeTypesParamsApplicability string
 
 // ListFeeTypesParamsStatus defines parameters for ListFeeTypes.
 type ListFeeTypesParamsStatus string
+
+// ListGradeScaleBandsParams defines parameters for ListGradeScaleBands.
+type ListGradeScaleBandsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.
+	Sort    *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q       *Search             `form:"q,omitempty" json:"q,omitempty"`
+	ScaleId *openapi_types.UUID `form:"scaleId,omitempty" json:"scaleId,omitempty"`
+}
+
+// ListGradeScalesParams defines parameters for ListGradeScales.
+type ListGradeScalesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.
+	Sort   *string                      `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                      `form:"q,omitempty" json:"q,omitempty"`
+	Status *ListGradeScalesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListGradeScalesParamsStatus defines parameters for ListGradeScales.
+type ListGradeScalesParamsStatus string
 
 // ListGuardiansParams defines parameters for ListGuardians.
 type ListGuardiansParams struct {
@@ -10742,6 +11130,24 @@ type ListTransportFeesParamsTransportType string
 // ListTransportFeesParamsStatus defines parameters for ListTransportFees.
 type ListTransportFeesParamsStatus string
 
+// ListTransportRoutesParams defines parameters for ListTransportRoutes.
+type ListTransportRoutesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`.
+	Sort   *string                          `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                          `form:"q,omitempty" json:"q,omitempty"`
+	Runs   *ListTransportRoutesParamsRuns   `form:"runs,omitempty" json:"runs,omitempty"`
+	Status *ListTransportRoutesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportRoutesParamsRuns defines parameters for ListTransportRoutes.
+type ListTransportRoutesParamsRuns string
+
+// ListTransportRoutesParamsStatus defines parameters for ListTransportRoutes.
+type ListTransportRoutesParamsStatus string
+
 // ListTransportStopsParams defines parameters for ListTransportStops.
 type ListTransportStopsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -10756,6 +11162,29 @@ type ListTransportStopsParams struct {
 
 // ListTransportStopsParamsStatus defines parameters for ListTransportStops.
 type ListTransportStopsParamsStatus string
+
+// ListTransportVehiclesParams defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `code, registrationNumber, vehicleType, seatingCapacity, createdAt`.
+	Sort        *string                                 `form:"sort,omitempty" json:"sort,omitempty"`
+	Q           *Search                                 `form:"q,omitempty" json:"q,omitempty"`
+	VehicleType *ListTransportVehiclesParamsVehicleType `form:"vehicleType,omitempty" json:"vehicleType,omitempty"`
+	FuelType    *ListTransportVehiclesParamsFuelType    `form:"fuelType,omitempty" json:"fuelType,omitempty"`
+	IsOwned     *bool                                   `form:"isOwned,omitempty" json:"isOwned,omitempty"`
+	Status      *ListTransportVehiclesParamsStatus      `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTransportVehiclesParamsVehicleType defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsVehicleType string
+
+// ListTransportVehiclesParamsFuelType defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsFuelType string
+
+// ListTransportVehiclesParamsStatus defines parameters for ListTransportVehicles.
+type ListTransportVehiclesParamsStatus string
 
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
@@ -10987,6 +11416,18 @@ type CreateFeeTypeJSONRequestBody = FeeTypeInput
 
 // UpdateFeeTypeJSONRequestBody defines body for UpdateFeeType for application/json ContentType.
 type UpdateFeeTypeJSONRequestBody = FeeTypeInput
+
+// CreateGradeScaleBandJSONRequestBody defines body for CreateGradeScaleBand for application/json ContentType.
+type CreateGradeScaleBandJSONRequestBody = GradeScaleBandInput
+
+// UpdateGradeScaleBandJSONRequestBody defines body for UpdateGradeScaleBand for application/json ContentType.
+type UpdateGradeScaleBandJSONRequestBody = GradeScaleBandInput
+
+// CreateGradeScaleJSONRequestBody defines body for CreateGradeScale for application/json ContentType.
+type CreateGradeScaleJSONRequestBody = GradeScaleInput
+
+// UpdateGradeScaleJSONRequestBody defines body for UpdateGradeScale for application/json ContentType.
+type UpdateGradeScaleJSONRequestBody = GradeScaleInput
 
 // CreateGuardianJSONRequestBody defines body for CreateGuardian for application/json ContentType.
 type CreateGuardianJSONRequestBody = GuardianInput
@@ -11306,11 +11747,23 @@ type CreateTransportFeeJSONRequestBody = TransportFeeInput
 // UpdateTransportFeeJSONRequestBody defines body for UpdateTransportFee for application/json ContentType.
 type UpdateTransportFeeJSONRequestBody = TransportFeeInput
 
+// CreateTransportRouteJSONRequestBody defines body for CreateTransportRoute for application/json ContentType.
+type CreateTransportRouteJSONRequestBody = TransportRouteInput
+
+// UpdateTransportRouteJSONRequestBody defines body for UpdateTransportRoute for application/json ContentType.
+type UpdateTransportRouteJSONRequestBody = TransportRouteInput
+
 // CreateTransportStopJSONRequestBody defines body for CreateTransportStop for application/json ContentType.
 type CreateTransportStopJSONRequestBody = TransportStopInput
 
 // UpdateTransportStopJSONRequestBody defines body for UpdateTransportStop for application/json ContentType.
 type UpdateTransportStopJSONRequestBody = TransportStopInput
+
+// CreateTransportVehicleJSONRequestBody defines body for CreateTransportVehicle for application/json ContentType.
+type CreateTransportVehicleJSONRequestBody = TransportVehicleInput
+
+// UpdateTransportVehicleJSONRequestBody defines body for UpdateTransportVehicle for application/json ContentType.
+type UpdateTransportVehicleJSONRequestBody = TransportVehicleInput
 
 // CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
 type CreateUserJSONRequestBody = UserCreateInput
@@ -11934,6 +12387,36 @@ type ServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx echo.Context, feeTypeId openapi_types.UUID) error
+	// List grade scale bands
+	// (GET /grade-scale-bands)
+	ListGradeScaleBands(ctx echo.Context, params ListGradeScaleBandsParams) error
+	// Add a grade scale band
+	// (POST /grade-scale-bands)
+	CreateGradeScaleBand(ctx echo.Context) error
+	// Delete a grade scale band (soft delete; its code can be reused)
+	// (DELETE /grade-scale-bands/{bandId})
+	DeleteGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// Get a grade scale band
+	// (GET /grade-scale-bands/{bandId})
+	GetGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// Replace a grade scale band's fields
+	// (PUT /grade-scale-bands/{bandId})
+	UpdateGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error
+	// List grade scales
+	// (GET /grade-scales)
+	ListGradeScales(ctx echo.Context, params ListGradeScalesParams) error
+	// Add a grade scale
+	// (POST /grade-scales)
+	CreateGradeScale(ctx echo.Context) error
+	// Delete a grade scale (soft delete; its code can be reused)
+	// (DELETE /grade-scales/{scaleId})
+	DeleteGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
+	// Get a grade scale
+	// (GET /grade-scales/{scaleId})
+	GetGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
+	// Replace a grade scale's fields
+	// (PUT /grade-scales/{scaleId})
+	UpdateGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx echo.Context, params ListGuardiansParams) error
@@ -12768,6 +13251,21 @@ type ServerInterface interface {
 	// Replace a transport fee's fields
 	// (PUT /transport-fees/{transportFeeId})
 	UpdateTransportFee(ctx echo.Context, transportFeeId openapi_types.UUID) error
+	// List transport routes
+	// (GET /transport-routes)
+	ListTransportRoutes(ctx echo.Context, params ListTransportRoutesParams) error
+	// Add a transport route
+	// (POST /transport-routes)
+	CreateTransportRoute(ctx echo.Context) error
+	// Delete a transport route (soft delete; its code can be reused)
+	// (DELETE /transport-routes/{routeId})
+	DeleteTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error
+	// Get a transport route
+	// (GET /transport-routes/{routeId})
+	GetTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error
+	// Replace a transport route's fields
+	// (PUT /transport-routes/{routeId})
+	UpdateTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error
 	// List transport stops
 	// (GET /transport-stops)
 	ListTransportStops(ctx echo.Context, params ListTransportStopsParams) error
@@ -12783,6 +13281,21 @@ type ServerInterface interface {
 	// Replace a transport stop's fields
 	// (PUT /transport-stops/{stopId})
 	UpdateTransportStop(ctx echo.Context, stopId openapi_types.UUID) error
+	// List transport vehicles
+	// (GET /transport-vehicles)
+	ListTransportVehicles(ctx echo.Context, params ListTransportVehiclesParams) error
+	// Add a transport vehicle
+	// (POST /transport-vehicles)
+	CreateTransportVehicle(ctx echo.Context) error
+	// Delete a transport vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-vehicles/{vehicleId})
+	DeleteTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
+	// Get a transport vehicle
+	// (GET /transport-vehicles/{vehicleId})
+	GetTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
+	// Replace a transport vehicle's fields
+	// (PUT /transport-vehicles/{vehicleId})
+	UpdateTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error
 	// List users
 	// (GET /users)
 	ListUsers(ctx echo.Context, params ListUsersParams) error
@@ -16911,6 +17424,232 @@ func (w *ServerInterfaceWrapper) UpdateFeeType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateFeeType(ctx, feeTypeId)
+	return err
+}
+
+// ListGradeScaleBands converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGradeScaleBands(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGradeScaleBandsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "scaleId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "scaleId", ctx.QueryParams(), &params.ScaleId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGradeScaleBands(ctx, params)
+	return err
+}
+
+// CreateGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateGradeScaleBand(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateGradeScaleBand(ctx)
+	return err
+}
+
+// DeleteGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// GetGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// UpdateGradeScaleBand converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateGradeScaleBand(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "bandId" -------------
+	var bandId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "bandId", ctx.Param("bandId"), &bandId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter bandId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateGradeScaleBand(ctx, bandId)
+	return err
+}
+
+// ListGradeScales converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGradeScales(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGradeScalesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGradeScales(ctx, params)
+	return err
+}
+
+// CreateGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateGradeScale(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateGradeScale(ctx)
+	return err
+}
+
+// DeleteGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteGradeScale(ctx, scaleId)
+	return err
+}
+
+// GetGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGradeScale(ctx, scaleId)
+	return err
+}
+
+// UpdateGradeScale converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateGradeScale(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scaleId" -------------
+	var scaleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scaleId", ctx.Param("scaleId"), &scaleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scaleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateGradeScale(ctx, scaleId)
 	return err
 }
 
@@ -23224,6 +23963,126 @@ func (w *ServerInterfaceWrapper) UpdateTransportFee(ctx echo.Context) error {
 	return err
 }
 
+// ListTransportRoutes converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportRoutes(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportRoutesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "runs" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "runs", ctx.QueryParams(), &params.Runs)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter runs: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportRoutes(ctx, params)
+	return err
+}
+
+// CreateTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportRoute(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportRoute(ctx)
+	return err
+}
+
+// DeleteTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportRoute(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "routeId" -------------
+	var routeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "routeId", ctx.Param("routeId"), &routeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportRoute(ctx, routeId)
+	return err
+}
+
+// GetTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportRoute(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "routeId" -------------
+	var routeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "routeId", ctx.Param("routeId"), &routeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportRoute(ctx, routeId)
+	return err
+}
+
+// UpdateTransportRoute converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportRoute(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "routeId" -------------
+	var routeId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "routeId", ctx.Param("routeId"), &routeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter routeId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportRoute(ctx, routeId)
+	return err
+}
+
 // ListTransportStops converts echo context to params.
 func (w *ServerInterfaceWrapper) ListTransportStops(ctx echo.Context) error {
 	var err error
@@ -23341,6 +24200,140 @@ func (w *ServerInterfaceWrapper) UpdateTransportStop(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateTransportStop(ctx, stopId)
+	return err
+}
+
+// ListTransportVehicles converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTransportVehicles(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTransportVehiclesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "vehicleType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "vehicleType", ctx.QueryParams(), &params.VehicleType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleType: %s", err))
+	}
+
+	// ------------- Optional query parameter "fuelType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "fuelType", ctx.QueryParams(), &params.FuelType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter fuelType: %s", err))
+	}
+
+	// ------------- Optional query parameter "isOwned" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "isOwned", ctx.QueryParams(), &params.IsOwned)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter isOwned: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTransportVehicles(ctx, params)
+	return err
+}
+
+// CreateTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTransportVehicle(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTransportVehicle(ctx)
+	return err
+}
+
+// DeleteTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTransportVehicle(ctx, vehicleId)
+	return err
+}
+
+// GetTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTransportVehicle(ctx, vehicleId)
+	return err
+}
+
+// UpdateTransportVehicle converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTransportVehicle(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "vehicleId" -------------
+	var vehicleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "vehicleId", ctx.Param("vehicleId"), &vehicleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter vehicleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTransportVehicle(ctx, vehicleId)
 	return err
 }
 
@@ -23935,6 +24928,16 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-types/:feeTypeId", wrapper.DeleteFeeType)
 	router.GET(baseURL+"/fee-types/:feeTypeId", wrapper.GetFeeType)
 	router.PUT(baseURL+"/fee-types/:feeTypeId", wrapper.UpdateFeeType)
+	router.GET(baseURL+"/grade-scale-bands", wrapper.ListGradeScaleBands)
+	router.POST(baseURL+"/grade-scale-bands", wrapper.CreateGradeScaleBand)
+	router.DELETE(baseURL+"/grade-scale-bands/:bandId", wrapper.DeleteGradeScaleBand)
+	router.GET(baseURL+"/grade-scale-bands/:bandId", wrapper.GetGradeScaleBand)
+	router.PUT(baseURL+"/grade-scale-bands/:bandId", wrapper.UpdateGradeScaleBand)
+	router.GET(baseURL+"/grade-scales", wrapper.ListGradeScales)
+	router.POST(baseURL+"/grade-scales", wrapper.CreateGradeScale)
+	router.DELETE(baseURL+"/grade-scales/:scaleId", wrapper.DeleteGradeScale)
+	router.GET(baseURL+"/grade-scales/:scaleId", wrapper.GetGradeScale)
+	router.PUT(baseURL+"/grade-scales/:scaleId", wrapper.UpdateGradeScale)
 	router.GET(baseURL+"/guardians", wrapper.ListGuardians)
 	router.POST(baseURL+"/guardians", wrapper.CreateGuardian)
 	router.DELETE(baseURL+"/guardians/:guardianId", wrapper.DeleteGuardian)
@@ -24213,11 +25216,21 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/transport-fees/:transportFeeId", wrapper.DeleteTransportFee)
 	router.GET(baseURL+"/transport-fees/:transportFeeId", wrapper.GetTransportFee)
 	router.PUT(baseURL+"/transport-fees/:transportFeeId", wrapper.UpdateTransportFee)
+	router.GET(baseURL+"/transport-routes", wrapper.ListTransportRoutes)
+	router.POST(baseURL+"/transport-routes", wrapper.CreateTransportRoute)
+	router.DELETE(baseURL+"/transport-routes/:routeId", wrapper.DeleteTransportRoute)
+	router.GET(baseURL+"/transport-routes/:routeId", wrapper.GetTransportRoute)
+	router.PUT(baseURL+"/transport-routes/:routeId", wrapper.UpdateTransportRoute)
 	router.GET(baseURL+"/transport-stops", wrapper.ListTransportStops)
 	router.POST(baseURL+"/transport-stops", wrapper.CreateTransportStop)
 	router.DELETE(baseURL+"/transport-stops/:stopId", wrapper.DeleteTransportStop)
 	router.GET(baseURL+"/transport-stops/:stopId", wrapper.GetTransportStop)
 	router.PUT(baseURL+"/transport-stops/:stopId", wrapper.UpdateTransportStop)
+	router.GET(baseURL+"/transport-vehicles", wrapper.ListTransportVehicles)
+	router.POST(baseURL+"/transport-vehicles", wrapper.CreateTransportVehicle)
+	router.DELETE(baseURL+"/transport-vehicles/:vehicleId", wrapper.DeleteTransportVehicle)
+	router.GET(baseURL+"/transport-vehicles/:vehicleId", wrapper.GetTransportVehicle)
+	router.PUT(baseURL+"/transport-vehicles/:vehicleId", wrapper.UpdateTransportVehicle)
 	router.GET(baseURL+"/users", wrapper.ListUsers)
 	router.POST(baseURL+"/users", wrapper.CreateUser)
 	router.GET(baseURL+"/users/:userId", wrapper.GetUser)
@@ -33147,6 +34160,572 @@ type UpdateFeeType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateFeeType404ApplicationProblemPlusJSONResponse) VisitUpdateFeeTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBandsRequestObject struct {
+	Params ListGradeScaleBandsParams
+}
+
+type ListGradeScaleBandsResponseObject interface {
+	VisitListGradeScaleBandsResponse(w http.ResponseWriter) error
+}
+
+type ListGradeScaleBands200JSONResponse GradeScaleBandPage
+
+func (response ListGradeScaleBands200JSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands400ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands401ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands403ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScaleBands404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScaleBands404ApplicationProblemPlusJSONResponse) VisitListGradeScaleBandsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBandRequestObject struct {
+	Body *CreateGradeScaleBandJSONRequestBody
+}
+
+type CreateGradeScaleBandResponseObject interface {
+	VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type CreateGradeScaleBand201JSONResponse GradeScaleBand
+
+func (response CreateGradeScaleBand201JSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand400ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+}
+
+type DeleteGradeScaleBandResponseObject interface {
+	VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type DeleteGradeScaleBand204Response struct {
+}
+
+func (response DeleteGradeScaleBand204Response) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+}
+
+type GetGradeScaleBandResponseObject interface {
+	VisitGetGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type GetGradeScaleBand200JSONResponse GradeScaleBand
+
+func (response GetGradeScaleBand200JSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitGetGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBandRequestObject struct {
+	BandId openapi_types.UUID `json:"bandId"`
+	Body   *UpdateGradeScaleBandJSONRequestBody
+}
+
+type UpdateGradeScaleBandResponseObject interface {
+	VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error
+}
+
+type UpdateGradeScaleBand200JSONResponse GradeScaleBand
+
+func (response UpdateGradeScaleBand200JSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand400ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand401ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand403ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleBand404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScaleBand404ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleBandResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScalesRequestObject struct {
+	Params ListGradeScalesParams
+}
+
+type ListGradeScalesResponseObject interface {
+	VisitListGradeScalesResponse(w http.ResponseWriter) error
+}
+
+type ListGradeScales200JSONResponse GradeScalePage
+
+func (response ListGradeScales200JSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales400ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales401ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales403ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGradeScales404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGradeScales404ApplicationProblemPlusJSONResponse) VisitListGradeScalesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScaleRequestObject struct {
+	Body *CreateGradeScaleJSONRequestBody
+}
+
+type CreateGradeScaleResponseObject interface {
+	VisitCreateGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type CreateGradeScale201JSONResponse GradeScale
+
+func (response CreateGradeScale201JSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale400ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale401ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale403ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateGradeScale404ApplicationProblemPlusJSONResponse) VisitCreateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+type DeleteGradeScaleResponseObject interface {
+	VisitDeleteGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type DeleteGradeScale204Response struct {
+}
+
+func (response DeleteGradeScale204Response) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale401ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale403ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteGradeScale404ApplicationProblemPlusJSONResponse) VisitDeleteGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+}
+
+type GetGradeScaleResponseObject interface {
+	VisitGetGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type GetGradeScale200JSONResponse GradeScale
+
+func (response GetGradeScale200JSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale401ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale403ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGradeScale404ApplicationProblemPlusJSONResponse) VisitGetGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScaleRequestObject struct {
+	ScaleId openapi_types.UUID `json:"scaleId"`
+	Body    *UpdateGradeScaleJSONRequestBody
+}
+
+type UpdateGradeScaleResponseObject interface {
+	VisitUpdateGradeScaleResponse(w http.ResponseWriter) error
+}
+
+type UpdateGradeScale200JSONResponse GradeScale
+
+func (response UpdateGradeScale200JSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale400ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale401ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale403ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateGradeScale404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateGradeScale404ApplicationProblemPlusJSONResponse) VisitUpdateGradeScaleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -48656,6 +50235,289 @@ func (response UpdateTransportFee404ApplicationProblemPlusJSONResponse) VisitUpd
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTransportRoutesRequestObject struct {
+	Params ListTransportRoutesParams
+}
+
+type ListTransportRoutesResponseObject interface {
+	VisitListTransportRoutesResponse(w http.ResponseWriter) error
+}
+
+type ListTransportRoutes200JSONResponse TransportRoutePage
+
+func (response ListTransportRoutes200JSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes400ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes401ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes403ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportRoutes404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportRoutes404ApplicationProblemPlusJSONResponse) VisitListTransportRoutesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRouteRequestObject struct {
+	Body *CreateTransportRouteJSONRequestBody
+}
+
+type CreateTransportRouteResponseObject interface {
+	VisitCreateTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportRoute201JSONResponse TransportRoute
+
+func (response CreateTransportRoute201JSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute400ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute401ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute403ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportRoute404ApplicationProblemPlusJSONResponse) VisitCreateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRouteRequestObject struct {
+	RouteId openapi_types.UUID `json:"routeId"`
+}
+
+type DeleteTransportRouteResponseObject interface {
+	VisitDeleteTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportRoute204Response struct {
+}
+
+func (response DeleteTransportRoute204Response) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRoute401ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRoute403ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportRoute404ApplicationProblemPlusJSONResponse) VisitDeleteTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRouteRequestObject struct {
+	RouteId openapi_types.UUID `json:"routeId"`
+}
+
+type GetTransportRouteResponseObject interface {
+	VisitGetTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type GetTransportRoute200JSONResponse TransportRoute
+
+func (response GetTransportRoute200JSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRoute401ApplicationProblemPlusJSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRoute403ApplicationProblemPlusJSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportRoute404ApplicationProblemPlusJSONResponse) VisitGetTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRouteRequestObject struct {
+	RouteId openapi_types.UUID `json:"routeId"`
+	Body    *UpdateTransportRouteJSONRequestBody
+}
+
+type UpdateTransportRouteResponseObject interface {
+	VisitUpdateTransportRouteResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportRoute200JSONResponse TransportRoute
+
+func (response UpdateTransportRoute200JSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute400ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute401ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute403ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportRoute404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportRoute404ApplicationProblemPlusJSONResponse) VisitUpdateTransportRouteResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListTransportStopsRequestObject struct {
 	Params ListTransportStopsParams
 }
@@ -48933,6 +50795,289 @@ type UpdateTransportStop404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateTransportStop404ApplicationProblemPlusJSONResponse) VisitUpdateTransportStopResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehiclesRequestObject struct {
+	Params ListTransportVehiclesParams
+}
+
+type ListTransportVehiclesResponseObject interface {
+	VisitListTransportVehiclesResponse(w http.ResponseWriter) error
+}
+
+type ListTransportVehicles200JSONResponse TransportVehiclePage
+
+func (response ListTransportVehicles200JSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles400ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles401ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles403ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTransportVehicles404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTransportVehicles404ApplicationProblemPlusJSONResponse) VisitListTransportVehiclesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicleRequestObject struct {
+	Body *CreateTransportVehicleJSONRequestBody
+}
+
+type CreateTransportVehicleResponseObject interface {
+	VisitCreateTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type CreateTransportVehicle201JSONResponse TransportVehicle
+
+func (response CreateTransportVehicle201JSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle400ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle401ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle403ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTransportVehicle404ApplicationProblemPlusJSONResponse) VisitCreateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+type DeleteTransportVehicleResponseObject interface {
+	VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type DeleteTransportVehicle204Response struct {
+}
+
+func (response DeleteTransportVehicle204Response) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle401ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle403ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTransportVehicle404ApplicationProblemPlusJSONResponse) VisitDeleteTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+}
+
+type GetTransportVehicleResponseObject interface {
+	VisitGetTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type GetTransportVehicle200JSONResponse TransportVehicle
+
+func (response GetTransportVehicle200JSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle401ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle403ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTransportVehicle404ApplicationProblemPlusJSONResponse) VisitGetTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicleRequestObject struct {
+	VehicleId openapi_types.UUID `json:"vehicleId"`
+	Body      *UpdateTransportVehicleJSONRequestBody
+}
+
+type UpdateTransportVehicleResponseObject interface {
+	VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error
+}
+
+type UpdateTransportVehicle200JSONResponse TransportVehicle
+
+func (response UpdateTransportVehicle200JSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle400ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle401ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle403ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTransportVehicle404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTransportVehicle404ApplicationProblemPlusJSONResponse) VisitUpdateTransportVehicleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -50528,6 +52673,36 @@ type StrictServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx context.Context, request UpdateFeeTypeRequestObject) (UpdateFeeTypeResponseObject, error)
+	// List grade scale bands
+	// (GET /grade-scale-bands)
+	ListGradeScaleBands(ctx context.Context, request ListGradeScaleBandsRequestObject) (ListGradeScaleBandsResponseObject, error)
+	// Add a grade scale band
+	// (POST /grade-scale-bands)
+	CreateGradeScaleBand(ctx context.Context, request CreateGradeScaleBandRequestObject) (CreateGradeScaleBandResponseObject, error)
+	// Delete a grade scale band (soft delete; its code can be reused)
+	// (DELETE /grade-scale-bands/{bandId})
+	DeleteGradeScaleBand(ctx context.Context, request DeleteGradeScaleBandRequestObject) (DeleteGradeScaleBandResponseObject, error)
+	// Get a grade scale band
+	// (GET /grade-scale-bands/{bandId})
+	GetGradeScaleBand(ctx context.Context, request GetGradeScaleBandRequestObject) (GetGradeScaleBandResponseObject, error)
+	// Replace a grade scale band's fields
+	// (PUT /grade-scale-bands/{bandId})
+	UpdateGradeScaleBand(ctx context.Context, request UpdateGradeScaleBandRequestObject) (UpdateGradeScaleBandResponseObject, error)
+	// List grade scales
+	// (GET /grade-scales)
+	ListGradeScales(ctx context.Context, request ListGradeScalesRequestObject) (ListGradeScalesResponseObject, error)
+	// Add a grade scale
+	// (POST /grade-scales)
+	CreateGradeScale(ctx context.Context, request CreateGradeScaleRequestObject) (CreateGradeScaleResponseObject, error)
+	// Delete a grade scale (soft delete; its code can be reused)
+	// (DELETE /grade-scales/{scaleId})
+	DeleteGradeScale(ctx context.Context, request DeleteGradeScaleRequestObject) (DeleteGradeScaleResponseObject, error)
+	// Get a grade scale
+	// (GET /grade-scales/{scaleId})
+	GetGradeScale(ctx context.Context, request GetGradeScaleRequestObject) (GetGradeScaleResponseObject, error)
+	// Replace a grade scale's fields
+	// (PUT /grade-scales/{scaleId})
+	UpdateGradeScale(ctx context.Context, request UpdateGradeScaleRequestObject) (UpdateGradeScaleResponseObject, error)
 	// List guardians
 	// (GET /guardians)
 	ListGuardians(ctx context.Context, request ListGuardiansRequestObject) (ListGuardiansResponseObject, error)
@@ -51362,6 +53537,21 @@ type StrictServerInterface interface {
 	// Replace a transport fee's fields
 	// (PUT /transport-fees/{transportFeeId})
 	UpdateTransportFee(ctx context.Context, request UpdateTransportFeeRequestObject) (UpdateTransportFeeResponseObject, error)
+	// List transport routes
+	// (GET /transport-routes)
+	ListTransportRoutes(ctx context.Context, request ListTransportRoutesRequestObject) (ListTransportRoutesResponseObject, error)
+	// Add a transport route
+	// (POST /transport-routes)
+	CreateTransportRoute(ctx context.Context, request CreateTransportRouteRequestObject) (CreateTransportRouteResponseObject, error)
+	// Delete a transport route (soft delete; its code can be reused)
+	// (DELETE /transport-routes/{routeId})
+	DeleteTransportRoute(ctx context.Context, request DeleteTransportRouteRequestObject) (DeleteTransportRouteResponseObject, error)
+	// Get a transport route
+	// (GET /transport-routes/{routeId})
+	GetTransportRoute(ctx context.Context, request GetTransportRouteRequestObject) (GetTransportRouteResponseObject, error)
+	// Replace a transport route's fields
+	// (PUT /transport-routes/{routeId})
+	UpdateTransportRoute(ctx context.Context, request UpdateTransportRouteRequestObject) (UpdateTransportRouteResponseObject, error)
 	// List transport stops
 	// (GET /transport-stops)
 	ListTransportStops(ctx context.Context, request ListTransportStopsRequestObject) (ListTransportStopsResponseObject, error)
@@ -51377,6 +53567,21 @@ type StrictServerInterface interface {
 	// Replace a transport stop's fields
 	// (PUT /transport-stops/{stopId})
 	UpdateTransportStop(ctx context.Context, request UpdateTransportStopRequestObject) (UpdateTransportStopResponseObject, error)
+	// List transport vehicles
+	// (GET /transport-vehicles)
+	ListTransportVehicles(ctx context.Context, request ListTransportVehiclesRequestObject) (ListTransportVehiclesResponseObject, error)
+	// Add a transport vehicle
+	// (POST /transport-vehicles)
+	CreateTransportVehicle(ctx context.Context, request CreateTransportVehicleRequestObject) (CreateTransportVehicleResponseObject, error)
+	// Delete a transport vehicle (soft delete; its code can be reused)
+	// (DELETE /transport-vehicles/{vehicleId})
+	DeleteTransportVehicle(ctx context.Context, request DeleteTransportVehicleRequestObject) (DeleteTransportVehicleResponseObject, error)
+	// Get a transport vehicle
+	// (GET /transport-vehicles/{vehicleId})
+	GetTransportVehicle(ctx context.Context, request GetTransportVehicleRequestObject) (GetTransportVehicleResponseObject, error)
+	// Replace a transport vehicle's fields
+	// (PUT /transport-vehicles/{vehicleId})
+	UpdateTransportVehicle(ctx context.Context, request UpdateTransportVehicleRequestObject) (UpdateTransportVehicleResponseObject, error)
 	// List users
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -55708,6 +57913,276 @@ func (sh *strictHandler) UpdateFeeType(ctx echo.Context, feeTypeId openapi_types
 		return err
 	} else if validResponse, ok := response.(UpdateFeeTypeResponseObject); ok {
 		return validResponse.VisitUpdateFeeTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGradeScaleBands operation middleware
+func (sh *strictHandler) ListGradeScaleBands(ctx echo.Context, params ListGradeScaleBandsParams) error {
+	var request ListGradeScaleBandsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGradeScaleBands(ctx.Request().Context(), request.(ListGradeScaleBandsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGradeScaleBands")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGradeScaleBandsResponseObject); ok {
+		return validResponse.VisitListGradeScaleBandsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateGradeScaleBand operation middleware
+func (sh *strictHandler) CreateGradeScaleBand(ctx echo.Context) error {
+	var request CreateGradeScaleBandRequestObject
+
+	var body CreateGradeScaleBandJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateGradeScaleBand(ctx.Request().Context(), request.(CreateGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateGradeScaleBandResponseObject); ok {
+		return validResponse.VisitCreateGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteGradeScaleBand operation middleware
+func (sh *strictHandler) DeleteGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request DeleteGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteGradeScaleBand(ctx.Request().Context(), request.(DeleteGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteGradeScaleBandResponseObject); ok {
+		return validResponse.VisitDeleteGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGradeScaleBand operation middleware
+func (sh *strictHandler) GetGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request GetGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGradeScaleBand(ctx.Request().Context(), request.(GetGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGradeScaleBandResponseObject); ok {
+		return validResponse.VisitGetGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateGradeScaleBand operation middleware
+func (sh *strictHandler) UpdateGradeScaleBand(ctx echo.Context, bandId openapi_types.UUID) error {
+	var request UpdateGradeScaleBandRequestObject
+
+	request.BandId = bandId
+
+	var body UpdateGradeScaleBandJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateGradeScaleBand(ctx.Request().Context(), request.(UpdateGradeScaleBandRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateGradeScaleBand")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateGradeScaleBandResponseObject); ok {
+		return validResponse.VisitUpdateGradeScaleBandResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGradeScales operation middleware
+func (sh *strictHandler) ListGradeScales(ctx echo.Context, params ListGradeScalesParams) error {
+	var request ListGradeScalesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGradeScales(ctx.Request().Context(), request.(ListGradeScalesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGradeScales")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGradeScalesResponseObject); ok {
+		return validResponse.VisitListGradeScalesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateGradeScale operation middleware
+func (sh *strictHandler) CreateGradeScale(ctx echo.Context) error {
+	var request CreateGradeScaleRequestObject
+
+	var body CreateGradeScaleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateGradeScale(ctx.Request().Context(), request.(CreateGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateGradeScaleResponseObject); ok {
+		return validResponse.VisitCreateGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteGradeScale operation middleware
+func (sh *strictHandler) DeleteGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request DeleteGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteGradeScale(ctx.Request().Context(), request.(DeleteGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteGradeScaleResponseObject); ok {
+		return validResponse.VisitDeleteGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGradeScale operation middleware
+func (sh *strictHandler) GetGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request GetGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGradeScale(ctx.Request().Context(), request.(GetGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGradeScaleResponseObject); ok {
+		return validResponse.VisitGetGradeScaleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateGradeScale operation middleware
+func (sh *strictHandler) UpdateGradeScale(ctx echo.Context, scaleId openapi_types.UUID) error {
+	var request UpdateGradeScaleRequestObject
+
+	request.ScaleId = scaleId
+
+	var body UpdateGradeScaleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateGradeScale(ctx.Request().Context(), request.(UpdateGradeScaleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateGradeScale")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateGradeScaleResponseObject); ok {
+		return validResponse.VisitUpdateGradeScaleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -63156,6 +65631,141 @@ func (sh *strictHandler) UpdateTransportFee(ctx echo.Context, transportFeeId ope
 	return nil
 }
 
+// ListTransportRoutes operation middleware
+func (sh *strictHandler) ListTransportRoutes(ctx echo.Context, params ListTransportRoutesParams) error {
+	var request ListTransportRoutesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportRoutes(ctx.Request().Context(), request.(ListTransportRoutesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportRoutes")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportRoutesResponseObject); ok {
+		return validResponse.VisitListTransportRoutesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportRoute operation middleware
+func (sh *strictHandler) CreateTransportRoute(ctx echo.Context) error {
+	var request CreateTransportRouteRequestObject
+
+	var body CreateTransportRouteJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportRoute(ctx.Request().Context(), request.(CreateTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportRouteResponseObject); ok {
+		return validResponse.VisitCreateTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportRoute operation middleware
+func (sh *strictHandler) DeleteTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error {
+	var request DeleteTransportRouteRequestObject
+
+	request.RouteId = routeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportRoute(ctx.Request().Context(), request.(DeleteTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportRouteResponseObject); ok {
+		return validResponse.VisitDeleteTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportRoute operation middleware
+func (sh *strictHandler) GetTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error {
+	var request GetTransportRouteRequestObject
+
+	request.RouteId = routeId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportRoute(ctx.Request().Context(), request.(GetTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportRouteResponseObject); ok {
+		return validResponse.VisitGetTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportRoute operation middleware
+func (sh *strictHandler) UpdateTransportRoute(ctx echo.Context, routeId openapi_types.UUID) error {
+	var request UpdateTransportRouteRequestObject
+
+	request.RouteId = routeId
+
+	var body UpdateTransportRouteJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportRoute(ctx.Request().Context(), request.(UpdateTransportRouteRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportRoute")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportRouteResponseObject); ok {
+		return validResponse.VisitUpdateTransportRouteResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListTransportStops operation middleware
 func (sh *strictHandler) ListTransportStops(ctx echo.Context, params ListTransportStopsParams) error {
 	var request ListTransportStopsRequestObject
@@ -63285,6 +65895,141 @@ func (sh *strictHandler) UpdateTransportStop(ctx echo.Context, stopId openapi_ty
 		return err
 	} else if validResponse, ok := response.(UpdateTransportStopResponseObject); ok {
 		return validResponse.VisitUpdateTransportStopResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTransportVehicles operation middleware
+func (sh *strictHandler) ListTransportVehicles(ctx echo.Context, params ListTransportVehiclesParams) error {
+	var request ListTransportVehiclesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTransportVehicles(ctx.Request().Context(), request.(ListTransportVehiclesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTransportVehicles")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTransportVehiclesResponseObject); ok {
+		return validResponse.VisitListTransportVehiclesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTransportVehicle operation middleware
+func (sh *strictHandler) CreateTransportVehicle(ctx echo.Context) error {
+	var request CreateTransportVehicleRequestObject
+
+	var body CreateTransportVehicleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTransportVehicle(ctx.Request().Context(), request.(CreateTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTransportVehicleResponseObject); ok {
+		return validResponse.VisitCreateTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTransportVehicle operation middleware
+func (sh *strictHandler) DeleteTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request DeleteTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTransportVehicle(ctx.Request().Context(), request.(DeleteTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTransportVehicleResponseObject); ok {
+		return validResponse.VisitDeleteTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTransportVehicle operation middleware
+func (sh *strictHandler) GetTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request GetTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTransportVehicle(ctx.Request().Context(), request.(GetTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTransportVehicleResponseObject); ok {
+		return validResponse.VisitGetTransportVehicleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTransportVehicle operation middleware
+func (sh *strictHandler) UpdateTransportVehicle(ctx echo.Context, vehicleId openapi_types.UUID) error {
+	var request UpdateTransportVehicleRequestObject
+
+	request.VehicleId = vehicleId
+
+	var body UpdateTransportVehicleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTransportVehicle(ctx.Request().Context(), request.(UpdateTransportVehicleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTransportVehicle")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTransportVehicleResponseObject); ok {
+		return validResponse.VisitUpdateTransportVehicleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

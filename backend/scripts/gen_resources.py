@@ -781,6 +781,54 @@ RESOURCES += [
     ),
 ]
 
+ROUTE_RUNS = ["pickup", "drop", "both"]
+RESOURCES += [
+    dict(
+        stem="transportroutes", nouns="transport routes", module="trn", name="TransportRoute", plural="TransportRoutes", path="/transport-routes", idParam="routeId",
+        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=False,
+        sort="code, name, runs, distanceMeters, estimatedMinutes, createdAt",
+        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="runs", k="enum", enum=ROUTE_RUNS, req=True, desc="Which trips the route makes: the morning pickup, the drop after school, or both."),
+            dict(n="origin", k="string", req=True, max=200),
+            dict(n="destination", k="string", req=True, max=200),
+            dict(n="distanceMeters", k="int", req=True, lo=1, hi=500000, desc="Approximate length in metres (12.5 km = 12500)."),
+            dict(n="estimatedMinutes", k="int", req=True, lo=1, hi=600, desc="Estimated time for one trip, in minutes."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+VEHICLE_TYPES = ["bus", "mini_bus", "van", "auto", "car", "other"]
+FUEL_TYPES = ["diesel", "petrol", "cng", "lpg", "electric", "hybrid"]
+VEHICLE_STATUSES = ["active", "under_maintenance", "inactive"]
+RESOURCES += [
+    dict(
+        stem="transportvehicles", nouns="transport vehicles", module="trn", name="TransportVehicle", plural="TransportVehicles", path="/transport-vehicles", idParam="vehicleId",
+        perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=False,
+        sort="code, registrationNumber, vehicleType, seatingCapacity, createdAt",
+        filters=[dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES), dict(n="fuelType", k="enum", enum=FUEL_TYPES), dict(n="isOwned", k="bool"),
+                 dict(n="status", k="enum", enum=VEHICLE_STATUSES)],
+        fields=[
+            dict(n="code", k="string", req=True, max=20, desc="The school's own fleet number, for example BUS-07."),
+            dict(n="registrationNumber", k="string", req=True, max=15,
+                 desc="The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens."),
+            dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES, req=True),
+            dict(n="make", k="string?", max=50),
+            dict(n="model", k="string?", max=50),
+            dict(n="color", k="string?", max=30),
+            dict(n="seatingCapacity", k="int", req=True, lo=1, hi=100, desc="Seats for passengers, not counting the driver."),
+            dict(n="fuelType", k="enum?", enum=FUEL_TYPES),
+            dict(n="isOwned", k="bool", default=True, desc="Owned by the school; false when hired or contracted."),
+            dict(n="description", k="string?", max=500),
+            dict(n="status", k="enum", enum=VEHICLE_STATUSES, default="active"),
+        ],
+    ),
+]
+
 # Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
 HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
 DUTY_TIMES = [
@@ -820,6 +868,39 @@ RESOURCES += [
             dict(n="weightage", k="int", req=True, lo=0, hi=10000, desc="Share in the final result, in basis points: 25% = 2500, at most 10000."),
             dict(n="description", k="string?", max=500),
             STATUS,
+        ],
+    ),
+]
+
+# EXM-07 grade scales and their bands. Percentages are basis points.
+RESOURCES += [
+    dict(
+        stem="gradescales", nouns="grade scales", module="exm", name="GradeScale", plural="GradeScales", path="/grade-scales", idParam="scaleId",
+        perm="exm.grade_scales", pkg="gradescales", domain="Scale", field="gradeScales", noun="grade scale", in_use=False,
+        sort="code, name, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="description", k="string?", max=500),
+            dict(n="bandCount", k="int", ro=True, desc="How many bands the scale has (GET /grade-scale-bands?scaleId=...)."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="gradescalebands", nouns="grade scale bands", module="exm", name="GradeScaleBand", plural="GradeScaleBands", path="/grade-scale-bands", idParam="bandId",
+        perm="exm.grade_scales", pkg="gradebands", domain="Band", field="gradeScaleBands", noun="grade scale band", in_use=False,
+        sort="grade, minPercent, maxPercent, gradePoint, createdAt",
+        filters=[dict(n="scaleId", k="uuid")],
+        fields=[
+            dict(n="scaleId", k="uuid", req=True, desc="The grade scale the band belongs to."),
+            dict(n="scaleName", k="string", ro=True),
+            dict(n="grade", k="string", req=True, max=20, desc="The label, such as A1 or 7. Unique within the scale."),
+            dict(n="minPercent", k="int", req=True, lo=0, hi=10000, desc="Lowest percentage, in basis points (91% = 9100), included."),
+            dict(n="maxPercent", k="int", req=True, lo=0, hi=10000, desc="Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap."),
+            dict(n="gradePoint", k="number?", lo=0, hi=100, desc="Optional grade point, such as 10 or 3.7; at most two decimals."),
+            dict(n="color", k="string?", pattern="^#[0-9A-Fa-f]{6}$", desc="Hex colour such as #2E7D32."),
+            dict(n="remarks", k="string?", max=200),
         ],
     ),
 ]
