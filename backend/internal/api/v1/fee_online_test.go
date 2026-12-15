@@ -11,12 +11,13 @@ import (
 )
 
 // feeOnlineFixture is a school with one schedule (tuition ₹2,500 for Class 5), two enrolled students and a parent
-// account linked to Asha only.
+// account linked to Asha only, holding the Parent role.
 type feeOnlineFixture struct {
 	s                              accessStack
 	boss, acct, pria, tina, parent string
 	year, class, schedule, tf      string
 	asha, ravi                     string
+	parentID                       string
 }
 
 func newFeeOnlineFixture(t *testing.T) feeOnlineFixture {
@@ -54,9 +55,15 @@ func newFeeOnlineFixture(t *testing.T) feeOnlineFixture {
 	if _, err := s.adm.Exec(bg, `INSERT INTO student_guardians (tenant_id, student_id, guardian_id, relation) VALUES ($1, $2::uuid, $3::uuid, 'father')`, s.tenantID, f.asha, gid); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.adm.Exec(bg, `INSERT INTO users (tenant_id, username, display_name, status, password_hash, person_type, person_id) VALUES ($1, 'sunil', 'Sunil', 'active', $2, 'guardian', $3::uuid)`, s.tenantID, hash, gid); err != nil {
+	var uid string
+	if err := s.adm.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status, password_hash, person_type, person_id) VALUES ($1, 'sunil', 'Sunil', 'active', $2, 'guardian', $3::uuid) RETURNING id::text`, s.tenantID, hash, gid).Scan(&uid); err != nil {
 		t.Fatal(err)
 	}
+	// the Parent role, as POST /parent-links gives it (founder A-35): the /me/fee-* operations need slf.fee_dues.*
+	if _, err := s.adm.Exec(bg, `INSERT INTO user_roles (tenant_id, user_id, role_id, reason) SELECT $1, $2::uuid, id, 'parent_link' FROM roles WHERE tenant_id = $1 AND code = 'parent'`, s.tenantID, uid); err != nil {
+		t.Fatal(err)
+	}
+	f.parentID = uid
 	f.parent = s.signIn(t, "sunil").AccessToken
 	return f
 }
@@ -460,4 +467,90 @@ func httptestRecorder(body string) *httptest.ResponseRecorder {
 	r := httptest.NewRecorder()
 	_, _ = r.WriteString(body)
 	return r
+}
+
+// Founder A-35: a parent's fee screens follow the Parent role. Without slf.fee_dues.view the three lists are refused
+// (403), without slf.fee_dues.create declaring and paying online are refused; an account with no role gets 403 on all
+// five. The refusal comes before the service, so nothing is written.
+func TestParentFeeOperationsNeedPermissions(t *testing.T) {
+	f := newFeeOnlineFixture(t)
+	s := f.s
+	gets := []string{"/me/fee-dues?studentId=" + f.asha, "/me/fee-declarations", "/me/fee-payments"}
+	declare := func() *httptest.ResponseRecorder {
+		return s.call("POST", "/me/fee-declarations", f.parent, fmt.Sprintf(`{"studentId":%q,"scheduleId":%q,"amount":1000,"paidOn":"2026-04-05","method":"upi","reference":"UPI-P"}`, f.asha, f.schedule))
+	}
+	pay := func(key string) *httptest.ResponseRecorder {
+		return s.postKeyed("/me/fee-payments", f.parent, key, fmt.Sprintf(`{"studentId":%q,"scheduleId":%q,"amount":1000}`, f.asha, f.schedule))
+	}
+	for _, p := range gets {
+		if r := s.call("GET", p, f.parent, ""); r.Code != http.StatusOK {
+			t.Fatalf("with the Parent role GET %s = %d %s", p, r.Code, r.Body)
+		}
+	}
+	deny := func(code string) {
+		t.Helper()
+		if _, err := s.adm.Exec(bg, `INSERT INTO user_permission_overrides (tenant_id, user_id, permission_code, effect, reason) VALUES ($1, $2::uuid, $3, 'deny', 'test')`,
+			s.tenantID, f.parentID, code); err != nil {
+			t.Fatal(err)
+		}
+	}
+	count := func(table string) int {
+		t.Helper()
+		var n int
+		if err := s.adm.QueryRow(bg, `SELECT count(*) FROM `+table).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+
+	clear := func() {
+		t.Helper()
+		if _, err := s.adm.Exec(bg, `DELETE FROM user_permission_overrides WHERE user_id = $1::uuid`, f.parentID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// create taken away: declaring and paying are refused and write nothing; the lists stay
+	deny("slf.fee_dues.create")
+	decls, pays := count("fee_payment_declarations"), count("fee_gateway_payments")
+	r := declare()
+	wantCode(t, "declare without create", r, r.Body.String(), http.StatusForbidden, "permission_denied")
+	r = pay("k-denied")
+	wantCode(t, "pay without create", r, r.Body.String(), http.StatusForbidden, "permission_denied")
+	if count("fee_payment_declarations") != decls || count("fee_gateway_payments") != pays {
+		t.Error("a refused request wrote a row")
+	}
+	for _, p := range gets {
+		if r := s.call("GET", p, f.parent, ""); r.Code != http.StatusOK {
+			t.Errorf("GET %s with view but no create = %d", p, r.Code)
+		}
+	}
+
+	// view taken away instead: the lists go, declaring and paying still work
+	clear()
+	deny("slf.fee_dues.view")
+	for _, p := range gets {
+		r := s.call("GET", p, f.parent, "")
+		wantCode(t, "GET "+p+" without view", r, r.Body.String(), http.StatusForbidden, "permission_denied")
+	}
+	if r := declare(); r.Code != http.StatusCreated {
+		t.Fatalf("declare with create but no view = %d %s", r.Code, r.Body)
+	}
+	if r := pay("k-allowed"); r.Code != http.StatusCreated {
+		t.Fatalf("pay with create but no view = %d %s", r.Code, r.Body)
+	}
+
+	// no Parent role at all (an account linked by hand in the database): all five are refused
+	clear()
+	if _, err := s.adm.Exec(bg, `DELETE FROM user_roles WHERE user_id = $1::uuid`, f.parentID); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range gets {
+		r := s.call("GET", p, f.parent, "")
+		wantCode(t, "GET "+p+" without a role", r, r.Body.String(), http.StatusForbidden, "permission_denied")
+	}
+	r = declare()
+	wantCode(t, "declare without a role", r, r.Body.String(), http.StatusForbidden, "permission_denied")
+	r = pay("k-norole")
+	wantCode(t, "pay without a role", r, r.Body.String(), http.StatusForbidden, "permission_denied")
 }
