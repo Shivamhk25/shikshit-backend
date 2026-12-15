@@ -2422,8 +2422,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	Paid      ListRegistrationPaymentsParamsStatus = "paid"
+	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListReportCardTemplatesParamsStatus.
@@ -2618,10 +2618,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
-	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
-	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
-	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
+	Active   ListUsersParamsStatus = "active"
+	Disabled ListUsersParamsStatus = "disabled"
+	Invited  ListUsersParamsStatus = "invited"
+	Locked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
