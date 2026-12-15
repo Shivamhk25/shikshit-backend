@@ -487,6 +487,8 @@ var scopedResources = map[string]*scopePolicy{
 	// a child's certificates and a parent's ID proof: tenant-wide grants only (STU-03). A teacher's class-section grant
 	// does not reach them, whatever its scope.
 	"stu.student_documents": {},
+	// issued certificates carry a child's name, birth date, class and parents: tenant-wide grants only (CRT-01)
+	"crt.certificates": {},
 	// why a child leaves (health, money) and the transfer certificate: tenant-wide grants only (STU-08)
 	"stu.student_transfers": {},
 	// why a child is away (health, money): tenant-wide grants only (STU-09)

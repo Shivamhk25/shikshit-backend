@@ -104,6 +104,7 @@ type Handler struct {
 	admissions             AdmissionService
 	promotions             PromotionService
 	studentTransfers       StudentTransferService
+	certificates           CertificateService
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
 	feeCategories          FeeCategoryService

@@ -87,3 +87,19 @@ func TestCertificatesMayShowTheAPAARIDButNoContactDetails(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderReplacesOnceAndNamesMissingValues(t *testing.T) {
+	vals := map[string]string{"student.name": "Asha {{school.name}}", "school.name": "Demo School", "student.className": "  "}
+	got, missing := Render("Dear {{ student.name }}, class {{student.className}} at {{school.name}}; {{student.apaarId}} {{student.apaarId}}", vals)
+	// a value that looks like a placeholder is never expanded a second time
+	if want := "Dear Asha {{school.name}}, class {{student.className}} at Demo School; {{student.apaarId}} {{student.apaarId}}"; got != want {
+		t.Errorf("rendered = %q", got)
+	}
+	// blank and absent values are both missing, once each, in order of use
+	if len(missing) != 2 || missing[0] != "student.className" || missing[1] != "student.apaarId" {
+		t.Errorf("missing = %v", missing)
+	}
+	if Label(Certificate, "student.className") != "Class" || Label(Certificate, "nope") != "nope" {
+		t.Errorf("label lookup wrong")
+	}
+}

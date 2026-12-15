@@ -13758,6 +13758,261 @@ export const DeleteStudentAbsenceResponse = zod.void()
 
 
 /**
+ * Needs `crt.certificates.view` institute-wide. Every read is audited (never the search text). `q` matches the
+ * certificate number, the certificate title and the student's name or code. Rows carry no certificate text.
+ * @summary List issued certificates
+ */
+export const listCertificatesQueryPageDefault = 1;
+export const listCertificatesQueryPageMin = 1;
+
+export const listCertificatesQueryPageSizeDefault = 50;
+export const listCertificatesQueryPageSizeMin = 1;
+export const listCertificatesQueryPageSizeMax = 200;
+
+
+
+export const ListCertificatesQueryParams = zod.object({
+  "page": zod.number().int().min(listCertificatesQueryPageMin).default(listCertificatesQueryPageDefault),
+  "pageSize": zod.number().int().min(listCertificatesQueryPageSizeMin).max(listCertificatesQueryPageSizeMax).default(listCertificatesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `number, certificate, student, code, issued, printed`. Default `-number` (newest first).'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['issued', 'revoked']).optional(),
+  "templateId": zod.string().uuid().optional(),
+  "studentId": zod.string().uuid().optional()
+})
+
+export const listCertificatesResponsePageNumberMin = 1;
+
+export const listCertificatesResponsePageSizeMin = 1;
+export const listCertificatesResponsePageSizeMax = 200;
+
+export const listCertificatesResponsePageTotalMin = 0;
+
+
+
+export const ListCertificatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('Given when issued, for example CRT-000012.'),
+  "template": zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string()
+}).describe('The template the certificate was issued from, as it was then.'),
+  "student": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "code": zod.string().describe('The student registration code.')
+}).describe('The student the certificate was issued to, as they were then.'),
+  "issuedOn": zod.string().date(),
+  "remarks": zod.string().nullable().describe('Internal note, never printed.'),
+  "status": zod.enum(['issued', 'revoked']),
+  "revokedAt": zod.string().datetime({"offset":true}).nullable(),
+  "revokeReason": zod.string().nullable(),
+  "printCount": zod.number().int().describe('How many times it was printed.'),
+  "copiesPrinted": zod.number().int().describe('How many copies in all.'),
+  "lastPrintedAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listCertificatesResponsePageNumberMin),
+  "size": zod.number().int().min(listCertificatesResponsePageSizeMin).max(listCertificatesResponsePageSizeMax),
+  "total": zod.number().int().min(listCertificatesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * Needs `crt.certificates.create` institute-wide. In one transaction: renders the template's placeholders with the
+ * student's data, gives the next certificate number (`CRT-000012`, per institute, never reused) and saves the
+ * rendered text. The text is a snapshot; later edits to the student or the template do not change it. The student
+ * may be in any status. 400 names the fields to correct: `studentId` and `templateId` (unknown, or the template is
+ * switched off), `issuedOn` (not in the future), `remarks` (internal note, up to 500 characters, never printed). When
+ * the template uses a placeholder the student has no value for (for example the class of a student with no
+ * enrolment) the answer is 400 with code `missing_student_data` on `studentId`, naming the missing details.
+ * Phone numbers and emails are never available to a certificate; the APAAR ID is.
+ * @summary Issue a certificate to a student
+ */
+export const issueCertificateBodyRemarksMax = 500;
+
+
+
+export const IssueCertificateBody = zod.object({
+  "studentId": zod.string().uuid(),
+  "templateId": zod.string().uuid(),
+  "issuedOn": zod.string().date().optional().describe('Defaults to today in India, not in the future.'),
+  "remarks": zod.string().max(issueCertificateBodyRemarksMax).optional()
+})
+
+export const IssueCertificateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('Given when issued, for example CRT-000012.'),
+  "template": zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string()
+}).describe('The template the certificate was issued from, as it was then.'),
+  "student": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "code": zod.string().describe('The student registration code.')
+}).describe('The student the certificate was issued to, as they were then.'),
+  "issuedOn": zod.string().date(),
+  "remarks": zod.string().nullable().describe('Internal note, never printed.'),
+  "status": zod.enum(['issued', 'revoked']),
+  "revokedAt": zod.string().datetime({"offset":true}).nullable(),
+  "revokeReason": zod.string().nullable(),
+  "printCount": zod.number().int().describe('How many times it was printed.'),
+  "copiesPrinted": zod.number().int().describe('How many copies in all.'),
+  "lastPrintedAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true})
+}).and(zod.object({
+  "salutation": zod.string().nullable().describe('The line before the text, rendered.'),
+  "body": zod.string().describe('The rendered text, plain; a blank line starts a new paragraph. Never changes after issue.'),
+  "signedBy": zod.string().nullable()
+}))
+
+
+/**
+ * Needs `crt.certificates.view` institute-wide. The read is audited.
+ * @summary One certificate with its text
+ */
+export const GetCertificateParams = zod.object({
+  "certificateId": zod.string().uuid()
+})
+
+export const GetCertificateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('Given when issued, for example CRT-000012.'),
+  "template": zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string()
+}).describe('The template the certificate was issued from, as it was then.'),
+  "student": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "code": zod.string().describe('The student registration code.')
+}).describe('The student the certificate was issued to, as they were then.'),
+  "issuedOn": zod.string().date(),
+  "remarks": zod.string().nullable().describe('Internal note, never printed.'),
+  "status": zod.enum(['issued', 'revoked']),
+  "revokedAt": zod.string().datetime({"offset":true}).nullable(),
+  "revokeReason": zod.string().nullable(),
+  "printCount": zod.number().int().describe('How many times it was printed.'),
+  "copiesPrinted": zod.number().int().describe('How many copies in all.'),
+  "lastPrintedAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true})
+}).and(zod.object({
+  "salutation": zod.string().nullable().describe('The line before the text, rendered.'),
+  "body": zod.string().describe('The rendered text, plain; a blank line starts a new paragraph. Never changes after issue.'),
+  "signedBy": zod.string().nullable()
+}))
+
+
+/**
+ * The saved text laid out on an A4 page. Needs `crt.certificates.view` institute-wide; the read is audited. A
+ * revoked certificate answers 409 `revoked`. Downloading does not count as a print: record prints with
+ * `POST /certificates/{id}/prints`. The file name is the certificate number, never the student's name. Text outside
+ * Latin letters (for example Devanagari) cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`;
+ * the message names the parts (labels only, never the text). The JSON certificate still works.
+ * @summary The certificate as a print-ready PDF
+ */
+export const GetCertificatePdfParams = zod.object({
+  "certificateId": zod.string().uuid()
+})
+
+export const GetCertificatePdfResponse = zod.unknown()
+
+
+/**
+ * Needs `crt.certificates.edit` institute-wide. Adds one print to the certificate (`printCount` goes up by one,
+ * `copiesPrinted` by `copies`) and keeps who printed and when. 1 to 50 copies. A revoked certificate answers 409
+ * `revoked`.
+ * @summary Record that copies of a certificate were printed
+ */
+export const RecordCertificatePrintParams = zod.object({
+  "certificateId": zod.string().uuid()
+})
+
+export const recordCertificatePrintBodyCopiesMin = 1;
+export const recordCertificatePrintBodyCopiesMax = 50;
+
+
+
+export const RecordCertificatePrintBody = zod.object({
+  "copies": zod.number().int().min(recordCertificatePrintBodyCopiesMin).max(recordCertificatePrintBodyCopiesMax)
+})
+
+export const RecordCertificatePrintResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('Given when issued, for example CRT-000012.'),
+  "template": zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string()
+}).describe('The template the certificate was issued from, as it was then.'),
+  "student": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "code": zod.string().describe('The student registration code.')
+}).describe('The student the certificate was issued to, as they were then.'),
+  "issuedOn": zod.string().date(),
+  "remarks": zod.string().nullable().describe('Internal note, never printed.'),
+  "status": zod.enum(['issued', 'revoked']),
+  "revokedAt": zod.string().datetime({"offset":true}).nullable(),
+  "revokeReason": zod.string().nullable(),
+  "printCount": zod.number().int().describe('How many times it was printed.'),
+  "copiesPrinted": zod.number().int().describe('How many copies in all.'),
+  "lastPrintedAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * Needs `crt.certificates.delete` institute-wide. The certificate stays on file with its number and the reason; it
+ * can no longer be printed or downloaded. A certificate is never deleted. Revoking twice answers 409
+ * `already_revoked`.
+ * @summary Revoke an issued certificate
+ */
+export const RevokeCertificateParams = zod.object({
+  "certificateId": zod.string().uuid()
+})
+
+export const revokeCertificateBodyReasonMax = 500;
+
+
+
+export const RevokeCertificateBody = zod.object({
+  "reason": zod.string().max(revokeCertificateBodyReasonMax)
+})
+
+export const RevokeCertificateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "number": zod.string().describe('Given when issued, for example CRT-000012.'),
+  "template": zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string()
+}).describe('The template the certificate was issued from, as it was then.'),
+  "student": zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string(),
+  "code": zod.string().describe('The student registration code.')
+}).describe('The student the certificate was issued to, as they were then.'),
+  "issuedOn": zod.string().date(),
+  "remarks": zod.string().nullable().describe('Internal note, never printed.'),
+  "status": zod.enum(['issued', 'revoked']),
+  "revokedAt": zod.string().datetime({"offset":true}).nullable(),
+  "revokeReason": zod.string().nullable(),
+  "printCount": zod.number().int().describe('How many times it was printed.'),
+  "copiesPrinted": zod.number().int().describe('How many copies in all.'),
+  "lastPrintedAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
  * @summary List certificate templates
  */
 export const listCertificateTemplatesQueryPageDefault = 1;

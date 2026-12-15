@@ -1,0 +1,299 @@
+# Certificates (CRT-01): a school issues a certificate to a student from a certificate template (CRT-03). Written by
+# hand: issuing renders the template with the student's data and gives the number, and an issued certificate is never
+# edited or deleted, only printed (each print recorded) and revoked with a reason.
+# A certificate holds a child's name, date of birth, class and parents' names, so only holders of the permission for the
+# whole school may use these operations (a class-section grant is refused with 403) and every read is audited.
+paths:
+  /certificates:
+    get:
+      operationId: listCertificates
+      summary: List issued certificates
+      description: |
+        Needs `crt.certificates.view` institute-wide. Every read is audited (never the search text). `q` matches the
+        certificate number, the certificate title and the student's name or code. Rows carry no certificate text.
+      tags: [crt]
+      x-permission: crt.certificates.view
+      x-module: crt
+      x-parity: Both
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `number, certificate, student, code, issued, printed`. Default `-number` (newest first).
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/CertificateStatus' }
+        - name: templateId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: studentId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificatePage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+    post:
+      operationId: issueCertificate
+      summary: Issue a certificate to a student
+      description: |
+        Needs `crt.certificates.create` institute-wide. In one transaction: renders the template's placeholders with the
+        student's data, gives the next certificate number (`CRT-000012`, per institute, never reused) and saves the
+        rendered text. The text is a snapshot; later edits to the student or the template do not change it. The student
+        may be in any status. 400 names the fields to correct: `studentId` and `templateId` (unknown, or the template is
+        switched off), `issuedOn` (not in the future), `remarks` (internal note, up to 500 characters, never printed). When
+        the template uses a placeholder the student has no value for (for example the class of a student with no
+        enrolment) the answer is 400 with code `missing_student_data` on `studentId`, naming the missing details.
+        Phone numbers and emails are never available to a certificate; the APAAR ID is.
+      tags: [crt]
+      x-permission: crt.certificates.create
+      x-module: crt
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateIssue'
+      responses:
+        '201':
+          description: Issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateDetail'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+  /certificates/{certificateId}:
+    parameters:
+      - $ref: '#/components/parameters/CertificateIdPath'
+    get:
+      operationId: getCertificate
+      summary: One certificate with its text
+      description: Needs `crt.certificates.view` institute-wide. The read is audited.
+      tags: [crt]
+      x-permission: crt.certificates.view
+      x-module: crt
+      x-parity: Both
+      responses:
+        '200':
+          description: The certificate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateDetail'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /certificates/{certificateId}/certificate.pdf:
+    parameters:
+      - $ref: '#/components/parameters/CertificateIdPath'
+    get:
+      operationId: getCertificatePdf
+      summary: The certificate as a print-ready PDF
+      description: |
+        The saved text laid out on an A4 page. Needs `crt.certificates.view` institute-wide; the read is audited. A
+        revoked certificate answers 409 `revoked`. Downloading does not count as a print: record prints with
+        `POST /certificates/{id}/prints`. The file name is the certificate number, never the student's name. Text outside
+        Latin letters (for example Devanagari) cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`;
+        the message names the parts (labels only, never the text). The JSON certificate still works.
+      tags: [crt]
+      x-permission: crt.certificates.view
+      x-module: crt
+      x-parity: Both
+      responses:
+        '200':
+          description: The PDF.
+          headers:
+            Content-Disposition:
+              description: '`attachment; filename="certificate-<number>.pdf"`'
+              schema: { type: string }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+        '422':
+          description: A part holds text the PDF fonts cannot draw (code `pdf_unsupported_text`). The detail lists the labels.
+          content:
+            application/problem+json:
+              schema: { $ref: '../components/common.yaml#/components/schemas/Problem' }
+  /certificates/{certificateId}/prints:
+    parameters:
+      - $ref: '#/components/parameters/CertificateIdPath'
+    post:
+      operationId: recordCertificatePrint
+      summary: Record that copies of a certificate were printed
+      description: |
+        Needs `crt.certificates.edit` institute-wide. Adds one print to the certificate (`printCount` goes up by one,
+        `copiesPrinted` by `copies`) and keeps who printed and when. 1 to 50 copies. A revoked certificate answers 409
+        `revoked`.
+      tags: [crt]
+      x-permission: crt.certificates.edit
+      x-module: crt
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificatePrint'
+      responses:
+        '200':
+          description: The certificate with its new counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Certificate'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /certificates/{certificateId}/revoke:
+    parameters:
+      - $ref: '#/components/parameters/CertificateIdPath'
+    post:
+      operationId: revokeCertificate
+      summary: Revoke an issued certificate
+      description: |
+        Needs `crt.certificates.delete` institute-wide. The certificate stays on file with its number and the reason; it
+        can no longer be printed or downloaded. A certificate is never deleted. Revoking twice answers 409
+        `already_revoked`.
+      tags: [crt]
+      x-permission: crt.certificates.delete
+      x-module: crt
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateRevoke'
+      responses:
+        '200':
+          description: The revoked certificate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Certificate'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  parameters:
+    CertificateIdPath:
+      name: certificateId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    CertificateStatus:
+      type: string
+      enum: [issued, revoked]
+    CertificateTemplateRef:
+      type: object
+      description: The template the certificate was issued from, as it was then.
+      required: [id, code, title]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        title: { type: string }
+    CertificateStudentRef:
+      type: object
+      description: The student the certificate was issued to, as they were then.
+      required: [id, name, code]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        code: { type: string, description: "The student registration code." }
+    Certificate:
+      type: object
+      required: [id, number, template, student, issuedOn, remarks, status, revokedAt, revokeReason, printCount, copiesPrinted, lastPrintedAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: "Given when issued, for example CRT-000012." }
+        template: { $ref: '#/components/schemas/CertificateTemplateRef' }
+        student: { $ref: '#/components/schemas/CertificateStudentRef' }
+        issuedOn: { type: string, format: date }
+        remarks: { type: string, nullable: true, description: "Internal note, never printed." }
+        status: { $ref: '#/components/schemas/CertificateStatus' }
+        revokedAt: { type: string, format: date-time, nullable: true }
+        revokeReason: { type: string, nullable: true }
+        printCount: { type: integer, description: How many times it was printed. }
+        copiesPrinted: { type: integer, description: How many copies in all. }
+        lastPrintedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    CertificateDetail:
+      allOf:
+        - $ref: '#/components/schemas/Certificate'
+        - type: object
+          required: [salutation, body, signedBy]
+          properties:
+            salutation: { type: string, nullable: true, description: "The line before the text, rendered." }
+            body: { type: string, description: "The rendered text, plain; a blank line starts a new paragraph. Never changes after issue." }
+            signedBy: { type: string, nullable: true }
+    CertificatePage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Certificate' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+    CertificateIssue:
+      type: object
+      required: [studentId, templateId]
+      properties:
+        studentId: { type: string, format: uuid }
+        templateId: { type: string, format: uuid }
+        issuedOn: { type: string, format: date, description: "Defaults to today in India, not in the future." }
+        remarks: { type: string, maxLength: 500 }
+    CertificatePrint:
+      type: object
+      required: [copies]
+      properties:
+        copies: { type: integer, minimum: 1, maximum: 50 }
+    CertificateRevoke:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, maxLength: 500 }
