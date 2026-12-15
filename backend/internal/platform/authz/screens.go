@@ -42,6 +42,7 @@ var Screens = []Screen{
 	{ID: "school_divisions", Label: "School divisions", Icon: "building", Order: 26, Permission: "aca.school_divisions.view", Module: "aca"},
 	{ID: "campuses", Label: "Campuses", Icon: "map-pin", Order: 27, Permission: "aca.campuses.view", Module: "aca"},
 	{ID: "holidays", Label: "Holidays", Icon: "sun", Order: 28, Permission: "aca.holiday_calendars.view", Module: "aca"},
+	{ID: "academic_year_calendar", Label: "Year calendar", Icon: "calendar-days", Order: 28, Permission: "aca.academic_year_calendar.view", Module: "aca"},
 	{ID: "calendar_events", Label: "Academic calendar", Icon: "calendar-days", Order: 29, Permission: "aca.academic_calendars.view", Module: "aca"},
 	{ID: "elective_groups", Label: "Elective groups", Icon: "git-branch", Order: 30, Permission: "aca.elective_groups.view", Module: "aca"},
 	{ID: "class_section_mappings", Label: "Class sections", Icon: "grid", Order: 31, Permission: "aca.class_section_mappings.view", Module: "aca"},
