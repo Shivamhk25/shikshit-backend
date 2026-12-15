@@ -46,6 +46,10 @@ type Handler struct {
 	schoolDivisions     SchoolDivisionService
 	attendanceRegisters AttendanceRegisterService
 	attendanceStatuses  AttendanceStatusService
+	examinationTypes    ExaminationTypeService
+	gradeScales         GradeScaleService
+	gradeScaleBands     GradeScaleBandService
+	examinations        ExaminationService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
 	yearCalendar        YearCalendarService
@@ -56,6 +60,8 @@ type Handler struct {
 	electiveGroups      ElectiveGroupService
 
 	classSectionMappings ClassSectionMappingService
+	entranceExams        EntranceExamService
+	entranceExamMappings EntranceExamMappingService
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
@@ -63,6 +69,9 @@ type Handler struct {
 	myDiary              MyDiaryService
 	dutyTypes            DutyTypeService
 	dutyRosters          DutyRosterService
+
+	// EXM-09 candidates (personal data: audited reads)
+	entranceRegistrations EntranceRegistrationService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
@@ -93,6 +102,9 @@ type Handler struct {
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
 	feeCategories          FeeCategoryService
+	certificateTemplates   CertificateTemplateService
+	printTemplates         PrintTemplateService
+	reportCardTemplates    ReportCardTemplateService
 	feeTypes               FeeTypeService
 	concessionTypes        ConcessionTypeService
 	feeSchedules           FeeScheduleService
@@ -105,6 +117,9 @@ type Handler struct {
 	payments               PaymentService
 	feeReports             FeeReportService
 	transportFees          TransportFeeService
+	transportStops         TransportStopService
+	transportRoutes        TransportRouteService
+	transportVehicles      TransportVehicleService
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService

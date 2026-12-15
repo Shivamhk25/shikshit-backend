@@ -160,6 +160,36 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateAttendanceStatus":    {"att.attendance_statuses.create", "att"},
 	"UpdateAttendanceStatus":    {"att.attendance_statuses.edit", "att"},
 	"DeleteAttendanceStatus":    {"att.attendance_statuses.delete", "att"},
+	"ListExaminationTypes":      {"exm.examination_types.view", "exm"},
+	"GetExaminationType":        {"exm.examination_types.view", "exm"},
+	"CreateExaminationType":     {"exm.examination_types.create", "exm"},
+	"UpdateExaminationType":     {"exm.examination_types.edit", "exm"},
+	"DeleteExaminationType":     {"exm.examination_types.delete", "exm"},
+	"ListGradeScales":           {"exm.grade_scales.view", "exm"},
+	"GetGradeScale":             {"exm.grade_scales.view", "exm"},
+	"CreateGradeScale":          {"exm.grade_scales.create", "exm"},
+	"UpdateGradeScale":          {"exm.grade_scales.edit", "exm"},
+	"DeleteGradeScale":          {"exm.grade_scales.delete", "exm"},
+	"ListGradeScaleBands":       {"exm.grade_scales.view", "exm"},
+	"GetGradeScaleBand":         {"exm.grade_scales.view", "exm"},
+	"CreateGradeScaleBand":      {"exm.grade_scales.create", "exm"},
+	"UpdateGradeScaleBand":      {"exm.grade_scales.edit", "exm"},
+	"DeleteGradeScaleBand":      {"exm.grade_scales.delete", "exm"},
+	"ListExaminations":          {"exm.examinations.view", "exm"},
+	"GetExamination":            {"exm.examinations.view", "exm"},
+	"CreateExamination":         {"exm.examinations.create", "exm"},
+	"UpdateExamination":         {"exm.examinations.edit", "exm"},
+	"DeleteExamination":         {"exm.examinations.delete", "exm"},
+	"ListEntranceExams":         {"exm.entrance_exams.view", "exm"},
+	"GetEntranceExam":           {"exm.entrance_exams.view", "exm"},
+	"CreateEntranceExam":        {"exm.entrance_exams.create", "exm"},
+	"UpdateEntranceExam":        {"exm.entrance_exams.edit", "exm"},
+	"DeleteEntranceExam":        {"exm.entrance_exams.delete", "exm"},
+	"ListEntranceExamMappings":  {"exm.entrance_exam_mapping.view", "exm"},
+	"GetEntranceExamMapping":    {"exm.entrance_exam_mapping.view", "exm"},
+	"CreateEntranceExamMapping": {"exm.entrance_exam_mapping.create", "exm"},
+	"UpdateEntranceExamMapping": {"exm.entrance_exam_mapping.edit", "exm"},
+	"DeleteEntranceExamMapping": {"exm.entrance_exam_mapping.delete", "exm"},
 	"ListEntityConfigs":         {"ten.entity_configs.view", "ten"},
 	"GetEntityConfig":           {"ten.entity_configs.view", "ten"},
 	"CreateEntityConfig":        {"ten.entity_configs.create", "ten"},
@@ -251,6 +281,21 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTransportFee":         {"fee.transport_fees.create", "fee"},
 	"UpdateTransportFee":         {"fee.transport_fees.edit", "fee"},
 	"DeleteTransportFee":         {"fee.transport_fees.delete", "fee"},
+	"ListTransportStops":         {"trn.transport_stops.view", "trn"},
+	"GetTransportStop":           {"trn.transport_stops.view", "trn"},
+	"CreateTransportStop":        {"trn.transport_stops.create", "trn"},
+	"UpdateTransportStop":        {"trn.transport_stops.edit", "trn"},
+	"DeleteTransportStop":        {"trn.transport_stops.delete", "trn"},
+	"ListTransportRoutes":        {"trn.transport_routes.view", "trn"},
+	"GetTransportRoute":          {"trn.transport_routes.view", "trn"},
+	"CreateTransportRoute":       {"trn.transport_routes.create", "trn"},
+	"UpdateTransportRoute":       {"trn.transport_routes.edit", "trn"},
+	"DeleteTransportRoute":       {"trn.transport_routes.delete", "trn"},
+	"ListTransportVehicles":      {"trn.transport_vehicles.view", "trn"},
+	"GetTransportVehicle":        {"trn.transport_vehicles.view", "trn"},
+	"CreateTransportVehicle":     {"trn.transport_vehicles.create", "trn"},
+	"UpdateTransportVehicle":     {"trn.transport_vehicles.edit", "trn"},
+	"DeleteTransportVehicle":     {"trn.transport_vehicles.delete", "trn"},
 	"ListPayments":               {"fee.payments.view", "fee"},
 	"GetPayment":                 {"fee.payments.view", "fee"},
 	"ListStudentAbsences":        {"att.student_absences.view", "att"},
@@ -342,6 +387,27 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"SetParentChildAccess":       {"iam.parent_links.edit", "iam"},
 	"GetInstituteAppearance":     {"iam.appearance.view", "iam"},
 	"SetInstituteAppearance":     {"iam.appearance.manage", "iam"},
+	// CRT-03 certificate templates and CRT-05 print templates: school data, institute-wide (not in scopedResources)
+	"ListCertificateTemplates":    {"crt.certificate_templates.view", "crt"},
+	"GetCertificateTemplate":      {"crt.certificate_templates.view", "crt"},
+	"CreateCertificateTemplate":   {"crt.certificate_templates.create", "crt"},
+	"UpdateCertificateTemplate":   {"crt.certificate_templates.edit", "crt"},
+	"DeleteCertificateTemplate":   {"crt.certificate_templates.delete", "crt"},
+	"ListCertificatePlaceholders": {"crt.certificate_templates.view", "crt"},
+	"ListPrintTemplates":          {"crt.print_templates.view", "crt"},
+	"GetPrintTemplate":            {"crt.print_templates.view", "crt"},
+	"CreatePrintTemplate":         {"crt.print_templates.create", "crt"},
+	"UpdatePrintTemplate":         {"crt.print_templates.edit", "crt"},
+	"DeletePrintTemplate":         {"crt.print_templates.delete", "crt"},
+	"ListPrintTemplateTokens":     {"crt.print_templates.view", "crt"},
+	// CRT-04 report card templates: school data, institute-wide (not in scopedResources)
+	"ListReportCardTemplates":        {"crt.report_card_templates.view", "crt"},
+	"GetReportCardTemplate":          {"crt.report_card_templates.view", "crt"},
+	"CreateReportCardTemplate":       {"crt.report_card_templates.create", "crt"},
+	"UpdateReportCardTemplate":       {"crt.report_card_templates.edit", "crt"},
+	"DeleteReportCardTemplate":       {"crt.report_card_templates.delete", "crt"},
+	"CopyReportCardTemplate":         {"crt.report_card_templates.create", "crt"},
+	"ListReportCardSignatureOptions": {"crt.report_card_templates.view", "crt"},
 	// ASG-02 assignments and ASG-03 submissions
 	"ListAssignments":            {"asg.assignments.view", "asg"},
 	"GetAssignment":              {"asg.assignments.view", "asg"},
@@ -424,6 +490,14 @@ var scopedResources = map[string]*scopePolicy{
 	"att.student_absences":           {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
+	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
+	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
+	"exm.examinations": {classSections: true, classSectionWrites: true},
+	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
+	// entrance exam candidates are applicants (a child's name, the class applied for) with no class section yet: tenant-wide
+	// grants only, like the admission registrations they come from (EXM-09). A class-section grant is refused; the default
+	// Teacher role holds a separate tenant-wide grant for this resource only (founder, A-35 a; migration 000083).
+	"exm.entrance_exam_registrations": {},
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},
@@ -440,7 +514,12 @@ var scopedResources = map[string]*scopePolicy{
 	"fee.payment_declarations":            {},
 	"fee.payment_gateway_status":          {},
 	"adm.admissions":                      {},
-
+	// transport masters are not personal data, but drivers and caretakers hold their trn grants for their assigned
+	// route only. Until route-vehicle mappings (TRN-16) let these services apply that scope, only school-wide grants may
+	// use them: a driver must not read or edit the whole fleet (TRN-13, TRN-14, TRN-15).
+	"trn.transport_stops":    {},
+	"trn.transport_routes":   {},
+	"trn.transport_vehicles": {},
 	// assignments and their submissions: a teacher works on the class sections they are assigned to, reads and writes
 	// alike; both services narrow reads to those sections and answer as if anything else did not exist. Parents and
 	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).
