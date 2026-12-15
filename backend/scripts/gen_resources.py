@@ -781,6 +781,54 @@ RESOURCES += [
     ),
 ]
 
+ROUTE_RUNS = ["pickup", "drop", "both"]
+RESOURCES += [
+    dict(
+        stem="transportroutes", nouns="transport routes", module="trn", name="TransportRoute", plural="TransportRoutes", path="/transport-routes", idParam="routeId",
+        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=False,
+        sort="code, name, runs, distanceMeters, estimatedMinutes, createdAt",
+        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="runs", k="enum", enum=ROUTE_RUNS, req=True, desc="Which trips the route makes: the morning pickup, the drop after school, or both."),
+            dict(n="origin", k="string", req=True, max=200),
+            dict(n="destination", k="string", req=True, max=200),
+            dict(n="distanceMeters", k="int", req=True, lo=1, hi=500000, desc="Approximate length in metres (12.5 km = 12500)."),
+            dict(n="estimatedMinutes", k="int", req=True, lo=1, hi=600, desc="Estimated time for one trip, in minutes."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+VEHICLE_TYPES = ["bus", "mini_bus", "van", "auto", "car", "other"]
+FUEL_TYPES = ["diesel", "petrol", "cng", "lpg", "electric", "hybrid"]
+VEHICLE_STATUSES = ["active", "under_maintenance", "inactive"]
+RESOURCES += [
+    dict(
+        stem="transportvehicles", nouns="transport vehicles", module="trn", name="TransportVehicle", plural="TransportVehicles", path="/transport-vehicles", idParam="vehicleId",
+        perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=False,
+        sort="code, registrationNumber, vehicleType, seatingCapacity, createdAt",
+        filters=[dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES), dict(n="fuelType", k="enum", enum=FUEL_TYPES), dict(n="isOwned", k="bool"),
+                 dict(n="status", k="enum", enum=VEHICLE_STATUSES)],
+        fields=[
+            dict(n="code", k="string", req=True, max=20, desc="The school's own fleet number, for example BUS-07."),
+            dict(n="registrationNumber", k="string", req=True, max=15,
+                 desc="The number on the plate, for example MH 12 AB 1234 or 22 BH 1234 AA: 4 to 15 letters, digits, spaces or hyphens, with at least one letter and one digit. Stored in capitals; unique in the institute ignoring spaces and hyphens."),
+            dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES, req=True),
+            dict(n="make", k="string?", max=50),
+            dict(n="model", k="string?", max=50),
+            dict(n="color", k="string?", max=30),
+            dict(n="seatingCapacity", k="int", req=True, lo=1, hi=100, desc="Seats for passengers, not counting the driver."),
+            dict(n="fuelType", k="enum?", enum=FUEL_TYPES),
+            dict(n="isOwned", k="bool", default=True, desc="Owned by the school; false when hired or contracted."),
+            dict(n="description", k="string?", max=500),
+            dict(n="status", k="enum", enum=VEHICLE_STATUSES, default="active"),
+        ],
+    ),
+]
+
 # Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
 HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
 DUTY_TIMES = [
