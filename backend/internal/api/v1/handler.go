@@ -77,6 +77,7 @@ type Handler struct {
 
 	// EXM-09 candidates (personal data: audited reads)
 	entranceRegistrations EntranceRegistrationService
+	entranceResults       EntranceResultService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService

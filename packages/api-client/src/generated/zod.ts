@@ -3983,6 +3983,219 @@ export const WithdrawEntranceExamRegistrationResponse = zod.object({
 
 
 /**
+ * Needs `exm.entrance_exam_results.view` institute-wide. `entranceExamId` is required. Lists the registered candidates
+ * (withdrawn ones are not candidates), also those with no result yet (`outcome` `pending`). Qualified means not
+ * absent and marks at least the passing marks (the ones frozen at publishing once published). `rank` is competition
+ * ranking: equal marks share a rank (1, 2, 2, 4) and absent or pending candidates have none. Every read is audited
+ * (never the search text). `q` matches the roll number, the application number or the applicant's name.
+ * @summary List the candidates of an entrance exam with their results
+ */
+export const listEntranceExamResultsQueryPageDefault = 1;
+export const listEntranceExamResultsQueryPageMin = 1;
+
+export const listEntranceExamResultsQueryPageSizeDefault = 50;
+export const listEntranceExamResultsQueryPageSizeMin = 1;
+export const listEntranceExamResultsQueryPageSizeMax = 200;
+
+
+
+export const ListEntranceExamResultsQueryParams = zod.object({
+  "page": zod.number().int().min(listEntranceExamResultsQueryPageMin).default(listEntranceExamResultsQueryPageDefault),
+  "pageSize": zod.number().int().min(listEntranceExamResultsQueryPageSizeMin).max(listEntranceExamResultsQueryPageSizeMax).default(listEntranceExamResultsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `rollNumber, applicant, rank, marks, outcome`. Default `rollNumber`. Candidates without a rank or marks come last when ascending.'),
+  "q": zod.string().optional(),
+  "entranceExamId": zod.string().uuid(),
+  "outcome": zod.enum(['pending', 'absent', 'qualified', 'not_qualified']).optional()
+})
+
+export const listEntranceExamResultsResponsePageNumberMin = 1;
+
+export const listEntranceExamResultsResponsePageSizeMin = 1;
+export const listEntranceExamResultsResponsePageSizeMax = 200;
+
+export const listEntranceExamResultsResponsePageTotalMin = 0;
+
+
+
+export const ListEntranceExamResultsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "registrationId": zod.string().uuid().describe('The entrance exam registration (EXM-09) this result belongs to.'),
+  "entranceExamId": zod.string().uuid(),
+  "rollNumber": zod.number().int(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "className": zod.string().describe('The class the applicant applied for.'),
+  "absent": zod.boolean().nullable().describe('Null while no result is entered.'),
+  "marks": zod.number().nullable().describe('Null when absent or pending.'),
+  "rank": zod.number().int().nullable().describe('Competition ranking among candidates with marks; null when absent or pending.'),
+  "outcome": zod.enum(['pending', 'absent', 'qualified', 'not_qualified']),
+  "qualified": zod.boolean().describe('True when the outcome is qualified.'),
+  "correctionCount": zod.number().int().describe('How many corrections were made after publishing.'),
+  "lastCorrectedAt": zod.string().datetime({"offset":true}).nullable()
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listEntranceExamResultsResponsePageNumberMin),
+  "size": zod.number().int().min(listEntranceExamResultsResponsePageSizeMin).max(listEntranceExamResultsResponsePageSizeMax),
+  "total": zod.number().int().min(listEntranceExamResultsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * Needs `exm.entrance_exam_results.create` institute-wide. Saves up to 200 results of one exam in one transaction:
+ * all or none. A candidate's earlier result is replaced, so the call can be repeated. Each entry is marks (0 up to the
+ * exam's maximum, at most two decimals) or `absent` with no marks. 400 names each refused entry as `items[i].marks`
+ * or `items[i].registrationId` (`not_a_candidate`: not registered for this exam or withdrawn; `duplicate`). Ranks are
+ * recomputed. 409 `published` once the results are published: change one with a correction.
+ * @summary Save results for candidates of an exam
+ */
+export const saveEntranceExamResultsBodyItemsMin = 1;
+export const saveEntranceExamResultsBodyItemsMax = 200;
+
+
+
+export const SaveEntranceExamResultsBody = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "items": zod.array(zod.object({
+  "registrationId": zod.string().uuid(),
+  "absent": zod.boolean(),
+  "marks": zod.number().nullish().describe('Required unless absent; none when absent.')
+})).min(saveEntranceExamResultsBodyItemsMin).max(saveEntranceExamResultsBodyItemsMax)
+})
+
+export const SaveEntranceExamResultsResponse = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "code": zod.string().describe('EEX-000001'),
+  "title": zod.string(),
+  "maxMarks": zod.number().int().describe('The exam\'s, or the one frozen at publishing.'),
+  "passingMarks": zod.number().describe('The exam\'s, or the one frozen at publishing.'),
+  "published": zod.boolean(),
+  "publishedAt": zod.string().datetime({"offset":true}).nullable(),
+  "candidates": zod.number().int().describe('Registered candidates.'),
+  "pending": zod.number().int().describe('Candidates with no result yet.'),
+  "absent": zod.number().int(),
+  "qualified": zod.number().int(),
+  "notQualified": zod.number().int()
+})
+
+
+/**
+ * Needs `exm.entrance_exam_results.view` institute-wide. `registrationId` is the entrance exam registration's id. The read is audited.
+ * @summary One candidate with the result
+ */
+export const GetEntranceExamResultParams = zod.object({
+  "registrationId": zod.string().uuid()
+})
+
+export const GetEntranceExamResultResponse = zod.object({
+  "registrationId": zod.string().uuid().describe('The entrance exam registration (EXM-09) this result belongs to.'),
+  "entranceExamId": zod.string().uuid(),
+  "rollNumber": zod.number().int(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "className": zod.string().describe('The class the applicant applied for.'),
+  "absent": zod.boolean().nullable().describe('Null while no result is entered.'),
+  "marks": zod.number().nullable().describe('Null when absent or pending.'),
+  "rank": zod.number().int().nullable().describe('Competition ranking among candidates with marks; null when absent or pending.'),
+  "outcome": zod.enum(['pending', 'absent', 'qualified', 'not_qualified']),
+  "qualified": zod.boolean().describe('True when the outcome is qualified.'),
+  "correctionCount": zod.number().int().describe('How many corrections were made after publishing.'),
+  "lastCorrectedAt": zod.string().datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * Needs `exm.entrance_exam_results.edit` institute-wide. The only way to change a result once the exam's results are
+ * published (409 `not_published` before that: use the save). A reason of 5 to 500 characters is required. The old and
+ * new values and the reason are kept as a correction (never edited or deleted); the audit trail records only that a
+ * correction was made. Ranks are recomputed; the qualifying marks stay the ones frozen at publishing. A candidate
+ * registered after publishing gets a result this way too. 400 `unchanged` when nothing changes.
+ * @summary Correct a published result
+ */
+export const CorrectEntranceExamResultParams = zod.object({
+  "registrationId": zod.string().uuid()
+})
+
+export const correctEntranceExamResultBodyReasonMin = 5;
+export const correctEntranceExamResultBodyReasonMax = 500;
+
+
+
+export const CorrectEntranceExamResultBody = zod.object({
+  "absent": zod.boolean(),
+  "marks": zod.number().nullish(),
+  "reason": zod.string().min(correctEntranceExamResultBodyReasonMin).max(correctEntranceExamResultBodyReasonMax)
+})
+
+export const CorrectEntranceExamResultResponse = zod.object({
+  "registrationId": zod.string().uuid().describe('The entrance exam registration (EXM-09) this result belongs to.'),
+  "entranceExamId": zod.string().uuid(),
+  "rollNumber": zod.number().int(),
+  "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
+  "applicantName": zod.string(),
+  "className": zod.string().describe('The class the applicant applied for.'),
+  "absent": zod.boolean().nullable().describe('Null while no result is entered.'),
+  "marks": zod.number().nullable().describe('Null when absent or pending.'),
+  "rank": zod.number().int().nullable().describe('Competition ranking among candidates with marks; null when absent or pending.'),
+  "outcome": zod.enum(['pending', 'absent', 'qualified', 'not_qualified']),
+  "qualified": zod.boolean().describe('True when the outcome is qualified.'),
+  "correctionCount": zod.number().int().describe('How many corrections were made after publishing.'),
+  "lastCorrectedAt": zod.string().datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * Needs `exm.entrance_exam_results.view` institute-wide. Counts only, no names.
+ * @summary The state and figures of an exam's results
+ */
+export const GetEntranceExamResultSheetParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+export const GetEntranceExamResultSheetResponse = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "code": zod.string().describe('EEX-000001'),
+  "title": zod.string(),
+  "maxMarks": zod.number().int().describe('The exam\'s, or the one frozen at publishing.'),
+  "passingMarks": zod.number().describe('The exam\'s, or the one frozen at publishing.'),
+  "published": zod.boolean(),
+  "publishedAt": zod.string().datetime({"offset":true}).nullable(),
+  "candidates": zod.number().int().describe('Registered candidates.'),
+  "pending": zod.number().int().describe('Candidates with no result yet.'),
+  "absent": zod.number().int(),
+  "qualified": zod.number().int(),
+  "notQualified": zod.number().int()
+})
+
+
+/**
+ * Needs `exm.entrance_exam_results.edit` institute-wide. Freezes the results: the ranks are set and the exam's
+ * maximum and passing marks are kept as they are now. From then on only corrections change a result. 409
+ * `already_published`, `no_candidates` (nobody registered) or `results_incomplete` (a registered candidate has no
+ * result: enter marks or mark them absent).
+ * @summary Publish the results of an exam
+ */
+export const PublishEntranceExamResultsParams = zod.object({
+  "entranceExamId": zod.string().uuid()
+})
+
+export const PublishEntranceExamResultsResponse = zod.object({
+  "entranceExamId": zod.string().uuid(),
+  "code": zod.string().describe('EEX-000001'),
+  "title": zod.string(),
+  "maxMarks": zod.number().int().describe('The exam\'s, or the one frozen at publishing.'),
+  "passingMarks": zod.number().describe('The exam\'s, or the one frozen at publishing.'),
+  "published": zod.boolean(),
+  "publishedAt": zod.string().datetime({"offset":true}).nullable(),
+  "candidates": zod.number().int().describe('Registered candidates.'),
+  "pending": zod.number().int().describe('Candidates with no result yet.'),
+  "absent": zod.number().int(),
+  "qualified": zod.number().int(),
+  "notQualified": zod.number().int()
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;

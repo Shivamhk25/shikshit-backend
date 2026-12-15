@@ -117,6 +117,16 @@ paths:
     $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations~1{entranceRegistrationId}'
   /entrance-exam-registrations/{entranceRegistrationId}/withdraw:
     $ref: './modules/exm-entranceregistrations.yaml#/paths/~1entrance-exam-registrations~1{entranceRegistrationId}~1withdraw'
+  /entrance-exam-results:
+    $ref: './modules/exm-entranceresults.yaml#/paths/~1entrance-exam-results'
+  /entrance-exam-results/{registrationId}:
+    $ref: './modules/exm-entranceresults.yaml#/paths/~1entrance-exam-results~1{registrationId}'
+  /entrance-exam-results/{registrationId}/correct:
+    $ref: './modules/exm-entranceresults.yaml#/paths/~1entrance-exam-results~1{registrationId}~1correct'
+  /entrance-exam-result-sheets/{entranceExamId}:
+    $ref: './modules/exm-entranceresults.yaml#/paths/~1entrance-exam-result-sheets~1{entranceExamId}'
+  /entrance-exam-result-sheets/{entranceExamId}/publish:
+    $ref: './modules/exm-entranceresults.yaml#/paths/~1entrance-exam-result-sheets~1{entranceExamId}~1publish'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:
