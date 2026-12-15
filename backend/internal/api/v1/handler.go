@@ -52,6 +52,7 @@ type Handler struct {
 	examinations        ExaminationService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
+	yearCalendar        YearCalendarService
 	entityConfigs       EntityConfigService
 	campuses            CampusService
 	holidays            HolidayService
@@ -62,12 +63,15 @@ type Handler struct {
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
+	dailyDiary           DailyDiaryEntryService
+	myDiary              MyDiaryService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
 	guardians              GuardianService
 	studentGuardians       StudentGuardianService
 	studentAddresses       StudentAddressService
+	studentConduct         StudentConductRecordService
 	enquiries              EnquiryService
 	enquiryDiscussions     EnquiryDiscussionService
 	scopeAssignments       ScopeAssignmentService
@@ -78,6 +82,7 @@ type Handler struct {
 	notifications          NotificationService
 	approvals              ApprovalService
 	colleagues             ColleagueService
+	staffProfiles          StaffProfileService
 	yearRollover           YearRolloverService
 	controlTower           ControlTowerService
 	goLive                 GoLiveService
@@ -106,8 +111,16 @@ type Handler struct {
 	declarations           DeclarationService
 	gateway                GatewayService
 	studentAbsences        StudentAbsenceService
+	assignments            AssignmentService
+	assignmentSubmissions  AssignmentSubmissionService
+	assignmentInsights     AssignmentInsightsService
 	studentElectives       StudentElectiveService
 	studentElectiveChanges StudentElectiveChangeService
+	selfService            SelfService
+	leaveRequests          LeaveRequestService
+	homework               HomeworkService
+	today                  TodayService
+	workspace              WorkspaceService
 
 	platform       PlatformAuthenticator
 	institutes     InstituteService
