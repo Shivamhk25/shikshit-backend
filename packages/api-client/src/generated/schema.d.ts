@@ -645,6 +645,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/examination-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List examination types */
+        get: operations["listExaminationTypes"];
+        put?: never;
+        /** Add a examination type */
+        post: operations["createExaminationType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/examination-types/{examinationTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a examination type */
+        get: operations["getExaminationType"];
+        /** Replace a examination type's fields */
+        put: operations["updateExaminationType"];
+        post?: never;
+        /** Delete a examination type (soft delete; its code can be reused) */
+        delete: operations["deleteExaminationType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List grade scales */
+        get: operations["listGradeScales"];
+        put?: never;
+        /** Add a grade scale */
+        post: operations["createGradeScale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scales/{scaleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a grade scale */
+        get: operations["getGradeScale"];
+        /** Replace a grade scale's fields */
+        put: operations["updateGradeScale"];
+        post?: never;
+        /** Delete a grade scale (soft delete; its code can be reused) */
+        delete: operations["deleteGradeScale"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scale-bands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List grade scale bands */
+        get: operations["listGradeScaleBands"];
+        put?: never;
+        /** Add a grade scale band */
+        post: operations["createGradeScaleBand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/grade-scale-bands/{bandId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a grade scale band */
+        get: operations["getGradeScaleBand"];
+        /** Replace a grade scale band's fields */
+        put: operations["updateGradeScaleBand"];
+        post?: never;
+        /** Delete a grade scale band (soft delete; its code can be reused) */
+        delete: operations["deleteGradeScaleBand"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -1448,6 +1565,45 @@ export interface paths {
         post?: never;
         /** Delete a daily diary entry (soft delete; its code can be reused) */
         delete: operations["deleteDailyDiaryEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List duty types */
+        get: operations["listDutyTypes"];
+        put?: never;
+        /** Add a duty type */
+        post: operations["createDutyType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-types/{dutyTypeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a duty type */
+        get: operations["getDutyType"];
+        /** Replace a duty type's fields */
+        put: operations["updateDutyType"];
+        post?: never;
+        /** Delete a duty type (soft delete; its code can be reused) */
+        delete: operations["deleteDutyType"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2787,6 +2943,205 @@ export interface paths {
         post?: never;
         /** Delete a student absence (soft delete; its code can be reused) */
         delete: operations["deleteStudentAbsence"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificate-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List certificate templates */
+        get: operations["listCertificateTemplates"];
+        put?: never;
+        /** Add a certificate template */
+        post: operations["createCertificateTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificate-templates/placeholders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Placeholders a certificate body may use
+         * @description Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+         */
+        get: operations["listCertificatePlaceholders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificate-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a certificate template */
+        get: operations["getCertificateTemplate"];
+        /** Replace a certificate template's fields */
+        put: operations["updateCertificateTemplate"];
+        post?: never;
+        /** Delete a certificate template (soft delete; its code can be reused) */
+        delete: operations["deleteCertificateTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/print-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List print templates */
+        get: operations["listPrintTemplates"];
+        put?: never;
+        /** Add a print template */
+        post: operations["createPrintTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/print-templates/tokens/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A document kind; any other value is 404. */
+                kind: "fee_receipt" | "transfer_certificate";
+            };
+            cookie?: never;
+        };
+        /** Tokens the note and footer of a print template may use, for one document kind */
+        get: operations["listPrintTemplateTokens"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/print-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a print template */
+        get: operations["getPrintTemplate"];
+        /** Replace a print template's fields */
+        put: operations["updatePrintTemplate"];
+        post?: never;
+        /** Delete a print template (soft delete; its code can be reused) */
+        delete: operations["deletePrintTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-card-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List report card templates */
+        get: operations["listReportCardTemplates"];
+        put?: never;
+        /** Add a report card template */
+        post: operations["createReportCardTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-card-templates/signature-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who may sign a report card
+         * @description The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+         */
+        get: operations["listReportCardSignatureOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-card-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a report card template */
+        get: operations["getReportCardTemplate"];
+        /** Replace a report card template's fields */
+        put: operations["updateReportCardTemplate"];
+        post?: never;
+        /** Delete a report card template (soft delete; its code can be reused) */
+        delete: operations["deleteReportCardTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-card-templates/{templateId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy a report card template under a new code
+         * @description Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+         */
+        post: operations["copyReportCardTemplate"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6833,6 +7188,122 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        ExaminationType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** @description Share in the final result, in basis points: 25% = 2500, at most 10000. */
+            weightage: number;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ExaminationTypePage: {
+            items: components["schemas"]["ExaminationType"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        ExaminationTypeInput: {
+            code: string;
+            name: string;
+            /** @description Share in the final result, in basis points: 25% = 2500, at most 10000. */
+            weightage: number;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        GradeScale: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description: string | null;
+            /** @description How many bands the scale has (GET /grade-scale-bands?scaleId=...). */
+            bandCount: number;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GradeScalePage: {
+            items: components["schemas"]["GradeScale"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        GradeScaleInput: {
+            code: string;
+            name: string;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        GradeScaleBand: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The grade scale the band belongs to.
+             */
+            scaleId: string;
+            scaleName: string;
+            /** @description The label, such as A1 or 7. Unique within the scale. */
+            grade: string;
+            /** @description Lowest percentage, in basis points (91% = 9100), included. */
+            minPercent: number;
+            /** @description Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap. */
+            maxPercent: number;
+            /**
+             * Format: double
+             * @description Optional grade point, such as 10 or 3.7; at most two decimals.
+             */
+            gradePoint: number | null;
+            /** @description Hex colour such as #2E7D32. */
+            color: string | null;
+            remarks: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        GradeScaleBandPage: {
+            items: components["schemas"]["GradeScaleBand"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        GradeScaleBandInput: {
+            /**
+             * Format: uuid
+             * @description The grade scale the band belongs to.
+             */
+            scaleId: string;
+            /** @description The label, such as A1 or 7. Unique within the scale. */
+            grade: string;
+            /** @description Lowest percentage, in basis points (91% = 9100), included. */
+            minPercent: number;
+            /** @description Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap. */
+            maxPercent: number;
+            /**
+             * Format: double
+             * @description Optional grade point, such as 10 or 3.7; at most two decimals.
+             */
+            gradePoint?: number | null;
+            /** @description Hex colour such as #2E7D32. */
+            color?: string | null;
+            remarks?: string | null;
+        };
         EntityConfig: {
             /** Format: uuid */
             id: string;
@@ -7682,6 +8153,66 @@ export interface components {
             homeworkDue?: string | null;
             /** @description A note for parents and students. */
             familyNote?: string | null;
+        };
+        DutyType: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /**
+             * @description Who may take this duty: teaching staff, non-teaching staff or anyone.
+             * @enum {string}
+             */
+            staffType: "teaching" | "non_teaching" | "any";
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime: string | null;
+            /** @description How many people the duty needs at a time. */
+            staffNeeded: number;
+            /** @description The person on duty must have no class at that time. */
+            needsFreePeriod: boolean;
+            displayOrder: number;
+            description: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DutyTypePage: {
+            items: components["schemas"]["DutyType"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DutyTypeInput: {
+            code: string;
+            name: string;
+            /**
+             * @description Who may take this duty: teaching staff, non-teaching staff or anyone.
+             * @enum {string}
+             */
+            staffType: "teaching" | "non_teaching" | "any";
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime?: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime?: string | null;
+            /** @description How many people the duty needs at a time. */
+            staffNeeded: number;
+            /**
+             * @description The person on duty must have no class at that time.
+             * @default false
+             */
+            needsFreePeriod: boolean;
+            /** @default 0 */
+            displayOrder: number;
+            description?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
         };
         Student: {
             /** Format: uuid */
@@ -9285,6 +9816,267 @@ export interface components {
             /** @description Who told the school, for example the mother. */
             reportedBy?: string | null;
             note?: string | null;
+        };
+        CertificateTemplate: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** @description For example Bonafide Certificate. */
+            title: string;
+            /** @description The label under the signature line, for example Principal. */
+            signedBy: string | null;
+            /** @description Print a QR code on the certificate. */
+            printQr: boolean;
+            /** @description For example To whom it may concern. Plain text; may use the placeholders. */
+            salutation: string | null;
+            description: string | null;
+            /** @description Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder). */
+            body: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CertificateTemplatePage: {
+            items: components["schemas"]["CertificateTemplate"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        CertificateTemplateInput: {
+            code: string;
+            /** @description For example Bonafide Certificate. */
+            title: string;
+            /** @description The label under the signature line, for example Principal. */
+            signedBy?: string | null;
+            /**
+             * @description Print a QR code on the certificate.
+             * @default false
+             */
+            printQr: boolean;
+            /** @description For example To whom it may concern. Plain text; may use the placeholders. */
+            salutation?: string | null;
+            description?: string | null;
+            /** @description Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder). */
+            body: string;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TemplatePlaceholder: {
+            /** @description Written in the text as {{name}}. */
+            name: string;
+            label: string;
+            /** @description A sample value, for previews. */
+            example: string;
+        };
+        TemplatePlaceholderList: {
+            items: components["schemas"]["TemplatePlaceholder"][];
+        };
+        PrintTemplate: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /**
+             * @description The printed document this template is for.
+             * @enum {string}
+             */
+            documentKind: "fee_receipt" | "transfer_certificate";
+            title: string;
+            /** @description Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}). */
+            note: string | null;
+            /** @description Print the note only when every token it uses has a value on that document. Needs a note. */
+            noteOnlyWhenApplies: boolean;
+            /** @description The label under the signature line, for example Cashier. */
+            signedBy: string | null;
+            /** @description Copies printed on one A4 page, for example 2 for a school copy and a parent copy. */
+            perPage: number;
+            /** @description Plain text; may use the tokens of the document kind. */
+            footerNote: string | null;
+            description: string | null;
+            /** @description Used for its document kind unless another is chosen. At most one default per document kind; it must be active. */
+            isDefault: boolean;
+            /** @description Print a QR code on the document. */
+            printQr: boolean;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PrintTemplatePage: {
+            items: components["schemas"]["PrintTemplate"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        PrintTemplateInput: {
+            code: string;
+            /**
+             * @description The printed document this template is for.
+             * @enum {string}
+             */
+            documentKind: "fee_receipt" | "transfer_certificate";
+            title: string;
+            /** @description Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}). */
+            note?: string | null;
+            /**
+             * @description Print the note only when every token it uses has a value on that document. Needs a note.
+             * @default false
+             */
+            noteOnlyWhenApplies: boolean;
+            /** @description The label under the signature line, for example Cashier. */
+            signedBy?: string | null;
+            /**
+             * @description Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+             * @default 1
+             */
+            perPage: number;
+            /** @description Plain text; may use the tokens of the document kind. */
+            footerNote?: string | null;
+            description?: string | null;
+            /**
+             * @description Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+             * @default false
+             */
+            isDefault: boolean;
+            /**
+             * @description Print a QR code on the document.
+             * @default false
+             */
+            printQr: boolean;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        PrintTemplateTokens: {
+            /** @enum {string} */
+            documentKind: "fee_receipt" | "transfer_certificate";
+            items: components["schemas"]["TemplatePlaceholder"][];
+        };
+        ReportCardTemplate: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** @description For example Term 1 Report Card. */
+            title: string;
+            /**
+             * Format: uuid
+             * @description The class this template is for; empty for every class.
+             */
+            classId: string | null;
+            classCode: string | null;
+            /** @description The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order. */
+            termIds: string[];
+            /** @description Codes of termIds, in the same order. */
+            termCodes: string[];
+            /** @description Print the student's attendance. */
+            showAttendance: boolean;
+            /** @description Print the legend of the grade scale. */
+            showGradeLegend: boolean;
+            showStudentPhoto: boolean;
+            /** @description Print the board's logo next to the school's. */
+            showBoardLogo: boolean;
+            /** @description Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once. */
+            signatures: string[];
+            /** @description Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures. */
+            classTeacherBlankLine: boolean;
+            /** @description Print each signer's stored signature image above their line. */
+            printDigitalSignatures: boolean;
+            /** @description Plain text, no HTML. */
+            footerNote: string | null;
+            description: string | null;
+            /** @description Heading of the marks grid, for example Scholastic Areas. Plain text. */
+            marksHeading: string | null;
+            /** @description Heading of the co-scholastic grid. Plain text. */
+            coScholasticHeading: string | null;
+            /** @description Heading of the non-scholastic grid. Plain text. */
+            nonScholasticHeading: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ReportCardTemplatePage: {
+            items: components["schemas"]["ReportCardTemplate"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        ReportCardTemplateInput: {
+            code: string;
+            /** @description For example Term 1 Report Card. */
+            title: string;
+            /**
+             * Format: uuid
+             * @description The class this template is for; empty for every class.
+             */
+            classId?: string | null;
+            /** @description The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order. */
+            termIds?: string[];
+            /**
+             * @description Print the student's attendance.
+             * @default false
+             */
+            showAttendance: boolean;
+            /**
+             * @description Print the legend of the grade scale.
+             * @default false
+             */
+            showGradeLegend: boolean;
+            /** @default false */
+            showStudentPhoto: boolean;
+            /**
+             * @description Print the board's logo next to the school's.
+             * @default false
+             */
+            showBoardLogo: boolean;
+            /** @description Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once. */
+            signatures?: string[];
+            /**
+             * @description Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+             * @default false
+             */
+            classTeacherBlankLine: boolean;
+            /**
+             * @description Print each signer's stored signature image above their line.
+             * @default false
+             */
+            printDigitalSignatures: boolean;
+            /** @description Plain text, no HTML. */
+            footerNote?: string | null;
+            description?: string | null;
+            /** @description Heading of the marks grid, for example Scholastic Areas. Plain text. */
+            marksHeading?: string | null;
+            /** @description Heading of the co-scholastic grid. Plain text. */
+            coScholasticHeading?: string | null;
+            /** @description Heading of the non-scholastic grid. Plain text. */
+            nonScholasticHeading?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        ReportCardSignatureOption: {
+            /** @description Stored in a template's signatures. */
+            code: string;
+            label: string;
+        };
+        ReportCardSignatureOptionList: {
+            items: components["schemas"]["ReportCardSignatureOption"][];
+        };
+        ReportCardTemplateCopyInput: {
+            /** @description The new template's code; unique in the institute. */
+            code: string;
+            /** @description Leave empty to keep the source's title. */
+            title?: string | null;
         };
         StudentEnrollment: {
             /** Format: uuid */
@@ -13449,6 +14241,417 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listExaminationTypes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, weightage, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationTypePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The examination type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationType"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminationTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminationType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteExaminationType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examinationTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGradeScales: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScalePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The grade scale. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScale"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGradeScale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scaleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listGradeScaleBands: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                scaleId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBandPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleBandInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The grade scale band. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeScaleBandInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradeScaleBand"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteGradeScaleBand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listEntityConfigs: {
         parameters: {
             query?: {
@@ -15512,6 +16715,145 @@ export interface operations {
             header?: never;
             path: {
                 entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listDutyTypes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, name, staffType, startTime, displayOrder, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                staffType?: "teaching" | "non_teaching" | "any";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyTypePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The duty type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyType"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyTypeInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyType"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDutyType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyTypeId: string;
             };
             cookie?: never;
         };
@@ -18852,6 +20194,522 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCertificateTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplatePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCertificatePlaceholders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every supported placeholder, in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatePlaceholderList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The certificate template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteCertificateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listPrintTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                documentKind?: "fee_receipt" | "transfer_certificate";
+                isDefault?: boolean;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplatePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createPrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listPrintTemplateTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A document kind; any other value is 404. */
+                kind: "fee_receipt" | "transfer_certificate";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every token of the kind, in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplateTokens"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getPrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The print template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updatePrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrintTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deletePrintTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listReportCardTemplates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, classCode, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                classId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplatePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCardTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listReportCardSignatureOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every signer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardSignatureOptionList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report card template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCardTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    copyReportCardTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCardTemplateCopyInput"];
+            };
+        };
+        responses: {
+            /** @description The copy. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCardTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

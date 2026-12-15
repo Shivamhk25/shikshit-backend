@@ -46,6 +46,9 @@ type Handler struct {
 	schoolDivisions     SchoolDivisionService
 	attendanceRegisters AttendanceRegisterService
 	attendanceStatuses  AttendanceStatusService
+	examinationTypes    ExaminationTypeService
+	gradeScales         GradeScaleService
+	gradeScaleBands     GradeScaleBandService
 	captureAttendance   CaptureAttendanceService
 	attendanceInsights  AttendanceInsightsService
 	yearCalendar        YearCalendarService
@@ -61,6 +64,7 @@ type Handler struct {
 	textbookChapters     TextbookChapterService
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
+	dutyTypes            DutyTypeService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService
@@ -91,6 +95,9 @@ type Handler struct {
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
 	feeCategories          FeeCategoryService
+	certificateTemplates   CertificateTemplateService
+	printTemplates         PrintTemplateService
+	reportCardTemplates    ReportCardTemplateService
 	feeTypes               FeeTypeService
 	concessionTypes        ConcessionTypeService
 	feeSchedules           FeeScheduleService

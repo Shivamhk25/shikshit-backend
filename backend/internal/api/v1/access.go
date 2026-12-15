@@ -160,6 +160,21 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateAttendanceStatus":    {"att.attendance_statuses.create", "att"},
 	"UpdateAttendanceStatus":    {"att.attendance_statuses.edit", "att"},
 	"DeleteAttendanceStatus":    {"att.attendance_statuses.delete", "att"},
+	"ListExaminationTypes":      {"exm.examination_types.view", "exm"},
+	"GetExaminationType":        {"exm.examination_types.view", "exm"},
+	"CreateExaminationType":     {"exm.examination_types.create", "exm"},
+	"UpdateExaminationType":     {"exm.examination_types.edit", "exm"},
+	"DeleteExaminationType":     {"exm.examination_types.delete", "exm"},
+	"ListGradeScales":           {"exm.grade_scales.view", "exm"},
+	"GetGradeScale":             {"exm.grade_scales.view", "exm"},
+	"CreateGradeScale":          {"exm.grade_scales.create", "exm"},
+	"UpdateGradeScale":          {"exm.grade_scales.edit", "exm"},
+	"DeleteGradeScale":          {"exm.grade_scales.delete", "exm"},
+	"ListGradeScaleBands":       {"exm.grade_scales.view", "exm"},
+	"GetGradeScaleBand":         {"exm.grade_scales.view", "exm"},
+	"CreateGradeScaleBand":      {"exm.grade_scales.create", "exm"},
+	"UpdateGradeScaleBand":      {"exm.grade_scales.edit", "exm"},
+	"DeleteGradeScaleBand":      {"exm.grade_scales.delete", "exm"},
 	"ListEntityConfigs":         {"ten.entity_configs.view", "ten"},
 	"GetEntityConfig":           {"ten.entity_configs.view", "ten"},
 	"CreateEntityConfig":        {"ten.entity_configs.create", "ten"},
@@ -205,6 +220,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTextbookChapter":     {"aca.textbook_chapters.create", "aca"},
 	"UpdateTextbookChapter":     {"aca.textbook_chapters.edit", "aca"},
 	"DeleteTextbookChapter":     {"aca.textbook_chapters.delete", "aca"},
+	"ListDutyTypes":             {"aca.duty_types.view", "aca"},
+	"GetDutyType":               {"aca.duty_types.view", "aca"},
+	"CreateDutyType":            {"aca.duty_types.create", "aca"},
+	"UpdateDutyType":            {"aca.duty_types.edit", "aca"},
+	"DeleteDutyType":            {"aca.duty_types.delete", "aca"},
 	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
 	"ListDailyDiaryEntries":      {"aca.daily_diary.view", "aca"},
 	"GetDailyDiaryEntry":         {"aca.daily_diary.view", "aca"},
@@ -347,6 +367,27 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"SetParentChildAccess":       {"iam.parent_links.edit", "iam"},
 	"GetInstituteAppearance":     {"iam.appearance.view", "iam"},
 	"SetInstituteAppearance":     {"iam.appearance.manage", "iam"},
+	// CRT-03 certificate templates and CRT-05 print templates: school data, institute-wide (not in scopedResources)
+	"ListCertificateTemplates":    {"crt.certificate_templates.view", "crt"},
+	"GetCertificateTemplate":      {"crt.certificate_templates.view", "crt"},
+	"CreateCertificateTemplate":   {"crt.certificate_templates.create", "crt"},
+	"UpdateCertificateTemplate":   {"crt.certificate_templates.edit", "crt"},
+	"DeleteCertificateTemplate":   {"crt.certificate_templates.delete", "crt"},
+	"ListCertificatePlaceholders": {"crt.certificate_templates.view", "crt"},
+	"ListPrintTemplates":          {"crt.print_templates.view", "crt"},
+	"GetPrintTemplate":            {"crt.print_templates.view", "crt"},
+	"CreatePrintTemplate":         {"crt.print_templates.create", "crt"},
+	"UpdatePrintTemplate":         {"crt.print_templates.edit", "crt"},
+	"DeletePrintTemplate":         {"crt.print_templates.delete", "crt"},
+	"ListPrintTemplateTokens":     {"crt.print_templates.view", "crt"},
+	// CRT-04 report card templates: school data, institute-wide (not in scopedResources)
+	"ListReportCardTemplates":        {"crt.report_card_templates.view", "crt"},
+	"GetReportCardTemplate":          {"crt.report_card_templates.view", "crt"},
+	"CreateReportCardTemplate":       {"crt.report_card_templates.create", "crt"},
+	"UpdateReportCardTemplate":       {"crt.report_card_templates.edit", "crt"},
+	"DeleteReportCardTemplate":       {"crt.report_card_templates.delete", "crt"},
+	"CopyReportCardTemplate":         {"crt.report_card_templates.create", "crt"},
+	"ListReportCardSignatureOptions": {"crt.report_card_templates.view", "crt"},
 	// ASG-02 assignments and ASG-03 submissions
 	"ListAssignments":            {"asg.assignments.view", "asg"},
 	"GetAssignment":              {"asg.assignments.view", "asg"},
@@ -422,8 +463,11 @@ var scopedResources = map[string]*scopePolicy{
 	// the student did not exist otherwise.
 	// capture attendance: a teacher marks the class sections they are assigned to; the service answers 404 for any other
 	// attendance insights: figures over the same marks, narrowed to a teacher's class sections (read only)
+	// absence reports can name an illness: a teacher reads, records, changes and deletes only those of students enrolled
+	// in their class sections; the service checks the stored report and the student named (ATT-04, A-33)
 	"att.attendance_insights":        {classSections: true},
 	"att.capture_attendance":         {classSections: true, classSectionWrites: true},
+	"att.student_absences":           {classSections: true, classSectionWrites: true},
 	"stu.student_electives":          {classSections: true, classSectionWrites: true},
 	"stu.student_elective_approvals": {classSections: true, classSectionWrites: true},
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
