@@ -3311,15 +3311,17 @@ export const DeleteExaminationResponse = zod.void()
  * @summary List entrance exams
  */
 export const listEntranceExamsQueryPageDefault = 1;
+export const listEntranceExamsQueryPageMin = 1;
 
 export const listEntranceExamsQueryPageSizeDefault = 50;
+export const listEntranceExamsQueryPageSizeMin = 1;
 export const listEntranceExamsQueryPageSizeMax = 200;
 
 
 
-export const listEntranceExamsQueryParams = zod.object({
-  "page": zod.number().min(1).default(listEntranceExamsQueryPageDefault),
-  "pageSize": zod.number().min(1).max(listEntranceExamsQueryPageSizeMax).default(listEntranceExamsQueryPageSizeDefault),
+export const ListEntranceExamsQueryParams = zod.object({
+  "page": zod.number().int().min(listEntranceExamsQueryPageMin).default(listEntranceExamsQueryPageDefault),
+  "pageSize": zod.number().int().min(listEntranceExamsQueryPageSizeMin).max(listEntranceExamsQueryPageSizeMax).default(listEntranceExamsQueryPageSizeDefault),
   "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, examDate, createdAt`.'),
   "q": zod.string().optional(),
   "yearId": zod.string().uuid().optional()
@@ -3331,6 +3333,7 @@ export const listEntranceExamsResponseItemsItemExamCentreMax = 200;
 
 export const listEntranceExamsResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const listEntranceExamsResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listEntranceExamsResponseItemsItemMaxMarksMin = 1;
 export const listEntranceExamsResponseItemsItemMaxMarksMax = 1000;
 
 export const listEntranceExamsResponseItemsItemPassingMarksMin = 0;
@@ -3338,14 +3341,16 @@ export const listEntranceExamsResponseItemsItemPassingMarksMax = 1000;
 
 export const listEntranceExamsResponseItemsItemInstructionsMax = 2000;
 
+export const listEntranceExamsResponsePageNumberMin = 1;
 
+export const listEntranceExamsResponsePageSizeMin = 1;
 export const listEntranceExamsResponsePageSizeMax = 200;
 
 export const listEntranceExamsResponsePageTotalMin = 0;
 
 
 
-export const listEntranceExamsResponse = zod.object({
+export const ListEntranceExamsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string().uuid(),
   "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
@@ -3356,17 +3361,17 @@ export const listEntranceExamsResponse = zod.object({
   "examCentre": zod.string().max(listEntranceExamsResponseItemsItemExamCentreMax).nullable().describe('Where the exam is held.'),
   "startTime": zod.string().regex(listEntranceExamsResponseItemsItemStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(listEntranceExamsResponseItemsItemEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(listEntranceExamsResponseItemsItemMaxMarksMax),
-  "passingMarks": zod.number().min(listEntranceExamsResponseItemsItemPassingMarksMin).max(listEntranceExamsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().int().min(listEntranceExamsResponseItemsItemMaxMarksMin).max(listEntranceExamsResponseItemsItemMaxMarksMax),
+  "passingMarks": zod.number().int().min(listEntranceExamsResponseItemsItemPassingMarksMin).max(listEntranceExamsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
   "instructions": zod.string().max(listEntranceExamsResponseItemsItemInstructionsMax).nullable(),
-  "classCount": zod.number().describe('Classes the exam is mapped to (GET \/entrance-exam-mappings).'),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })),
   "page": zod.object({
-  "number": zod.number().min(1),
-  "size": zod.number().min(1).max(listEntranceExamsResponsePageSizeMax),
-  "total": zod.number().min(listEntranceExamsResponsePageTotalMin)
+  "number": zod.number().int().min(listEntranceExamsResponsePageNumberMin),
+  "size": zod.number().int().min(listEntranceExamsResponsePageSizeMin).max(listEntranceExamsResponsePageSizeMax),
+  "total": zod.number().int().min(listEntranceExamsResponsePageTotalMin)
 }).describe('Pagination metadata returned by every list endpoint.')
 })
 
@@ -3380,6 +3385,7 @@ export const createEntranceExamBodyExamCentreMax = 200;
 
 export const createEntranceExamBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const createEntranceExamBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamBodyMaxMarksMin = 1;
 export const createEntranceExamBodyMaxMarksMax = 1000;
 
 export const createEntranceExamBodyPassingMarksMin = 0;
@@ -3389,23 +3395,57 @@ export const createEntranceExamBodyInstructionsMax = 2000;
 
 
 
-export const createEntranceExamBody = zod.object({
+export const CreateEntranceExamBody = zod.object({
   "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
   "title": zod.string().max(createEntranceExamBodyTitleMax),
   "examDate": zod.string().date().describe('May be before the academic year starts.'),
   "examCentre": zod.string().max(createEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
   "startTime": zod.string().regex(createEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(createEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(createEntranceExamBodyMaxMarksMax),
-  "passingMarks": zod.number().min(createEntranceExamBodyPassingMarksMin).max(createEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().int().min(createEntranceExamBodyMaxMarksMin).max(createEntranceExamBodyMaxMarksMax),
+  "passingMarks": zod.number().int().min(createEntranceExamBodyPassingMarksMin).max(createEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
   "instructions": zod.string().max(createEntranceExamBodyInstructionsMax).nullish()
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createEntranceExamResponseTitleMax = 150;
+
+export const createEntranceExamResponseExamCentreMax = 200;
+
+export const createEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createEntranceExamResponseMaxMarksMin = 1;
+export const createEntranceExamResponseMaxMarksMax = 1000;
+
+export const createEntranceExamResponsePassingMarksMin = 0;
+export const createEntranceExamResponsePassingMarksMax = 1000;
+
+export const createEntranceExamResponseInstructionsMax = 2000;
+
+
+
+export const CreateEntranceExamResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
+  "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
+  "yearName": zod.string(),
+  "title": zod.string().max(createEntranceExamResponseTitleMax),
+  "examDate": zod.string().date().describe('May be before the academic year starts.'),
+  "examCentre": zod.string().max(createEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
+  "startTime": zod.string().regex(createEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
+  "maxMarks": zod.number().int().min(createEntranceExamResponseMaxMarksMin).max(createEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(createEntranceExamResponsePassingMarksMin).max(createEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "instructions": zod.string().max(createEntranceExamResponseInstructionsMax).nullable(),
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
 
 
 /**
  * @summary Get a entrance exam
  */
-export const getEntranceExamParams = zod.object({
+export const GetEntranceExamParams = zod.object({
   "entranceExamId": zod.string().uuid()
 })
 
@@ -3415,6 +3455,7 @@ export const getEntranceExamResponseExamCentreMax = 200;
 
 export const getEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const getEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getEntranceExamResponseMaxMarksMin = 1;
 export const getEntranceExamResponseMaxMarksMax = 1000;
 
 export const getEntranceExamResponsePassingMarksMin = 0;
@@ -3424,7 +3465,7 @@ export const getEntranceExamResponseInstructionsMax = 2000;
 
 
 
-export const getEntranceExamResponse = zod.object({
+export const GetEntranceExamResponse = zod.object({
   "id": zod.string().uuid(),
   "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
   "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
@@ -3434,19 +3475,19 @@ export const getEntranceExamResponse = zod.object({
   "examCentre": zod.string().max(getEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
   "startTime": zod.string().regex(getEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(getEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(getEntranceExamResponseMaxMarksMax),
-  "passingMarks": zod.number().min(getEntranceExamResponsePassingMarksMin).max(getEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().int().min(getEntranceExamResponseMaxMarksMin).max(getEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(getEntranceExamResponsePassingMarksMin).max(getEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
   "instructions": zod.string().max(getEntranceExamResponseInstructionsMax).nullable(),
-  "classCount": zod.number().describe('Classes the exam is mapped to (GET \/entrance-exam-mappings).'),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })
 
 
 /**
  * @summary Replace a entrance exam's fields
  */
-export const updateEntranceExamParams = zod.object({
+export const UpdateEntranceExamParams = zod.object({
   "entranceExamId": zod.string().uuid()
 })
 
@@ -3456,6 +3497,7 @@ export const updateEntranceExamBodyExamCentreMax = 200;
 
 export const updateEntranceExamBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const updateEntranceExamBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamBodyMaxMarksMin = 1;
 export const updateEntranceExamBodyMaxMarksMax = 1000;
 
 export const updateEntranceExamBodyPassingMarksMin = 0;
@@ -3465,15 +3507,15 @@ export const updateEntranceExamBodyInstructionsMax = 2000;
 
 
 
-export const updateEntranceExamBody = zod.object({
+export const UpdateEntranceExamBody = zod.object({
   "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
   "title": zod.string().max(updateEntranceExamBodyTitleMax),
   "examDate": zod.string().date().describe('May be before the academic year starts.'),
   "examCentre": zod.string().max(updateEntranceExamBodyExamCentreMax).nullish().describe('Where the exam is held.'),
   "startTime": zod.string().regex(updateEntranceExamBodyStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(updateEntranceExamBodyEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(updateEntranceExamBodyMaxMarksMax),
-  "passingMarks": zod.number().min(updateEntranceExamBodyPassingMarksMin).max(updateEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().int().min(updateEntranceExamBodyMaxMarksMin).max(updateEntranceExamBodyMaxMarksMax),
+  "passingMarks": zod.number().int().min(updateEntranceExamBodyPassingMarksMin).max(updateEntranceExamBodyPassingMarksMax).describe('Not above maxMarks.'),
   "instructions": zod.string().max(updateEntranceExamBodyInstructionsMax).nullish()
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
@@ -3483,6 +3525,7 @@ export const updateEntranceExamResponseExamCentreMax = 200;
 
 export const updateEntranceExamResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const updateEntranceExamResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateEntranceExamResponseMaxMarksMin = 1;
 export const updateEntranceExamResponseMaxMarksMax = 1000;
 
 export const updateEntranceExamResponsePassingMarksMin = 0;
@@ -3492,7 +3535,7 @@ export const updateEntranceExamResponseInstructionsMax = 2000;
 
 
 
-export const updateEntranceExamResponse = zod.object({
+export const UpdateEntranceExamResponse = zod.object({
   "id": zod.string().uuid(),
   "code": zod.string().describe('Given automatically, per institute (EEX-000045); never changes and is not reused.'),
   "yearId": zod.string().uuid().describe('The academic year applicants are admitted to.'),
@@ -3502,36 +3545,40 @@ export const updateEntranceExamResponse = zod.object({
   "examCentre": zod.string().max(updateEntranceExamResponseExamCentreMax).nullable().describe('Where the exam is held.'),
   "startTime": zod.string().regex(updateEntranceExamResponseStartTimeRegExp).describe('24-hour HH:MM, India time.'),
   "endTime": zod.string().regex(updateEntranceExamResponseEndTimeRegExp).describe('24-hour HH:MM, after the start time.'),
-  "maxMarks": zod.number().min(1).max(updateEntranceExamResponseMaxMarksMax),
-  "passingMarks": zod.number().min(updateEntranceExamResponsePassingMarksMin).max(updateEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "maxMarks": zod.number().int().min(updateEntranceExamResponseMaxMarksMin).max(updateEntranceExamResponseMaxMarksMax),
+  "passingMarks": zod.number().int().min(updateEntranceExamResponsePassingMarksMin).max(updateEntranceExamResponsePassingMarksMax).describe('Not above maxMarks.'),
   "instructions": zod.string().max(updateEntranceExamResponseInstructionsMax).nullable(),
-  "classCount": zod.number().describe('Classes the exam is mapped to (GET \/entrance-exam-mappings).'),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "classCount": zod.number().int().describe('Classes the exam is mapped to (GET /entrance-exam-mappings).'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })
 
 
 /**
  * @summary Delete a entrance exam (soft delete; its code can be reused)
  */
-export const deleteEntranceExamParams = zod.object({
+export const DeleteEntranceExamParams = zod.object({
   "entranceExamId": zod.string().uuid()
 })
+
+export const DeleteEntranceExamResponse = zod.void()
 
 
 /**
  * @summary List entrance exam mappings
  */
 export const listEntranceExamMappingsQueryPageDefault = 1;
+export const listEntranceExamMappingsQueryPageMin = 1;
 
 export const listEntranceExamMappingsQueryPageSizeDefault = 50;
+export const listEntranceExamMappingsQueryPageSizeMin = 1;
 export const listEntranceExamMappingsQueryPageSizeMax = 200;
 
 
 
-export const listEntranceExamMappingsQueryParams = zod.object({
-  "page": zod.number().min(1).default(listEntranceExamMappingsQueryPageDefault),
-  "pageSize": zod.number().min(1).max(listEntranceExamMappingsQueryPageSizeMax).default(listEntranceExamMappingsQueryPageSizeDefault),
+export const ListEntranceExamMappingsQueryParams = zod.object({
+  "page": zod.number().int().min(listEntranceExamMappingsQueryPageMin).default(listEntranceExamMappingsQueryPageDefault),
+  "pageSize": zod.number().int().min(listEntranceExamMappingsQueryPageSizeMin).max(listEntranceExamMappingsQueryPageSizeMax).default(listEntranceExamMappingsQueryPageSizeDefault),
   "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `className, entranceExamCode, createdAt`.'),
   "q": zod.string().optional(),
   "entranceExamId": zod.string().uuid().optional(),
@@ -3545,14 +3592,16 @@ export const listEntranceExamMappingsResponseItemsItemMinAgeMonthsMax = 360;
 export const listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMin = 0;
 export const listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMax = 360;
 
+export const listEntranceExamMappingsResponsePageNumberMin = 1;
 
+export const listEntranceExamMappingsResponsePageSizeMin = 1;
 export const listEntranceExamMappingsResponsePageSizeMax = 200;
 
 export const listEntranceExamMappingsResponsePageTotalMin = 0;
 
 
 
-export const listEntranceExamMappingsResponse = zod.object({
+export const ListEntranceExamMappingsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string().uuid(),
   "entranceExamId": zod.string().uuid(),
@@ -3563,16 +3612,16 @@ export const listEntranceExamMappingsResponse = zod.object({
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
   "classCode": zod.string(),
   "className": zod.string(),
-  "minAgeMonths": zod.number().min(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
-  "maxAgeMonths": zod.number().min(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "minAgeMonths": zod.number().int().min(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMin).max(listEntranceExamMappingsResponseItemsItemMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
   "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })),
   "page": zod.object({
-  "number": zod.number().min(1),
-  "size": zod.number().min(1).max(listEntranceExamMappingsResponsePageSizeMax),
-  "total": zod.number().min(listEntranceExamMappingsResponsePageTotalMin)
+  "number": zod.number().int().min(listEntranceExamMappingsResponsePageNumberMin),
+  "size": zod.number().int().min(listEntranceExamMappingsResponsePageSizeMin).max(listEntranceExamMappingsResponsePageSizeMax),
+  "total": zod.number().int().min(listEntranceExamMappingsResponsePageTotalMin)
 }).describe('Pagination metadata returned by every list endpoint.')
 })
 
@@ -3588,19 +3637,44 @@ export const createEntranceExamMappingBodyMaxAgeMonthsMax = 360;
 
 
 
-export const createEntranceExamMappingBody = zod.object({
+export const CreateEntranceExamMappingBody = zod.object({
   "entranceExamId": zod.string().uuid(),
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
-  "minAgeMonths": zod.number().min(createEntranceExamMappingBodyMinAgeMonthsMin).max(createEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
-  "maxAgeMonths": zod.number().min(createEntranceExamMappingBodyMaxAgeMonthsMin).max(createEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "minAgeMonths": zod.number().int().min(createEntranceExamMappingBodyMinAgeMonthsMin).max(createEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(createEntranceExamMappingBodyMaxAgeMonthsMin).max(createEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
   "ageOnDate": zod.string().date().nullish().describe('The date the age is measured on. Required when an age is given, and only then.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createEntranceExamMappingResponseMinAgeMonthsMin = 0;
+export const createEntranceExamMappingResponseMinAgeMonthsMax = 360;
+
+export const createEntranceExamMappingResponseMaxAgeMonthsMin = 0;
+export const createEntranceExamMappingResponseMaxAgeMonthsMax = 360;
+
+
+
+export const CreateEntranceExamMappingResponse = zod.object({
+  "id": zod.string().uuid(),
+  "entranceExamId": zod.string().uuid(),
+  "entranceExamCode": zod.string(),
+  "entranceExamTitle": zod.string(),
+  "yearId": zod.string().uuid().describe('The entrance exam\'s academic year.'),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "minAgeMonths": zod.number().int().min(createEntranceExamMappingResponseMinAgeMonthsMin).max(createEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(createEntranceExamMappingResponseMaxAgeMonthsMin).max(createEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
 
 
 /**
  * @summary Get a entrance exam mapping
  */
-export const getEntranceExamMappingParams = zod.object({
+export const GetEntranceExamMappingParams = zod.object({
   "mappingId": zod.string().uuid()
 })
 
@@ -3612,7 +3686,7 @@ export const getEntranceExamMappingResponseMaxAgeMonthsMax = 360;
 
 
 
-export const getEntranceExamMappingResponse = zod.object({
+export const GetEntranceExamMappingResponse = zod.object({
   "id": zod.string().uuid(),
   "entranceExamId": zod.string().uuid(),
   "entranceExamCode": zod.string(),
@@ -3622,18 +3696,18 @@ export const getEntranceExamMappingResponse = zod.object({
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
   "classCode": zod.string(),
   "className": zod.string(),
-  "minAgeMonths": zod.number().min(getEntranceExamMappingResponseMinAgeMonthsMin).max(getEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
-  "maxAgeMonths": zod.number().min(getEntranceExamMappingResponseMaxAgeMonthsMin).max(getEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "minAgeMonths": zod.number().int().min(getEntranceExamMappingResponseMinAgeMonthsMin).max(getEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(getEntranceExamMappingResponseMaxAgeMonthsMin).max(getEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
   "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })
 
 
 /**
  * @summary Replace a entrance exam mapping's fields
  */
-export const updateEntranceExamMappingParams = zod.object({
+export const UpdateEntranceExamMappingParams = zod.object({
   "mappingId": zod.string().uuid()
 })
 
@@ -3645,11 +3719,11 @@ export const updateEntranceExamMappingBodyMaxAgeMonthsMax = 360;
 
 
 
-export const updateEntranceExamMappingBody = zod.object({
+export const UpdateEntranceExamMappingBody = zod.object({
   "entranceExamId": zod.string().uuid(),
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
-  "minAgeMonths": zod.number().min(updateEntranceExamMappingBodyMinAgeMonthsMin).max(updateEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
-  "maxAgeMonths": zod.number().min(updateEntranceExamMappingBodyMaxAgeMonthsMin).max(updateEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "minAgeMonths": zod.number().int().min(updateEntranceExamMappingBodyMinAgeMonthsMin).max(updateEntranceExamMappingBodyMinAgeMonthsMax).nullish().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(updateEntranceExamMappingBodyMaxAgeMonthsMin).max(updateEntranceExamMappingBodyMaxAgeMonthsMax).nullish().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
   "ageOnDate": zod.string().date().nullish().describe('The date the age is measured on. Required when an age is given, and only then.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
@@ -3661,7 +3735,7 @@ export const updateEntranceExamMappingResponseMaxAgeMonthsMax = 360;
 
 
 
-export const updateEntranceExamMappingResponse = zod.object({
+export const UpdateEntranceExamMappingResponse = zod.object({
   "id": zod.string().uuid(),
   "entranceExamId": zod.string().uuid(),
   "entranceExamCode": zod.string(),
@@ -3671,195 +3745,200 @@ export const updateEntranceExamMappingResponse = zod.object({
   "classId": zod.string().uuid().describe('An active class. Applicants registered for this class in the exam\'s year take the exam.'),
   "classCode": zod.string(),
   "className": zod.string(),
-  "minAgeMonths": zod.number().min(updateEntranceExamMappingResponseMinAgeMonthsMin).max(updateEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
-  "maxAgeMonths": zod.number().min(updateEntranceExamMappingResponseMaxAgeMonthsMin).max(updateEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
+  "minAgeMonths": zod.number().int().min(updateEntranceExamMappingResponseMinAgeMonthsMin).max(updateEntranceExamMappingResponseMinAgeMonthsMax).nullable().describe('Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths.'),
+  "maxAgeMonths": zod.number().int().min(updateEntranceExamMappingResponseMaxAgeMonthsMin).max(updateEntranceExamMappingResponseMaxAgeMonthsMax).nullable().describe('Oldest age allowed, in whole completed months on ageOnDate.'),
   "ageOnDate": zod.string().date().nullable().describe('The date the age is measured on. Required when an age is given, and only then.'),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })
 
 
 /**
  * @summary Delete a entrance exam mapping (soft delete; its code can be reused)
  */
-export const deleteEntranceExamMappingParams = zod.object({
+export const DeleteEntranceExamMappingParams = zod.object({
   "mappingId": zod.string().uuid()
 })
+
+export const DeleteEntranceExamMappingResponse = zod.void()
 
 
 /**
  * Needs `exm.entrance_exam_registrations.view` institute-wide. Every read is audited (never the search text). `q`
-matches the roll number, the exam code, the application number (REG-) or the applicant's name.
-
+ * matches the roll number, the exam code, the application number (REG-) or the applicant's name.
  * @summary List entrance exam candidates
  */
 export const listEntranceExamRegistrationsQueryPageDefault = 1;
+export const listEntranceExamRegistrationsQueryPageMin = 1;
 
 export const listEntranceExamRegistrationsQueryPageSizeDefault = 50;
+export const listEntranceExamRegistrationsQueryPageSizeMin = 1;
 export const listEntranceExamRegistrationsQueryPageSizeMax = 200;
 
 
 
-export const listEntranceExamRegistrationsQueryParams = zod.object({
-  "page": zod.number().min(1).default(listEntranceExamRegistrationsQueryPageDefault),
-  "pageSize": zod.number().min(1).max(listEntranceExamRegistrationsQueryPageSizeMax).default(listEntranceExamRegistrationsQueryPageSizeDefault),
+export const ListEntranceExamRegistrationsQueryParams = zod.object({
+  "page": zod.number().int().min(listEntranceExamRegistrationsQueryPageMin).default(listEntranceExamRegistrationsQueryPageDefault),
+  "pageSize": zod.number().int().min(listEntranceExamRegistrationsQueryPageSizeMin).max(listEntranceExamRegistrationsQueryPageSizeMax).default(listEntranceExamRegistrationsQueryPageSizeDefault),
   "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`.'),
   "q": zod.string().optional(),
   "entranceExamId": zod.string().uuid().optional(),
   "status": zod.enum(['registered', 'withdrawn']).optional()
 })
 
+export const listEntranceExamRegistrationsResponsePageNumberMin = 1;
 
+export const listEntranceExamRegistrationsResponsePageSizeMin = 1;
 export const listEntranceExamRegistrationsResponsePageSizeMax = 200;
 
 export const listEntranceExamRegistrationsResponsePageTotalMin = 0;
 
 
 
-export const listEntranceExamRegistrationsResponse = zod.object({
+export const ListEntranceExamRegistrationsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string().uuid(),
   "entranceExamId": zod.string().uuid(),
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),
   "classId": zod.string().uuid().describe('The class the applicant applied for.'),
   "className": zod.string(),
   "status": zod.enum(['registered', 'withdrawn']),
-  "withdrawnAt": zod.string().datetime({}).nullable(),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })),
   "page": zod.object({
-  "number": zod.number().min(1),
-  "size": zod.number().min(1).max(listEntranceExamRegistrationsResponsePageSizeMax),
-  "total": zod.number().min(listEntranceExamRegistrationsResponsePageTotalMin)
+  "number": zod.number().int().min(listEntranceExamRegistrationsResponsePageNumberMin),
+  "size": zod.number().int().min(listEntranceExamRegistrationsResponsePageSizeMin).max(listEntranceExamRegistrationsResponsePageSizeMax),
+  "total": zod.number().int().min(listEntranceExamRegistrationsResponsePageTotalMin)
 }).describe('Pagination metadata returned by every list endpoint.')
 })
 
 
 /**
  * Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
-transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
-reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
-candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
-roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
-with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
-or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
-is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
-candidates, not to those already registered.
-
+ * transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
+ * reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
+ * candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
+ * roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
+ * with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
+ * or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
+ * is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
+ * candidates, not to those already registered.
  * @summary Register applicants for an entrance exam
  */
+export const createEntranceExamRegistrationsBodyStudentRegistrationIdsMin = 1;
 export const createEntranceExamRegistrationsBodyStudentRegistrationIdsMax = 200;
 
 
 
-export const createEntranceExamRegistrationsBody = zod.object({
+export const CreateEntranceExamRegistrationsBody = zod.object({
   "entranceExamId": zod.string().uuid(),
-  "studentRegistrationIds": zod.array(zod.string().uuid()).min(1).max(createEntranceExamRegistrationsBodyStudentRegistrationIdsMax)
+  "studentRegistrationIds": zod.array(zod.string().uuid()).min(createEntranceExamRegistrationsBodyStudentRegistrationIdsMin).max(createEntranceExamRegistrationsBodyStudentRegistrationIdsMax)
 })
 
-export const createEntranceExamRegistrationsResponse = zod.object({
+export const CreateEntranceExamRegistrationsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string().uuid(),
   "entranceExamId": zod.string().uuid(),
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),
   "classId": zod.string().uuid().describe('The class the applicant applied for.'),
   "className": zod.string(),
   "status": zod.enum(['registered', 'withdrawn']),
-  "withdrawnAt": zod.string().datetime({}).nullable(),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })),
-  "created": zod.number().describe('Applicants registered for the first time by this call.'),
-  "reRegistered": zod.number().describe('Withdrawn candidates registered again by this call, each keeping their roll number.'),
-  "alreadyRegistered": zod.number().describe('Applicants that were registered already and are returned unchanged.')
+  "created": zod.number().int().describe('Applicants registered for the first time by this call.'),
+  "reRegistered": zod.number().int().describe('Withdrawn candidates registered again by this call, each keeping their roll number.'),
+  "alreadyRegistered": zod.number().int().describe('Applicants that were registered already and are returned unchanged.')
 })
 
 
 /**
  * Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
-list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
-date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
-that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
-run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
-audited with the filters and the row count, never the search text.
-
+ * list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+ * date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+ * that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+ * run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+ * audited with the filters and the row count, never the search text.
  * @summary Download the entrance exam candidates as a CSV file
  */
-export const exportEntranceExamRegistrationsQueryParams = zod.object({
+export const ExportEntranceExamRegistrationsQueryParams = zod.object({
   "sort": zod.string().optional().describe('As in the list. Default `entranceExamCode,rollNumber`.'),
   "q": zod.string().optional(),
   "entranceExamId": zod.string().uuid().optional(),
   "status": zod.enum(['registered', 'withdrawn']).optional()
 })
 
+export const ExportEntranceExamRegistrationsResponse = zod.unknown()
+
 
 /**
  * Needs `exm.entrance_exam_registrations.view` institute-wide. The read is audited.
  * @summary One entrance exam candidate
  */
-export const getEntranceExamRegistrationParams = zod.object({
+export const GetEntranceExamRegistrationParams = zod.object({
   "entranceRegistrationId": zod.string().uuid()
 })
 
-export const getEntranceExamRegistrationResponse = zod.object({
+export const GetEntranceExamRegistrationResponse = zod.object({
   "id": zod.string().uuid(),
   "entranceExamId": zod.string().uuid(),
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),
   "classId": zod.string().uuid().describe('The class the applicant applied for.'),
   "className": zod.string(),
   "status": zod.enum(['registered', 'withdrawn']),
-  "withdrawnAt": zod.string().datetime({}).nullable(),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })
 
 
 /**
  * Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
-given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
-them again with `POST /entrance-exam-registrations` (same row, same roll number).
-
+ * given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
+ * them again with `POST /entrance-exam-registrations` (same row, same roll number).
  * @summary Withdraw a candidate from the exam
  */
-export const withdrawEntranceExamRegistrationParams = zod.object({
+export const WithdrawEntranceExamRegistrationParams = zod.object({
   "entranceRegistrationId": zod.string().uuid()
 })
 
-export const withdrawEntranceExamRegistrationResponse = zod.object({
+export const WithdrawEntranceExamRegistrationResponse = zod.object({
   "id": zod.string().uuid(),
   "entranceExamId": zod.string().uuid(),
   "entranceExamCode": zod.string().describe('EEX-000001'),
   "entranceExamTitle": zod.string(),
   "examDate": zod.string().date(),
-  "rollNumber": zod.number().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
+  "rollNumber": zod.number().int().describe('Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again.'),
   "studentRegistrationId": zod.string().uuid(),
   "applicationNumber": zod.string().describe('The admission registration\'s number, REG-000045.'),
   "applicantName": zod.string(),
   "classId": zod.string().uuid().describe('The class the applicant applied for.'),
   "className": zod.string(),
   "status": zod.enum(['registered', 'withdrawn']),
-  "withdrawnAt": zod.string().datetime({}).nullable(),
-  "createdAt": zod.string().datetime({}),
-  "updatedAt": zod.string().datetime({})
+  "withdrawnAt": zod.string().datetime({"offset":true}).nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
 })
 
 
