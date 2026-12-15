@@ -551,6 +551,14 @@ paths:
     $ref: './modules/slf-today.yaml#/paths/~1me~1today'
   /me/workspace:
     $ref: './modules/stf-workspace.yaml#/paths/~1me~1workspace'
+  /me/staff-leave/balances:
+    $ref: './modules/stf-leave.yaml#/paths/~1me~1staff-leave~1balances'
+  /me/staff-leave-requests:
+    $ref: './modules/stf-leave.yaml#/paths/~1me~1staff-leave-requests'
+  /me/staff-leave-requests/{id}/withdraw:
+    $ref: './modules/stf-leave.yaml#/paths/~1me~1staff-leave-requests~1{id}~1withdraw'
+  /staff-leave-requests:
+    $ref: './modules/stf-leave.yaml#/paths/~1staff-leave-requests'
   /institute/appearance:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:

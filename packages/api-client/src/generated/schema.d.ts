@@ -5770,6 +5770,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/staff-leave/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My leave balance per leave type for this calendar year (India)
+         * @description `usedDays` counts approved requests, `pendingDays` those waiting for a decision, `remainingDays` is the allowance
+         *     minus both (null when the type has no allowance). Needs `stf.my_leave.view`. The read is audited.
+         */
+        get: operations["getMyLeaveBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff-leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My leave requests, newest first (at most 50)
+         * @description Needs `stf.my_leave.view`. The read is audited.
+         */
+        get: operations["listMyStaffLeaveRequests"];
+        put?: never;
+        /**
+         * Ask for leave
+         * @description Field errors (400): `too_far_back` (first day more than 7 days before today in India), `before_first_day`,
+         *     `crosses_year` (file one request per calendar year), `half_day_one_day` (a half day is a single day). 409:
+         *     `overlaps` (days overlap my pending or approved request), `insufficient_balance` (more days than remain).
+         *     404 for an unknown or inactive leave type. Needs `stf.my_leave.create`.
+         */
+        post: operations["createMyStaffLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/staff-leave-requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a request still waiting for a decision
+         * @description Only my own (404 for anyone else's), only while pending (409 `not_pending`). Needs `stf.my_leave.create`.
+         */
+        post: operations["withdrawMyStaffLeaveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every staff member's leave requests (HR and Admin)
+         * @description Newest first, at most 100; filter by `status` or `userId`. Needs `hrp.employee_leaves.view` (403 otherwise). The
+         *     read is audited.
+         */
+        get: operations["listStaffLeaveRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/institute/appearance": {
         parameters: {
             query?: never;
@@ -13248,6 +13337,66 @@ export interface components {
             approvalsWaiting: number | null;
             absenceReports: components["schemas"]["MyWorkspaceAbsences"] | null;
             notices: components["schemas"]["MyTodayNotices"] | null;
+        };
+        LeaveBalance: {
+            /** Format: uuid */
+            leaveTypeId: string;
+            code: string;
+            name: string;
+            year: number;
+            /** Format: double */
+            annualDays: number | null;
+            /** Format: double */
+            usedDays: number;
+            /** Format: double */
+            pendingDays: number;
+            /** Format: double */
+            remainingDays: number | null;
+        };
+        LeaveBalanceList: {
+            items: components["schemas"]["LeaveBalance"][];
+        };
+        StaffLeaveRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            staffName: string;
+            /** Format: uuid */
+            leaveTypeId: string;
+            leaveType: string;
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+            halfDay: boolean;
+            /**
+             * Format: double
+             * @description Calendar days counted, 0.5 for a half day.
+             */
+            days: number;
+            reason: string;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected" | "withdrawn";
+            decisionNote: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+        };
+        StaffLeaveRequestList: {
+            items: components["schemas"]["StaffLeaveRequest"][];
+        };
+        StaffLeaveRequestInput: {
+            /** Format: uuid */
+            leaveTypeId: string;
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+            /** @description Half a day; only when firstDay equals lastDay. Counts 0.5. */
+            halfDay?: boolean;
+            reason: string;
         };
         Appearance: {
             /** @example #1F3A5F */
@@ -26914,6 +27063,131 @@ export interface operations {
                     "application/json": components["schemas"]["MyWorkspace"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getMyLeaveBalances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The balances. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveBalanceList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listMyStaffLeaveRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeaveRequestList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createMyStaffLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffLeaveRequestInput"];
+            };
+        };
+        responses: {
+            /** @description The request, pending. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeaveRequest"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    withdrawMyStaffLeaveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The withdrawn request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeaveRequest"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listStaffLeaveRequests: {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected" | "withdrawn";
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffLeaveRequestList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
         };

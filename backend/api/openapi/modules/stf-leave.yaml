@@ -1,0 +1,189 @@
+# STF-04 My leave (staff). Written by hand. A staff member sees their own leave balances and requests, asks for leave and
+# withdraws a request still waiting. Everything under /me is the signed-in account only: there is no user id to send,
+# and another person's request id answers 404. The request goes through the approval engine (FND-20) as type
+# "staff.leave"; whoever holds hrp.employee_leaves.edit (Admin, HR manager) decides it in the approvals inbox, never the
+# requester. HR and Admin read every request under hrp.employee_leaves.view. Every read is audited; the reason (it can
+# be about health) never goes into a notification or the audit trail. Defaults pending founder answers A-STF04: calendar
+# days (weekends and holidays count), one calendar year per request, first day at most 7 days back, a request over the
+# remaining allowance is refused, leave types without an allowance are not limited.
+paths:
+  /me/staff-leave/balances:
+    get:
+      operationId: getMyLeaveBalances
+      summary: My leave balance per leave type for this calendar year (India)
+      description: |
+        `usedDays` counts approved requests, `pendingDays` those waiting for a decision, `remainingDays` is the allowance
+        minus both (null when the type has no allowance). Needs `stf.my_leave.view`. The read is audited.
+      tags: [stf]
+      x-permission: stf.my_leave.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The balances.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LeaveBalanceList' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+  /me/staff-leave-requests:
+    get:
+      operationId: listMyStaffLeaveRequests
+      summary: My leave requests, newest first (at most 50)
+      description: Needs `stf.my_leave.view`. The read is audited.
+      tags: [stf]
+      x-permission: stf.my_leave.view
+      x-module: stf
+      x-parity: Both
+      responses:
+        '200':
+          description: The requests.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffLeaveRequestList' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+    post:
+      operationId: createMyStaffLeaveRequest
+      summary: Ask for leave
+      description: |
+        Field errors (400): `too_far_back` (first day more than 7 days before today in India), `before_first_day`,
+        `crosses_year` (file one request per calendar year), `half_day_one_day` (a half day is a single day). 409:
+        `overlaps` (days overlap my pending or approved request), `insufficient_balance` (more days than remain).
+        404 for an unknown or inactive leave type. Needs `stf.my_leave.create`.
+      tags: [stf]
+      x-permission: stf.my_leave.create
+      x-module: stf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffLeaveRequestInput' }
+      responses:
+        '201':
+          description: The request, pending.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffLeaveRequest' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /me/staff-leave-requests/{id}/withdraw:
+    post:
+      operationId: withdrawMyStaffLeaveRequest
+      summary: Withdraw a request still waiting for a decision
+      description: Only my own (404 for anyone else's), only while pending (409 `not_pending`). Needs `stf.my_leave.create`.
+      tags: [stf]
+      x-permission: stf.my_leave.create
+      x-module: stf
+      x-parity: Both
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The withdrawn request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffLeaveRequest' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /staff-leave-requests:
+    get:
+      operationId: listStaffLeaveRequests
+      summary: Every staff member's leave requests (HR and Admin)
+      description: |
+        Newest first, at most 100; filter by `status` or `userId`. Needs `hrp.employee_leaves.view` (403 otherwise). The
+        read is audited.
+      tags: [stf]
+      x-permission: hrp.employee_leaves.view
+      x-module: stf
+      x-parity: Web-only
+      x-parity-reason: HR review of everyone's leave is a desk task; mobile approvers decide through the approvals inbox.
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [pending, approved, rejected, withdrawn] } }
+        - { name: userId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The requests.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffLeaveRequestList' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+components:
+  schemas:
+    StaffLeaveRequestInput:
+      type: object
+      required: [leaveTypeId, firstDay, lastDay, reason]
+      properties:
+        leaveTypeId: { type: string, format: uuid }
+        firstDay: { type: string, format: date }
+        lastDay: { type: string, format: date }
+        halfDay: { type: boolean, description: 'Half a day; only when firstDay equals lastDay. Counts 0.5.' }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    StaffLeaveRequest:
+      type: object
+      required: [id, userId, staffName, leaveTypeId, leaveType, firstDay, lastDay, halfDay, days, reason, status, decisionNote, requestedAt, decidedAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        staffName: { type: string }
+        leaveTypeId: { type: string, format: uuid }
+        leaveType: { type: string }
+        firstDay: { type: string, format: date }
+        lastDay: { type: string, format: date }
+        halfDay: { type: boolean }
+        days: { type: number, format: double, description: 'Calendar days counted, 0.5 for a half day.' }
+        reason: { type: string }
+        status: { type: string, enum: [pending, approved, rejected, withdrawn] }
+        decisionNote: { type: string, nullable: true }
+        requestedAt: { type: string, format: date-time }
+        decidedAt: { type: string, format: date-time, nullable: true }
+    StaffLeaveRequestList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StaffLeaveRequest' }
+    LeaveBalance:
+      type: object
+      required: [leaveTypeId, code, name, year, annualDays, usedDays, pendingDays, remainingDays]
+      properties:
+        leaveTypeId: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        year: { type: integer }
+        annualDays: { type: number, format: double, nullable: true }
+        usedDays: { type: number, format: double }
+        pendingDays: { type: number, format: double }
+        remainingDays: { type: number, format: double, nullable: true }
+    LeaveBalanceList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LeaveBalance' }

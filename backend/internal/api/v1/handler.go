@@ -136,6 +136,7 @@ type Handler struct {
 	studentElectiveChanges StudentElectiveChangeService
 	selfService            SelfService
 	leaveRequests          LeaveRequestService
+	staffLeave             StaffLeaveService
 	homework               HomeworkService
 	today                  TodayService
 	workspace              WorkspaceService
