@@ -455,6 +455,12 @@ paths:
     $ref: './modules/iam-roles.yaml#/paths/~1roles~1{roleId}~1clone'
   /users/{userId}/roles:
     $ref: './modules/iam-roles.yaml#/paths/~1users~1{userId}~1roles'
+  /login-history:
+    $ref: './modules/iam-access-review.yaml#/paths/~1login-history'
+  /access-review:
+    $ref: './modules/iam-access-review.yaml#/paths/~1access-review'
+  /access-review/{userId}/decisions:
+    $ref: './modules/iam-access-review.yaml#/paths/~1access-review~1{userId}~1decisions'
   /parent-links:
     $ref: './modules/iam-parent-links.yaml#/paths/~1parent-links'
   /parent-links/{userId}:

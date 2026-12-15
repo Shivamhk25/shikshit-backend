@@ -1,0 +1,162 @@
+# IAM-04 Login history and access review (hand-written). Network details (IP, user agent) are personal data.
+paths:
+  /login-history:
+    get:
+      operationId: listLoginHistory
+      summary: List sign-in attempts
+      description: |
+        Sign-in attempts, newest first, for one user (`userId`) or the whole institute. The window is bounded: `to`
+        defaults to now, `from` to 30 days before `to`, and a window over 92 days answers 400 `range_too_long`.
+        `ip` and `userAgent` are null unless the caller also holds `iam.login_network.view` (`networkVisible` says
+        which). Every read is audited; a read that shows network details is also written to the data access log.
+      tags: [iam]
+      x-permission: iam.access_review.view
+      x-module: iam
+      x-parity: Web-only
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - { name: userId, in: query, schema: { type: string, format: uuid } }
+        - { name: outcome, in: query, schema: { type: string, enum: [success, failure] } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginEventPage' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+  /access-review:
+    get:
+      operationId: listAccessReview
+      summary: Access review report
+      description: |
+        Users with their current roles, the number of permissions those roles grant, the sensitive permissions among
+        them, last sign-in and whether the account is dormant (no sign-in for `dormantDays`, default 90; an account
+        never signed in counts from its creation). Per-user overrides are not included. The latest keep or revoke
+        decision is shown. Reads are audited.
+      tags: [iam]
+      x-permission: iam.access_review.view
+      x-module: iam
+      x-parity: Web-only
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `displayName, username, lastSignInAt`.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - { name: dormantDays, in: query, schema: { type: integer, minimum: 1, maximum: 3650, default: 90 } }
+        - { name: dormant, in: query, description: Only dormant accounts., schema: { type: boolean } }
+        - { name: sensitive, in: query, description: Only users holding a sensitive permission., schema: { type: boolean } }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessReviewPage' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+  /access-review/{userId}/decisions:
+    parameters:
+      - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: decideAccessReview
+      summary: Record a keep or revoke decision
+      description: |
+        Records the reviewer's decision for a user. It does not change the account: deactivate it in Users to remove
+        access. The audit row holds the decision, not the note.
+      tags: [iam]
+      x-permission: iam.access_review.decide
+      x-module: iam
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [keep, revoke] }
+                note: { type: string, maxLength: 500, nullable: true }
+      responses:
+        '201':
+          description: The recorded decision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessReviewDecision' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    LoginEvent:
+      type: object
+      required: [id, occurredAt, userId, username, displayName, outcome, method, failureReason, client, ip, userAgent]
+      properties:
+        id: { type: integer, format: int64 }
+        occurredAt: { type: string, format: date-time }
+        userId: { type: string, format: uuid, nullable: true, description: Null when the username matched no account. }
+        username: { type: string, nullable: true }
+        displayName: { type: string, nullable: true }
+        outcome: { type: string, enum: [success, failure] }
+        method: { type: string, enum: [password, password_mfa] }
+        failureReason: { type: string, nullable: true, enum: [invalid_credentials, locked, inactive] }
+        client: { type: string, enum: [web, ios, android] }
+        ip: { type: string, nullable: true, description: Null without iam.login_network.view. }
+        userAgent: { type: string, nullable: true, description: Null without iam.login_network.view. }
+    LoginEventPage:
+      type: object
+      required: [items, page, networkVisible]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/LoginEvent' } }
+        page: { $ref: '../components/common.yaml#/components/schemas/PageInfo' }
+        networkVisible: { type: boolean, description: False when the caller lacks iam.login_network.view; ip and userAgent are then null. }
+    AccessReviewRow:
+      type: object
+      required: [userId, username, displayName, status, roles, permissionCount, sensitivePermissions, lastSignInAt, dormant, lastDecision, lastDecisionAt]
+      properties:
+        userId: { type: string, format: uuid }
+        username: { type: string }
+        displayName: { type: string }
+        status: { type: string, enum: [invited, active, locked, disabled] }
+        roles: { type: array, items: { type: string } }
+        permissionCount: { type: integer }
+        sensitivePermissions: { type: array, items: { type: string } }
+        lastSignInAt: { type: string, format: date-time, nullable: true }
+        dormant: { type: boolean }
+        lastDecision: { type: string, nullable: true, enum: [keep, revoke] }
+        lastDecisionAt: { type: string, format: date-time, nullable: true }
+    AccessReviewPage:
+      type: object
+      required: [items, page]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AccessReviewRow' } }
+        page: { $ref: '../components/common.yaml#/components/schemas/PageInfo' }
+    AccessReviewDecision:
+      type: object
+      required: [id, userId, decision, note, decidedBy, decidedAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        decision: { type: string, enum: [keep, revoke] }
+        note: { type: string, nullable: true }
+        decidedBy: { type: string, format: uuid }
+        decidedAt: { type: string, format: date-time }

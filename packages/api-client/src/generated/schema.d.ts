@@ -4709,6 +4709,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/login-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List sign-in attempts
+         * @description Sign-in attempts, newest first, for one user (`userId`) or the whole institute. The window is bounded: `to`
+         *     defaults to now, `from` to 30 days before `to`, and a window over 92 days answers 400 `range_too_long`.
+         *     `ip` and `userAgent` are null unless the caller also holds `iam.login_network.view` (`networkVisible` says
+         *     which). Every read is audited; a read that shows network details is also written to the data access log.
+         */
+        get: operations["listLoginHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Access review report
+         * @description Users with their current roles, the number of permissions those roles grant, the sensitive permissions among
+         *     them, last sign-in and whether the account is dormant (no sign-in for `dormantDays`, default 90; an account
+         *     never signed in counts from its creation). Per-user overrides are not included. The latest keep or revoke
+         *     decision is shown. Reads are audited.
+         */
+        get: operations["listAccessReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-review/{userId}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a keep or revoke decision
+         * @description Records the reviewer's decision for a user. It does not change the account: deactivate it in Users to remove
+         *     access. The audit row holds the decision, not the note.
+         */
+        post: operations["decideAccessReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parent-links": {
         parameters: {
             query?: never;
@@ -11404,6 +11473,72 @@ export interface components {
         };
         RoleDetail: components["schemas"]["Role"] & {
             grants: components["schemas"]["RoleGrant"][];
+        };
+        LoginEvent: {
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            occurredAt: string;
+            /**
+             * Format: uuid
+             * @description Null when the username matched no account.
+             */
+            userId: string | null;
+            username: string | null;
+            displayName: string | null;
+            /** @enum {string} */
+            outcome: "success" | "failure";
+            /** @enum {string} */
+            method: "password" | "password_mfa";
+            /** @enum {string|null} */
+            failureReason: "invalid_credentials" | "locked" | "inactive" | null;
+            /** @enum {string} */
+            client: "web" | "ios" | "android";
+            /** @description Null without iam.login_network.view. */
+            ip: string | null;
+            /** @description Null without iam.login_network.view. */
+            userAgent: string | null;
+        };
+        LoginEventPage: {
+            items: components["schemas"]["LoginEvent"][];
+            page: components["schemas"]["PageInfo"];
+            /** @description False when the caller lacks iam.login_network.view; ip and userAgent are then null. */
+            networkVisible: boolean;
+        };
+        AccessReviewRow: {
+            /** Format: uuid */
+            userId: string;
+            username: string;
+            displayName: string;
+            /** @enum {string} */
+            status: "invited" | "active" | "locked" | "disabled";
+            roles: string[];
+            permissionCount: number;
+            sensitivePermissions: string[];
+            /** Format: date-time */
+            lastSignInAt: string | null;
+            dormant: boolean;
+            /** @enum {string|null} */
+            lastDecision: "keep" | "revoke" | null;
+            /** Format: date-time */
+            lastDecisionAt: string | null;
+        };
+        AccessReviewPage: {
+            items: components["schemas"]["AccessReviewRow"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        AccessReviewDecision: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            decision: "keep" | "revoke";
+            note: string | null;
+            /** Format: uuid */
+            decidedBy: string;
+            /** Format: date-time */
+            decidedAt: string;
         };
         ParentChild: {
             /** Format: uuid */
@@ -23068,6 +23203,104 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listLoginHistory: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                userId?: string;
+                outcome?: "success" | "failure";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginEventPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listAccessReview: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `displayName, username, lastSignInAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                dormantDays?: number;
+                /** @description Only dormant accounts. */
+                dormant?: boolean;
+                /** @description Only users holding a sensitive permission. */
+                sensitive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    decideAccessReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "keep" | "revoke";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The recorded decision. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewDecision"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listParentLinks: {

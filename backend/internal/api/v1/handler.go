@@ -76,6 +76,7 @@ type Handler struct {
 	users                  UserService
 	roles                  RoleService
 	parentLinks            ParentLinkService
+	accessReview           AccessReviewService
 	appearance             AppearanceService
 	notifications          NotificationService
 	approvals              ApprovalService
