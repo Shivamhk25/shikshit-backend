@@ -96,6 +96,7 @@ var Screens = []Screen{
 	{ID: "grade_scales", Label: "Grade scales", Icon: "award", Order: 53, Permission: "exm.grade_scales.view", Module: "exm"},
 	// examinations of a teacher's own class sections only (the API narrows the list)
 	{ID: "examinations", Label: "Examinations", Icon: "file-pen-line", Order: 53, Permission: "exm.examinations.view", Module: "exm", TenantWide: true, NarrowScope: "class_section"},
+	{ID: "entrance_exams", Label: "Entrance exams", Icon: "clipboard-list", Order: 53, Permission: "exm.entrance_exams.view", Module: "exm"},
 	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_insights", Label: "Assignment insights", Icon: "chart-column", Order: 53, Permission: "asg.assignment_insights.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
