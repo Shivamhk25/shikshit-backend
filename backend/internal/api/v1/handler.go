@@ -100,6 +100,7 @@ type Handler struct {
 	goLive                 GoLiveService
 	studentRegistrations   StudentRegistrationService
 	admissionInsights      AdmissionInsightsService
+	annualEnrollments      AnnualEnrollmentService
 	studentIdentity        StudentIdentityService
 	admissions             AdmissionService
 	promotions             PromotionService

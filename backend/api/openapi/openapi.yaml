@@ -401,6 +401,10 @@ paths:
     $ref: './modules/adm-registrations.yaml#/paths/~1student-registrations~1{registrationId}'
   /admission-insights:
     $ref: './modules/adm-insights.yaml#/paths/~1admission-insights'
+  /annual-enrollments:
+    $ref: './modules/adm-annual-enrollments.yaml#/paths/~1annual-enrollments'
+  /annual-enrollments/summary:
+    $ref: './modules/adm-annual-enrollments.yaml#/paths/~1annual-enrollments~1summary'
   /admissions:
     $ref: './modules/adm-admissions.yaml#/paths/~1admissions'
   /admissions/preview:

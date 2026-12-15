@@ -79,6 +79,14 @@ const (
 	AlumniReasonTransferred AlumniReason = "transferred"
 )
 
+// Defines values for AnnualEnrollmentStatus.
+const (
+	AnnualEnrollmentStatusCompleted   AnnualEnrollmentStatus = "completed"
+	AnnualEnrollmentStatusEnrolled    AnnualEnrollmentStatus = "enrolled"
+	AnnualEnrollmentStatusNotEnrolled AnnualEnrollmentStatus = "not_enrolled"
+	AnnualEnrollmentStatusWithdrawn   AnnualEnrollmentStatus = "withdrawn"
+)
+
 // Defines values for AppearancePreset.
 const (
 	AppearancePresetClassic  AppearancePreset = "classic"
@@ -2156,6 +2164,14 @@ const (
 	Ready    ListAdmissionsParamsState = "ready"
 )
 
+// Defines values for ListAnnualEnrollmentsParamsStatus.
+const (
+	ListAnnualEnrollmentsParamsStatusCompleted   ListAnnualEnrollmentsParamsStatus = "completed"
+	ListAnnualEnrollmentsParamsStatusEnrolled    ListAnnualEnrollmentsParamsStatus = "enrolled"
+	ListAnnualEnrollmentsParamsStatusNotEnrolled ListAnnualEnrollmentsParamsStatus = "not_enrolled"
+	ListAnnualEnrollmentsParamsStatusWithdrawn   ListAnnualEnrollmentsParamsStatus = "withdrawn"
+)
+
 // Defines values for ListAssignmentSubmissionsParamsStage.
 const (
 	ListAssignmentSubmissionsParamsStageReturned  ListAssignmentSubmissionsParamsStage = "returned"
@@ -2590,8 +2606,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListReportCardTemplatesParamsStatus.
@@ -2812,10 +2828,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -3222,6 +3238,41 @@ type Alumnus struct {
 
 	// YearName Academic year of the last enrolment.
 	YearName *string `json:"yearName"`
+}
+
+// AnnualEnrollment The enrollment fields are null when `status` is `not_enrolled`.
+type AnnualEnrollment struct {
+	ClassId          *openapi_types.UUID    `json:"classId"`
+	ClassName        *string                `json:"className"`
+	EnrollmentDate   *openapi_types.Date    `json:"enrollmentDate"`
+	EnrollmentId     *openapi_types.UUID    `json:"enrollmentId"`
+	RegistrationCode string                 `json:"registrationCode"`
+	RollNumber       *string                `json:"rollNumber"`
+	SectionId        *openapi_types.UUID    `json:"sectionId"`
+	SectionName      *string                `json:"sectionName"`
+	Status           AnnualEnrollmentStatus `json:"status"`
+	StudentId        openapi_types.UUID     `json:"studentId"`
+	StudentName      string                 `json:"studentName"`
+}
+
+// AnnualEnrollmentStatus defines model for AnnualEnrollment.Status.
+type AnnualEnrollmentStatus string
+
+// AnnualEnrollmentPage defines model for AnnualEnrollmentPage.
+type AnnualEnrollmentPage struct {
+	Items []AnnualEnrollment `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// AnnualEnrollmentSummary defines model for AnnualEnrollmentSummary.
+type AnnualEnrollmentSummary struct {
+	Completed   int `json:"completed"`
+	Enrolled    int `json:"enrolled"`
+	NotEnrolled int `json:"notEnrolled"`
+	Total       int `json:"total"`
+	Withdrawn   int `json:"withdrawn"`
 }
 
 // Appearance defines model for Appearance.
@@ -10568,6 +10619,27 @@ type ListAlumniParams struct {
 	YearId  *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
 }
 
+// ListAnnualEnrollmentsParams defines parameters for ListAnnualEnrollments.
+type ListAnnualEnrollmentsParams struct {
+	YearId   openapi_types.UUID `form:"yearId" json:"yearId"`
+	Page     *Page              `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize          `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `studentName, registrationCode, className, status`.
+	Sort    *string                            `form:"sort,omitempty" json:"sort,omitempty"`
+	Q       *Search                            `form:"q,omitempty" json:"q,omitempty"`
+	ClassId *openapi_types.UUID                `form:"classId,omitempty" json:"classId,omitempty"`
+	Status  *ListAnnualEnrollmentsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListAnnualEnrollmentsParamsStatus defines parameters for ListAnnualEnrollments.
+type ListAnnualEnrollmentsParamsStatus string
+
+// GetAnnualEnrollmentSummaryParams defines parameters for GetAnnualEnrollmentSummary.
+type GetAnnualEnrollmentSummaryParams struct {
+	YearId openapi_types.UUID `form:"yearId" json:"yearId"`
+}
+
 // ListApprovalInboxParams defines parameters for ListApprovalInbox.
 type ListApprovalInboxParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -12984,6 +13056,12 @@ type ServerInterface interface {
 	// One former student
 	// (GET /alumni/{studentId})
 	GetAlumnus(ctx echo.Context, studentId openapi_types.UUID) error
+	// Enrolment status of every student for one academic year
+	// (GET /annual-enrollments)
+	ListAnnualEnrollments(ctx echo.Context, params ListAnnualEnrollmentsParams) error
+	// How many students are in each enrolment status for one academic year
+	// (GET /annual-enrollments/summary)
+	GetAnnualEnrollmentSummary(ctx echo.Context, params GetAnnualEnrollmentSummaryParams) error
 	// Requests the signed-in user may decide now
 	// (GET /approvals)
 	ListApprovalInbox(ctx echo.Context, params ListApprovalInboxParams) error
@@ -15004,6 +15082,88 @@ func (w *ServerInterfaceWrapper) GetAlumnus(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetAlumnus(ctx, studentId)
+	return err
+}
+
+// ListAnnualEnrollments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAnnualEnrollments(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAnnualEnrollmentsParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "classId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classId", ctx.QueryParams(), &params.ClassId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAnnualEnrollments(ctx, params)
+	return err
+}
+
+// GetAnnualEnrollmentSummary converts echo context to params.
+func (w *ServerInterfaceWrapper) GetAnnualEnrollmentSummary(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAnnualEnrollmentSummaryParams
+	// ------------- Required query parameter "yearId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "yearId", ctx.QueryParams(), &params.YearId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter yearId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetAnnualEnrollmentSummary(ctx, params)
 	return err
 }
 
@@ -26911,6 +27071,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/admissions/:registrationId/admit", wrapper.AdmitRegistration)
 	router.GET(baseURL+"/alumni", wrapper.ListAlumni)
 	router.GET(baseURL+"/alumni/:studentId", wrapper.GetAlumnus)
+	router.GET(baseURL+"/annual-enrollments", wrapper.ListAnnualEnrollments)
+	router.GET(baseURL+"/annual-enrollments/summary", wrapper.GetAnnualEnrollmentSummary)
 	router.GET(baseURL+"/approvals", wrapper.ListApprovalInbox)
 	router.GET(baseURL+"/approvals/delegations", wrapper.ListApprovalDelegations)
 	router.POST(baseURL+"/approvals/delegations", wrapper.CreateApprovalDelegation)
@@ -28490,6 +28652,128 @@ type GetAlumnus404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetAlumnus404ApplicationProblemPlusJSONResponse) VisitGetAlumnusResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAnnualEnrollmentsRequestObject struct {
+	Params ListAnnualEnrollmentsParams
+}
+
+type ListAnnualEnrollmentsResponseObject interface {
+	VisitListAnnualEnrollmentsResponse(w http.ResponseWriter) error
+}
+
+type ListAnnualEnrollments200JSONResponse AnnualEnrollmentPage
+
+func (response ListAnnualEnrollments200JSONResponse) VisitListAnnualEnrollmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAnnualEnrollments400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAnnualEnrollments400ApplicationProblemPlusJSONResponse) VisitListAnnualEnrollmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAnnualEnrollments401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAnnualEnrollments401ApplicationProblemPlusJSONResponse) VisitListAnnualEnrollmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAnnualEnrollments403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListAnnualEnrollments403ApplicationProblemPlusJSONResponse) VisitListAnnualEnrollmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAnnualEnrollments404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAnnualEnrollments404ApplicationProblemPlusJSONResponse) VisitListAnnualEnrollmentsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAnnualEnrollmentSummaryRequestObject struct {
+	Params GetAnnualEnrollmentSummaryParams
+}
+
+type GetAnnualEnrollmentSummaryResponseObject interface {
+	VisitGetAnnualEnrollmentSummaryResponse(w http.ResponseWriter) error
+}
+
+type GetAnnualEnrollmentSummary200JSONResponse AnnualEnrollmentSummary
+
+func (response GetAnnualEnrollmentSummary200JSONResponse) VisitGetAnnualEnrollmentSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAnnualEnrollmentSummary400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetAnnualEnrollmentSummary400ApplicationProblemPlusJSONResponse) VisitGetAnnualEnrollmentSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAnnualEnrollmentSummary401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetAnnualEnrollmentSummary401ApplicationProblemPlusJSONResponse) VisitGetAnnualEnrollmentSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAnnualEnrollmentSummary403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetAnnualEnrollmentSummary403ApplicationProblemPlusJSONResponse) VisitGetAnnualEnrollmentSummaryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetAnnualEnrollmentSummary404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetAnnualEnrollmentSummary404ApplicationProblemPlusJSONResponse) VisitGetAnnualEnrollmentSummaryResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -56599,6 +56883,12 @@ type StrictServerInterface interface {
 	// One former student
 	// (GET /alumni/{studentId})
 	GetAlumnus(ctx context.Context, request GetAlumnusRequestObject) (GetAlumnusResponseObject, error)
+	// Enrolment status of every student for one academic year
+	// (GET /annual-enrollments)
+	ListAnnualEnrollments(ctx context.Context, request ListAnnualEnrollmentsRequestObject) (ListAnnualEnrollmentsResponseObject, error)
+	// How many students are in each enrolment status for one academic year
+	// (GET /annual-enrollments/summary)
+	GetAnnualEnrollmentSummary(ctx context.Context, request GetAnnualEnrollmentSummaryRequestObject) (GetAnnualEnrollmentSummaryResponseObject, error)
 	// Requests the signed-in user may decide now
 	// (GET /approvals)
 	ListApprovalInbox(ctx context.Context, request ListApprovalInboxRequestObject) (ListApprovalInboxResponseObject, error)
@@ -58610,6 +58900,56 @@ func (sh *strictHandler) GetAlumnus(ctx echo.Context, studentId openapi_types.UU
 		return err
 	} else if validResponse, ok := response.(GetAlumnusResponseObject); ok {
 		return validResponse.VisitGetAlumnusResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListAnnualEnrollments operation middleware
+func (sh *strictHandler) ListAnnualEnrollments(ctx echo.Context, params ListAnnualEnrollmentsParams) error {
+	var request ListAnnualEnrollmentsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAnnualEnrollments(ctx.Request().Context(), request.(ListAnnualEnrollmentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAnnualEnrollments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAnnualEnrollmentsResponseObject); ok {
+		return validResponse.VisitListAnnualEnrollmentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetAnnualEnrollmentSummary operation middleware
+func (sh *strictHandler) GetAnnualEnrollmentSummary(ctx echo.Context, params GetAnnualEnrollmentSummaryParams) error {
+	var request GetAnnualEnrollmentSummaryRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAnnualEnrollmentSummary(ctx.Request().Context(), request.(GetAnnualEnrollmentSummaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAnnualEnrollmentSummary")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetAnnualEnrollmentSummaryResponseObject); ok {
+		return validResponse.VisitGetAnnualEnrollmentSummaryResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

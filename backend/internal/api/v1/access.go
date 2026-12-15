@@ -361,6 +361,8 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"DeleteStudentRegistration":          {"adm.student_registrations.delete", "adm"},
 	"RegisterEnquiry":                    {"adm.student_registrations.create", "adm"},
 	"GetAdmissionInsights":               {"adm.admission_insights.view", "adm"},
+	"ListAnnualEnrollments":              {"adm.annual_enrollments.view", "adm"},
+	"GetAnnualEnrollmentSummary":         {"adm.annual_enrollments.view", "adm"},
 	"ListPromotions":                     {"stu.student_promotions.view", "stu"},
 	"GetPromotionProposal":               {"stu.student_promotions.view", "stu"},
 	"GetPromotion":                       {"stu.student_promotions.view", "stu"},
@@ -484,6 +486,8 @@ var scopedResources = map[string]*scopePolicy{
 	"adm.student_registrations": {},
 	// the insights summarise enquiries and registrations, so they follow the same rule: tenant-wide grants only
 	"adm.admission_insights": {},
+	// the list names every student with their enrolment status for a year: tenant-wide grants only (ADM-07)
+	"adm.annual_enrollments": {},
 	// a child's certificates and a parent's ID proof: tenant-wide grants only (STU-03). A teacher's class-section grant
 	// does not reach them, whatever its scope.
 	"stu.student_documents": {},

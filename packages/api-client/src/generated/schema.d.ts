@@ -3913,6 +3913,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/annual-enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Enrolment status of every student for one academic year
+         * @description One row per live student for the year in `yearId` (required; 404-style `not_found` field error when it does not
+         *     exist). The population is every active student plus any student who has an enrollment in that year, so a
+         *     student who left mid-year still shows. `status` is the student's enrollment status for the year, or
+         *     `not_enrolled` when they have no live enrollment in it (still to be re-enrolled).
+         *
+         *     This list never writes. Enrollments are created, changed and removed with `/student-enrollments` (or by
+         *     promotions); that is where `stu.students.create`/`edit`/`delete` apply. `classId` matches enrolled rows only,
+         *     so combining it with `status=not_enrolled` returns nothing. Needs `adm.annual_enrollments.view` with a
+         *     tenant-wide scope (a class-section scope is refused, 403). Every call is audited (paging and filters, never the
+         *     search text).
+         */
+        get: operations["listAnnualEnrollments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/annual-enrollments/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many students are in each enrolment status for one academic year
+         * @description Same population and meaning as `GET /annual-enrollments` for the year; each count equals that list's
+         *     `page.total` for the same `status`. Numbers only, so the read is not audited. Needs
+         *     `adm.annual_enrollments.view` with a tenant-wide scope.
+         */
+        get: operations["getAnnualEnrollmentSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admissions": {
         parameters: {
             query?: never;
@@ -11797,6 +11848,37 @@ export interface components {
             registrations: components["schemas"]["InsightsRegistrations"];
             conversion: components["schemas"]["InsightsConversion"];
             trend: components["schemas"]["InsightsMonth"][];
+        };
+        /** @description The enrollment fields are null when `status` is `not_enrolled`. */
+        AnnualEnrollment: {
+            /** Format: uuid */
+            studentId: string;
+            registrationCode: string;
+            studentName: string;
+            /** @enum {string} */
+            status: "enrolled" | "withdrawn" | "completed" | "not_enrolled";
+            /** Format: uuid */
+            enrollmentId: string | null;
+            /** Format: uuid */
+            classId: string | null;
+            className: string | null;
+            /** Format: uuid */
+            sectionId: string | null;
+            sectionName: string | null;
+            rollNumber: string | null;
+            /** Format: date */
+            enrollmentDate: string | null;
+        };
+        AnnualEnrollmentPage: {
+            items: components["schemas"]["AnnualEnrollment"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        AnnualEnrollmentSummary: {
+            total: number;
+            enrolled: number;
+            withdrawn: number;
+            completed: number;
+            notEnrolled: number;
         };
         /** @description A registration as the admissions screen shows it. */
         Admission: {
@@ -24131,6 +24213,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdmissionInsights"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAnnualEnrollments: {
+        parameters: {
+            query: {
+                yearId: string;
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `studentName, registrationCode, className, status`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                classId?: string;
+                status?: "enrolled" | "withdrawn" | "completed" | "not_enrolled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualEnrollmentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAnnualEnrollmentSummary: {
+        parameters: {
+            query: {
+                yearId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualEnrollmentSummary"];
                 };
             };
             400: components["responses"]["BadRequest"];
