@@ -5403,6 +5403,244 @@ export const deleteDailyDiaryEntryParams = zod.object({
 
 
 /**
+ * Needs `aca.timetable_planner.view`. Institute-wide settings, not child data.
+
+ * @summary List bell schedules
+ */
+export const listTimetableBellSchedulesQueryPageDefault = 1;
+
+export const listTimetableBellSchedulesQueryPageSizeDefault = 50;
+export const listTimetableBellSchedulesQueryPageSizeMax = 200;
+
+
+
+export const listTimetableBellSchedulesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listTimetableBellSchedulesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listTimetableBellSchedulesQueryPageSizeMax).default(listTimetableBellSchedulesQueryPageSizeDefault),
+  "divisionId": zod.string().optional().describe('Only this division\'s schedules. Use `default` for the institute default.'),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listTimetableBellSchedulesResponseItemsItemNameMax = 100;
+
+export const listTimetableBellSchedulesResponseItemsItemWeekdaysItemMax = 7;
+
+export const listTimetableBellSchedulesResponseItemsItemSlotsItemPositionMax = 40;
+
+export const listTimetableBellSchedulesResponseItemsItemSlotsItemPeriodNoMax = 12;
+
+export const listTimetableBellSchedulesResponseItemsItemSlotsItemLabelMax = 50;
+
+export const listTimetableBellSchedulesResponseItemsItemSlotsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listTimetableBellSchedulesResponseItemsItemSlotsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+
+export const listTimetableBellSchedulesResponsePageSizeMax = 200;
+
+export const listTimetableBellSchedulesResponsePageTotalMin = 0;
+
+
+
+export const listTimetableBellSchedulesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "divisionId": zod.string().uuid().nullable().describe('Null is the institute default, used by classes whose division has no schedule.'),
+  "divisionName": zod.string().nullable(),
+  "name": zod.string().max(listTimetableBellSchedulesResponseItemsItemNameMax),
+  "weekdays": zod.array(zod.number().min(1).max(listTimetableBellSchedulesResponseItemsItemWeekdaysItemMax)).describe('ISO weekdays, 1 Monday to 7 Sunday, sorted.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('Null is open ended.'),
+  "status": zod.enum(['active', 'inactive']),
+  "slots": zod.array(zod.object({
+  "position": zod.number().min(1).max(listTimetableBellSchedulesResponseItemsItemSlotsItemPositionMax).describe('Order in the day, counted from 1.'),
+  "kind": zod.enum(['period', 'short_break', 'lunch', 'assembly', 'other']),
+  "periodNo": zod.number().min(1).max(listTimetableBellSchedulesResponseItemsItemSlotsItemPeriodNoMax).nullable().describe('Set only for `period`; unique in the schedule and rising through the day. This is the number plans and the diary use.'),
+  "label": zod.string().max(listTimetableBellSchedulesResponseItemsItemSlotsItemLabelMax).nullable(),
+  "startTime": zod.string().regex(listTimetableBellSchedulesResponseItemsItemSlotsItemStartTimeRegExp).describe('HH:MM, India time.'),
+  "endTime": zod.string().regex(listTimetableBellSchedulesResponseItemsItemSlotsItemEndTimeRegExp).describe('After startTime.')
+})),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listTimetableBellSchedulesResponsePageSizeMax),
+  "total": zod.number().min(listTimetableBellSchedulesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * Needs `aca.timetable_planner.create`. `divisionId` null is the institute default. 409 `schedule_overlap` when an active
+schedule of the same division already covers one of the weekdays on a date in the range. Audited.
+
+ * @summary Add a bell schedule
+ */
+export const createTimetableBellScheduleBodyNameMax = 100;
+
+export const createTimetableBellScheduleBodyWeekdaysItemMax = 7;
+
+export const createTimetableBellScheduleBodyWeekdaysMax = 7;
+
+export const createTimetableBellScheduleBodySlotsItemPeriodNoMax = 12;
+
+export const createTimetableBellScheduleBodySlotsItemLabelMax = 50;
+
+export const createTimetableBellScheduleBodySlotsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTimetableBellScheduleBodySlotsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createTimetableBellScheduleBodySlotsMax = 40;
+
+
+
+export const createTimetableBellScheduleBody = zod.object({
+  "divisionId": zod.string().uuid().nullish(),
+  "name": zod.string().max(createTimetableBellScheduleBodyNameMax),
+  "weekdays": zod.array(zod.number().min(1).max(createTimetableBellScheduleBodyWeekdaysItemMax)).min(1).max(createTimetableBellScheduleBodyWeekdaysMax),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullish(),
+  "status": zod.enum(['active', 'inactive']).optional().describe('Default active. Only active schedules take part in the overlap rule.'),
+  "slots": zod.array(zod.object({
+  "kind": zod.enum(['period', 'short_break', 'lunch', 'assembly', 'other']),
+  "periodNo": zod.number().min(1).max(createTimetableBellScheduleBodySlotsItemPeriodNoMax).nullish(),
+  "label": zod.string().max(createTimetableBellScheduleBodySlotsItemLabelMax).nullish(),
+  "startTime": zod.string().regex(createTimetableBellScheduleBodySlotsItemStartTimeRegExp),
+  "endTime": zod.string().regex(createTimetableBellScheduleBodySlotsItemEndTimeRegExp)
+}).describe('Slots are stored in the order sent; position is set by the server (1, 2, 3 ...).')).min(1).max(createTimetableBellScheduleBodySlotsMax).describe('At least one `period`; no overlap, in time order, period numbers rising. 400 keys problems as `slots[<index>].<field>`.')
+})
+
+
+/**
+ * Needs `aca.timetable_planner.view`.
+
+ * @summary Get a bell schedule
+ */
+export const getTimetableBellScheduleParams = zod.object({
+  "scheduleId": zod.string().uuid()
+})
+
+export const getTimetableBellScheduleResponseNameMax = 100;
+
+export const getTimetableBellScheduleResponseWeekdaysItemMax = 7;
+
+export const getTimetableBellScheduleResponseSlotsItemPositionMax = 40;
+
+export const getTimetableBellScheduleResponseSlotsItemPeriodNoMax = 12;
+
+export const getTimetableBellScheduleResponseSlotsItemLabelMax = 50;
+
+export const getTimetableBellScheduleResponseSlotsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTimetableBellScheduleResponseSlotsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+
+
+export const getTimetableBellScheduleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "divisionId": zod.string().uuid().nullable().describe('Null is the institute default, used by classes whose division has no schedule.'),
+  "divisionName": zod.string().nullable(),
+  "name": zod.string().max(getTimetableBellScheduleResponseNameMax),
+  "weekdays": zod.array(zod.number().min(1).max(getTimetableBellScheduleResponseWeekdaysItemMax)).describe('ISO weekdays, 1 Monday to 7 Sunday, sorted.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('Null is open ended.'),
+  "status": zod.enum(['active', 'inactive']),
+  "slots": zod.array(zod.object({
+  "position": zod.number().min(1).max(getTimetableBellScheduleResponseSlotsItemPositionMax).describe('Order in the day, counted from 1.'),
+  "kind": zod.enum(['period', 'short_break', 'lunch', 'assembly', 'other']),
+  "periodNo": zod.number().min(1).max(getTimetableBellScheduleResponseSlotsItemPeriodNoMax).nullable().describe('Set only for `period`; unique in the schedule and rising through the day. This is the number plans and the diary use.'),
+  "label": zod.string().max(getTimetableBellScheduleResponseSlotsItemLabelMax).nullable(),
+  "startTime": zod.string().regex(getTimetableBellScheduleResponseSlotsItemStartTimeRegExp).describe('HH:MM, India time.'),
+  "endTime": zod.string().regex(getTimetableBellScheduleResponseSlotsItemEndTimeRegExp).describe('After startTime.')
+})),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * Needs `aca.timetable_planner.edit`. Every field and the whole slot list are replaced. Same 409 as create. Audited with before and after.
+
+ * @summary Replace a bell schedule and its slots
+ */
+export const updateTimetableBellScheduleParams = zod.object({
+  "scheduleId": zod.string().uuid()
+})
+
+export const updateTimetableBellScheduleBodyNameMax = 100;
+
+export const updateTimetableBellScheduleBodyWeekdaysItemMax = 7;
+
+export const updateTimetableBellScheduleBodyWeekdaysMax = 7;
+
+export const updateTimetableBellScheduleBodySlotsItemPeriodNoMax = 12;
+
+export const updateTimetableBellScheduleBodySlotsItemLabelMax = 50;
+
+export const updateTimetableBellScheduleBodySlotsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTimetableBellScheduleBodySlotsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTimetableBellScheduleBodySlotsMax = 40;
+
+
+
+export const updateTimetableBellScheduleBody = zod.object({
+  "divisionId": zod.string().uuid().nullish(),
+  "name": zod.string().max(updateTimetableBellScheduleBodyNameMax),
+  "weekdays": zod.array(zod.number().min(1).max(updateTimetableBellScheduleBodyWeekdaysItemMax)).min(1).max(updateTimetableBellScheduleBodyWeekdaysMax),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullish(),
+  "status": zod.enum(['active', 'inactive']).optional().describe('Default active. Only active schedules take part in the overlap rule.'),
+  "slots": zod.array(zod.object({
+  "kind": zod.enum(['period', 'short_break', 'lunch', 'assembly', 'other']),
+  "periodNo": zod.number().min(1).max(updateTimetableBellScheduleBodySlotsItemPeriodNoMax).nullish(),
+  "label": zod.string().max(updateTimetableBellScheduleBodySlotsItemLabelMax).nullish(),
+  "startTime": zod.string().regex(updateTimetableBellScheduleBodySlotsItemStartTimeRegExp),
+  "endTime": zod.string().regex(updateTimetableBellScheduleBodySlotsItemEndTimeRegExp)
+}).describe('Slots are stored in the order sent; position is set by the server (1, 2, 3 ...).')).min(1).max(updateTimetableBellScheduleBodySlotsMax).describe('At least one `period`; no overlap, in time order, period numbers rising. 400 keys problems as `slots[<index>].<field>`.')
+})
+
+export const updateTimetableBellScheduleResponseNameMax = 100;
+
+export const updateTimetableBellScheduleResponseWeekdaysItemMax = 7;
+
+export const updateTimetableBellScheduleResponseSlotsItemPositionMax = 40;
+
+export const updateTimetableBellScheduleResponseSlotsItemPeriodNoMax = 12;
+
+export const updateTimetableBellScheduleResponseSlotsItemLabelMax = 50;
+
+export const updateTimetableBellScheduleResponseSlotsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTimetableBellScheduleResponseSlotsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+
+
+export const updateTimetableBellScheduleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "divisionId": zod.string().uuid().nullable().describe('Null is the institute default, used by classes whose division has no schedule.'),
+  "divisionName": zod.string().nullable(),
+  "name": zod.string().max(updateTimetableBellScheduleResponseNameMax),
+  "weekdays": zod.array(zod.number().min(1).max(updateTimetableBellScheduleResponseWeekdaysItemMax)).describe('ISO weekdays, 1 Monday to 7 Sunday, sorted.'),
+  "effectiveFrom": zod.string().date(),
+  "effectiveTo": zod.string().date().nullable().describe('Null is open ended.'),
+  "status": zod.enum(['active', 'inactive']),
+  "slots": zod.array(zod.object({
+  "position": zod.number().min(1).max(updateTimetableBellScheduleResponseSlotsItemPositionMax).describe('Order in the day, counted from 1.'),
+  "kind": zod.enum(['period', 'short_break', 'lunch', 'assembly', 'other']),
+  "periodNo": zod.number().min(1).max(updateTimetableBellScheduleResponseSlotsItemPeriodNoMax).nullable().describe('Set only for `period`; unique in the schedule and rising through the day. This is the number plans and the diary use.'),
+  "label": zod.string().max(updateTimetableBellScheduleResponseSlotsItemLabelMax).nullable(),
+  "startTime": zod.string().regex(updateTimetableBellScheduleResponseSlotsItemStartTimeRegExp).describe('HH:MM, India time.'),
+  "endTime": zod.string().regex(updateTimetableBellScheduleResponseSlotsItemEndTimeRegExp).describe('After startTime.')
+})),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * Needs `aca.timetable_planner.delete`. Audited.
+
+ * @summary Delete a bell schedule (soft delete)
+ */
+export const deleteTimetableBellScheduleParams = zod.object({
+  "scheduleId": zod.string().uuid()
+})
+
+
+/**
  * @summary List duty types
  */
 export const listDutyTypesQueryPageDefault = 1;

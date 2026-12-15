@@ -4624,6 +4624,166 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /timetable-bell-schedules:
+    get:
+      operationId: listTimetableBellSchedules
+      summary: List bell schedules
+      description: |
+        Needs `aca.timetable_planner.view`. Institute-wide settings, not child data.
+      tags:
+        - aca
+      x-permission: aca.timetable_planner.view
+      x-module: aca
+      x-parity: Web-only
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: divisionId
+          in: query
+          description: Only this division's schedules. Use `default` for the institute default.
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableBellSchedulePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTimetableBellSchedule
+      summary: Add a bell schedule
+      description: |
+        Needs `aca.timetable_planner.create`. `divisionId` null is the institute default. 409 `schedule_overlap` when an active
+        schedule of the same division already covers one of the weekdays on a date in the range. Audited.
+      tags:
+        - aca
+      x-permission: aca.timetable_planner.create
+      x-module: aca
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableBellScheduleInput'
+      responses:
+        '201':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableBellSchedule'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /timetable-bell-schedules/{scheduleId}:
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTimetableBellSchedule
+      summary: Get a bell schedule
+      description: |
+        Needs `aca.timetable_planner.view`.
+      tags:
+        - aca
+      x-permission: aca.timetable_planner.view
+      x-module: aca
+      x-parity: Web-only
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableBellSchedule'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateTimetableBellSchedule
+      summary: Replace a bell schedule and its slots
+      description: |
+        Needs `aca.timetable_planner.edit`. Every field and the whole slot list are replaced. Same 409 as create. Audited with before and after.
+      tags:
+        - aca
+      x-permission: aca.timetable_planner.edit
+      x-module: aca
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableBellScheduleInput'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableBellSchedule'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: deleteTimetableBellSchedule
+      summary: Delete a bell schedule (soft delete)
+      description: |
+        Needs `aca.timetable_planner.delete`. Audited.
+      tags:
+        - aca
+      x-permission: aca.timetable_planner.delete
+      x-module: aca
+      x-parity: Web-only
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /duty-types:
     get:
       operationId: listDutyTypes
@@ -20044,6 +20204,192 @@ components:
           nullable: true
           maxLength: 1000
           description: A note for parents and students.
+    TimetableBellSlot:
+      type: object
+      required:
+        - position
+        - kind
+        - periodNo
+        - label
+        - startTime
+        - endTime
+      properties:
+        position:
+          type: integer
+          minimum: 1
+          maximum: 40
+          description: Order in the day, counted from 1.
+        kind:
+          type: string
+          enum:
+            - period
+            - short_break
+            - lunch
+            - assembly
+            - other
+        periodNo:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 12
+          description: Set only for `period`; unique in the schedule and rising through the day. This is the number plans and the diary use.
+        label:
+          type: string
+          nullable: true
+          maxLength: 50
+        startTime:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, India time.
+        endTime:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: After startTime.
+    TimetableBellSchedule:
+      type: object
+      required:
+        - id
+        - divisionId
+        - divisionName
+        - name
+        - weekdays
+        - effectiveFrom
+        - effectiveTo
+        - status
+        - slots
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        divisionId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null is the institute default, used by classes whose division has no schedule.
+        divisionName:
+          type: string
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        weekdays:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+          description: ISO weekdays, 1 Monday to 7 Sunday, sorted.
+        effectiveFrom:
+          type: string
+          format: date
+        effectiveTo:
+          type: string
+          format: date
+          nullable: true
+          description: Null is open ended.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableBellSlot'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TimetableBellSchedulePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableBellSchedule'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    TimetableBellSlotInput:
+      type: object
+      description: Slots are stored in the order sent; position is set by the server (1, 2, 3 ...).
+      required:
+        - kind
+        - startTime
+        - endTime
+      properties:
+        kind:
+          type: string
+          enum:
+            - period
+            - short_break
+            - lunch
+            - assembly
+            - other
+        periodNo:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 12
+        label:
+          type: string
+          nullable: true
+          maxLength: 50
+        startTime:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        endTime:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+    TimetableBellScheduleInput:
+      type: object
+      required:
+        - name
+        - weekdays
+        - effectiveFrom
+        - slots
+      properties:
+        divisionId:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        weekdays:
+          type: array
+          minItems: 1
+          maxItems: 7
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+        effectiveFrom:
+          type: string
+          format: date
+        effectiveTo:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          description: Default active. Only active schedules take part in the overlap rule.
+        slots:
+          type: array
+          minItems: 1
+          maxItems: 40
+          description: At least one `period`; no overlap, in time order, period numbers rising. 400 keys problems as `slots[<index>].<field>`.
+          items:
+            $ref: '#/components/schemas/TimetableBellSlotInput'
     DutyType:
       type: object
       required:

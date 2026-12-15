@@ -1730,6 +1730,36 @@ const (
 	TextbookInputStatusInactive TextbookInputStatus = "inactive"
 )
 
+// Defines values for TimetableBellScheduleStatus.
+const (
+	TimetableBellScheduleStatusActive   TimetableBellScheduleStatus = "active"
+	TimetableBellScheduleStatusInactive TimetableBellScheduleStatus = "inactive"
+)
+
+// Defines values for TimetableBellScheduleInputStatus.
+const (
+	TimetableBellScheduleInputStatusActive   TimetableBellScheduleInputStatus = "active"
+	TimetableBellScheduleInputStatusInactive TimetableBellScheduleInputStatus = "inactive"
+)
+
+// Defines values for TimetableBellSlotKind.
+const (
+	TimetableBellSlotKindAssembly   TimetableBellSlotKind = "assembly"
+	TimetableBellSlotKindLunch      TimetableBellSlotKind = "lunch"
+	TimetableBellSlotKindOther      TimetableBellSlotKind = "other"
+	TimetableBellSlotKindPeriod     TimetableBellSlotKind = "period"
+	TimetableBellSlotKindShortBreak TimetableBellSlotKind = "short_break"
+)
+
+// Defines values for TimetableBellSlotInputKind.
+const (
+	TimetableBellSlotInputKindAssembly   TimetableBellSlotInputKind = "assembly"
+	TimetableBellSlotInputKindLunch      TimetableBellSlotInputKind = "lunch"
+	TimetableBellSlotInputKindOther      TimetableBellSlotInputKind = "other"
+	TimetableBellSlotInputKindPeriod     TimetableBellSlotInputKind = "period"
+	TimetableBellSlotInputKindShortBreak TimetableBellSlotInputKind = "short_break"
+)
+
 // Defines values for TransportFeeAppliesTo.
 const (
 	TransportFeeAppliesToAll              TransportFeeAppliesTo = "all"
@@ -2464,6 +2494,12 @@ const (
 	ListTextbooksParamsStatusInactive ListTextbooksParamsStatus = "inactive"
 )
 
+// Defines values for ListTimetableBellSchedulesParamsStatus.
+const (
+	ListTimetableBellSchedulesParamsStatusActive   ListTimetableBellSchedulesParamsStatus = "active"
+	ListTimetableBellSchedulesParamsStatusInactive ListTimetableBellSchedulesParamsStatus = "inactive"
+)
+
 // Defines values for ListTransportFeesParamsChargeType.
 const (
 	ListTransportFeesParamsChargeTypeFixed ListTransportFeesParamsChargeType = "fixed"
@@ -2492,10 +2528,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
-	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
-	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
-	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
+	Active   ListUsersParamsStatus = "active"
+	Disabled ListUsersParamsStatus = "disabled"
+	Invited  ListUsersParamsStatus = "invited"
+	Locked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -8957,6 +8993,88 @@ type TextbookPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// TimetableBellSchedule defines model for TimetableBellSchedule.
+type TimetableBellSchedule struct {
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DivisionId Null is the institute default, used by classes whose division has no schedule.
+	DivisionId    *openapi_types.UUID `json:"divisionId"`
+	DivisionName  *string             `json:"divisionName"`
+	EffectiveFrom openapi_types.Date  `json:"effectiveFrom"`
+
+	// EffectiveTo Null is open ended.
+	EffectiveTo *openapi_types.Date         `json:"effectiveTo"`
+	Id          openapi_types.UUID          `json:"id"`
+	Name        string                      `json:"name"`
+	Slots       []TimetableBellSlot         `json:"slots"`
+	Status      TimetableBellScheduleStatus `json:"status"`
+	UpdatedAt   time.Time                   `json:"updatedAt"`
+
+	// Weekdays ISO weekdays, 1 Monday to 7 Sunday, sorted.
+	Weekdays []int `json:"weekdays"`
+}
+
+// TimetableBellScheduleStatus defines model for TimetableBellSchedule.Status.
+type TimetableBellScheduleStatus string
+
+// TimetableBellScheduleInput defines model for TimetableBellScheduleInput.
+type TimetableBellScheduleInput struct {
+	DivisionId    *openapi_types.UUID `json:"divisionId"`
+	EffectiveFrom openapi_types.Date  `json:"effectiveFrom"`
+	EffectiveTo   *openapi_types.Date `json:"effectiveTo"`
+	Name          string              `json:"name"`
+
+	// Slots At least one `period`; no overlap, in time order, period numbers rising. 400 keys problems as `slots[<index>].<field>`.
+	Slots []TimetableBellSlotInput `json:"slots"`
+
+	// Status Default active. Only active schedules take part in the overlap rule.
+	Status   *TimetableBellScheduleInputStatus `json:"status,omitempty"`
+	Weekdays []int                             `json:"weekdays"`
+}
+
+// TimetableBellScheduleInputStatus Default active. Only active schedules take part in the overlap rule.
+type TimetableBellScheduleInputStatus string
+
+// TimetableBellSchedulePage defines model for TimetableBellSchedulePage.
+type TimetableBellSchedulePage struct {
+	Items []TimetableBellSchedule `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// TimetableBellSlot defines model for TimetableBellSlot.
+type TimetableBellSlot struct {
+	// EndTime After startTime.
+	EndTime string                `json:"endTime"`
+	Kind    TimetableBellSlotKind `json:"kind"`
+	Label   *string               `json:"label"`
+
+	// PeriodNo Set only for `period`; unique in the schedule and rising through the day. This is the number plans and the diary use.
+	PeriodNo *int `json:"periodNo"`
+
+	// Position Order in the day, counted from 1.
+	Position int `json:"position"`
+
+	// StartTime HH:MM, India time.
+	StartTime string `json:"startTime"`
+}
+
+// TimetableBellSlotKind defines model for TimetableBellSlot.Kind.
+type TimetableBellSlotKind string
+
+// TimetableBellSlotInput Slots are stored in the order sent; position is set by the server (1, 2, 3 ...).
+type TimetableBellSlotInput struct {
+	EndTime   string                     `json:"endTime"`
+	Kind      TimetableBellSlotInputKind `json:"kind"`
+	Label     *string                    `json:"label"`
+	PeriodNo  *int                       `json:"periodNo"`
+	StartTime string                     `json:"startTime"`
+}
+
+// TimetableBellSlotInputKind defines model for TimetableBellSlotInput.Kind.
+type TimetableBellSlotInputKind string
+
 // TokenResponse defines model for TokenResponse.
 type TokenResponse struct {
 	// AccessToken Short-lived bearer token (15 minutes).
@@ -10767,6 +10885,19 @@ type ListTextbooksParams struct {
 // ListTextbooksParamsStatus defines parameters for ListTextbooks.
 type ListTextbooksParamsStatus string
 
+// ListTimetableBellSchedulesParams defines parameters for ListTimetableBellSchedules.
+type ListTimetableBellSchedulesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// DivisionId Only this division's schedules. Use `default` for the institute default.
+	DivisionId *string                                 `form:"divisionId,omitempty" json:"divisionId,omitempty"`
+	Status     *ListTimetableBellSchedulesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListTimetableBellSchedulesParamsStatus defines parameters for ListTimetableBellSchedules.
+type ListTimetableBellSchedulesParamsStatus string
+
 // ListTransportFeesParams defines parameters for ListTransportFees.
 type ListTransportFeesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -11355,6 +11486,12 @@ type CreateTextbookJSONRequestBody = TextbookInput
 
 // UpdateTextbookJSONRequestBody defines body for UpdateTextbook for application/json ContentType.
 type UpdateTextbookJSONRequestBody = TextbookInput
+
+// CreateTimetableBellScheduleJSONRequestBody defines body for CreateTimetableBellSchedule for application/json ContentType.
+type CreateTimetableBellScheduleJSONRequestBody = TimetableBellScheduleInput
+
+// UpdateTimetableBellScheduleJSONRequestBody defines body for UpdateTimetableBellSchedule for application/json ContentType.
+type UpdateTimetableBellScheduleJSONRequestBody = TimetableBellScheduleInput
 
 // CreateTransportFeeJSONRequestBody defines body for CreateTransportFee for application/json ContentType.
 type CreateTransportFeeJSONRequestBody = TransportFeeInput
@@ -12830,6 +12967,21 @@ type ServerInterface interface {
 	// Replace a textbook's fields
 	// (PUT /textbooks/{textbookId})
 	UpdateTextbook(ctx echo.Context, textbookId openapi_types.UUID) error
+	// List bell schedules
+	// (GET /timetable-bell-schedules)
+	ListTimetableBellSchedules(ctx echo.Context, params ListTimetableBellSchedulesParams) error
+	// Add a bell schedule
+	// (POST /timetable-bell-schedules)
+	CreateTimetableBellSchedule(ctx echo.Context) error
+	// Delete a bell schedule (soft delete)
+	// (DELETE /timetable-bell-schedules/{scheduleId})
+	DeleteTimetableBellSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
+	// Get a bell schedule
+	// (GET /timetable-bell-schedules/{scheduleId})
+	GetTimetableBellSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
+	// Replace a bell schedule and its slots
+	// (PUT /timetable-bell-schedules/{scheduleId})
+	UpdateTimetableBellSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error
 	// List transport fees
 	// (GET /transport-fees)
 	ListTransportFees(ctx echo.Context, params ListTransportFeesParams) error
@@ -23302,6 +23454,112 @@ func (w *ServerInterfaceWrapper) UpdateTextbook(ctx echo.Context) error {
 	return err
 }
 
+// ListTimetableBellSchedules converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTimetableBellSchedules(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTimetableBellSchedulesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "divisionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "divisionId", ctx.QueryParams(), &params.DivisionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter divisionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTimetableBellSchedules(ctx, params)
+	return err
+}
+
+// CreateTimetableBellSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTimetableBellSchedule(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTimetableBellSchedule(ctx)
+	return err
+}
+
+// DeleteTimetableBellSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTimetableBellSchedule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scheduleId" -------------
+	var scheduleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scheduleId", ctx.Param("scheduleId"), &scheduleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTimetableBellSchedule(ctx, scheduleId)
+	return err
+}
+
+// GetTimetableBellSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTimetableBellSchedule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scheduleId" -------------
+	var scheduleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scheduleId", ctx.Param("scheduleId"), &scheduleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTimetableBellSchedule(ctx, scheduleId)
+	return err
+}
+
+// UpdateTimetableBellSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTimetableBellSchedule(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "scheduleId" -------------
+	var scheduleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "scheduleId", ctx.Param("scheduleId"), &scheduleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter scheduleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTimetableBellSchedule(ctx, scheduleId)
+	return err
+}
+
 // ListTransportFees converts echo context to params.
 func (w *ServerInterfaceWrapper) ListTransportFees(ctx echo.Context) error {
 	var err error
@@ -24420,6 +24678,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/textbooks/:textbookId", wrapper.DeleteTextbook)
 	router.GET(baseURL+"/textbooks/:textbookId", wrapper.GetTextbook)
 	router.PUT(baseURL+"/textbooks/:textbookId", wrapper.UpdateTextbook)
+	router.GET(baseURL+"/timetable-bell-schedules", wrapper.ListTimetableBellSchedules)
+	router.POST(baseURL+"/timetable-bell-schedules", wrapper.CreateTimetableBellSchedule)
+	router.DELETE(baseURL+"/timetable-bell-schedules/:scheduleId", wrapper.DeleteTimetableBellSchedule)
+	router.GET(baseURL+"/timetable-bell-schedules/:scheduleId", wrapper.GetTimetableBellSchedule)
+	router.PUT(baseURL+"/timetable-bell-schedules/:scheduleId", wrapper.UpdateTimetableBellSchedule)
 	router.GET(baseURL+"/transport-fees", wrapper.ListTransportFees)
 	router.POST(baseURL+"/transport-fees", wrapper.CreateTransportFee)
 	router.DELETE(baseURL+"/transport-fees/:transportFeeId", wrapper.DeleteTransportFee)
@@ -48978,6 +49241,322 @@ func (response UpdateTextbook404ApplicationProblemPlusJSONResponse) VisitUpdateT
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListTimetableBellSchedulesRequestObject struct {
+	Params ListTimetableBellSchedulesParams
+}
+
+type ListTimetableBellSchedulesResponseObject interface {
+	VisitListTimetableBellSchedulesResponse(w http.ResponseWriter) error
+}
+
+type ListTimetableBellSchedules200JSONResponse TimetableBellSchedulePage
+
+func (response ListTimetableBellSchedules200JSONResponse) VisitListTimetableBellSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTimetableBellSchedules400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListTimetableBellSchedules400ApplicationProblemPlusJSONResponse) VisitListTimetableBellSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTimetableBellSchedules401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListTimetableBellSchedules401ApplicationProblemPlusJSONResponse) VisitListTimetableBellSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTimetableBellSchedules403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListTimetableBellSchedules403ApplicationProblemPlusJSONResponse) VisitListTimetableBellSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListTimetableBellSchedules404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListTimetableBellSchedules404ApplicationProblemPlusJSONResponse) VisitListTimetableBellSchedulesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTimetableBellScheduleRequestObject struct {
+	Body *CreateTimetableBellScheduleJSONRequestBody
+}
+
+type CreateTimetableBellScheduleResponseObject interface {
+	VisitCreateTimetableBellScheduleResponse(w http.ResponseWriter) error
+}
+
+type CreateTimetableBellSchedule201JSONResponse TimetableBellSchedule
+
+func (response CreateTimetableBellSchedule201JSONResponse) VisitCreateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTimetableBellSchedule400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTimetableBellSchedule400ApplicationProblemPlusJSONResponse) VisitCreateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTimetableBellSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTimetableBellSchedule401ApplicationProblemPlusJSONResponse) VisitCreateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTimetableBellSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTimetableBellSchedule403ApplicationProblemPlusJSONResponse) VisitCreateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTimetableBellSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTimetableBellSchedule404ApplicationProblemPlusJSONResponse) VisitCreateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateTimetableBellSchedule409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTimetableBellSchedule409ApplicationProblemPlusJSONResponse) VisitCreateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTimetableBellScheduleRequestObject struct {
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+}
+
+type DeleteTimetableBellScheduleResponseObject interface {
+	VisitDeleteTimetableBellScheduleResponse(w http.ResponseWriter) error
+}
+
+type DeleteTimetableBellSchedule204Response struct {
+}
+
+func (response DeleteTimetableBellSchedule204Response) VisitDeleteTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTimetableBellSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTimetableBellSchedule401ApplicationProblemPlusJSONResponse) VisitDeleteTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTimetableBellSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTimetableBellSchedule403ApplicationProblemPlusJSONResponse) VisitDeleteTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteTimetableBellSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteTimetableBellSchedule404ApplicationProblemPlusJSONResponse) VisitDeleteTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTimetableBellScheduleRequestObject struct {
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+}
+
+type GetTimetableBellScheduleResponseObject interface {
+	VisitGetTimetableBellScheduleResponse(w http.ResponseWriter) error
+}
+
+type GetTimetableBellSchedule200JSONResponse TimetableBellSchedule
+
+func (response GetTimetableBellSchedule200JSONResponse) VisitGetTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTimetableBellSchedule400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetTimetableBellSchedule400ApplicationProblemPlusJSONResponse) VisitGetTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTimetableBellSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetTimetableBellSchedule401ApplicationProblemPlusJSONResponse) VisitGetTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTimetableBellSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetTimetableBellSchedule403ApplicationProblemPlusJSONResponse) VisitGetTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetTimetableBellSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetTimetableBellSchedule404ApplicationProblemPlusJSONResponse) VisitGetTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTimetableBellScheduleRequestObject struct {
+	ScheduleId openapi_types.UUID `json:"scheduleId"`
+	Body       *UpdateTimetableBellScheduleJSONRequestBody
+}
+
+type UpdateTimetableBellScheduleResponseObject interface {
+	VisitUpdateTimetableBellScheduleResponse(w http.ResponseWriter) error
+}
+
+type UpdateTimetableBellSchedule200JSONResponse TimetableBellSchedule
+
+func (response UpdateTimetableBellSchedule200JSONResponse) VisitUpdateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTimetableBellSchedule400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTimetableBellSchedule400ApplicationProblemPlusJSONResponse) VisitUpdateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTimetableBellSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTimetableBellSchedule401ApplicationProblemPlusJSONResponse) VisitUpdateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTimetableBellSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTimetableBellSchedule403ApplicationProblemPlusJSONResponse) VisitUpdateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTimetableBellSchedule404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTimetableBellSchedule404ApplicationProblemPlusJSONResponse) VisitUpdateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateTimetableBellSchedule409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTimetableBellSchedule409ApplicationProblemPlusJSONResponse) VisitUpdateTimetableBellScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListTransportFeesRequestObject struct {
 	Params ListTransportFeesParams
 }
@@ -51973,6 +52552,21 @@ type StrictServerInterface interface {
 	// Replace a textbook's fields
 	// (PUT /textbooks/{textbookId})
 	UpdateTextbook(ctx context.Context, request UpdateTextbookRequestObject) (UpdateTextbookResponseObject, error)
+	// List bell schedules
+	// (GET /timetable-bell-schedules)
+	ListTimetableBellSchedules(ctx context.Context, request ListTimetableBellSchedulesRequestObject) (ListTimetableBellSchedulesResponseObject, error)
+	// Add a bell schedule
+	// (POST /timetable-bell-schedules)
+	CreateTimetableBellSchedule(ctx context.Context, request CreateTimetableBellScheduleRequestObject) (CreateTimetableBellScheduleResponseObject, error)
+	// Delete a bell schedule (soft delete)
+	// (DELETE /timetable-bell-schedules/{scheduleId})
+	DeleteTimetableBellSchedule(ctx context.Context, request DeleteTimetableBellScheduleRequestObject) (DeleteTimetableBellScheduleResponseObject, error)
+	// Get a bell schedule
+	// (GET /timetable-bell-schedules/{scheduleId})
+	GetTimetableBellSchedule(ctx context.Context, request GetTimetableBellScheduleRequestObject) (GetTimetableBellScheduleResponseObject, error)
+	// Replace a bell schedule and its slots
+	// (PUT /timetable-bell-schedules/{scheduleId})
+	UpdateTimetableBellSchedule(ctx context.Context, request UpdateTimetableBellScheduleRequestObject) (UpdateTimetableBellScheduleResponseObject, error)
 	// List transport fees
 	// (GET /transport-fees)
 	ListTransportFees(ctx context.Context, request ListTransportFeesRequestObject) (ListTransportFeesResponseObject, error)
@@ -63830,6 +64424,141 @@ func (sh *strictHandler) UpdateTextbook(ctx echo.Context, textbookId openapi_typ
 		return err
 	} else if validResponse, ok := response.(UpdateTextbookResponseObject); ok {
 		return validResponse.VisitUpdateTextbookResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListTimetableBellSchedules operation middleware
+func (sh *strictHandler) ListTimetableBellSchedules(ctx echo.Context, params ListTimetableBellSchedulesParams) error {
+	var request ListTimetableBellSchedulesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTimetableBellSchedules(ctx.Request().Context(), request.(ListTimetableBellSchedulesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTimetableBellSchedules")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTimetableBellSchedulesResponseObject); ok {
+		return validResponse.VisitListTimetableBellSchedulesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTimetableBellSchedule operation middleware
+func (sh *strictHandler) CreateTimetableBellSchedule(ctx echo.Context) error {
+	var request CreateTimetableBellScheduleRequestObject
+
+	var body CreateTimetableBellScheduleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTimetableBellSchedule(ctx.Request().Context(), request.(CreateTimetableBellScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTimetableBellSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTimetableBellScheduleResponseObject); ok {
+		return validResponse.VisitCreateTimetableBellScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTimetableBellSchedule operation middleware
+func (sh *strictHandler) DeleteTimetableBellSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error {
+	var request DeleteTimetableBellScheduleRequestObject
+
+	request.ScheduleId = scheduleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTimetableBellSchedule(ctx.Request().Context(), request.(DeleteTimetableBellScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTimetableBellSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTimetableBellScheduleResponseObject); ok {
+		return validResponse.VisitDeleteTimetableBellScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTimetableBellSchedule operation middleware
+func (sh *strictHandler) GetTimetableBellSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error {
+	var request GetTimetableBellScheduleRequestObject
+
+	request.ScheduleId = scheduleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTimetableBellSchedule(ctx.Request().Context(), request.(GetTimetableBellScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTimetableBellSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTimetableBellScheduleResponseObject); ok {
+		return validResponse.VisitGetTimetableBellScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTimetableBellSchedule operation middleware
+func (sh *strictHandler) UpdateTimetableBellSchedule(ctx echo.Context, scheduleId openapi_types.UUID) error {
+	var request UpdateTimetableBellScheduleRequestObject
+
+	request.ScheduleId = scheduleId
+
+	var body UpdateTimetableBellScheduleJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTimetableBellSchedule(ctx.Request().Context(), request.(UpdateTimetableBellScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTimetableBellSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTimetableBellScheduleResponseObject); ok {
+		return validResponse.VisitUpdateTimetableBellScheduleResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
