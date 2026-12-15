@@ -1,0 +1,133 @@
+# SLF-08 leave and absence requests: a signed-in parent asks the school to excuse one of their children for some days
+# (a student account may ask for itself). Written by hand. The role must hold the operation's slf permission (403
+# otherwise). Which student follows stuscope.SelfOrChildOfAccount: anyone else, a child behind a "no access" link, a
+# malformed id, or the Students or Attendance module being off answers 404, never 403. Every list is audited.
+#
+# Each request writes a student absence report (stage reported, excuse requested) and an approval request "Leave
+# request" scoped to the child's class section; whoever holds att.student_absences.edit on that section (or
+# school-wide) decides it in the approvals inbox, never the requester. Approved: the report becomes excused; rejected:
+# not_excused; withdrawn: the approval is cancelled and the report removed. Attendance marks are never changed.
+paths:
+  /me/leave-requests:
+    get:
+      operationId: listMyLeaveRequests
+      summary: The leave requests of the signed-in parent's children, or of the signed-in student
+      description: |
+        Newest first, at most 50. With `studentId`, only that child's (404 for a child not linked to the account);
+        without it, every child the account may see. Needs `slf.leave_and.view` (403 otherwise). 404 while the
+        Self-service, Students or Attendance module is off. The read is audited.
+      tags: [slf]
+      x-permission: slf.leave_and.view
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - { name: studentId, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: The requests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequestList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    post:
+      operationId: createMyLeaveRequest
+      summary: Ask the school to excuse a child for some days
+      description: |
+        The first day away may be at most 7 calendar days before today in India (400, field error `too_far_back`),
+        any future day is fine; the last day may not be before the first (400, field error `before_first_day`). 409
+        `overlaps` when the days overlap a pending or approved request of the same child. Needs
+        `slf.leave_and.create` (403 otherwise); 404 for a child not linked to the account.
+      tags: [slf]
+      x-permission: slf.leave_and.create
+      x-module: slf
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveRequestInput'
+      responses:
+        '201':
+          description: The request, pending.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /me/leave-requests/{id}/withdraw:
+    post:
+      operationId: withdrawMyLeaveRequest
+      summary: Withdraw a leave request still waiting for a decision
+      description: |
+        Only while pending (409 `not_pending` otherwise) and only by the account that asked (403 for another guardian
+        of the same child). The approval is cancelled and the absence report removed. Needs `slf.leave_and.create`
+        (403 otherwise); 404 for a request of a child not linked to the account.
+      tags: [slf]
+      x-permission: slf.leave_and.create
+      x-module: slf
+      x-parity: Both
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The withdrawn request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  schemas:
+    LeaveRequestInput:
+      type: object
+      required: [studentId, firstDayAway, lastDayAway, reason]
+      properties:
+        studentId: { type: string, format: uuid }
+        firstDayAway: { type: string, format: date }
+        lastDayAway: { type: string, format: date }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+    LeaveRequest:
+      type: object
+      required: [id, code, studentId, studentName, firstDayAway, lastDayAway, reason, status, decisionNote, requestedAt, decidedAt]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, description: 'The number of its absence report (ABS-000123), the number the school sees.' }
+        studentId: { type: string, format: uuid }
+        studentName: { type: string }
+        firstDayAway: { type: string, format: date }
+        lastDayAway: { type: string, format: date }
+        reason: { type: string }
+        status: { type: string, enum: [pending, approved, rejected, withdrawn] }
+        decisionNote: { type: string, nullable: true, description: "The approver's comment; null when none was given or not decided." }
+        requestedAt: { type: string, format: date-time }
+        decidedAt: { type: string, format: date-time, nullable: true, description: 'When it was approved, rejected or withdrawn.' }
+    LeaveRequestList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LeaveRequest' }
