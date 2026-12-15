@@ -84,6 +84,9 @@ type Spec[T, I any] struct {
 	// AuditView returns what the audit trail keeps of a record on create, update and delete (Before and After). Use it
 	// when a record holds free text about a person that must not be copied into the trail. Nil keeps the whole record.
 	AuditView func(T) any
+	// ReadFields, when set, makes ListAudited and View also write a data_access_log row (user, resource type, record
+	// id) naming these kinds of data. It lists field names, never values. Leave nil for non-sensitive resources.
+	ReadFields []string
 }
 
 // auditView is the record as the audit trail stores it.
@@ -136,7 +139,10 @@ func (s Store[T, I]) ListAudited(ctx context.Context, actor audit.Actor, meta an
 		if page, err = s.listIn(ctx, tx, q, s.restricted(ctx, extra)); err != nil {
 			return err
 		}
-		return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".list", ResourceType: s.Spec.ResourceType, After: meta})
+		if err := audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".list", ResourceType: s.Spec.ResourceType, After: meta}); err != nil {
+			return err
+		}
+		return s.logRead(ctx, tx, actor, "")
 	})
 	return page, err
 }
@@ -202,9 +208,20 @@ func (s Store[T, I]) View(ctx context.Context, actor audit.Actor, id string) (T,
 		if out, err = s.getRestricted(ctx, tx, id); err != nil {
 			return err
 		}
-		return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".view", ResourceType: s.Spec.ResourceType, ResourceID: id})
+		if err := audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".view", ResourceType: s.Spec.ResourceType, ResourceID: id}); err != nil {
+			return err
+		}
+		return s.logRead(ctx, tx, actor, id)
 	})
 	return out, err
+}
+
+// logRead writes the data_access_log row for a sensitive read when the spec asks for one.
+func (s Store[T, I]) logRead(ctx context.Context, tx pgx.Tx, actor audit.Actor, id string) error {
+	if len(s.Spec.ReadFields) == 0 {
+		return nil
+	}
+	return audit.RecordRead(ctx, tx, actor, audit.Read{ResourceType: s.Spec.ResourceType, ResourceID: id, Fields: s.Spec.ReadFields})
 }
 
 func (s Store[T, I]) restricted(ctx context.Context, extra []Cond) []Cond {

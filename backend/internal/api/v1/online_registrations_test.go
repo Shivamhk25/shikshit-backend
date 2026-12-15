@@ -84,6 +84,26 @@ func TestOnlineRegistrationsFollowThePermissionMatrix(t *testing.T) {
 	if audited < reads {
 		t.Errorf("audited reads = %d, want at least %d", audited, reads)
 	}
+	// Every read also reaches data_access_log: user, resource, record id; no personal values and no search text.
+	if rec := s.call("GET", "/online-registrations?q=Meera", boss, ""); rec.Code != 200 {
+		t.Fatalf("search = %d", rec.Code)
+	}
+	var lists, views, bad int
+	var dump string
+	if err := s.adm.QueryRow(bg, `SELECT count(*) FILTER (WHERE resource_id IS NULL), count(*) FILTER (WHERE resource_id = $1),
+			count(*) FILTER (WHERE user_id IS NULL OR resource_type <> 'online_registration'),
+			coalesce(string_agg(row_to_json(d)::text, ' '), '')
+		FROM data_access_log d WHERE resource_type = 'online_registration'`, id).Scan(&lists, &views, &bad, &dump); err != nil {
+		t.Fatal(err)
+	}
+	if lists < reads/2+1 || views < reads/2 || bad != 0 {
+		t.Errorf("data_access_log rows: lists=%d views=%d bad=%d, reads=%d", lists, views, bad, reads)
+	}
+	for _, pii := range []string{"Asha", "Rao", "Meera", "9876543210", "2018-06-01"} {
+		if strings.Contains(dump, pii) {
+			t.Errorf("data_access_log holds %q", pii)
+		}
+	}
 	var trail string
 	if err := s.adm.QueryRow(bg, `SELECT coalesce(string_agg(coalesce(before::text, '') || coalesce(after::text, ''), ' '), '') FROM audit_log WHERE resource_type = 'online_registration'`).Scan(&trail); err != nil {
 		t.Fatal(err)

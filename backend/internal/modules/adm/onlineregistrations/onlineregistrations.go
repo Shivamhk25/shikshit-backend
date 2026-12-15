@@ -138,6 +138,7 @@ var spec = resource.Spec[Registration, Input]{
 	},
 	SearchColumns: []string{"reference", "concat_ws(' ', first_name, last_name)", "guardian_name", "guardian_phone"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort, Normalise: Normalise, AuditView: auditView,
+	ReadFields: []string{"first_name", "last_name", "date_of_birth", "guardian_name", "guardian_phone"},
 	Check: func(ctx context.Context, tx pgx.Tx, _ string, in Input) error {
 		var fe crud.FieldErrors
 		for _, r := range []struct{ field, table, id string }{{"classId", "classes", in.ClassID}, {"yearId", "academic_years", in.YearID}} {
