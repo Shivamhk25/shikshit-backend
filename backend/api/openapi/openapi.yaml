@@ -85,6 +85,10 @@ paths:
     $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses'
   /attendance-statuses/{statusId}:
     $ref: './modules/att-attendancestatuses.yaml#/paths/~1attendance-statuses~1{statusId}'
+  /examination-types:
+    $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types'
+  /examination-types/{examinationTypeId}:
+    $ref: './modules/exm-examinationtypes.yaml#/paths/~1examination-types~1{examinationTypeId}'
   /entity-configs:
     $ref: './modules/ten-entityconfigs.yaml#/paths/~1entity-configs'
   /entity-configs/{configId}:
@@ -301,6 +305,14 @@ paths:
     $ref: './modules/crt-placeholders.yaml#/paths/~1print-templates~1tokens~1{kind}'
   /print-templates/{templateId}:
     $ref: './modules/crt-printtemplates.yaml#/paths/~1print-templates~1{templateId}'
+  /report-card-templates:
+    $ref: './modules/crt-reportcardtemplates.yaml#/paths/~1report-card-templates'
+  /report-card-templates/signature-options:
+    $ref: './modules/crt-reportcardtemplates-actions.yaml#/paths/~1report-card-templates~1signature-options'
+  /report-card-templates/{templateId}:
+    $ref: './modules/crt-reportcardtemplates.yaml#/paths/~1report-card-templates~1{templateId}'
+  /report-card-templates/{templateId}/copy:
+    $ref: './modules/crt-reportcardtemplates-actions.yaml#/paths/~1report-card-templates~1{templateId}~1copy'
   /student-enrollments:
     $ref: './modules/stu-enrollments.yaml#/paths/~1student-enrollments'
   /student-enrollments/{enrollmentId}:

@@ -1,0 +1,81 @@
+# Report card templates (CRT-04): the actions beyond plain CRUD. Written by hand; the CRUD half is generated
+# (crt-reportcardtemplates.yaml).
+paths:
+  /report-card-templates/signature-options:
+    get:
+      operationId: listReportCardSignatureOptions
+      summary: Who may sign a report card
+      description: The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+      tags: [crt]
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every signer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardSignatureOptionList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /report-card-templates/{templateId}/copy:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: copyReportCardTemplate
+      summary: Copy a report card template under a new code
+      description: Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+      tags: [crt]
+      x-permission: crt.report_card_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateCopyInput'
+      responses:
+        '201':
+          description: The copy.
+          content:
+            application/json:
+              schema:
+                $ref: './crt-reportcardtemplates.yaml#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    ReportCardSignatureOption:
+      type: object
+      required: [code, label]
+      properties:
+        code: { type: string, description: Stored in a template's signatures. }
+        label: { type: string }
+    ReportCardSignatureOptionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ReportCardSignatureOption' }
+    ReportCardTemplateCopyInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, maxLength: 20, description: The new template's code; unique in the institute. }
+        title: { type: string, nullable: true, maxLength: 150, description: Leave empty to keep the source's title. }

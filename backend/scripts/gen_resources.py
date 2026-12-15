@@ -807,6 +807,23 @@ RESOURCES += [
     ),
 ]
 
+# EXM-10 examination types. Percentages are basis points.
+RESOURCES += [
+    dict(
+        stem="examinationtypes", nouns="examination types", module="exm", name="ExaminationType", plural="ExaminationTypes", path="/examination-types", idParam="examinationTypeId",
+        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=False,
+        sort="code, name, weightage, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="weightage", k="int", req=True, lo=0, hi=10000, desc="Share in the final result, in basis points: 25% = 2500, at most 10000."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
 ASSIGNMENT_TYPES = ["homework", "classwork", "project", "other"]
 LIFECYCLES = ["draft", "published", "closed"]
 # the assignments that assignment insights (ASG-01) count; the lists take the same filter so a drill-down matches
@@ -913,6 +930,33 @@ RESOURCES += [
             dict(n="description", k="string?", max=500),
             dict(n="isDefault", k="bool", default=False, desc="Used for its document kind unless another is chosen. At most one default per document kind; it must be active."),
             dict(n="printQr", k="bool", default=False, desc="Print a QR code on the document."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="reportcardtemplates", nouns="report card templates", module="crt", name="ReportCardTemplate", plural="ReportCardTemplates", path="/report-card-templates", idParam="templateId",
+        perm="crt.report_card_templates", pkg="reportcardtemplates", domain="Template", field="reportCardTemplates", noun="report card template", in_use=False,
+        sort="code, title, classCode, createdAt",
+        filters=[dict(n="classId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=150, desc="For example Term 1 Report Card."),
+            dict(n="classId", k="uuid?", desc="The class this template is for; empty for every class."),
+            dict(n="classCode", k="string?", ro=True),
+            dict(n="termIds", k="uuid[]", items=12, desc="The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order."),
+            dict(n="termCodes", k="string[]", ro=True, desc="Codes of termIds, in the same order."),
+            dict(n="showAttendance", k="bool", default=False, desc="Print the student's attendance."),
+            dict(n="showGradeLegend", k="bool", default=False, desc="Print the legend of the grade scale."),
+            dict(n="showStudentPhoto", k="bool", default=False),
+            dict(n="showBoardLogo", k="bool", default=False, desc="Print the board's logo next to the school's."),
+            dict(n="signatures", k="string[]", items=4, desc="Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once."),
+            dict(n="classTeacherBlankLine", k="bool", default=False, desc="Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures."),
+            dict(n="printDigitalSignatures", k="bool", default=False, desc="Print each signer's stored signature image above their line."),
+            dict(n="footerNote", k="string?", max=500, desc="Plain text, no HTML."),
+            dict(n="description", k="string?", max=500),
+            dict(n="marksHeading", k="string?", max=100, desc="Heading of the marks grid, for example Scholastic Areas. Plain text."),
+            dict(n="coScholasticHeading", k="string?", max=100, desc="Heading of the co-scholastic grid. Plain text."),
+            dict(n="nonScholasticHeading", k="string?", max=100, desc="Heading of the non-scholastic grid. Plain text."),
             STATUS,
         ],
     ),
