@@ -93,6 +93,7 @@ var Screens = []Screen{
 	{ID: "attendance_statuses", Label: "Attendance statuses", Icon: "list-checks", Order: 50, Permission: "att.attendance_statuses.view", Module: "att"},
 	{ID: "student_absences", Label: "Student absences", Icon: "user-x", Order: 52, Permission: "att.student_absences.view", Module: "att", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "examination_types", Label: "Examination types", Icon: "list-ordered", Order: 53, Permission: "exm.examination_types.view", Module: "exm"},
+	{ID: "grade_scales", Label: "Grade scales", Icon: "award", Order: 53, Permission: "exm.grade_scales.view", Module: "exm"},
 	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_insights", Label: "Assignment insights", Icon: "chart-column", Order: 53, Permission: "asg.assignment_insights.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
@@ -106,6 +107,7 @@ var Screens = []Screen{
 	{ID: "appearance", Label: "Appearance", Icon: "palette", Order: 64, Permission: "iam.appearance.view", Module: "iam"},
 	// Transport masters: school-wide grants only, because a driver's or caretaker's route scope is not applied yet.
 	{ID: "transport_stops", Label: "Transport stops", Icon: "map-pin", Order: 66, Permission: "trn.transport_stops.view", Module: "trn", TenantWide: true},
+	{ID: "transport_routes", Label: "Transport routes", Icon: "route", Order: 67, Permission: "trn.transport_routes.view", Module: "trn", TenantWide: true},
 	// Approvals: anyone may open it; the inbox shows only what the user may decide, and their own requests.
 	{ID: "approvals", Label: "Approvals", Icon: "clipboard-check", Order: 70, Module: "wfl"},
 	{ID: "profile", Label: "Profile", Icon: "user", Order: 90, MobileTab: true},
