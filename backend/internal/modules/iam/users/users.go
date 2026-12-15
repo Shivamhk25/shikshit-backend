@@ -9,8 +9,11 @@
 //     audit trail;
 //   - disabling, locking, resetting or setting a password revokes every session of the user.
 //
-// Roles are not given here: the Roles screen (IAM-02) does that, so the "cannot grant what you do not hold" rule
-// lives in one place.
+// Roles are not given here, with one exception: the Roles screen (IAM-02) assigns roles, so the "cannot grant what you
+// do not hold" rule lives in one place. The exception is the role that goes with a person link (founder A-35): linking
+// a user to a guardian gives the Parent role, to a student the Student role, marked as made by the link; changing
+// the link's type takes back only that marked grant (personroles, shared with parent links). A missing role still
+// saves the user.
 package users
 
 import (
@@ -28,6 +31,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/personroles"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
@@ -65,6 +69,13 @@ var Statuses = []string{"invited", "active", "locked", "disabled"}
 // PersonTypes are the person records a user can be linked to today. Staff arrives with staff records (HRP).
 var PersonTypes = []string{"student", "guardian"}
 
+// StaffTypes are the kinds of staff account (ACA-19 duty matching); nil means not set yet.
+var StaffTypes = []string{"teaching", "non_teaching"}
+
+// StaffTypeNotSet is sent on update to clear a staff type back to "not set" (founder, 2026-11-30). An empty value
+// cannot do it: like every other field, empty means "leave as is". It is not stored and not accepted on create.
+const StaffTypeNotSet = "not_set"
+
 // User is a user as the API shows it. It never contains the password hash or the MFA secret.
 type User struct {
 	ID                 string     `json:"id"`
@@ -75,6 +86,7 @@ type User struct {
 	Status             string     `json:"status"`
 	PersonType         *string    `json:"personType"`
 	PersonID           *string    `json:"personId"`
+	StaffType          *string    `json:"staffType"`
 	MustChangePassword bool       `json:"mustChangePassword"`
 	MFAEnabled         bool       `json:"mfaEnabled"`
 	FailedLoginCount   int        `json:"failedLoginCount"`
@@ -107,6 +119,7 @@ type CreateInput struct {
 	Phone       *string
 	PersonType  *string
 	PersonID    *string
+	StaffType   *string
 }
 
 // UpdateInput is what Update accepts. Nil means "leave as is"; the username cannot change.
@@ -116,6 +129,7 @@ type UpdateInput struct {
 	Phone       *string
 	PersonType  *string
 	PersonID    *string
+	StaffType   *string
 }
 
 // Filter narrows a list.
@@ -137,12 +151,12 @@ const DefaultSort = "username"
 
 const columns = `id::text, username::text, display_name, email::text, phone, status, person_type, person_id::text,
 	must_change_password, mfa_enabled, failed_login_count, locked_until, last_login_at, access_version,
-	created_at, updated_at`
+	created_at, updated_at, staff_type`
 
 func scanInto(r interface{ Scan(...any) error }, u *User, extra ...any) error {
 	dest := []any{&u.ID, &u.Username, &u.DisplayName, &u.Email, &u.Phone, &u.Status, &u.PersonType, &u.PersonID,
 		&u.MustChangePassword, &u.MFAEnabled, &u.FailedLoginCount, &u.LockedUntil, &u.LastLoginAt, &u.AccessVersion,
-		&u.CreatedAt, &u.UpdatedAt}
+		&u.CreatedAt, &u.UpdatedAt, &u.StaffType}
 	return r.Scan(append(dest, extra...)...)
 }
 
@@ -168,6 +182,19 @@ func checkPerson(errs *crud.FieldErrors, personType, personID *string) {
 	}
 }
 
+// checkStaffType refuses an unknown staff type, and any staff type on an account linked to a student or guardian
+// (personType): only a staff account has one.
+func checkStaffType(errs *crud.FieldErrors, staffType, personType *string) {
+	if staffType == nil {
+		return
+	}
+	if personType != nil && (*personType == "student" || *personType == "guardian") {
+		errs.Add("staffType", "not_staff", "Only a staff account has a staff type; this account is linked to a student or guardian.")
+		return
+	}
+	errs.Choice("staffType", *staffType, StaffTypes...)
+}
+
 // NormaliseCreate trims and validates create input.
 func NormaliseCreate(in CreateInput) (CreateInput, error) {
 	var errs crud.FieldErrors
@@ -191,6 +218,8 @@ func NormaliseCreate(in CreateInput) (CreateInput, error) {
 		errs.Add("phone", "invalid", "A phone number has 7 to 30 characters.")
 	}
 	checkPerson(&errs, in.PersonType, in.PersonID)
+	in.StaffType = crud.TrimPtr(in.StaffType)
+	checkStaffType(&errs, in.StaffType, in.PersonType)
 	return in, errs.OrNil()
 }
 
@@ -213,6 +242,10 @@ func NormaliseUpdate(in UpdateInput) (UpdateInput, error) {
 		errs.Add("phone", "invalid", "A phone number has 7 to 30 characters.")
 	}
 	checkPerson(&errs, in.PersonType, in.PersonID)
+	in.StaffType = crud.TrimPtr(in.StaffType)
+	if in.StaffType == nil || *in.StaffType != StaffTypeNotSet {
+		checkStaffType(&errs, in.StaffType, in.PersonType)
+	}
 	return in, errs.OrNil()
 }
 
@@ -322,12 +355,16 @@ func (s Service) Create(ctx context.Context, a audit.Actor, in CreateInput) (Use
 		}
 		var id string
 		err := tx.QueryRow(ctx, `
-			INSERT INTO users (tenant_id, username, display_name, email, phone, status, person_type, person_id, must_change_password)
-			VALUES ($1, $2, $3, $4, $5, 'invited', $6, $7::uuid, true)
+			INSERT INTO users (tenant_id, username, display_name, email, phone, status, person_type, person_id, must_change_password, staff_type)
+			VALUES ($1, $2, $3, $4, $5, 'invited', $6, $7::uuid, true, $8)
 			RETURNING id::text`,
-			t.ID, in.Username, in.DisplayName, in.Email, in.Phone, in.PersonType, in.PersonID).Scan(&id)
+			t.ID, in.Username, in.DisplayName, in.Email, in.Phone, in.PersonType, in.PersonID, in.StaffType).Scan(&id)
 		if err != nil {
 			return uniqueError(err)
+		}
+		role, err := personroles.Sync(ctx, tx, a, id, nil, in.PersonType)
+		if err != nil {
+			return err
 		}
 		token, err := s.issueToken(ctx, tx, t.ID, id, "invite", a.UserID)
 		if err != nil {
@@ -342,7 +379,7 @@ func (s Service) Create(ctx context.Context, a audit.Actor, in CreateInput) (Use
 			return err
 		}
 		// The audit row holds the user, never the link: the token would let anyone reading the log take the account.
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.create", ResourceType: "user", ResourceID: id, After: u})
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.create", ResourceType: "user", ResourceID: id, After: withRole(u, role)})
 	})
 	return out, err
 }
@@ -395,18 +432,61 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Update
 			// The person link decides what a parent or student may see, so access must be recomputed.
 			sets = append(sets, "access_version = access_version + 1")
 		}
+		if in.StaffType != nil || in.PersonType != nil {
+			// a staff type and a student or guardian link never go together, whichever the request sets
+			staff, person, fe := in.StaffType, before.PersonType, crud.FieldErrors(nil)
+			if staff == nil {
+				staff = before.StaffType
+			} else if *staff == StaffTypeNotSet {
+				staff = nil // clearing needs no check: an account with no staff type can have any link
+			}
+			if in.PersonType != nil {
+				person = in.PersonType
+			}
+			if checkStaffType(&fe, staff, person); fe != nil {
+				return fe
+			}
+		}
+		if in.StaffType != nil {
+			if *in.StaffType == StaffTypeNotSet {
+				set("staff_type", nil, "")
+			} else {
+				set("staff_type", *in.StaffType, "")
+			}
+		}
 		if len(sets) == 0 {
 			out = before
 			return nil
+		}
+		var role personroles.Change
+		if in.PersonType != nil {
+			// before the UPDATE, so the access version it returns already counts the role change
+			if role, err = personroles.Sync(ctx, tx, a, id, before.PersonType, in.PersonType); err != nil {
+				return err
+			}
 		}
 		row := tx.QueryRow(ctx, fmt.Sprintf(`UPDATE users SET %s WHERE id = $1::uuid AND deleted_at IS NULL RETURNING %s`,
 			strings.Join(sets, ", "), columns), args...)
 		if err := scanInto(row, &out); err != nil {
 			return uniqueError(err)
 		}
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.update", ResourceType: "user", ResourceID: id, Before: before, After: out})
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "users.update", ResourceType: "user", ResourceID: id, Before: before, After: withRole(out, role)})
 	})
 	return out, err
+}
+
+// auditedUser is a user as the audit trail records a create or update: the user plus what the person link did to
+// its roles (absent when nothing applied).
+type auditedUser struct {
+	User
+	PersonRole *personroles.Change `json:"personRole,omitempty"`
+}
+
+func withRole(u User, c personroles.Change) auditedUser {
+	if c.Empty() {
+		return auditedUser{User: u}
+	}
+	return auditedUser{User: u, PersonRole: &c}
 }
 
 // transition is one allowed status change.

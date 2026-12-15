@@ -30,6 +30,12 @@ type InUseError struct{ Message string }
 
 func (e InUseError) Error() string { return "resource: in use: " + e.Message }
 
+// ConflictError means a replace or a delete was refused because of the record's state (for example "a diary entry can
+// only be changed on its own day"). Resources generated with conflicts=True answer 409 with Code.
+type ConflictError struct{ Code, Message string }
+
+func (e ConflictError) Error() string { return "resource: conflict: " + e.Code }
+
 // Scanner is satisfied by pgx rows.
 type Scanner interface{ Scan(dest ...any) error }
 
@@ -75,6 +81,17 @@ type Spec[T, I any] struct {
 	// Restrict narrows what a caller may read, from limits the access check put on the context (package scope).
 	// It applies to ListAudited and View, the reads the API serves. ok=false means no limit. Optional.
 	Restrict func(ctx context.Context) (c Cond, ok bool)
+	// AuditView returns what the audit trail keeps of a record on create, update and delete (Before and After). Use it
+	// when a record holds free text about a person that must not be copied into the trail. Nil keeps the whole record.
+	AuditView func(T) any
+}
+
+// auditView is the record as the audit trail stores it.
+func (s Store[T, I]) auditView(v T) any {
+	if s.Spec.AuditView != nil {
+		return s.Spec.AuditView(v)
+	}
+	return v
 }
 
 // Store runs a Spec against the database.
@@ -122,6 +139,38 @@ func (s Store[T, I]) ListAudited(ctx context.Context, actor audit.Actor, meta an
 		return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".list", ResourceType: s.Spec.ResourceType, After: meta})
 	})
 	return page, err
+}
+
+// TooManyError is returned by ExportAudited when more rows match than the export allows. Nothing is returned or audited.
+type TooManyError struct{ Limit, Total int }
+
+func (e TooManyError) Error() string {
+	return fmt.Sprintf("resource: %d rows match, more than the %d an export allows", e.Total, e.Limit)
+}
+
+// ExportAudited is ListAudited for a file export: every row matching q's search and filters, in q's order (q's paging
+// is ignored), at most limit rows; more answer TooManyError rather than a cut list. The read and its audit row
+// (action "<action>.export", meta plus "rows", the row count) commit together. meta follows the ListAudited rule.
+func (s Store[T, I]) ExportAudited(ctx context.Context, actor audit.Actor, meta map[string]any, q crud.ListQuery, limit int, extra ...Cond) ([]T, error) {
+	q.Page, q.Size = 1, limit
+	var items []T
+	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		page, err := s.listIn(ctx, tx, q, s.restricted(ctx, extra))
+		if err != nil {
+			return err
+		}
+		if page.Total > limit {
+			return TooManyError{Limit: limit, Total: page.Total}
+		}
+		items = page.Items
+		after := make(map[string]any, len(meta)+1)
+		for k, v := range meta {
+			after[k] = v
+		}
+		after["rows"] = len(items)
+		return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".export", ResourceType: s.Spec.ResourceType, After: after})
+	})
+	return items, err
 }
 
 func (s Store[T, I]) listIn(ctx context.Context, tx pgx.Tx, q crud.ListQuery, extra []Cond) (crud.Page[T], error) {
@@ -307,7 +356,7 @@ func (s Store[T, I]) createIn(ctx context.Context, tx pgx.Tx, actor audit.Actor,
 			return out, err
 		}
 	}
-	return out, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".create", ResourceType: s.Spec.ResourceType, ResourceID: s.Spec.ID(out), After: out})
+	return out, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".create", ResourceType: s.Spec.ResourceType, ResourceID: s.Spec.ID(out), After: s.auditView(out)})
 }
 
 // Update replaces every field and audits before and after.
@@ -377,7 +426,7 @@ func (s Store[T, I]) updateIn(ctx context.Context, tx pgx.Tx, actor audit.Actor,
 			return after, err
 		}
 	}
-	return after, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".update", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: before, After: after})
+	return after, audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".update", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: s.auditView(before), After: s.auditView(after)})
 }
 
 // Delete soft-deletes a row, which frees its unique code.
@@ -413,5 +462,5 @@ func (s Store[T, I]) deleteIn(ctx context.Context, tx pgx.Tx, actor audit.Actor,
 	if _, err := tx.Exec(ctx, fmt.Sprintf(`UPDATE %s SET deleted_at = now(), updated_by = NULLIF($2, '')::uuid WHERE id = $1::uuid`, s.Spec.Table), id, actor.UserID); err != nil {
 		return err
 	}
-	return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".delete", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: before})
+	return audit.Record(ctx, tx, actor, audit.Entry{Action: s.Spec.Action + ".delete", ResourceType: s.Spec.ResourceType, ResourceID: id, Before: s.auditView(before)})
 }

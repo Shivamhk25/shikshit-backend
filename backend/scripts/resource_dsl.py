@@ -16,6 +16,9 @@ Kinds and the Go types they imply (API / domain):
     date     Date / string ("2026-04-01")                              uuid  UUID / string
     datetime time.Time / time.Time (RFC 3339 instant)                  datetime?  *time.Time / *time.Time
     enum     named string / string (the API type is *Named if optional)
+    raw      anything else: yaml= the inline schema, to= the Go expression for the response (d is the domain value),
+             from_= the Go expression for the request (b is the request body). The helpers live in a hand-written file.
+    uuid[]   []UUID / []string        string[]  []string / []string   (input optional, default empty; items=N caps it)
 Every resource also has id, createdAt and updatedAt. A domain field is the json name with the first letter upper-cased,
 except names ending in "Id", which end in "ID" (yearId -> YearID).
 """
@@ -33,9 +36,19 @@ def dom(n):
 
 def _schema(f, response):
     k, n = f["k"], f["n"]
+    if k == "raw":
+        return f"        {n}: {{ " + f["yaml"] + (', description: "' + f["desc"].replace('"', "'") + '"' if "desc" in f else "") + " }"
     parts = []
     nullable = k.endswith("?")
     base = k.rstrip("?")
+    if base.endswith("[]"):
+        item = "type: string, format: uuid" if base == "uuid[]" else "type: string"
+        parts.append(f"type: array, items: {{ {item} }}")
+        if "items" in f:
+            parts.append(f"maxItems: {f['items']}")
+        if "desc" in f:
+            parts.append('description: "' + f["desc"].replace('"', "'") + '"')
+        return f"        {n}: {{ " + ", ".join(parts) + " }"
     if base == "string":
         parts.append("type: string")
     elif base == "int":
@@ -91,8 +104,10 @@ def schemas(r):
     flt = []
     for x in r["filters"]:
         if isinstance(x, dict):
-            t = {"enum": "string", "bool": "boolean", "uuid": "string", "string": "string"}[x["k"]]
-            extra = "enum: [" + ", ".join(x["enum"]) + "]" if x["k"] == "enum" else ("format: uuid" if x["k"] == "uuid" else "")
+            t = {"enum": "string", "bool": "boolean", "uuid": "string", "string": "string", "date": "string"}[x["k"]]
+            extra = "enum: [" + ", ".join(x["enum"]) + "]" if x["k"] == "enum" else {"uuid": "format: uuid", "date": "format: date"}.get(x["k"], "")
+            if "desc" in x:
+                extra += (", " if extra else "") + 'description: "' + x["desc"] + '"'
             flt.append((x["n"], t, extra))
         else:
             flt.append(x)
@@ -109,8 +124,14 @@ def maps(r):
         k, nm, g = f["k"], f["n"], up(f["n"])
         base = k.rstrip("?")
         v = f"d.{dom(nm)}"
-        if base == "date":
+        if k == "raw":
+            e = f["to"]
+        elif base == "date":
             e = f"apiDate({v})" if k == "date" else f"apiDatePtr({v})"
+        elif base == "uuid[]":
+            e = f"uuidsOf({v})"
+        elif base == "string[]":
+            e = f"strList({v})"
         elif base == "uuid":
             e = f"mustUUID({v})" if k == "uuid" else f"uuidPtr({v})"
         elif base == "enum":
@@ -128,7 +149,13 @@ def maps(r):
         base = k.rstrip("?")
         v, req = f"b.{g}", f.get("req")
         nullable = k.endswith("?")
-        if base == "string":
+        if k == "raw":
+            e = f["from_"]
+        elif base == "uuid[]":
+            e = f"uuidStrsOf({v})"
+        elif base == "string[]":
+            e = f"strListOf({v})"
+        elif base == "string":
             e = v
         elif base == "int":
             e = v if (req or nullable) else f"intOr({v}, {f.get('default', 0)})"
@@ -157,6 +184,8 @@ def maps(r):
             cases.append(f"\tf.{fld} = p.{g}")
         elif k == "uuid":
             cases.append(f"\tif p.{g} != nil {{\n\t\tf.{fld} = p.{g}.String()\n\t}}")
+        elif k == "date":
+            cases.append(f"\tif p.{g} != nil {{\n\t\tf.{fld} = domainDate(*p.{g})\n\t}}")
         else:
             cases.append(f"\tif p.{g} != nil {{\n\t\tf.{fld} = *p.{g}\n\t}}")
     body = "\n".join(cases)
