@@ -2,6 +2,7 @@ package apiv1_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
@@ -414,4 +415,78 @@ func (s accessStack) dutyID(t *testing.T, username string) string {
 		t.Fatal(err)
 	}
 	return id
+}
+
+// setStaffType sets users.staff_type directly (the users API has its own test).
+func (s accessStack) setStaffType(t *testing.T, userID, staffType string) {
+	t.Helper()
+	var v any
+	if staffType != "" {
+		v = staffType
+	}
+	if _, err := s.adm.Exec(bg, `UPDATE users SET staff_type = $2 WHERE id = $1`, userID, v); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// dutyTypeOf adds a duty type for the given staff type.
+func (s accessStack) dutyTypeOf(t *testing.T, tok, code, staffType string) string {
+	t.Helper()
+	r := s.call("POST", "/duty-types", tok, `{"code":"`+code+`","name":"Duty `+code+`","staffType":"`+staffType+`","staffNeeded":1}`)
+	if r.Code != http.StatusCreated {
+		t.Fatalf("add duty type %s = %d %s", code, r.Code, r.Body)
+	}
+	return decode[struct{ ID string }](t, r).ID
+}
+
+// TestDutyAssignmentsMatchTheStaffType: a duty for teaching staff takes a teaching or not-yet-typed person, one for
+// non-teaching staff a non-teaching or not-yet-typed person, "any" takes everyone (founder, 2026-11-30). The rule applies
+// when the person or the duty type is newly set; an old assignment stays editable after the person's type changes.
+func TestDutyAssignmentsMatchTheStaffType(t *testing.T) {
+	s := newAccessStack(t)
+	pria := s.signIn(t, "pria").AccessToken
+	teach, non, anyone := s.dutyTypeOf(t, pria, "TEACH", "teaching"), s.dutyTypeOf(t, pria, "NON", "non_teaching"), s.dutyTypeOf(t, pria, "ANY", "any")
+	ann, _ := s.dutyUser(t, "ann", "teacher")
+	bob, _ := s.dutyUser(t, "bob", "teacher")
+	cal, _ := s.dutyUser(t, "cal", "teacher")
+	s.setStaffType(t, ann, "teaching")
+	s.setStaffType(t, bob, "non_teaching") // cal stays not set
+	assign := func(typ, who string) string {
+		return `{"dutyDate":"2026-06-01","dutyTypeId":"` + typ + `","staffUserId":"` + who + `"}`
+	}
+	for _, c := range []struct {
+		name, typ, who string
+		want           int
+	}{
+		{"teaching duty, teaching person", teach, ann, 201}, {"teaching duty, not-set person", teach, cal, 201},
+		{"teaching duty, non-teaching person", teach, bob, 400},
+		{"non-teaching duty, non-teaching person", non, bob, 201}, {"non-teaching duty, not-set person", non, cal, 201},
+		{"non-teaching duty, teaching person", non, ann, 400},
+		{"any duty, teaching person", anyone, ann, 201}, {"any duty, non-teaching person", anyone, bob, 201},
+	} {
+		r := s.call("POST", "/duty-assignments", pria, assign(c.typ, c.who))
+		if r.Code != c.want {
+			t.Errorf("%s = %d %s, want %d", c.name, r.Code, r.Body, c.want)
+		}
+		if c.want == 400 && !strings.Contains(r.Body.String(), "staffUserId") {
+			t.Errorf("%s: the error must name staffUserId: %s", c.name, r.Body)
+		}
+	}
+	// an update that changes the person or the type is checked; one that changes neither is not
+	rec := s.call("POST", "/duty-assignments", pria, assign(teach, ann))
+	id := decode[struct{ ID string }](t, rec).ID
+	one := "/duty-assignments/" + id
+	if r := s.call("PUT", one, pria, assign(teach, bob)); r.Code != http.StatusBadRequest {
+		t.Errorf("change the person to a mismatch = %d", r.Code)
+	}
+	if r := s.call("PUT", one, pria, assign(non, ann)); r.Code != http.StatusBadRequest {
+		t.Errorf("change the type to a mismatch = %d", r.Code)
+	}
+	s.setStaffType(t, ann, "non_teaching") // the person's type changes after the assignment was made
+	if r := s.call("PUT", one, pria, `{"dutyDate":"2026-06-01","dutyTypeId":"`+teach+`","staffUserId":"`+ann+`","status":"done"}`); r.Code != http.StatusOK {
+		t.Errorf("edit an old assignment after the person's type changed = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("PUT", one, pria, assign(teach, cal)); r.Code != http.StatusOK {
+		t.Errorf("change to a not-set person = %d %s", r.Code, r.Body)
+	}
 }

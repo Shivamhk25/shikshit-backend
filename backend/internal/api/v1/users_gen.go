@@ -39,6 +39,10 @@ func toGenUser(u users.User) gen.User {
 		id := mustUUID(*u.PersonID)
 		out.PersonId = &id
 	}
+	if u.StaffType != nil {
+		t := gen.UserStaffType(*u.StaffType)
+		out.StaffType = &t
+	}
 	return out
 }
 
@@ -69,6 +73,10 @@ func toGenUserWithInviteLink(u users.UserWithInviteLink) gen.UserWithInviteLink 
 	if u.User.PersonID != nil {
 		id := mustUUID(*u.User.PersonID)
 		out.PersonId = &id
+	}
+	if u.User.StaffType != nil {
+		t := gen.UserWithInviteLinkStaffType(*u.User.StaffType)
+		out.StaffType = &t
 	}
 	return out
 }
@@ -101,6 +109,10 @@ func toGenUserWithResetLink(u users.UserWithResetLink) gen.UserWithResetLink {
 		id := mustUUID(*u.User.PersonID)
 		out.PersonId = &id
 	}
+	if u.User.StaffType != nil {
+		t := gen.UserWithResetLinkStaffType(*u.User.StaffType)
+		out.StaffType = &t
+	}
 	return out
 }
 
@@ -120,6 +132,10 @@ func userCreateInput(b gen.UserCreateInput) users.CreateInput {
 		s := b.PersonId.String()
 		in.PersonID = &s
 	}
+	if b.StaffType != nil {
+		s := string(*b.StaffType)
+		in.StaffType = &s
+	}
 	return in
 }
 
@@ -137,6 +153,10 @@ func userUpdateInput(b gen.UserUpdateInput) users.UpdateInput {
 	if b.PersonId != nil {
 		s := b.PersonId.String()
 		in.PersonID = &s
+	}
+	if b.StaffType != nil {
+		s := string(*b.StaffType)
+		in.StaffType = &s
 	}
 	return in
 }
