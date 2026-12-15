@@ -1570,6 +1570,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/timetable-bell-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List bell schedules
+         * @description Needs `aca.timetable_planner.view`. Institute-wide settings, not child data.
+         */
+        get: operations["listTimetableBellSchedules"];
+        put?: never;
+        /**
+         * Add a bell schedule
+         * @description Needs `aca.timetable_planner.create`. `divisionId` null is the institute default. 409 `schedule_overlap` when an active
+         *     schedule of the same division already covers one of the weekdays on a date in the range. Audited.
+         */
+        post: operations["createTimetableBellSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timetable-bell-schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a bell schedule
+         * @description Needs `aca.timetable_planner.view`.
+         */
+        get: operations["getTimetableBellSchedule"];
+        /**
+         * Replace a bell schedule and its slots
+         * @description Needs `aca.timetable_planner.edit`. Every field and the whole slot list are replaced. Same 409 as create. Audited with before and after.
+         */
+        put: operations["updateTimetableBellSchedule"];
+        post?: never;
+        /**
+         * Delete a bell schedule (soft delete)
+         * @description Needs `aca.timetable_planner.delete`. Audited.
+         */
+        delete: operations["deleteTimetableBellSchedule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/duty-types": {
         parameters: {
             query?: never;
@@ -8153,6 +8208,76 @@ export interface components {
             homeworkDue?: string | null;
             /** @description A note for parents and students. */
             familyNote?: string | null;
+        };
+        TimetableBellSlot: {
+            /** @description Order in the day, counted from 1. */
+            position: number;
+            /** @enum {string} */
+            kind: "period" | "short_break" | "lunch" | "assembly" | "other";
+            /** @description Set only for `period`; unique in the schedule and rising through the day. This is the number plans and the diary use. */
+            periodNo: number | null;
+            label: string | null;
+            /** @description HH:MM, India time. */
+            startTime: string;
+            /** @description After startTime. */
+            endTime: string;
+        };
+        TimetableBellSchedule: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Null is the institute default, used by classes whose division has no schedule.
+             */
+            divisionId: string | null;
+            divisionName: string | null;
+            name: string;
+            /** @description ISO weekdays, 1 Monday to 7 Sunday, sorted. */
+            weekdays: number[];
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description Null is open ended.
+             */
+            effectiveTo: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            slots: components["schemas"]["TimetableBellSlot"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TimetableBellSchedulePage: {
+            items: components["schemas"]["TimetableBellSchedule"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Slots are stored in the order sent; position is set by the server (1, 2, 3 ...). */
+        TimetableBellSlotInput: {
+            /** @enum {string} */
+            kind: "period" | "short_break" | "lunch" | "assembly" | "other";
+            periodNo?: number | null;
+            label?: string | null;
+            startTime: string;
+            endTime: string;
+        };
+        TimetableBellScheduleInput: {
+            /** Format: uuid */
+            divisionId?: string | null;
+            name: string;
+            weekdays: number[];
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveTo?: string | null;
+            /**
+             * @description Default active. Only active schedules take part in the overlap rule.
+             * @enum {string}
+             */
+            status?: "active" | "inactive";
+            /** @description At least one `period`; no overlap, in time order, period numbers rising. 400 keys problems as `slots[<index>].<field>`. */
+            slots: components["schemas"]["TimetableBellSlotInput"][];
         };
         DutyType: {
             /** Format: uuid */
@@ -16731,6 +16856,145 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listTimetableBellSchedules: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Only this division's schedules. Use `default` for the institute default. */
+                divisionId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedulePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTimetableBellSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableBellScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getTimetableBellSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTimetableBellSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimetableBellScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableBellSchedule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteTimetableBellSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listDutyTypes: {
