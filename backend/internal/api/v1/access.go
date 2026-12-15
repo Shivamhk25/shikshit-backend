@@ -271,6 +271,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateTransportRoute":       {"trn.transport_routes.create", "trn"},
 	"UpdateTransportRoute":       {"trn.transport_routes.edit", "trn"},
 	"DeleteTransportRoute":       {"trn.transport_routes.delete", "trn"},
+	"ListTransportVehicles":      {"trn.transport_vehicles.view", "trn"},
+	"GetTransportVehicle":        {"trn.transport_vehicles.view", "trn"},
+	"CreateTransportVehicle":     {"trn.transport_vehicles.create", "trn"},
+	"UpdateTransportVehicle":     {"trn.transport_vehicles.edit", "trn"},
+	"DeleteTransportVehicle":     {"trn.transport_vehicles.delete", "trn"},
 	"ListPayments":               {"fee.payments.view", "fee"},
 	"GetPayment":                 {"fee.payments.view", "fee"},
 	"ListStudentAbsences":        {"att.student_absences.view", "att"},
@@ -484,8 +489,9 @@ var scopedResources = map[string]*scopePolicy{
 	// transport masters are not personal data, but drivers and caretakers hold their trn grants for their assigned
 	// route only. Until route-vehicle mappings (TRN-16) let these services apply that scope, only school-wide grants may
 	// use them: a driver must not read or edit the whole fleet (TRN-13, TRN-14, TRN-15).
-	"trn.transport_stops":  {},
-	"trn.transport_routes": {},
+	"trn.transport_stops":    {},
+	"trn.transport_routes":   {},
+	"trn.transport_vehicles": {},
 	// assignments and their submissions: a teacher works on the class sections they are assigned to, reads and writes
 	// alike; both services narrow reads to those sections and answer as if anything else did not exist. Parents and
 	// students hold no asg grant: their own child's homework comes through self-service (SLF-05).
