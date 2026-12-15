@@ -12,6 +12,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/chapters"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/classes"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/classsections"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/dailydiary"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/divisions"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/dutyassignments"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/dutyrosters"
@@ -25,17 +26,31 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/subjects"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/terms"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/textbooks"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/yearcalendar"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/years"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/admissions"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/enquiries"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/enquirydiscussions"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/insights"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/adm/registrations"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/asg/asginsights"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/asg/assignments"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/asg/submissions"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attendanceregisters"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attendancestatuses"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attinsights"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/capture"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/studentabsences"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/certificatetemplates"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/printtemplates"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/reportcardtemplates"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/entranceexammappings"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/entranceexams"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/entranceregistrations"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/examinations"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/examinationtypes"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/gradebands"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/exm/gradescales"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/concessiontypes"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feecategories"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/feecollection"
@@ -58,9 +73,15 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/onb/controltower"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/sad/institutes"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/sad/platformusers"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/homework"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/leave"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/selfservice"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/slf/today"
+	stfprofile "github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stf/profile"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stf/workspace"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/addresses"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/alumni"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/conduct"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/electivechanges"
 	studentelectives "github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/electives"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/enrollments"
@@ -73,6 +94,11 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/stu/transfers"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/ten/entityconfigs"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/ten/rollover"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/trn/routestops"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/trn/routevehicles"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/trn/transportroutes"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/trn/transportstops"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/trn/transportvehicles"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/approvals"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/authz"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/colleagues"
@@ -184,6 +210,9 @@ func approvalRegistry(db DB) (*approvals.Registry, error) {
 	if err := electivechanges.Register(reg); err != nil {
 		return nil, err
 	}
+	if err := leave.Register(reg); err != nil {
+		return nil, err
+	}
 	return reg, nil
 }
 
@@ -276,12 +305,12 @@ func New(cfg Config, db DB) (*echo.Echo, error) {
 		apiv1.WithGoLive(controltower.Service{DB: db, ImportDomains: controltower.ImportDomains(importreg.Registry(db))}),
 		apiv1.WithAcademicYears(years.Service{DB: db}), apiv1.WithAcademicTerms(terms.Service{DB: db}), apiv1.WithSchoolClasses(classes.Service{DB: db}),
 		apiv1.WithSections(sections.Service{DB: db}), apiv1.WithSubjects(subjects.Service{DB: db}),
-		apiv1.WithSchoolDivisions(divisions.Service{DB: db}), apiv1.WithFeeCategories(feecategories.Service{DB: db}), apiv1.WithFeeTypes(feetypes.Service{DB: db}), apiv1.WithConcessionTypes(concessiontypes.Service{DB: db}), apiv1.WithFeeSchedules(feeschedules.Service{DB: db}), apiv1.WithLateFeeRules(latefeerules.Service{DB: db}), apiv1.WithFeeStructures(feestructures.Service{DB: db}), apiv1.WithStudentConcessions(studentconcessions.Service{DB: db}), apiv1.WithFeeCollection(feecollection.Service{DB: db}), apiv1.WithStudentFeeElections(studentfeeelections.Service{DB: db}), apiv1.WithFeeSettings(studentfeeelections.Service{DB: db}), apiv1.WithPayments(feecollection.Service{DB: db, Approvals: approvalSvc}), apiv1.WithFeeReports(feecollection.Service{DB: db}), apiv1.WithTransportFees(transportfees.Service{DB: db}), apiv1.WithRegistrationPayments(regpayments.Service{DB: db}), apiv1.WithDeclarations(feedeclarations.Service{DB: db, Fees: feecollection.Service{DB: db}, Approvals: approvalSvc}), apiv1.WithGateway(feegateway.Service{DB: db, Fees: feecollection.Service{DB: db}, Provider: gatewayProvider}), apiv1.WithAttendanceRegisters(attendanceregisters.Service{DB: db}), apiv1.WithAttendanceStatuses(attendancestatuses.Service{DB: db}), apiv1.WithCaptureAttendance(capture.Service{DB: db}), apiv1.WithAttendanceInsights(attinsights.Service{DB: db}), apiv1.WithEntityConfigs(entityconfigs.Service{DB: db}), apiv1.WithCampuses(campuses.Service{DB: db}), apiv1.WithHolidays(holidays.Service{DB: db}),
+		apiv1.WithSchoolDivisions(divisions.Service{DB: db}), apiv1.WithFeeCategories(feecategories.Service{DB: db}), apiv1.WithFeeTypes(feetypes.Service{DB: db}), apiv1.WithConcessionTypes(concessiontypes.Service{DB: db}), apiv1.WithFeeSchedules(feeschedules.Service{DB: db}), apiv1.WithLateFeeRules(latefeerules.Service{DB: db}), apiv1.WithFeeStructures(feestructures.Service{DB: db}), apiv1.WithStudentConcessions(studentconcessions.Service{DB: db}), apiv1.WithFeeCollection(feecollection.Service{DB: db}), apiv1.WithStudentFeeElections(studentfeeelections.Service{DB: db}), apiv1.WithFeeSettings(studentfeeelections.Service{DB: db}), apiv1.WithPayments(feecollection.Service{DB: db, Approvals: approvalSvc}), apiv1.WithFeeReports(feecollection.Service{DB: db}), apiv1.WithTransportFees(transportfees.Service{DB: db}), apiv1.WithTransportStops(transportstops.Service{DB: db}), apiv1.WithTransportRoutes(transportroutes.Service{DB: db}), apiv1.WithTransportVehicles(transportvehicles.Service{DB: db}), apiv1.WithTransportRouteStopMappings(routestops.Service{DB: db}), apiv1.WithTransportRouteVehicleMappings(routevehicles.Service{DB: db}), apiv1.WithRegistrationPayments(regpayments.Service{DB: db}), apiv1.WithDeclarations(feedeclarations.Service{DB: db, Fees: feecollection.Service{DB: db}, Approvals: approvalSvc}), apiv1.WithGateway(feegateway.Service{DB: db, Fees: feecollection.Service{DB: db}, Provider: gatewayProvider}), apiv1.WithAttendanceRegisters(attendanceregisters.Service{DB: db}), apiv1.WithAttendanceStatuses(attendancestatuses.Service{DB: db}), apiv1.WithCaptureAttendance(capture.Service{DB: db}), apiv1.WithAttendanceInsights(attinsights.Service{DB: db}), apiv1.WithYearCalendar(yearcalendar.Service{DB: db}), apiv1.WithEntityConfigs(entityconfigs.Service{DB: db}), apiv1.WithCampuses(campuses.Service{DB: db}), apiv1.WithHolidays(holidays.Service{DB: db}),
 		apiv1.WithCalendarEvents(events.Service{DB: db}), apiv1.WithElectiveGroups(electives.Service{DB: db}),
-		apiv1.WithClassSectionMappings(classsections.Service{DB: db}), apiv1.WithAdmissions(admissions.Service{DB: db}), apiv1.WithPromotions(promotions.Service{DB: db}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: db}), apiv1.WithTextbooks(textbooks.Service{DB: db}), apiv1.WithTextbookChapters(chapters.Service{DB: db}), apiv1.WithDutyTypes(dutytypes.Service{DB: db}), apiv1.WithDutyRosters(dutyrosters.Service{DB: db}), apiv1.WithDutyAssignments(dutyassignments.Service{DB: db}), apiv1.WithStudents(students.Service{DB: db}), apiv1.WithStudentIdentity(stuidentity.Service{DB: db}), apiv1.WithStudentEnrollments(enrollments.Service{DB: db}), apiv1.WithGuardians(guardians.Service{DB: db}), apiv1.WithStudentGuardians(links.Service{DB: db}), apiv1.WithStudentAddresses(addresses.Service{DB: db}), apiv1.WithEnquiries(enquiries.Service{DB: db}), apiv1.WithScopeAssignments(scopes.Service{DB: db}), apiv1.WithUsers(users.Service{DB: db, Mail: mail}), apiv1.WithRoles(roles.Service{DB: db}), apiv1.WithParentLinks(parentlinks.Service{DB: db}), apiv1.WithSelfService(selfservice.Service{DB: db}), apiv1.WithAppearance(appearance.Service{DB: db}), apiv1.WithNotifications(notify.Service{DB: db}), apiv1.WithColleagues(colleagues.Service{DB: db}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: db}), apiv1.WithApprovals(approvalSvc), apiv1.WithImports(importService(db), importreg.Registry(db)), apiv1.WithWebRefreshCookie(cookie), apiv1.WithPlatform(platformSvc, platformCookie), apiv1.WithInstitutes(institutes.Service{DB: db, Mail: mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: db, Mail: mail}), apiv1.WithStudentRegistrations(registrations.Service{DB: db}), apiv1.WithAdmissionInsights(insights.Service{DB: db}),
+		apiv1.WithCertificateTemplates(certificatetemplates.Service{DB: db}), apiv1.WithPrintTemplates(printtemplates.Service{DB: db}), apiv1.WithReportCardTemplates(reportcardtemplates.Service{DB: db}), apiv1.WithClassSectionMappings(classsections.Service{DB: db}), apiv1.WithAdmissions(admissions.Service{DB: db}), apiv1.WithPromotions(promotions.Service{DB: db}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: db}), apiv1.WithTextbooks(textbooks.Service{DB: db}), apiv1.WithTextbookChapters(chapters.Service{DB: db}), apiv1.WithDutyTypes(dutytypes.Service{DB: db}), apiv1.WithDutyRosters(dutyrosters.Service{DB: db}), apiv1.WithDutyAssignments(dutyassignments.Service{DB: db}), apiv1.WithDailyDiaryEntries(dailydiary.Service{DB: db}), apiv1.WithStudents(students.Service{DB: db}), apiv1.WithStudentIdentity(stuidentity.Service{DB: db}), apiv1.WithStudentEnrollments(enrollments.Service{DB: db}), apiv1.WithGuardians(guardians.Service{DB: db}), apiv1.WithStudentGuardians(links.Service{DB: db}), apiv1.WithStudentAddresses(addresses.Service{DB: db}), apiv1.WithStudentConductRecords(conduct.Service{DB: db}), apiv1.WithEnquiries(enquiries.Service{DB: db}), apiv1.WithScopeAssignments(scopes.Service{DB: db}), apiv1.WithUsers(users.Service{DB: db, Mail: mail}), apiv1.WithRoles(roles.Service{DB: db}), apiv1.WithParentLinks(parentlinks.Service{DB: db}), apiv1.WithSelfService(selfservice.Service{DB: db}), apiv1.WithWorkspace(workspace.Service{DB: db}), apiv1.WithToday(today.New(selfservice.Service{DB: db}, feedeclarations.Service{DB: db, Fees: feecollection.Service{DB: db}}, notify.Service{DB: db})), apiv1.WithMyDiary(selfservice.Service{DB: db}), apiv1.WithHomework(homework.Service{DB: db}), apiv1.WithStaffProfiles(stfprofile.Service{DB: db}), apiv1.WithLeaveRequests(leave.Service{DB: db, Approvals: approvalSvc}), apiv1.WithAppearance(appearance.Service{DB: db}), apiv1.WithNotifications(notify.Service{DB: db}), apiv1.WithColleagues(colleagues.Service{DB: db}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: db}), apiv1.WithApprovals(approvalSvc), apiv1.WithImports(importService(db), importreg.Registry(db)), apiv1.WithWebRefreshCookie(cookie), apiv1.WithPlatform(platformSvc, platformCookie), apiv1.WithInstitutes(institutes.Service{DB: db, Mail: mail}), apiv1.WithPlatformUsers(platformusers.Service{DB: db, Mail: mail}), apiv1.WithStudentRegistrations(registrations.Service{DB: db}), apiv1.WithAdmissionInsights(insights.Service{DB: db}),
 		apiv1.WithStudentTransfers(transfers.Service{DB: db, Approvals: approvalSvc}),
 		apiv1.WithStudentPauses(pauses.Service{DB: db}),
-		apiv1.WithAlumni(alumni.Service{DB: db}), apiv1.WithStudentAbsences(studentabsences.Service{DB: db}),
+		apiv1.WithExaminationTypes(examinationtypes.Service{DB: db}), apiv1.WithGradeScales(gradescales.Service{DB: db}), apiv1.WithGradeScaleBands(gradebands.Service{DB: db}), apiv1.WithExaminations(examinations.Service{DB: db}), apiv1.WithEntranceExams(entranceexams.Service{DB: db}), apiv1.WithEntranceExamMappings(entranceexammappings.Service{DB: db}), apiv1.WithEntranceRegistrations(entranceregistrations.Service{DB: db}), apiv1.WithAlumni(alumni.Service{DB: db}), apiv1.WithStudentAbsences(studentabsences.Service{DB: db}), apiv1.WithAssignments(assignments.Service{DB: db}), apiv1.WithAssignmentSubmissions(submissions.Service{DB: db}), apiv1.WithAssignmentInsights(asginsights.Service{DB: db}),
 		apiv1.WithStudentElectives(studentelectives.Service{DB: db}), apiv1.WithStudentElectiveChanges(electivechanges.Service{DB: db, Approvals: approvalSvc}))
 	for _, o := range fileOpts {
 		o(h)
