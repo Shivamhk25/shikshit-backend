@@ -18,6 +18,9 @@ type Day struct {
 	StatusName, Category, Color string
 	ShortName, Note             *string
 	EarlyCheckout               bool
+	// Leave is "approved" when an approved leave request (SLF-08) covers the day, else "pending" when a pending one
+	// does, else nil. It never changes the mark (founder A-38).
+	Leave *string
 }
 
 // Absence is an absence report (ATT-04) as a parent sees it.
@@ -95,6 +98,9 @@ func (s Service) AttendanceCalendar(ctx context.Context, a audit.Actor, userID, 
 		if err := rows.Err(); err != nil {
 			return err
 		}
+		if err := leaveDays(ctx, tx, sid, c.Days); err != nil {
+			return err
+		}
 		rows, err = tx.Query(ctx, `SELECT code, reason, first_day_away, last_day_away, stage FROM student_absence_reports
 			WHERE student_id = $1::uuid AND deleted_at IS NULL AND first_day_away <= $3::date AND last_day_away >= $2::date
 			ORDER BY first_day_away, code`, sid, first, last)
@@ -121,6 +127,36 @@ func (s Service) AttendanceCalendar(ctx context.Context, a audit.Actor, userID, 
 	}
 	c.Summary = summarise(c.Days)
 	return c, nil
+}
+
+// leaveDays sets Leave on the days a pending or approved leave request of the student covers; approved wins.
+func leaveDays(ctx context.Context, tx pgx.Tx, studentID string, days []Day) error {
+	if len(days) == 0 {
+		return nil
+	}
+	rows, err := tx.Query(ctx, `SELECT first_day_away, last_day_away, status FROM student_leave_requests
+		WHERE student_id = $1::uuid AND deleted_at IS NULL AND status IN ('pending', 'approved')
+		AND first_day_away <= $3::date AND last_day_away >= $2::date`, studentID, days[0].Date, days[len(days)-1].Date)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var first, last time.Time
+		var status string
+		if err := rows.Scan(&first, &last, &status); err != nil {
+			return err
+		}
+		for i := range days {
+			d := &days[i]
+			if d.Date.Before(first) || d.Date.After(last) || (d.Leave != nil && *d.Leave == "approved") {
+				continue
+			}
+			v := status
+			d.Leave = &v
+		}
+	}
+	return rows.Err()
 }
 
 func summarise(days []Day) Summary {

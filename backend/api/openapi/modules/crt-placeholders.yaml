@@ -1,0 +1,77 @@
+# What certificate templates (CRT-03) and print templates (CRT-05) may write in their text. Written by hand. The lists
+# are fixed in code (package crt/placeholders), the same for every school; saving a template with a name not in its
+# list is refused with unknown_placeholder.
+paths:
+  /certificate-templates/placeholders:
+    get:
+      operationId: listCertificatePlaceholders
+      summary: Placeholders a certificate body may use
+      description: Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+      tags: [crt]
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every supported placeholder, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePlaceholderList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /print-templates/tokens/{kind}:
+    parameters:
+      - name: kind
+        in: path
+        required: true
+        description: A document kind; any other value is 404.
+        schema: { type: string, enum: [fee_receipt, transfer_certificate] }
+    get:
+      operationId: listPrintTemplateTokens
+      summary: Tokens the note and footer of a print template may use, for one document kind
+      tags: [crt]
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every token of the kind, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplateTokens'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    TemplatePlaceholder:
+      type: object
+      required: [name, label, example]
+      properties:
+        name: { type: string, description: "Written in the text as {{name}}." }
+        label: { type: string }
+        example: { type: string, description: "A sample value, for previews." }
+    TemplatePlaceholderList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TemplatePlaceholder' }
+    PrintTemplateTokens:
+      type: object
+      required: [documentKind, items]
+      properties:
+        documentKind: { type: string, enum: [fee_receipt, transfer_certificate] }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TemplatePlaceholder' }
