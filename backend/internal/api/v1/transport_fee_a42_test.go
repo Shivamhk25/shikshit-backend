@@ -39,7 +39,7 @@ func TestTransportFeeRatesRefuseInactiveRoutesAndStops(t *testing.T) {
 	refused := func(name string, method, path, body, field string) {
 		t.Helper()
 		r := s.call(method, path, acct, body)
-		if r.Code != http.StatusBadRequest || fieldCode(t, r) != field+":inactive" {
+		if r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != field+":inactive" {
 			t.Errorf("%s = %d %s, want 400 %s:inactive", name, r.Code, r.Body, field)
 		}
 	}
