@@ -1,5 +1,6 @@
 // Package dutyassignments implements ACA-19 Duty Assignments: one staff member on one duty on one day. Assignments are
-// entered by hand; they are not generated from duty rosters (ACA-09). The only personal data is the link to the staff
+// entered by hand or generated from a duty roster (ACA-09, package dutyrosters); a change or delete made through this
+// API marks a generated one edited_by_hand so regenerating the roster leaves it alone. The only personal data is the link to the staff
 // user, shown by display name, the same name GET /colleagues offers any staff member, so reads are not audited
 // (decision 0009 audits reads of student, guardian and user records).
 package dutyassignments
@@ -39,6 +40,8 @@ type Assignment struct {
 	EndTime      *string   `json:"endTime"`
 	Remarks      *string   `json:"remarks"`
 	Status       string    `json:"status"`
+	RosterID     *string   `json:"rosterId"`
+	EditedByHand bool      `json:"editedByHand"`
 	CreatedAt    time.Time `json:"createdAt"`
 	UpdatedAt    time.Time `json:"updatedAt"`
 }
@@ -51,7 +54,7 @@ type Input struct {
 }
 
 // Filter narrows a list. FromDate and ToDate bound the duty date, both days included.
-type Filter struct{ FromDate, ToDate, DutyTypeID, StaffUserID, Status string }
+type Filter struct{ FromDate, ToDate, DutyTypeID, StaffUserID, RosterID, Status string }
 
 // SortKeys are the sort keys clients may use.
 var SortKeys = crud.Sorts{"dutyDate": "duty_date", "startTime": "start_time", "dutyTypeName": "duty_type_name", "staffName": "staff_name", "status": "status", "createdAt": "created_at"}
@@ -63,12 +66,12 @@ const (
 	typeName  = `(SELECT t.name FROM duty_types t WHERE t.tenant_id = duty_assignments.tenant_id AND t.id = duty_assignments.duty_type_id)`
 	staffName = `(SELECT u.display_name FROM users u WHERE u.tenant_id = duty_assignments.tenant_id AND u.id = duty_assignments.staff_user_id)`
 	columns   = `id::text, duty_date::text, duty_type_id::text, ` + typeName + ` AS duty_type_name, staff_user_id::text, ` + staffName + ` AS staff_name,
-	start_time, end_time, remarks, status, created_at, updated_at`
+	start_time, end_time, remarks, status, roster_id::text, edited_by_hand, created_at, updated_at`
 )
 
 func scan(r resource.Scanner) (Assignment, error) {
 	var a Assignment
-	err := r.Scan(&a.ID, &a.DutyDate, &a.DutyTypeID, &a.DutyTypeName, &a.StaffUserID, &a.StaffName, &a.StartTime, &a.EndTime, &a.Remarks, &a.Status, &a.CreatedAt, &a.UpdatedAt)
+	err := r.Scan(&a.ID, &a.DutyDate, &a.DutyTypeID, &a.DutyTypeName, &a.StaffUserID, &a.StaffName, &a.StartTime, &a.EndTime, &a.Remarks, &a.Status, &a.RosterID, &a.EditedByHand, &a.CreatedAt, &a.UpdatedAt)
 	return a, err
 }
 
@@ -111,6 +114,11 @@ var spec = resource.Spec[Assignment, Input]{
 		var fe crud.FieldErrors
 		var keepType, keepStaff bool
 		if id != "" {
+			// a person changing a roster-generated assignment takes it out of the roster's hands; this runs in the
+			// update's own transaction, so a refused update leaves the flag as it was
+			if _, err := tx.Exec(ctx, `UPDATE duty_assignments SET edited_by_hand = true WHERE id::text = $1 AND roster_id IS NOT NULL AND NOT edited_by_hand`, id); err != nil {
+				return err
+			}
 			if err := tx.QueryRow(ctx, `SELECT duty_type_id::text = $2, staff_user_id::text = $3 FROM duty_assignments WHERE id::text = $1`,
 				id, in.DutyTypeID, in.StaffUserID).Scan(&keepType, &keepStaff); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 				return err
@@ -155,7 +163,7 @@ func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Pag
 	var conds []resource.Cond
 	for _, c := range []struct{ sql, v string }{
 		{"duty_date >= ?::date", f.FromDate}, {"duty_date <= ?::date", f.ToDate},
-		{"duty_type_id::text = ?", f.DutyTypeID}, {"staff_user_id::text = ?", f.StaffUserID}, {"status = ?", f.Status},
+		{"duty_type_id::text = ?", f.DutyTypeID}, {"staff_user_id::text = ?", f.StaffUserID}, {"roster_id::text = ?", f.RosterID}, {"status = ?", f.Status},
 	} {
 		if c.v != "" {
 			conds = append(conds, resource.Cond{SQL: c.sql, Args: []any{c.v}})
@@ -187,7 +195,13 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 	return s.store().Update(ctx, a, id, in)
 }
 
-// Delete soft-deletes an assignment.
+// Delete soft-deletes an assignment. A roster-generated one is first marked edited by hand, so the roster does not
+// create it again.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
-	return s.store().Delete(ctx, a, id)
+	return tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `UPDATE duty_assignments SET edited_by_hand = true WHERE id::text = $1 AND roster_id IS NOT NULL AND deleted_at IS NULL`, id); err != nil {
+			return err
+		}
+		return s.store().DeleteIn(ctx, tx, a, id)
+	})
 }

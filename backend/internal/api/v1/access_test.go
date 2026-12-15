@@ -112,6 +112,7 @@ type accessStack struct {
 	store     *fakeStore // object storage stand-in (files)
 	today     *today.Service
 	workspace *workspace.Service
+	pool      *pgxpool.Pool // runtime-role pool (row-level security applies)
 }
 
 type accessBody struct {
@@ -227,10 +228,10 @@ func newAccessStack(t *testing.T) accessStack {
 		apiv1.WithEntranceExams(entranceexams.Service{DB: pool}), apiv1.WithEntranceExamMappings(entranceexammappings.Service{DB: pool}), apiv1.WithEntranceRegistrations(entranceregistrations.Service{DB: pool}),
 
 		apiv1.WithCertificateTemplates(certificatetemplates.Service{DB: pool}), apiv1.WithPrintTemplates(printtemplates.Service{DB: pool}), apiv1.WithReportCardTemplates(reportcardtemplates.Service{DB: pool}),
-		apiv1.WithClassSectionMappings(classsections.Service{DB: pool}), apiv1.WithAdmissions(admissions.Service{DB: pool}), apiv1.WithPromotions(promotions.Service{DB: pool}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithTextbooks(textbooks.Service{DB: pool}), apiv1.WithTextbookChapters(chapters.Service{DB: pool}), apiv1.WithDutyTypes(dutytypes.Service{DB: pool}), apiv1.WithDutyRosters(dutyrosters.Service{DB: pool}), apiv1.WithDutyAssignments(dutyassignments.Service{DB: pool}), apiv1.WithDailyDiaryEntries(dailydiary.Service{DB: pool}), apiv1.WithMyDiary(selfservice.Service{DB: pool}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentEnrollments(enrollments.Service{DB: pool}), apiv1.WithGuardians(guardians.Service{DB: pool}), apiv1.WithStudentGuardians(links.Service{DB: pool}), apiv1.WithStudentAddresses(addresses.Service{DB: pool}), apiv1.WithEnquiries(enquiries.Service{DB: pool}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: pool}), apiv1.WithScopeAssignments(scopes.Service{DB: pool}), apiv1.WithStudentRegistrations(registrations.Service{DB: pool}), apiv1.WithAdmissionInsights(insights.Service{DB: pool}),
+		apiv1.WithClassSectionMappings(classsections.Service{DB: pool}), apiv1.WithAdmissions(admissions.Service{DB: pool}), apiv1.WithPromotions(promotions.Service{DB: pool}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithTextbooks(textbooks.Service{DB: pool}), apiv1.WithTextbookChapters(chapters.Service{DB: pool}), apiv1.WithDutyTypes(dutytypes.Service{DB: pool}), apiv1.WithDutyRosters(dutyrosters.Service{DB: pool, Now: dutyClock}), apiv1.WithDutyAssignments(dutyassignments.Service{DB: pool}), apiv1.WithDailyDiaryEntries(dailydiary.Service{DB: pool}), apiv1.WithMyDiary(selfservice.Service{DB: pool}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentEnrollments(enrollments.Service{DB: pool}), apiv1.WithGuardians(guardians.Service{DB: pool}), apiv1.WithStudentGuardians(links.Service{DB: pool}), apiv1.WithStudentAddresses(addresses.Service{DB: pool}), apiv1.WithEnquiries(enquiries.Service{DB: pool}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: pool}), apiv1.WithScopeAssignments(scopes.Service{DB: pool}), apiv1.WithStudentRegistrations(registrations.Service{DB: pool}), apiv1.WithAdmissionInsights(insights.Service{DB: pool}),
 		apiv1.WithImports(importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}, importreg.Registry(pool))))
 	worker := &jobs.Worker{DB: pool, Handlers: importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}.Handlers()}
-	return accessStack{stack: stack{e: e, signer: signer}, adm: adm, tenantID: res.TenantID, worker: worker, store: store, today: todaySvc, workspace: ws}
+	return accessStack{stack: stack{e: e, signer: signer}, adm: adm, tenantID: res.TenantID, worker: worker, store: store, today: todaySvc, workspace: ws, pool: pool}
 }
 
 func (s accessStack) signIn(t *testing.T, user string) tokenBody {

@@ -193,7 +193,8 @@ func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
 	s := newAccessStack(t)
 	pria := s.signIn(t, "pria").AccessToken
 	gate := s.dutyType(t, pria, "GATE")
-	body := `{"code":"R1","title":"Monday gate","dutyTypeId":"` + gate + `","repeats":"weekly","weekday":"monday","dayOfMonth":5,"fromDate":"2026-06-01","untilDate":"2027-03-31","startTime":"07:30","endTime":"08:15"}`
+	pid := s.dutyID(t, "pria")
+	body := `{"code":"R1","title":"Monday gate","dutyTypeId":"` + gate + `","repeats":"weekly","weekday":"monday","dayOfMonth":5,"fromDate":"2026-06-01","staffUserIds":["` + pid + `"],"untilDate":"2027-03-31","startTime":"07:30","endTime":"08:15"}`
 	rec := s.call("POST", "/duty-rosters", pria, body)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("principal create = %d %s", rec.Code, rec.Body)
@@ -222,22 +223,22 @@ func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
 		t.Fatalf("make type inactive = %d", r.Code)
 	}
 	for name, b := range map[string]string{
-		"code taken (any case)":  `{"code":"r1","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01"}`,
-		"weekly without weekday": `{"code":"R2","title":"x","dutyTypeId":"` + gate + `","repeats":"weekly","fromDate":"2026-06-01"}`,
-		"monthly without day":    `{"code":"R3","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","weekday":"monday","fromDate":"2026-06-01"}`,
-		"monthly day 32":         `{"code":"R4","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":32,"fromDate":"2026-06-01"}`,
-		"until before from":      `{"code":"R5","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","untilDate":"2026-05-31"}`,
-		"ends before starts":     `{"code":"R6","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","startTime":"09:00","endTime":"08:00"}`,
-		"only a start time":      `{"code":"R7","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","startTime":"09:00"}`,
-		"another school's type":  `{"code":"R8","title":"x","dutyTypeId":"` + rivalType + `","repeats":"daily","fromDate":"2026-06-01"}`,
-		"an inactive duty type":  `{"code":"R9","title":"x","dutyTypeId":"` + inactive + `","repeats":"daily","fromDate":"2026-06-01"}`,
+		"code taken (any case)":  `{"code":"r1","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","staffUserIds":["` + pid + `"]}`,
+		"weekly without weekday": `{"code":"R2","title":"x","dutyTypeId":"` + gate + `","repeats":"weekly","fromDate":"2026-06-01","staffUserIds":["` + pid + `"]}`,
+		"monthly without day":    `{"code":"R3","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","weekday":"monday","fromDate":"2026-06-01","staffUserIds":["` + pid + `"]}`,
+		"monthly day 32":         `{"code":"R4","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":32,"fromDate":"2026-06-01","staffUserIds":["` + pid + `"]}`,
+		"until before from":      `{"code":"R5","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","staffUserIds":["` + pid + `"],"untilDate":"2026-05-31"}`,
+		"ends before starts":     `{"code":"R6","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","staffUserIds":["` + pid + `"],"startTime":"09:00","endTime":"08:00"}`,
+		"only a start time":      `{"code":"R7","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","staffUserIds":["` + pid + `"],"startTime":"09:00"}`,
+		"another school's type":  `{"code":"R8","title":"x","dutyTypeId":"` + rivalType + `","repeats":"daily","fromDate":"2026-06-01","staffUserIds":["` + pid + `"]}`,
+		"an inactive duty type":  `{"code":"R9","title":"x","dutyTypeId":"` + inactive + `","repeats":"daily","fromDate":"2026-06-01","staffUserIds":["` + pid + `"]}`,
 	} {
 		if r := s.call("POST", "/duty-rosters", pria, b); r.Code != http.StatusBadRequest {
 			t.Errorf("%s = %d %s", name, r.Code, r.Body)
 		}
 	}
 	s.dutyNotFoundElsewhere(t, "/duty-rosters/"+rivalRoster, pria, body)
-	monthly := `{"code":"R10","title":"Fee day","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":10,"fromDate":"2026-06-01","includeClosedDays":true}`
+	monthly := `{"code":"R10","title":"Fee day","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":10,"fromDate":"2026-06-01","staffUserIds":["` + pid + `"],"includeClosedDays":true}`
 	if r := s.call("POST", "/duty-rosters", pria, monthly); r.Code != http.StatusCreated {
 		t.Errorf("monthly roster = %d %s", r.Code, r.Body)
 	}
@@ -255,7 +256,7 @@ func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
 	if r := s.call("PUT", "/duty-types/"+gate, pria, `{"code":"GATE","name":"Duty GATE","staffType":"any","staffNeeded":1,"status":"inactive"}`); r.Code != http.StatusOK {
 		t.Fatalf("make gate inactive = %d", r.Code)
 	}
-	if r := s.call("PUT", one, pria, `{"code":"R1","title":"Daily gate","dutyTypeId":"`+gate+`","repeats":"daily","weekday":"monday","fromDate":"2026-06-01","status":"inactive"}`); r.Code != http.StatusOK {
+	if r := s.call("PUT", one, pria, `{"code":"R1","title":"Daily gate","dutyTypeId":"`+gate+`","repeats":"daily","weekday":"monday","fromDate":"2026-06-01","staffUserIds":["`+pid+`"],"status":"inactive"}`); r.Code != http.StatusOK {
 		t.Errorf("edit a roster of an inactive type = %d %s", r.Code, r.Body)
 	} else if g := decode[struct{ Weekday *string }](t, s.call("GET", one, pria, "")); g.Weekday != nil {
 		t.Errorf("a daily roster kept weekday %q", *g.Weekday)
@@ -268,7 +269,7 @@ func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
 	if r := s.call("DELETE", "/duty-types/"+gate, pria, ""); r.Code != http.StatusNoContent {
 		t.Errorf("delete a duty type no longer used = %d %s", r.Code, r.Body)
 	}
-	if r := s.call("POST", "/duty-rosters", pria, `{"code":"r1","title":"Again","dutyTypeId":"`+s.dutyType(t, pria, "LUNCH")+`","repeats":"daily","fromDate":"2026-06-01"}`); r.Code != http.StatusCreated {
+	if r := s.call("POST", "/duty-rosters", pria, `{"code":"r1","title":"Again","dutyTypeId":"`+s.dutyType(t, pria, "LUNCH")+`","repeats":"daily","fromDate":"2026-06-01","staffUserIds":["`+pid+`"]}`); r.Code != http.StatusCreated {
 		t.Errorf("reuse a deleted roster's code = %d %s", r.Code, r.Body)
 	}
 	if n := s.dutyAudit(t, "duty_roster"); n < 5 {

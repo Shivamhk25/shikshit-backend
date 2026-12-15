@@ -22,6 +22,8 @@ func toGenDutyAssignment(d dutyassignments.Assignment) gen.DutyAssignment {
 		EndTime:      d.EndTime,
 		Remarks:      d.Remarks,
 		Status:       gen.DutyAssignmentStatus(d.Status),
+		RosterId:     uuidPtr(d.RosterID),
+		EditedByHand: d.EditedByHand,
 		CreatedAt:    d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
 }
@@ -52,6 +54,9 @@ func dutyAssignmentFilter(p gen.ListDutyAssignmentsParams) (dutyassignments.Filt
 	}
 	if p.StaffUserId != nil {
 		f.StaffUserID = p.StaffUserId.String()
+	}
+	if p.RosterId != nil {
+		f.RosterID = p.RosterId.String()
 	}
 	f.Status = str(p.Status)
 	oneOf(&errs, "status", f.Status, "scheduled", "done", "missed", "cancelled")

@@ -27,6 +27,7 @@ func toGenDutyRoster(d dutyrosters.Roster) gen.DutyRoster {
 		IncludeClosedDays: d.IncludeClosedDays,
 		Notes:             d.Notes,
 		Status:            gen.DutyRosterStatus(d.Status),
+		Staff:             toGenDutyRosterStaff(d.Staff),
 		CreatedAt:         d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
 }
@@ -46,6 +47,7 @@ func dutyRosterInput(b gen.DutyRosterInput) dutyrosters.Input {
 		IncludeClosedDays: boolOr(b.IncludeClosedDays, false),
 		Notes:             b.Notes,
 		Status:            str(b.Status),
+		StaffUserIds:      optUUIDStrings(b.StaffUserIds),
 	}
 }
 

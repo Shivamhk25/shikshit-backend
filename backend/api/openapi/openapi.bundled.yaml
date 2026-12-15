@@ -5641,6 +5641,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: rosterId
+          in: query
+          schema:
+            type: string
+            format: uuid
         - name: status
           in: query
           schema:
@@ -22380,6 +22385,24 @@ components:
             - active
             - inactive
           default: active
+    DutyRosterStaff:
+      type: object
+      required:
+        - userId
+        - name
+        - position
+      properties:
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          description: The staff member's display name.
+        position:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: 1 is first in the rotation.
     DutyRoster:
       type: object
       required:
@@ -22398,6 +22421,7 @@ components:
         - includeClosedDays
         - notes
         - status
+        - staff
         - createdAt
         - updatedAt
       properties:
@@ -22470,6 +22494,11 @@ components:
           enum:
             - active
             - inactive
+        staff:
+          type: array
+          items:
+            $ref: '#/components/schemas/DutyRosterStaff'
+          description: The staff in rotation order.
         createdAt:
           type: string
           format: date-time
@@ -22564,6 +22593,14 @@ components:
             - active
             - inactive
           default: active
+        staffUserIds:
+          type: array
+          minItems: 0
+          maxItems: 50
+          items:
+            type: string
+            format: uuid
+          description: 'The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days.'
     DutyAssignment:
       type: object
       required:
@@ -22577,6 +22614,8 @@ components:
         - endTime
         - remarks
         - status
+        - rosterId
+        - editedByHand
         - createdAt
         - updatedAt
       properties:
@@ -22621,6 +22660,14 @@ components:
             - missed
             - cancelled
           description: Set by hand by the school.
+        rosterId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The duty roster that generated this assignment; empty when entered by hand.
+        editedByHand:
+          type: boolean
+          description: A generated assignment that was changed through the API; saving its roster again leaves it alone.
         createdAt:
           type: string
           format: date-time

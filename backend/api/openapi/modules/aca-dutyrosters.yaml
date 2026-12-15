@@ -142,7 +142,7 @@ components:
   schemas:
     DutyRoster:
       type: object
-      required: [id, code, title, dutyTypeId, dutyTypeName, repeats, weekday, dayOfMonth, fromDate, untilDate, startTime, endTime, includeClosedDays, notes, status, createdAt, updatedAt]
+      required: [id, code, title, dutyTypeId, dutyTypeName, repeats, weekday, dayOfMonth, fromDate, untilDate, startTime, endTime, includeClosedDays, notes, status, staff, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         code: { type: string, maxLength: 20 }
@@ -159,6 +159,7 @@ components:
         includeClosedDays: { type: boolean, description: "The duty also runs on holidays and other days the school is closed." }
         notes: { type: string, nullable: true, maxLength: 1000 }
         status: { type: string, enum: [active, inactive] }
+        staff: { type: array, items: { $ref: '#/components/schemas/DutyRosterStaff' }, description: "The staff in rotation order." }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     DutyRosterInput:
@@ -179,6 +180,7 @@ components:
         includeClosedDays: { type: boolean, default: false, description: "The duty also runs on holidays and other days the school is closed." }
         notes: { type: string, nullable: true, maxLength: 1000 }
         status: { type: string, enum: [active, inactive], default: active }
+        staffUserIds: { type: array, minItems: 0, maxItems: 50, items: { type: string, format: uuid }, description: "The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days." }
     DutyRosterPage:
       type: object
       required: [items, page]
@@ -188,3 +190,10 @@ components:
           items: { $ref: '#/components/schemas/DutyRoster' }
         page:
           $ref: '../components/common.yaml#/components/schemas/PageInfo'
+    DutyRosterStaff:
+      type: object
+      required: [userId, name, position]
+      properties:
+        userId: { type: string, format: uuid }
+        name: { type: string, description: "The staff member's display name." }
+        position: { type: integer, minimum: 1, maximum: 50, description: "1 is first in the rotation." }

@@ -1,6 +1,7 @@
 package dutyrosters_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/dutyrosters"
@@ -10,9 +11,10 @@ func s(v string) *string { return &v }
 func n(v int) *int       { return &v }
 
 const typeID = "6f1c2f0e-3b7a-4f6e-9d55-0d1c3b2a1e10"
+const staffID = "7a1c2f0e-3b7a-4f6e-9d55-0d1c3b2a1e11"
 
 func base(repeats string) dutyrosters.Input {
-	return dutyrosters.Input{Code: "R1", Title: "Gate", DutyTypeID: typeID, Repeats: repeats, FromDate: "2026-06-01"}
+	return dutyrosters.Input{Code: "R1", Title: "Gate", DutyTypeID: typeID, Repeats: repeats, FromDate: "2026-06-01", StaffUserIds: []string{staffID}}
 }
 
 func TestRosterPatterns(t *testing.T) {
@@ -60,5 +62,41 @@ func TestRosterRules(t *testing.T) {
 		if _, err := dutyrosters.Normalise(in); err == nil {
 			t.Errorf("%s accepted", name)
 		}
+	}
+}
+
+func TestRosterStaffList(t *testing.T) {
+	second := "8b1c2f0e-3b7a-4f6e-9d55-0d1c3b2a1e12"
+	many := make([]string, dutyrosters.MaxStaff+1)
+	for i := range many {
+		many[i] = fmt.Sprintf("00000000-0000-4000-8000-%012d", i)
+	}
+	with := func(status string, staff ...string) dutyrosters.Input {
+		in := base("daily")
+		in.Status, in.StaffUserIds = status, staff
+		return in
+	}
+	for name, in := range map[string]dutyrosters.Input{
+		"an active roster with nobody": with("active"),
+		"the same person twice":        with("active", staffID, second, staffID),
+		"51 people":                    with("active", many...),
+	} {
+		if _, err := dutyrosters.Normalise(in); err == nil {
+			t.Errorf("%s accepted", name)
+		}
+	}
+	if _, err := dutyrosters.Normalise(with("active", many[:dutyrosters.MaxStaff]...)); err != nil {
+		t.Errorf("50 people refused: %v", err)
+	}
+	if _, err := dutyrosters.Normalise(with("inactive")); err != nil {
+		t.Errorf("an inactive roster may have nobody yet: %v", err)
+	}
+	in := with("active", " "+staffID+" ", second)
+	got, err := dutyrosters.Normalise(in)
+	if err != nil || got.StaffUserIds[0] != staffID || got.StaffUserIds[1] != second {
+		t.Errorf("order and trimming: %v %v", got.StaffUserIds, err)
+	}
+	if in.StaffUserIds[0] != " "+staffID+" " {
+		t.Errorf("Normalise changed the caller's list")
 	}
 }
