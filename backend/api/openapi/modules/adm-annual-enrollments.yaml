@@ -1,0 +1,120 @@
+# Annual enrollments (ADM-07). Written by hand: a read-only view over students and their enrollments, not a resource.
+paths:
+  /annual-enrollments:
+    get:
+      operationId: listAnnualEnrollments
+      summary: Enrolment status of every student for one academic year
+      description: |
+        One row per live student for the year in `yearId` (required; 404-style `not_found` field error when it does not
+        exist). The population is every active student plus any student who has an enrollment in that year, so a
+        student who left mid-year still shows. `status` is the student's enrollment status for the year, or
+        `not_enrolled` when they have no live enrollment in it (still to be re-enrolled).
+
+        This list never writes. Enrollments are created, changed and removed with `/student-enrollments` (or by
+        promotions); that is where `stu.students.create`/`edit`/`delete` apply. `classId` matches enrolled rows only,
+        so combining it with `status=not_enrolled` returns nothing. Needs `adm.annual_enrollments.view` with a
+        tenant-wide scope (a class-section scope is refused, 403). Every call is audited (paging and filters, never the
+        search text).
+      tags: [adm]
+      x-permission: adm.annual_enrollments.view
+      x-module: adm
+      x-parity: Companion
+      parameters:
+        - name: yearId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `studentName, registrationCode, className, status`.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - name: classId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          schema: { type: string, enum: [enrolled, withdrawn, completed, not_enrolled] }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnnualEnrollmentPage' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /annual-enrollments/summary:
+    get:
+      operationId: getAnnualEnrollmentSummary
+      summary: How many students are in each enrolment status for one academic year
+      description: |
+        Same population and meaning as `GET /annual-enrollments` for the year; each count equals that list's
+        `page.total` for the same `status`. Numbers only, so the read is not audited. Needs
+        `adm.annual_enrollments.view` with a tenant-wide scope.
+      tags: [adm]
+      x-permission: adm.annual_enrollments.view
+      x-module: adm
+      x-parity: Companion
+      parameters:
+        - name: yearId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The counts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnnualEnrollmentSummary' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    AnnualEnrollment:
+      type: object
+      required: [studentId, registrationCode, studentName, status, enrollmentId, classId, className, sectionId, sectionName, rollNumber, enrollmentDate]
+      description: The enrollment fields are null when `status` is `not_enrolled`.
+      properties:
+        studentId: { type: string, format: uuid }
+        registrationCode: { type: string }
+        studentName: { type: string }
+        status: { type: string, enum: [enrolled, withdrawn, completed, not_enrolled] }
+        enrollmentId: { type: string, format: uuid, nullable: true }
+        classId: { type: string, format: uuid, nullable: true }
+        className: { type: string, nullable: true }
+        sectionId: { type: string, format: uuid, nullable: true }
+        sectionName: { type: string, nullable: true }
+        rollNumber: { type: string, nullable: true }
+        enrollmentDate: { type: string, format: date, nullable: true }
+    AnnualEnrollmentPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AnnualEnrollment' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+    AnnualEnrollmentSummary:
+      type: object
+      required: [total, enrolled, withdrawn, completed, notEnrolled]
+      properties:
+        total: { type: integer }
+        enrolled: { type: integer }
+        withdrawn: { type: integer }
+        completed: { type: integer }
+        notEnrolled: { type: integer }
