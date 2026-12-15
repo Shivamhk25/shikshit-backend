@@ -3,6 +3,7 @@ package apiv1_test
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
@@ -110,5 +111,84 @@ func TestStudentAbsencesFollowThePermissionMatrix(t *testing.T) {
 	_ = s.adm.QueryRow(bg, `SELECT count(*) FILTER (WHERE action IN ('student_absences.create','student_absences.update','student_absences.delete')), count(*) FILTER (WHERE action IN ('student_absences.list','student_absences.view')) FROM audit_log WHERE resource_type = 'student_absence'`).Scan(&writes, &reads)
 	if writes < 4 || reads < 3 {
 		t.Errorf("audit rows: writes = %d (want 4), reads = %d (want at least 3)", writes, reads)
+	}
+}
+
+// TestATeacherSeesOnlyTheAbsencesOfTheirClassSections: the Teacher template grants att.*.* on class sections. A report
+// can name an illness, so a teacher assigned to section A lists and reads only the reports of students enrolled in A;
+// a report of section B answers 404. Writes follow the same line (A-33): the teacher records, changes and deletes
+// reports of section A; changing or deleting a section B report answers 404, and naming a section B student on create
+// or when changing a section A report answers 400 studentId not_found. Section B's report is left as it was.
+func TestATeacherSeesOnlyTheAbsencesOfTheirClassSections(t *testing.T) {
+	s := newAccessStack(t)
+	boss, teacher := s.signIn(t, "boss").AccessToken, s.signIn(t, "tina").AccessToken
+	mk := func(path, body string) string {
+		t.Helper()
+		rec := s.call("POST", path, boss, body)
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("setup %s = %d %s", path, rec.Code, rec.Body)
+		}
+		return decode[idBody](t, rec).ID
+	}
+	year := mk("/academic-years", `{"code":"Y","name":"Y","startDate":"2026-04-01","endDate":"2027-03-31","isCurrent":true}`)
+	class := mk("/classes", `{"code":"V","name":"Class 5","displayOrder":5}`)
+	secA, secB := mk("/sections", `{"code":"A","name":"A"}`), mk("/sections", `{"code":"B","name":"B"}`)
+	mapA := mk("/class-section-mappings", fmt.Sprintf(`{"yearId":%q,"classId":%q,"sectionId":%q}`, year, class, secA))
+	mk("/class-section-mappings", fmt.Sprintf(`{"yearId":%q,"classId":%q,"sectionId":%q}`, year, class, secB))
+	enrol := func(code, sec string) string {
+		kid := mk("/students", fmt.Sprintf(`{"registrationCode":%q,"firstName":"Kid %s","gender":"female","dateOfBirth":"2015-06-01"}`, code, code))
+		mk("/student-enrollments", fmt.Sprintf(`{"studentId":%q,"yearId":%q,"classId":%q,"sectionId":%q}`, kid, year, class, sec))
+		return kid
+	}
+	inA, inB := enrol("A1", secA), enrol("B1", secB)
+	rep := func(kid, reason string) string {
+		return fmt.Sprintf(`{"studentId":%q,"reason":%q,"firstDayAway":"2026-07-01","lastDayAway":"2026-07-02"}`, kid, reason)
+	}
+	repA, repB := mk("/student-absences", rep(inA, "Fever")), mk("/student-absences", rep(inB, "Hospital stay"))
+	if _, err := s.adm.Exec(bg, `INSERT INTO scope_assignments (tenant_id, user_id, scope_type, scope_ref)
+		SELECT tenant_id, id, 'class_section', $1 FROM users WHERE username = 'tina'`, mapA); err != nil {
+		t.Fatal(err)
+	}
+
+	rec := s.call("GET", "/student-absences", teacher, "")
+	if body := rec.Body.String(); rec.Code != http.StatusOK || !strings.Contains(body, `"total":1`) || !strings.Contains(body, repA) || strings.Contains(body, repB) || strings.Contains(body, "Hospital stay") {
+		t.Errorf("teacher list = %d %s, want only section A's report", rec.Code, body)
+	}
+	for path, want := range map[string]int{"/student-absences/" + repA: http.StatusOK, "/student-absences/" + repB: http.StatusNotFound} {
+		if r := s.call("GET", path, teacher, ""); r.Code != want {
+			t.Errorf("teacher GET %s = %d, want %d", path, r.Code, want)
+		}
+	}
+	for _, c := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{"PUT", "/student-absences/" + repB, rep(inB, "Changed"), http.StatusNotFound},
+		{"DELETE", "/student-absences/" + repB, "", http.StatusNotFound},
+		{"POST", "/student-absences", rep(inB, "New"), http.StatusBadRequest},
+		{"PUT", "/student-absences/" + repA, rep(inB, "Moved"), http.StatusBadRequest},
+		{"PUT", "/student-absences/" + repA, rep(inA, "Changed"), http.StatusOK},
+		{"POST", "/student-absences", rep(inA, "New"), http.StatusCreated},
+	} {
+		r := s.call(c.method, c.path, teacher, c.body)
+		if r.Code != c.want || (c.want == http.StatusBadRequest && !strings.Contains(r.Body.String(), `"studentId"`)) {
+			t.Errorf("teacher %s %s = %d %s, want %d", c.method, c.path, r.Code, r.Body, c.want)
+		}
+	}
+	var stillA string
+	if err := s.adm.QueryRow(bg, `SELECT student_id::text FROM student_absence_reports WHERE id = $1`, repA).Scan(&stillA); err != nil || stillA != inA {
+		t.Errorf("section A report moved to %q (err %v), want it kept on %q", stillA, err, inA)
+	}
+	if r := s.call("DELETE", "/student-absences/"+repA, teacher, ""); r.Code != http.StatusNoContent {
+		t.Errorf("teacher DELETE own section report = %d %s, want 204", r.Code, r.Body)
+	}
+	var reason string
+	var live bool
+	if err := s.adm.QueryRow(bg, `SELECT reason, deleted_at IS NULL FROM student_absence_reports WHERE id = $1`, repB).Scan(&reason, &live); err != nil || reason != "Hospital stay" || !live {
+		t.Errorf("section B report after the teacher's calls: reason %q, live %v, err %v", reason, live, err)
+	}
+	// the screen stays offered to the teacher (NarrowScope class_section)
+	if body := s.get("/me/access", teacher).Body.String(); !strings.Contains(body, `"student_absences"`) {
+		t.Errorf("teacher screens miss student_absences: %s", body)
 	}
 }
