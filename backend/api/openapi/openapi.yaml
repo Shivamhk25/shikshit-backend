@@ -409,6 +409,10 @@ paths:
     $ref: './modules/stu-electives.yaml#/paths/~1student-elective-changes~1{changeId}'
   /student-elective-changes/{changeId}/cancel:
     $ref: './modules/stu-electives.yaml#/paths/~1student-elective-changes~1{changeId}~1cancel'
+  /access-delegations:
+    $ref: './modules/iam-delegations.yaml#/paths/~1access-delegations'
+  /access-delegations/{delegationId}:
+    $ref: './modules/iam-delegations.yaml#/paths/~1access-delegations~1{delegationId}'
   /scope-assignments:
     $ref: './modules/iam.yaml#/paths/~1scope-assignments'
   /scope-assignments/{assignmentId}:

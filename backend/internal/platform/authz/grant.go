@@ -25,3 +25,14 @@ func (e Effective) CanGrant(code, scope string) bool {
 	}
 	return false
 }
+
+// CanGrantPattern is CanGrant for a grant that may be a wildcard such as fee.*.view: every catalog code the pattern
+// covers must be grantable. A pattern that covers nothing grants nothing and passes.
+func (e Effective) CanGrantPattern(catalog []string, pattern, scope string) bool {
+	for _, code := range catalog {
+		if MatchPermission(pattern, code) && !e.CanGrant(code, scope) {
+			return false
+		}
+	}
+	return true
+}

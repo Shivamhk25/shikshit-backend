@@ -34,3 +34,24 @@ func TestCanGrant(t *testing.T) {
 		}
 	}
 }
+
+func TestCanGrantPattern(t *testing.T) {
+	catalog := []string{"fee.payments.view", "fee.payments.create", "stu.students.view"}
+	holder := Compute(Inputs{Catalog: catalog, EnabledModules: mods("fee", "stu"), Grants: []Grant{{"fee.*.view", ScopeTenant}, {"stu.students.view", "class_section"}},
+		Assignments: []Assignment{{"class_section", "cs1"}}})
+	for _, tc := range []struct {
+		name, pattern, scope string
+		want                 bool
+	}{
+		{"wildcard fully held", "fee.*.view", ScopeTenant, true},
+		{"wildcard reaches a permission not held", "fee.*.*", ScopeTenant, false},
+		{"everything", "*.*.*", ScopeTenant, false},
+		{"narrow scope held", "stu.students.view", "class_section", true},
+		{"wider scope than held", "stu.students.view", ScopeTenant, false},
+		{"pattern that covers nothing grants nothing", "zzz.*.*", ScopeTenant, true},
+	} {
+		if got := holder.CanGrantPattern(catalog, tc.pattern, tc.scope); got != tc.want {
+			t.Errorf("%s: got %v want %v", tc.name, got, tc.want)
+		}
+	}
+}

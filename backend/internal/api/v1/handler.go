@@ -73,6 +73,7 @@ type Handler struct {
 	enquiries              EnquiryService
 	enquiryDiscussions     EnquiryDiscussionService
 	scopeAssignments       ScopeAssignmentService
+	accessDelegations      AccessDelegationService
 	users                  UserService
 	roles                  RoleService
 	parentLinks            ParentLinkService
