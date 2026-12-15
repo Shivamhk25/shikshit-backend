@@ -110,8 +110,11 @@ func Normalise(in Input) (Input, error) {
 }
 
 // dependants are the records that point at a duty type, as count queries taking the type's id as $1. A type any of
-// them still uses cannot be deleted. Rosters (ACA-09) and assignments (ACA-19) add theirs.
-var dependants []string
+// them still uses cannot be deleted: rosters (ACA-09) and assignments (ACA-19).
+var dependants = []string{
+	`SELECT count(*) FROM duty_rosters WHERE duty_type_id::text = $1 AND deleted_at IS NULL`,
+	`SELECT count(*) FROM duty_assignments WHERE duty_type_id::text = $1 AND deleted_at IS NULL`,
+}
 
 // Usable adds a field error unless the duty type exists in this institute and is active. An inactive type is still
 // accepted when the record already uses it (keep), so other fields of an old record can be edited. It must run inside
@@ -126,6 +129,31 @@ func Usable(ctx context.Context, tx pgx.Tx, fe *crud.FieldErrors, field, id stri
 		return err
 	case status != "active" && !keep:
 		fe.Add(field, "inactive", "This duty type is inactive. Choose an active one.")
+	}
+	return nil
+}
+
+// StaffMatches adds a field error when the person's staff type (users.staff_type) does not fit the duty type: a duty for
+// teaching staff takes a teaching or not-yet-typed person, one for non-teaching staff a non-teaching or not-yet-typed
+// person, and "any" takes everyone (founder answer 2026-11-30). A missing duty type or person is left to the other
+// checks. Duty assignments check it when the person or the type is newly set; rosters check each person on their list.
+//
+// "Needs a free period" (duty_types.needs_free_period) is stored but NOT enforced here: it needs the class timetable,
+// which does not exist yet. It is to be enforced when the timetable items (ACA-03, ACA-04) land.
+func StaffMatches(ctx context.Context, tx pgx.Tx, fe *crud.FieldErrors, field, dutyTypeID, staffUserID string) error {
+	var need string
+	var have *string
+	var name string
+	err := tx.QueryRow(ctx, `SELECT t.staff_type, u.staff_type, u.display_name FROM duty_types t, users u
+		WHERE t.id::text = $1 AND t.deleted_at IS NULL AND u.id::text = $2 AND u.deleted_at IS NULL`, dutyTypeID, staffUserID).Scan(&need, &have, &name)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return nil
+	case err != nil:
+		return err
+	case need != "any" && have != nil && *have != need:
+		label := map[string]string{"teaching": "teaching", "non_teaching": "non-teaching"}
+		fe.Add(field, "staff_type_mismatch", name+" is "+label[*have]+" staff, but this duty is for "+label[need]+" staff.")
 	}
 	return nil
 }

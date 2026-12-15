@@ -739,7 +739,8 @@ RESOURCES += [
         stem="transportfees", nouns="transport fees", module="fee", name="TransportFee", plural="TransportFees", path="/transport-fees", idParam="transportFeeId",
         perm="fee.transport_fees", pkg="transportfees", domain="Rate", field="transportFees", noun="transport fee", in_use=False,
         sort="code, amount, effectiveFrom, createdAt",
-        filters=[dict(n="chargeType", k="enum", enum=["fixed", "per_km"]), dict(n="transportType", k="enum", enum=["bus", "van", "auto", "other"]), STATUS_FILTER],
+        filters=[dict(n="chargeType", k="enum", enum=["fixed", "per_km"]), dict(n="transportType", k="enum", enum=["bus", "van", "auto", "other"]), STATUS_FILTER,
+                 dict(n="unlinked", k="bool")],
         fields=[
             dict(n="code", k="string", req=True, max=20),
             dict(n="chargeType", k="enum", enum=["fixed", "per_km"], req=True, desc="A fixed amount, or an amount per kilometre."),
@@ -748,8 +749,17 @@ RESOURCES += [
             dict(n="currency", k="string", ro=True, desc="Always INR."),
             dict(n="billingFrequency", k="enum", enum=FREQUENCIES, req=True),
             dict(n="appliesTo", k="enum", enum=["all", "new_students", "existing_students", "transport_users", "route", "stop", "chosen_students"], req=True,
-                 desc="Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes."),
-            dict(n="appliesToRef", k="string?", max=100, desc="The route or stop name; required for route and stop, ignored otherwise."),
+                 desc="With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes."),
+            dict(n="appliesToRef", k="string?", max=100,
+                 desc="The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true). When the school gains the transport module, rates whose text is a route's (stop's) code, or the name of exactly one, are linked."),
+            dict(n="routeId", k="uuid?",
+                 desc="A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a route made inactive later keeps it and can still be edited. A route a rate uses cannot be deleted."),
+            dict(n="routeCode", k="string?", ro=True),
+            dict(n="routeName", k="string?", ro=True),
+            dict(n="stopId", k="uuid?",
+                 desc="A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a stop made inactive later keeps it and can still be edited. A stop a rate uses cannot be deleted."),
+            dict(n="stopCode", k="string?", ro=True),
+            dict(n="stopName", k="string?", ro=True),
             dict(n="studentCodes", k="string?", max=6000, desc="Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated."),
             dict(n="effectiveFrom", k="date", req=True),
             dict(n="effectiveUntil", k="date?", desc="Not before the start; null = open-ended."),
@@ -765,7 +775,7 @@ RESOURCES += [
 RESOURCES += [
     dict(
         stem="transportstops", nouns="transport stops", module="trn", name="TransportStop", plural="TransportStops", path="/transport-stops", idParam="stopId",
-        perm="trn.transport_stops", pkg="transportstops", domain="Stop", field="transportStops", noun="transport stop", in_use=False,
+        perm="trn.transport_stops", pkg="transportstops", domain="Stop", field="transportStops", noun="transport stop", in_use=True,
         sort="code, name, zone, createdAt",
         filters=[dict(n="zone", k="string"), STATUS_FILTER],
         fields=[
@@ -785,9 +795,9 @@ ROUTE_RUNS = ["pickup", "drop", "both"]
 RESOURCES += [
     dict(
         stem="transportroutes", nouns="transport routes", module="trn", name="TransportRoute", plural="TransportRoutes", path="/transport-routes", idParam="routeId",
-        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=False,
+        perm="trn.transport_routes", pkg="transportroutes", domain="Route", field="transportRoutes", noun="transport route", in_use=True,
         sort="code, name, runs, distanceMeters, estimatedMinutes, createdAt",
-        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), STATUS_FILTER],
+        filters=[dict(n="runs", k="enum", enum=ROUTE_RUNS), dict(n="shift", k="string"), STATUS_FILTER],
         fields=[
             dict(n="code", k="string", req=True, max=20),
             dict(n="name", k="string", req=True, max=100),
@@ -796,6 +806,7 @@ RESOURCES += [
             dict(n="destination", k="string", req=True, max=200),
             dict(n="distanceMeters", k="int", req=True, lo=1, hi=500000, desc="Approximate length in metres (12.5 km = 12500)."),
             dict(n="estimatedMinutes", k="int", req=True, lo=1, hi=600, desc="Estimated time for one trip, in minutes."),
+            dict(n="shift", k="string?", max=30, desc="Optional, for example Morning shift. The list filter matches it ignoring case."),
             dict(n="description", k="string?", max=500),
             STATUS,
         ],
@@ -805,13 +816,14 @@ RESOURCES += [
 VEHICLE_TYPES = ["bus", "mini_bus", "van", "auto", "car", "other"]
 FUEL_TYPES = ["diesel", "petrol", "cng", "lpg", "electric", "hybrid"]
 VEHICLE_STATUSES = ["active", "under_maintenance", "inactive"]
+DOCUMENT_STATUSES = ["valid", "expiring_soon", "expired"]
 RESOURCES += [
     dict(
         stem="transportvehicles", nouns="transport vehicles", module="trn", name="TransportVehicle", plural="TransportVehicles", path="/transport-vehicles", idParam="vehicleId",
-        perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=False,
+        perm="trn.transport_vehicles", pkg="transportvehicles", domain="Vehicle", field="transportVehicles", noun="transport vehicle", in_use=True,
         sort="code, registrationNumber, vehicleType, seatingCapacity, createdAt",
         filters=[dict(n="vehicleType", k="enum", enum=VEHICLE_TYPES), dict(n="fuelType", k="enum", enum=FUEL_TYPES), dict(n="isOwned", k="bool"),
-                 dict(n="status", k="enum", enum=VEHICLE_STATUSES)],
+                 dict(n="status", k="enum", enum=VEHICLE_STATUSES), dict(n="documentStatus", k="enum", enum=DOCUMENT_STATUSES)],
         fields=[
             dict(n="code", k="string", req=True, max=20, desc="The school's own fleet number, for example BUS-07."),
             dict(n="registrationNumber", k="string", req=True, max=15,
@@ -823,8 +835,46 @@ RESOURCES += [
             dict(n="seatingCapacity", k="int", req=True, lo=1, hi=100, desc="Seats for passengers, not counting the driver."),
             dict(n="fuelType", k="enum?", enum=FUEL_TYPES),
             dict(n="isOwned", k="bool", default=True, desc="Owned by the school; false when hired or contracted."),
+            dict(n="fitnessExpiresOn", k="date?", desc="Last valid day of the fitness certificate."),
+            dict(n="permitExpiresOn", k="date?", desc="Last valid day of the permit."),
+            dict(n="insuranceExpiresOn", k="date?", desc="Last valid day of the insurance."),
+            dict(n="pucExpiresOn", k="date?", desc="Last valid day of the pollution-under-control (PUC) certificate."),
+            dict(n="documentStatus", k="enum?", enum=DOCUMENT_STATUSES, ro=True,
+                 desc="From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day."),
             dict(n="description", k="string?", max=500),
             dict(n="status", k="enum", enum=VEHICLE_STATUSES, default="active"),
+        ],
+    ),
+]
+
+# Route mappings (TRN-19, TRN-16). Which stops a route serves, in order, and which vehicle runs it for which dates.
+# Drivers and caretakers (TRN-11, TRN-12) are left out until HR employee records exist.
+HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+STOP_TYPES = ["pickup", "drop", "both"]
+RESOURCES += [
+    dict(
+        stem="routestops", nouns="route stops", module="trn", name="TransportRouteStopMapping", plural="TransportRouteStopMappings", path="/transport-route-stop-mappings", idParam="mappingId",
+        perm="trn.transport_route_stop_mappings", pkg="routestops", domain="RouteStop", field="transportRouteStopMappings", noun="route stop", in_use=False,
+        sort="routeName, stopNumber, stopName, stopType, createdAt",
+        filters=[dict(n="routeId", k="uuid"), dict(n="stopId", k="uuid"), dict(n="stopType", k="enum", enum=STOP_TYPES), STATUS_FILTER],
+        fields=[
+            dict(n="routeId", k="uuid", req=True, desc="Cannot change once added: remove the stop and add it to the other route."),
+            dict(n="routeCode", k="string", ro=True),
+            dict(n="routeName", k="string", ro=True),
+            dict(n="stopId", k="uuid", req=True, desc="A stop is on a route at most once."),
+            dict(n="stopCode", k="string", ro=True),
+            dict(n="stopName", k="string", ro=True),
+            dict(n="stopNumber", k="int", req=True, lo=0, hi=200,
+                 desc="Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down."),
+            dict(n="stopType", k="enum", enum=STOP_TYPES, req=True, desc="Whether students board here, get off here, or both."),
+            dict(n="pickupArrival", k="string?", pattern=HHMM, desc="HH:MM. Pickup times must not go back as the stop number rises (active stops)."),
+            dict(n="pickupDeparture", k="string?", pattern=HHMM, desc="HH:MM; not before the arrival."),
+            dict(n="dropArrival", k="string?", pattern=HHMM,
+                 desc="HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises."),
+            dict(n="dropDeparture", k="string?", pattern=HHMM, desc="HH:MM; not before the arrival."),
+            dict(n="distanceFromPreviousMeters", k="int?", lo=0, hi=500000, desc="Whole metres from the stop before (1.2 km = 1200)."),
+            dict(n="remarks", k="string?", max=500),
+            STATUS,
         ],
     ),
 ]
@@ -835,6 +885,9 @@ DUTY_TIMES = [
     dict(n="startTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour. Set together with endTime or leave both empty."),
     dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
 ]
+REPEATS = ["daily", "weekly", "monthly"]
+ASSIGNMENT_STATUSES = ["scheduled", "done", "missed", "cancelled"]
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 RESOURCES += [
     dict(
         stem="dutytypes", nouns="duty types", module="aca", name="DutyType", plural="DutyTypes", path="/duty-types", idParam="dutyTypeId",
@@ -851,6 +904,59 @@ RESOURCES += [
             dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
             dict(n="description", k="string?", max=500),
             STATUS,
+        ],
+    ),
+    dict(
+        stem="dutyrosters", nouns="duty rosters", module="aca", name="DutyRoster", plural="DutyRosters", path="/duty-rosters", idParam="dutyRosterId",
+        perm="aca.duty_rosters", pkg="dutyrosters", domain="Roster", field="dutyRosters", noun="duty roster", in_use=False,
+        sort="code, title, dutyTypeName, repeats, fromDate, createdAt",
+        filters=[dict(n="dutyTypeId", k="uuid"), dict(n="repeats", k="enum", enum=REPEATS), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=100),
+            dict(n="dutyTypeId", k="uuid", req=True, desc="An active duty type."),
+            dict(n="dutyTypeName", k="string", ro=True),
+            dict(n="repeats", k="enum", enum=REPEATS, req=True),
+            dict(n="weekday", k="enum?", enum=WEEKDAYS, desc="Required when weekly; ignored (returned empty) otherwise."),
+            dict(n="dayOfMonth", k="int?", lo=1, hi=31, desc="Required when monthly; ignored (returned empty) otherwise."),
+            dict(n="fromDate", k="date", req=True),
+            dict(n="untilDate", k="date?", desc="On or after fromDate; empty = no end."),
+            *DUTY_TIMES,
+            dict(n="includeClosedDays", k="bool", default=False, desc="The duty also runs on holidays and other days the school is closed."),
+            dict(n="notes", k="string?", max=1000),
+            STATUS,
+            dict(n="staffUserIds", k="raw", wo=True, yaml="type: array, minItems: 0, maxItems: 50, items: { type: string, format: uuid }",
+                 desc="The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days.",
+                 from_="optUUIDStrings(b.StaffUserIds)"),
+            dict(n="staff", k="raw", ro=True, yaml="type: array, items: { $ref: '#/components/schemas/DutyRosterStaff' }",
+                 desc="The staff in rotation order.", to="toGenDutyRosterStaff(d.Staff)"),
+        ],
+        extra_schemas="""    DutyRosterStaff:
+      type: object
+      required: [userId, name, position]
+      properties:
+        userId: { type: string, format: uuid }
+        name: { type: string, description: "The staff member's display name." }
+        position: { type: integer, minimum: 1, maximum: 50, description: "1 is first in the rotation." }
+""",
+    ),
+    dict(
+        stem="dutyassignments", nouns="duty assignments", module="aca", name="DutyAssignment", plural="DutyAssignments", path="/duty-assignments", idParam="dutyAssignmentId",
+        perm="aca.duty_assignments", pkg="dutyassignments", domain="Assignment", field="dutyAssignments", noun="duty assignment", in_use=False,
+        sort="dutyDate, startTime, dutyTypeName, staffName, status, createdAt",
+        filters=[dict(n="fromDate", k="date"), dict(n="toDate", k="date"), dict(n="dutyTypeId", k="uuid"), dict(n="staffUserId", k="uuid"),
+                 dict(n="rosterId", k="uuid"), dict(n="status", k="enum", enum=ASSIGNMENT_STATUSES)],
+        fields=[
+            dict(n="dutyDate", k="date", req=True),
+            dict(n="dutyTypeId", k="uuid", req=True, desc="An active duty type."),
+            dict(n="dutyTypeName", k="string", ro=True),
+            dict(n="staffUserId", k="uuid", req=True, desc="An active staff user of the institute (GET /colleagues)."),
+            dict(n="staffName", k="string", ro=True, desc="The staff member's display name."),
+            *DUTY_TIMES,
+            dict(n="remarks", k="string?", max=500),
+            dict(n="status", k="enum", enum=ASSIGNMENT_STATUSES, default="scheduled", desc="Set by hand by the school."),
+            dict(n="rosterId", k="uuid?", ro=True, desc="The duty roster that generated this assignment; empty when entered by hand."),
+            dict(n="editedByHand", k="bool", ro=True, desc="A generated assignment that was changed through the API; saving its roster again leaves it alone."),
         ],
     ),
 ]
@@ -1140,6 +1246,36 @@ RESOURCES += [
 ]
 
 
+RESOURCES += [
+    dict(
+        stem="routevehicles", nouns="route vehicles", module="trn", name="TransportRouteVehicleMapping", plural="TransportRouteVehicleMappings", path="/transport-route-vehicle-mappings", idParam="mappingId",
+        perm="trn.transport_route_vehicle_mappings", pkg="routevehicles", domain="RouteVehicle", field="transportRouteVehicleMappings", noun="route vehicle", in_use=False,
+        sort="routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt",
+        filters=[dict(n="routeId", k="uuid"), dict(n="vehicleId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="routeId", k="uuid", req=True),
+            dict(n="routeCode", k="string", ro=True),
+            dict(n="routeName", k="string", ro=True),
+            dict(n="vehicleId", k="uuid", req=True,
+                 desc="A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. "
+                      "An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed."),
+            dict(n="vehicleCode", k="string", ro=True),
+            dict(n="registrationNumber", k="string", ro=True),
+            dict(n="seats", k="int", ro=True, desc="The vehicle's seating capacity."),
+            dict(n="vehicleStatus", k="enum", enum=VEHICLE_STATUSES, ro=True, desc="A conflict when not active: the vehicle is under maintenance or out of use."),
+            dict(n="effectiveFrom", k="date", req=True),
+            dict(n="effectiveTo", k="date?", desc="The last day, included. Empty: until further notice."),
+            dict(n="morningTripStart", k="string?", pattern=HHMM, desc="HH:MM."),
+            dict(n="eveningTripStart", k="string?", pattern=HHMM, desc="HH:MM."),
+            STATUS,
+            dict(n="remarks", k="string?", max=500),
+            dict(n="otherVehiclesOnRoute", k="int", ro=True,
+                 desc="A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one."),
+        ],
+    ),
+]
+
+
 def lower_first(s):
     return s[0].lower() + s[1:]
 
@@ -1250,7 +1386,7 @@ paths:
           items: {{ $ref: '#/components/schemas/{n}' }}
         page:
           $ref: '{common}/schemas/PageInfo'
-"""
+{r.get('extra_schemas', '')}"""
     return body
 
 

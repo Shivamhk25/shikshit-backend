@@ -50,6 +50,8 @@ var Screens = []Screen{
 	{ID: "textbook_chapters", Label: "Textbook chapters", Icon: "list", Order: 34, Permission: "aca.textbook_chapters.view", Module: "aca"},
 	// Staff duties: school masters, read school-wide like rooms; no personal data beyond a staff member's name.
 	{ID: "duty_types", Label: "Duty types", Icon: "badge-check", Order: 34, Permission: "aca.duty_types.view", Module: "aca"},
+	{ID: "duty_rosters", Label: "Duty rosters", Icon: "calendar-clock", Order: 34, Permission: "aca.duty_rosters.view", Module: "aca"},
+	{ID: "duty_assignments", Label: "Duty assignments", Icon: "user-check", Order: 34, Permission: "aca.duty_assignments.view", Module: "aca"},
 	// a teacher sees the diary of their own class sections (the API narrows it), so the screen is offered to them too
 	{ID: "daily_diary", Label: "Daily diary", Icon: "notebook-pen", Order: 34, Permission: "aca.daily_diary.view", Module: "aca", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "enquiries", Label: "Enquiries", Icon: "inbox", Order: 35, Permission: "adm.enquiry.view", Module: "adm", TenantWide: true},
@@ -116,6 +118,8 @@ var Screens = []Screen{
 	{ID: "transport_stops", Label: "Transport stops", Icon: "map-pin", Order: 66, Permission: "trn.transport_stops.view", Module: "trn", TenantWide: true},
 	{ID: "transport_routes", Label: "Transport routes", Icon: "route", Order: 67, Permission: "trn.transport_routes.view", Module: "trn", TenantWide: true},
 	{ID: "transport_vehicles", Label: "Transport vehicles", Icon: "bus", Order: 68, Permission: "trn.transport_vehicles.view", Module: "trn", TenantWide: true},
+	{ID: "transport_route_stop_mappings", Label: "Route stops", Icon: "list-ordered", Order: 69, Permission: "trn.transport_route_stop_mappings.view", Module: "trn", TenantWide: true},
+	{ID: "transport_route_vehicle_mappings", Label: "Route vehicles", Icon: "bus-front", Order: 69, Permission: "trn.transport_route_vehicle_mappings.view", Module: "trn", TenantWide: true},
 	// Approvals: anyone may open it; the inbox shows only what the user may decide, and their own requests.
 	{ID: "approvals", Label: "Approvals", Icon: "clipboard-check", Order: 70, Module: "wfl"},
 	{ID: "profile", Label: "Profile", Icon: "user", Order: 90, MobileTab: true},

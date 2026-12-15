@@ -1830,6 +1830,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/duty-rosters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List duty rosters */
+        get: operations["listDutyRosters"];
+        put?: never;
+        /** Add a duty roster */
+        post: operations["createDutyRoster"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-rosters/{dutyRosterId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a duty roster */
+        get: operations["getDutyRoster"];
+        /** Replace a duty roster's fields */
+        put: operations["updateDutyRoster"];
+        post?: never;
+        /** Delete a duty roster (soft delete; its code can be reused) */
+        delete: operations["deleteDutyRoster"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List duty assignments */
+        get: operations["listDutyAssignments"];
+        put?: never;
+        /** Add a duty assignment */
+        post: operations["createDutyAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/duty-assignments/{dutyAssignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a duty assignment */
+        get: operations["getDutyAssignment"];
+        /** Replace a duty assignment's fields */
+        put: operations["updateDutyAssignment"];
+        post?: never;
+        /** Delete a duty assignment (soft delete; its code can be reused) */
+        delete: operations["deleteDutyAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students": {
         parameters: {
             query?: never;
@@ -2475,6 +2553,84 @@ export interface paths {
         post?: never;
         /** Delete a transport vehicle (soft delete; its code can be reused) */
         delete: operations["deleteTransportVehicle"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-stop-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List route stops */
+        get: operations["listTransportRouteStopMappings"];
+        put?: never;
+        /** Add a route stop */
+        post: operations["createTransportRouteStopMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-stop-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a route stop */
+        get: operations["getTransportRouteStopMapping"];
+        /** Replace a route stop's fields */
+        put: operations["updateTransportRouteStopMapping"];
+        post?: never;
+        /** Delete a route stop (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRouteStopMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-vehicle-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List route vehicles */
+        get: operations["listTransportRouteVehicleMappings"];
+        put?: never;
+        /** Add a route vehicle */
+        post: operations["createTransportRouteVehicleMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transport-route-vehicle-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a route vehicle */
+        get: operations["getTransportRouteVehicleMapping"];
+        /** Replace a route vehicle's fields */
+        put: operations["updateTransportRouteVehicleMapping"];
+        post?: never;
+        /** Delete a route vehicle (soft delete; its code can be reused) */
+        delete: operations["deleteTransportRouteVehicleMapping"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8754,6 +8910,174 @@ export interface components {
              */
             status: "active" | "inactive";
         };
+        DutyRosterStaff: {
+            /** Format: uuid */
+            userId: string;
+            /** @description The staff member's display name. */
+            name: string;
+            /** @description 1 is first in the rotation. */
+            position: number;
+        };
+        DutyRoster: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            dutyTypeName: string;
+            /** @enum {string} */
+            repeats: "daily" | "weekly" | "monthly";
+            /**
+             * @description Required when weekly; ignored (returned empty) otherwise.
+             * @enum {string|null}
+             */
+            weekday: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | null;
+            /** @description Required when monthly; ignored (returned empty) otherwise. */
+            dayOfMonth: number | null;
+            /** Format: date */
+            fromDate: string;
+            /**
+             * Format: date
+             * @description On or after fromDate; empty = no end.
+             */
+            untilDate: string | null;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime: string | null;
+            /** @description The duty also runs on holidays and other days the school is closed. */
+            includeClosedDays: boolean;
+            notes: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** @description The staff in rotation order. */
+            staff: components["schemas"]["DutyRosterStaff"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DutyRosterPage: {
+            items: components["schemas"]["DutyRoster"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DutyRosterInput: {
+            code: string;
+            title: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            /** @enum {string} */
+            repeats: "daily" | "weekly" | "monthly";
+            /**
+             * @description Required when weekly; ignored (returned empty) otherwise.
+             * @enum {string|null}
+             */
+            weekday?: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | null;
+            /** @description Required when monthly; ignored (returned empty) otherwise. */
+            dayOfMonth?: number | null;
+            /** Format: date */
+            fromDate: string;
+            /**
+             * Format: date
+             * @description On or after fromDate; empty = no end.
+             */
+            untilDate?: string | null;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime?: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime?: string | null;
+            /**
+             * @description The duty also runs on holidays and other days the school is closed.
+             * @default false
+             */
+            includeClosedDays: boolean;
+            notes?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            /** @description The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days. */
+            staffUserIds?: string[];
+        };
+        DutyAssignment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            dutyDate: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            dutyTypeName: string;
+            /**
+             * Format: uuid
+             * @description An active staff user of the institute (GET /colleagues).
+             */
+            staffUserId: string;
+            /** @description The staff member's display name. */
+            staffName: string;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime: string | null;
+            remarks: string | null;
+            /**
+             * @description Set by hand by the school.
+             * @enum {string}
+             */
+            status: "scheduled" | "done" | "missed" | "cancelled";
+            /**
+             * Format: uuid
+             * @description The duty roster that generated this assignment; empty when entered by hand.
+             */
+            rosterId: string | null;
+            /** @description A generated assignment that was changed through the API; saving its roster again leaves it alone. */
+            editedByHand: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DutyAssignmentPage: {
+            items: components["schemas"]["DutyAssignment"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        DutyAssignmentInput: {
+            /** Format: date */
+            dutyDate: string;
+            /**
+             * Format: uuid
+             * @description An active duty type.
+             */
+            dutyTypeId: string;
+            /**
+             * Format: uuid
+             * @description An active staff user of the institute (GET /colleagues).
+             */
+            staffUserId: string;
+            /** @description HH:MM, 24-hour. Set together with endTime or leave both empty. */
+            startTime?: string | null;
+            /** @description HH:MM, 24-hour; after startTime. */
+            endTime?: string | null;
+            remarks?: string | null;
+            /**
+             * @description Set by hand by the school.
+             * @default scheduled
+             * @enum {string}
+             */
+            status: "scheduled" | "done" | "missed" | "cancelled";
+        };
         Student: {
             /** Format: uuid */
             id: string;
@@ -9363,12 +9687,26 @@ export interface components {
             /** @enum {string} */
             billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
             /**
-             * @description Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+             * @description With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
              * @enum {string}
              */
             appliesTo: "all" | "new_students" | "existing_students" | "transport_users" | "route" | "stop" | "chosen_students";
-            /** @description The route or stop name; required for route and stop, ignored otherwise. */
+            /** @description The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true). When the school gains the transport module, rates whose text is a route's (stop's) code, or the name of exactly one, are linked. */
             appliesToRef: string | null;
+            /**
+             * Format: uuid
+             * @description A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a route made inactive later keeps it and can still be edited. A route a rate uses cannot be deleted.
+             */
+            routeId: string | null;
+            routeCode: string | null;
+            routeName: string | null;
+            /**
+             * Format: uuid
+             * @description A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a stop made inactive later keeps it and can still be edited. A stop a rate uses cannot be deleted.
+             */
+            stopId: string | null;
+            stopCode: string | null;
+            stopName: string | null;
             /** @description Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated. */
             studentCodes: string | null;
             /** Format: date */
@@ -9405,12 +9743,22 @@ export interface components {
             /** @enum {string} */
             billingFrequency: "once" | "monthly" | "quarterly" | "half_yearly" | "annually";
             /**
-             * @description Routes and stops are named in appliesToRef until the transport module has them; chosen students are listed in studentCodes.
+             * @description With the transport module a route or stop rate names it by routeId or stopId; without it, in appliesToRef. Chosen students are listed in studentCodes.
              * @enum {string}
              */
             appliesTo: "all" | "new_students" | "existing_students" | "transport_users" | "route" | "stop" | "chosen_students";
-            /** @description The route or stop name; required for route and stop, ignored otherwise. */
+            /** @description The route or stop name. Without the transport module: required for route and stop, ignored otherwise. With it: not used on input; returned as the name of the route or stop the rate points at, or the old text of a rate not yet linked (list them with unlinked=true). When the school gains the transport module, rates whose text is a route's (stop's) code, or the name of exactly one, are linked. */
             appliesToRef?: string | null;
+            /**
+             * Format: uuid
+             * @description A route of the school; required for a route rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive route is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a route made inactive later keeps it and can still be edited. A route a rate uses cannot be deleted.
+             */
+            routeId?: string | null;
+            /**
+             * Format: uuid
+             * @description A stop of the school; required for a stop rate when the institute has the transport module, refused without it (module_off), ignored for other rates. An inactive stop is refused (inactive) on create, and on update when the rate moves to it or is switched from inactive to active; a rate on a stop made inactive later keeps it and can still be edited. A stop a rate uses cannot be deleted.
+             */
+            stopId?: string | null;
             /** @description Student codes separated by commas, spaces or new lines; required for chosen_students (at most 500), ignored otherwise. Returned sorted, comma-separated. */
             studentCodes?: string | null;
             /** Format: date */
@@ -9491,6 +9839,8 @@ export interface components {
             distanceMeters: number;
             /** @description Estimated time for one trip, in minutes. */
             estimatedMinutes: number;
+            /** @description Optional, for example Morning shift. The list filter matches it ignoring case. */
+            shift: string | null;
             description: string | null;
             /** @enum {string} */
             status: "active" | "inactive";
@@ -9518,6 +9868,8 @@ export interface components {
             distanceMeters: number;
             /** @description Estimated time for one trip, in minutes. */
             estimatedMinutes: number;
+            /** @description Optional, for example Morning shift. The list filter matches it ignoring case. */
+            shift?: string | null;
             description?: string | null;
             /**
              * @default active
@@ -9543,6 +9895,31 @@ export interface components {
             fuelType: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid" | null;
             /** @description Owned by the school; false when hired or contracted. */
             isOwned: boolean;
+            /**
+             * Format: date
+             * @description Last valid day of the fitness certificate.
+             */
+            fitnessExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the permit.
+             */
+            permitExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the insurance.
+             */
+            insuranceExpiresOn: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the pollution-under-control (PUC) certificate.
+             */
+            pucExpiresOn: string | null;
+            /**
+             * @description From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.
+             * @enum {string|null}
+             */
+            documentStatus: "valid" | "expiring_soon" | "expired" | null;
             description: string | null;
             /** @enum {string} */
             status: "active" | "under_maintenance" | "inactive";
@@ -9575,12 +9952,187 @@ export interface components {
              * @default true
              */
             isOwned: boolean;
+            /**
+             * Format: date
+             * @description Last valid day of the fitness certificate.
+             */
+            fitnessExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the permit.
+             */
+            permitExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the insurance.
+             */
+            insuranceExpiresOn?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day of the pollution-under-control (PUC) certificate.
+             */
+            pucExpiresOn?: string | null;
             description?: string | null;
             /**
              * @default active
              * @enum {string}
              */
             status: "active" | "under_maintenance" | "inactive";
+        };
+        TransportRouteStopMapping: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Cannot change once added: remove the stop and add it to the other route.
+             */
+            routeId: string;
+            routeCode: string;
+            routeName: string;
+            /**
+             * Format: uuid
+             * @description A stop is on a route at most once.
+             */
+            stopId: string;
+            stopCode: string;
+            stopName: string;
+            /** @description Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down. */
+            stopNumber: number;
+            /**
+             * @description Whether students board here, get off here, or both.
+             * @enum {string}
+             */
+            stopType: "pickup" | "drop" | "both";
+            /** @description HH:MM. Pickup times must not go back as the stop number rises (active stops). */
+            pickupArrival: string | null;
+            /** @description HH:MM; not before the arrival. */
+            pickupDeparture: string | null;
+            /** @description HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises. */
+            dropArrival: string | null;
+            /** @description HH:MM; not before the arrival. */
+            dropDeparture: string | null;
+            /** @description Whole metres from the stop before (1.2 km = 1200). */
+            distanceFromPreviousMeters: number | null;
+            remarks: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRouteStopMappingPage: {
+            items: components["schemas"]["TransportRouteStopMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteStopMappingInput: {
+            /**
+             * Format: uuid
+             * @description Cannot change once added: remove the stop and add it to the other route.
+             */
+            routeId: string;
+            /**
+             * Format: uuid
+             * @description A stop is on a route at most once.
+             */
+            stopId: string;
+            /** @description Position on the route, from 1. 0 adds the stop at the end. A number already taken moves that stop and the ones after it one place down. */
+            stopNumber: number;
+            /**
+             * @description Whether students board here, get off here, or both.
+             * @enum {string}
+             */
+            stopType: "pickup" | "drop" | "both";
+            /** @description HH:MM. Pickup times must not go back as the stop number rises (active stops). */
+            pickupArrival?: string | null;
+            /** @description HH:MM; not before the arrival. */
+            pickupDeparture?: string | null;
+            /** @description HH:MM. Drop times run one way along the active stops: never back, or never forward (a reverse evening run), as the stop number rises. */
+            dropArrival?: string | null;
+            /** @description HH:MM; not before the arrival. */
+            dropDeparture?: string | null;
+            /** @description Whole metres from the stop before (1.2 km = 1200). */
+            distanceFromPreviousMeters?: number | null;
+            remarks?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+        };
+        TransportRouteVehicleMapping: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            routeId: string;
+            routeCode: string;
+            routeName: string;
+            /**
+             * Format: uuid
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+             */
+            vehicleId: string;
+            vehicleCode: string;
+            registrationNumber: string;
+            /** @description The vehicle's seating capacity. */
+            seats: number;
+            /**
+             * @description A conflict when not active: the vehicle is under maintenance or out of use.
+             * @enum {string}
+             */
+            vehicleStatus: "active" | "under_maintenance" | "inactive";
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description The last day, included. Empty: until further notice.
+             */
+            effectiveTo: string | null;
+            /** @description HH:MM. */
+            morningTripStart: string | null;
+            /** @description HH:MM. */
+            eveningTripStart: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            remarks: string | null;
+            /** @description A conflict to check when above 0: other active vehicles assigned to the same route on a day of this assignment. Always 0 for an inactive one. */
+            otherVehiclesOnRoute: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TransportRouteVehicleMappingPage: {
+            items: components["schemas"]["TransportRouteVehicleMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        TransportRouteVehicleMappingInput: {
+            /** Format: uuid */
+            routeId: string;
+            /**
+             * Format: uuid
+             * @description A vehicle serves one route at a time: two active assignments of one vehicle may not share a day. A route may have several vehicles. An active assignment needs a vehicle that is not inactive (vehicle_inactive); one under maintenance is allowed.
+             */
+            vehicleId: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /**
+             * Format: date
+             * @description The last day, included. Empty: until further notice.
+             */
+            effectiveTo?: string | null;
+            /** @description HH:MM. */
+            morningTripStart?: string | null;
+            /** @description HH:MM. */
+            eveningTripStart?: string | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            remarks?: string | null;
         };
         RegistrationPayment: {
             /** Format: uuid */
@@ -12168,6 +12720,11 @@ export interface components {
             personType: "student" | "guardian" | "staff" | null;
             /** Format: uuid */
             personId: string | null;
+            /**
+             * @description Teaching or non-teaching staff; empty until the school says. Duty assignments use it (ACA-19). Only a staff account has one.
+             * @enum {string|null}
+             */
+            staffType: "teaching" | "non_teaching" | null;
             mustChangePassword: boolean;
             mfaEnabled: boolean;
             failedLoginCount: number;
@@ -12197,6 +12754,11 @@ export interface components {
             personType?: "student" | "guardian" | null;
             /** Format: uuid */
             personId?: string | null;
+            /**
+             * @description Refused on a student or guardian account. Clear it on update with `not_set`.
+             * @enum {string|null}
+             */
+            staffType?: "teaching" | "non_teaching" | null;
         };
         UserWithInviteLink: components["schemas"]["User"] & {
             /** @description One-time invite link (valid 7 days). Only returned once. */
@@ -12216,6 +12778,11 @@ export interface components {
             personType?: "student" | "guardian" | null;
             /** Format: uuid */
             personId?: string | null;
+            /**
+             * @description Refused on a student or guardian account. Send `not_set` to clear it back to no staff type; an empty value means leave as is.
+             * @enum {string|null}
+             */
+            staffType?: "teaching" | "non_teaching" | "not_set" | null;
         };
         UserWithResetLink: components["schemas"]["User"] & {
             /** @description One-time password reset link (valid 24 hours). Only returned once. */
@@ -17987,6 +18554,287 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    listDutyRosters: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, dutyTypeName, repeats, fromDate, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                dutyTypeId?: string;
+                repeats?: "daily" | "weekly" | "monthly";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRosterPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyRosterInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The duty roster. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyRosterInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyRoster"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDutyRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyRosterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDutyAssignments: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `dutyDate, startTime, dutyTypeName, staffName, status, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                fromDate?: string;
+                toDate?: string;
+                dutyTypeId?: string;
+                staffUserId?: string;
+                rosterId?: string;
+                status?: "scheduled" | "done" | "missed" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignmentPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The duty assignment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DutyAssignment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDutyAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dutyAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listStudents: {
         parameters: {
             query?: {
@@ -19274,6 +20122,7 @@ export interface operations {
                 chargeType?: "fixed" | "per_km";
                 transportType?: "bus" | "van" | "auto" | "other";
                 status?: "active" | "inactive";
+                unlinked?: boolean;
             };
             header?: never;
             path?: never;
@@ -19538,6 +20387,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listTransportRoutes: {
@@ -19549,6 +20399,7 @@ export interface operations {
                 sort?: string;
                 q?: components["parameters"]["Search"];
                 runs?: "pickup" | "drop" | "both";
+                shift?: string;
                 status?: "active" | "inactive";
             };
             header?: never;
@@ -19676,6 +20527,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listTransportVehicles: {
@@ -19690,6 +20542,7 @@ export interface operations {
                 fuelType?: "diesel" | "petrol" | "cng" | "lpg" | "electric" | "hybrid";
                 isOwned?: boolean;
                 status?: "active" | "under_maintenance" | "inactive";
+                documentStatus?: "valid" | "expiring_soon" | "expired";
             };
             header?: never;
             path?: never;
@@ -19801,6 +20654,286 @@ export interface operations {
             header?: never;
             path: {
                 vehicleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listTransportRouteStopMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `routeName, stopNumber, stopName, stopType, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                routeId?: string;
+                stopId?: string;
+                stopType?: "pickup" | "drop" | "both";
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteStopMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The route stop. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteStopMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteStopMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRouteStopMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransportRouteVehicleMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `routeName, vehicleCode, effectiveFrom, effectiveTo, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                routeId?: string;
+                vehicleId?: string;
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteVehicleMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The route vehicle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportRouteVehicleMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransportRouteVehicleMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransportRouteVehicleMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
             };
             cookie?: never;
         };

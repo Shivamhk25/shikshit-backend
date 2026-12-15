@@ -27,6 +27,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/fee/transportfees"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/iam/users"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
@@ -372,7 +373,8 @@ func (s Service) SetStatus(ctx context.Context, a audit.Actor, id, status string
 
 // SetModules replaces the institute's enabled modules. Turning a module off keeps its data and its role grants; the
 // module simply disappears for the institute until it is turned on again. Every user's access version changes (a
-// database trigger on tenant_modules does it).
+// database trigger on tenant_modules does it). Gaining the transport module links the transport fee rates that name a
+// route or stop in text (A-42 d).
 func (s Service) SetModules(ctx context.Context, a audit.Actor, id string, modules []string) (Institute, error) {
 	var out Institute
 	err := s.tx(ctx, func(ctx context.Context, tx pgx.Tx) error {
@@ -414,10 +416,39 @@ func (s Service) SetModules(ctx context.Context, a audit.Actor, id string, modul
 		if out, err = get(ctx, tx, id); err != nil {
 			return err
 		}
-		return audit.RecordPlatform(ctx, tx, a, id, audit.Entry{Action: "institutes.modules", ResourceType: "institute", ResourceID: id,
-			Before: map[string]any{"modules": before.Modules}, After: map[string]any{"modules": out.Modules}})
+		if err := audit.RecordPlatform(ctx, tx, a, id, audit.Entry{Action: "institutes.modules", ResourceType: "institute", ResourceID: id,
+			Before: map[string]any{"modules": before.Modules}, After: map[string]any{"modules": out.Modules}}); err != nil {
+			return err
+		}
+		if !contains(before.Modules, "trn") && contains(want, "trn") {
+			return linkTransportFees(ctx, tx, a, id)
+		}
+		return nil
 	})
 	return out, err
+}
+
+// linkTransportFees runs when an institute gains the transport module (A-42 d): its route and stop fee rates named
+// in text point at the route or stop with the matching of the A-32 backfill, in the same transaction as the module
+// change. Each linked rate is recorded in the school's audit trail; unmatched rates keep their text.
+func linkTransportFees(ctx context.Context, tx pgx.Tx, a audit.Actor, id string) error {
+	if err := asTenant(ctx, tx, id); err != nil {
+		return err
+	}
+	linked, err := transportfees.LinkNamedRates(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if err := asTenant(ctx, tx, ""); err != nil {
+		return err
+	}
+	for _, l := range linked {
+		if err := audit.RecordPlatform(ctx, tx, a, id, audit.Entry{Action: "transport_fees.link", ResourceType: "transport_fee", ResourceID: l.ID,
+			Before: map[string]any{"appliesToRef": l.Ref}, After: map[string]any{l.AppliesTo + "Id": l.TargetID}}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func contains(list []string, s string) bool {

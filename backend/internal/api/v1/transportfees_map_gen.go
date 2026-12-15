@@ -21,6 +21,12 @@ func toGenTransportFee(d transportfees.Rate) gen.TransportFee {
 		BillingFrequency: gen.TransportFeeBillingFrequency(d.BillingFrequency),
 		AppliesTo:        gen.TransportFeeAppliesTo(d.AppliesTo),
 		AppliesToRef:     d.AppliesToRef,
+		RouteId:          uuidPtr(d.RouteID),
+		RouteCode:        d.RouteCode,
+		RouteName:        d.RouteName,
+		StopId:           uuidPtr(d.StopID),
+		StopCode:         d.StopCode,
+		StopName:         d.StopName,
 		StudentCodes:     d.StudentCodes,
 		EffectiveFrom:    apiDate(d.EffectiveFrom),
 		EffectiveUntil:   apiDatePtr(d.EffectiveUntil),
@@ -39,6 +45,8 @@ func transportFeeInput(b gen.TransportFeeInput) transportfees.Input {
 		BillingFrequency: string(b.BillingFrequency),
 		AppliesTo:        string(b.AppliesTo),
 		AppliesToRef:     b.AppliesToRef,
+		RouteID:          uuidStrPtr(b.RouteId),
+		StopID:           uuidStrPtr(b.StopId),
 		StudentCodes:     b.StudentCodes,
 		EffectiveFrom:    domainDate(b.EffectiveFrom),
 		EffectiveUntil:   domainDatePtr(b.EffectiveUntil),
@@ -56,5 +64,6 @@ func transportFeeFilter(p gen.ListTransportFeesParams) (transportfees.Filter, cr
 	oneOf(&errs, "transportType", f.TransportType, "bus", "van", "auto", "other")
 	f.Status = str(p.Status)
 	oneOf(&errs, "status", f.Status, "active", "inactive")
+	f.Unlinked = p.Unlinked
 	return f, errs
 }

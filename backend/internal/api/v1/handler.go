@@ -68,6 +68,12 @@ type Handler struct {
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
 	dutyTypes            DutyTypeService
+	dutyRosters          DutyRosterService
+	dutyAssignments      DutyAssignmentService
+
+	// transport route mappings (TRN-19, TRN-16)
+	transportRouteStopMappings    TransportRouteStopMappingService
+	transportRouteVehicleMappings TransportRouteVehicleMappingService
 
 	// EXM-09 candidates (personal data: audited reads)
 	entranceRegistrations EntranceRegistrationService
