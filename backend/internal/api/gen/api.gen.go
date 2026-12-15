@@ -279,6 +279,12 @@ const (
 	CaptureStatusCategoryPresent CaptureStatusCategory = "present"
 )
 
+// Defines values for CertificateStatus.
+const (
+	Issued  CertificateStatus = "issued"
+	Revoked CertificateStatus = "revoked"
+)
+
 // Defines values for CertificateTemplateStatus.
 const (
 	CertificateTemplateStatusActive   CertificateTemplateStatus = "active"
@@ -4044,6 +4050,107 @@ type CatalogPermission struct {
 	Sensitive bool `json:"sensitive"`
 }
 
+// Certificate defines model for Certificate.
+type Certificate struct {
+	// CopiesPrinted How many copies in all.
+	CopiesPrinted int                `json:"copiesPrinted"`
+	CreatedAt     time.Time          `json:"createdAt"`
+	Id            openapi_types.UUID `json:"id"`
+	IssuedOn      openapi_types.Date `json:"issuedOn"`
+	LastPrintedAt *time.Time         `json:"lastPrintedAt"`
+
+	// Number Given when issued, for example CRT-000012.
+	Number string `json:"number"`
+
+	// PrintCount How many times it was printed.
+	PrintCount int `json:"printCount"`
+
+	// Remarks Internal note, never printed.
+	Remarks      *string           `json:"remarks"`
+	RevokeReason *string           `json:"revokeReason"`
+	RevokedAt    *time.Time        `json:"revokedAt"`
+	Status       CertificateStatus `json:"status"`
+
+	// Student The student the certificate was issued to, as they were then.
+	Student CertificateStudentRef `json:"student"`
+
+	// Template The template the certificate was issued from, as it was then.
+	Template CertificateTemplateRef `json:"template"`
+}
+
+// CertificateDetail defines model for CertificateDetail.
+type CertificateDetail struct {
+	// Body The rendered text, plain; a blank line starts a new paragraph. Never changes after issue.
+	Body string `json:"body"`
+
+	// CopiesPrinted How many copies in all.
+	CopiesPrinted int                `json:"copiesPrinted"`
+	CreatedAt     time.Time          `json:"createdAt"`
+	Id            openapi_types.UUID `json:"id"`
+	IssuedOn      openapi_types.Date `json:"issuedOn"`
+	LastPrintedAt *time.Time         `json:"lastPrintedAt"`
+
+	// Number Given when issued, for example CRT-000012.
+	Number string `json:"number"`
+
+	// PrintCount How many times it was printed.
+	PrintCount int `json:"printCount"`
+
+	// Remarks Internal note, never printed.
+	Remarks      *string    `json:"remarks"`
+	RevokeReason *string    `json:"revokeReason"`
+	RevokedAt    *time.Time `json:"revokedAt"`
+
+	// Salutation The line before the text, rendered.
+	Salutation *string           `json:"salutation"`
+	SignedBy   *string           `json:"signedBy"`
+	Status     CertificateStatus `json:"status"`
+
+	// Student The student the certificate was issued to, as they were then.
+	Student CertificateStudentRef `json:"student"`
+
+	// Template The template the certificate was issued from, as it was then.
+	Template CertificateTemplateRef `json:"template"`
+}
+
+// CertificateIssue defines model for CertificateIssue.
+type CertificateIssue struct {
+	// IssuedOn Defaults to today in India, not in the future.
+	IssuedOn   *openapi_types.Date `json:"issuedOn,omitempty"`
+	Remarks    *string             `json:"remarks,omitempty"`
+	StudentId  openapi_types.UUID  `json:"studentId"`
+	TemplateId openapi_types.UUID  `json:"templateId"`
+}
+
+// CertificatePage defines model for CertificatePage.
+type CertificatePage struct {
+	Items []Certificate `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// CertificatePrint defines model for CertificatePrint.
+type CertificatePrint struct {
+	Copies int `json:"copies"`
+}
+
+// CertificateRevoke defines model for CertificateRevoke.
+type CertificateRevoke struct {
+	Reason string `json:"reason"`
+}
+
+// CertificateStatus defines model for CertificateStatus.
+type CertificateStatus string
+
+// CertificateStudentRef The student the certificate was issued to, as they were then.
+type CertificateStudentRef struct {
+	// Code The student registration code.
+	Code string             `json:"code"`
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+}
+
 // CertificateTemplate defines model for CertificateTemplate.
 type CertificateTemplate struct {
 	// Body Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
@@ -4101,6 +4208,13 @@ type CertificateTemplatePage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// CertificateTemplateRef The template the certificate was issued from, as it was then.
+type CertificateTemplateRef struct {
+	Code  string             `json:"code"`
+	Id    openapi_types.UUID `json:"id"`
+	Title string             `json:"title"`
 }
 
 // ClassSectionMapping defines model for ClassSectionMapping.
@@ -10418,6 +10532,9 @@ type ApprovalId = openapi_types.UUID
 // BatchId defines model for BatchId.
 type BatchId = openapi_types.UUID
 
+// CertificateIdPath defines model for CertificateIdPath.
+type CertificateIdPath = openapi_types.UUID
+
 // ChangeIdPath defines model for ChangeIdPath.
 type ChangeIdPath = openapi_types.UUID
 
@@ -10808,6 +10925,19 @@ type ListCertificateTemplatesParams struct {
 
 // ListCertificateTemplatesParamsStatus defines parameters for ListCertificateTemplates.
 type ListCertificateTemplatesParamsStatus string
+
+// ListCertificatesParams defines parameters for ListCertificates.
+type ListCertificatesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `number, certificate, student, code, issued, printed`. Default `-number` (newest first).
+	Sort       *string             `form:"sort,omitempty" json:"sort,omitempty"`
+	Q          *Search             `form:"q,omitempty" json:"q,omitempty"`
+	Status     *CertificateStatus  `form:"status,omitempty" json:"status,omitempty"`
+	TemplateId *openapi_types.UUID `form:"templateId,omitempty" json:"templateId,omitempty"`
+	StudentId  *openapi_types.UUID `form:"studentId,omitempty" json:"studentId,omitempty"`
+}
 
 // ListClassSectionMappingsParams defines parameters for ListClassSectionMappings.
 type ListClassSectionMappingsParams struct {
@@ -12299,6 +12429,15 @@ type CreateCertificateTemplateJSONRequestBody = CertificateTemplateInput
 // UpdateCertificateTemplateJSONRequestBody defines body for UpdateCertificateTemplate for application/json ContentType.
 type UpdateCertificateTemplateJSONRequestBody = CertificateTemplateInput
 
+// IssueCertificateJSONRequestBody defines body for IssueCertificate for application/json ContentType.
+type IssueCertificateJSONRequestBody = CertificateIssue
+
+// RecordCertificatePrintJSONRequestBody defines body for RecordCertificatePrint for application/json ContentType.
+type RecordCertificatePrintJSONRequestBody = CertificatePrint
+
+// RevokeCertificateJSONRequestBody defines body for RevokeCertificate for application/json ContentType.
+type RevokeCertificateJSONRequestBody = CertificateRevoke
+
 // CreateClassSectionMappingJSONRequestBody defines body for CreateClassSectionMapping for application/json ContentType.
 type CreateClassSectionMappingJSONRequestBody = ClassSectionMappingInput
 
@@ -13164,6 +13303,24 @@ type ServerInterface interface {
 	// Replace a certificate template's fields
 	// (PUT /certificate-templates/{templateId})
 	UpdateCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error
+	// List issued certificates
+	// (GET /certificates)
+	ListCertificates(ctx echo.Context, params ListCertificatesParams) error
+	// Issue a certificate to a student
+	// (POST /certificates)
+	IssueCertificate(ctx echo.Context) error
+	// One certificate with its text
+	// (GET /certificates/{certificateId})
+	GetCertificate(ctx echo.Context, certificateId CertificateIdPath) error
+	// The certificate as a print-ready PDF
+	// (GET /certificates/{certificateId}/certificate.pdf)
+	GetCertificatePdf(ctx echo.Context, certificateId CertificateIdPath) error
+	// Record that copies of a certificate were printed
+	// (POST /certificates/{certificateId}/prints)
+	RecordCertificatePrint(ctx echo.Context, certificateId CertificateIdPath) error
+	// Revoke an issued certificate
+	// (POST /certificates/{certificateId}/revoke)
+	RevokeCertificate(ctx echo.Context, certificateId CertificateIdPath) error
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx echo.Context, params ListClassSectionMappingsParams) error
@@ -16554,6 +16711,151 @@ func (w *ServerInterfaceWrapper) UpdateCertificateTemplate(ctx echo.Context) err
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateCertificateTemplate(ctx, templateId)
+	return err
+}
+
+// ListCertificates converts echo context to params.
+func (w *ServerInterfaceWrapper) ListCertificates(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListCertificatesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "templateId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "templateId", ctx.QueryParams(), &params.TemplateId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter templateId: %s", err))
+	}
+
+	// ------------- Optional query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListCertificates(ctx, params)
+	return err
+}
+
+// IssueCertificate converts echo context to params.
+func (w *ServerInterfaceWrapper) IssueCertificate(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.IssueCertificate(ctx)
+	return err
+}
+
+// GetCertificate converts echo context to params.
+func (w *ServerInterfaceWrapper) GetCertificate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "certificateId" -------------
+	var certificateId CertificateIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "certificateId", ctx.Param("certificateId"), &certificateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter certificateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetCertificate(ctx, certificateId)
+	return err
+}
+
+// GetCertificatePdf converts echo context to params.
+func (w *ServerInterfaceWrapper) GetCertificatePdf(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "certificateId" -------------
+	var certificateId CertificateIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "certificateId", ctx.Param("certificateId"), &certificateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter certificateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetCertificatePdf(ctx, certificateId)
+	return err
+}
+
+// RecordCertificatePrint converts echo context to params.
+func (w *ServerInterfaceWrapper) RecordCertificatePrint(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "certificateId" -------------
+	var certificateId CertificateIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "certificateId", ctx.Param("certificateId"), &certificateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter certificateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.RecordCertificatePrint(ctx, certificateId)
+	return err
+}
+
+// RevokeCertificate converts echo context to params.
+func (w *ServerInterfaceWrapper) RevokeCertificate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "certificateId" -------------
+	var certificateId CertificateIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "certificateId", ctx.Param("certificateId"), &certificateId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter certificateId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.RevokeCertificate(ctx, certificateId)
 	return err
 }
 
@@ -26971,6 +27273,12 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/certificate-templates/:templateId", wrapper.DeleteCertificateTemplate)
 	router.GET(baseURL+"/certificate-templates/:templateId", wrapper.GetCertificateTemplate)
 	router.PUT(baseURL+"/certificate-templates/:templateId", wrapper.UpdateCertificateTemplate)
+	router.GET(baseURL+"/certificates", wrapper.ListCertificates)
+	router.POST(baseURL+"/certificates", wrapper.IssueCertificate)
+	router.GET(baseURL+"/certificates/:certificateId", wrapper.GetCertificate)
+	router.GET(baseURL+"/certificates/:certificateId/certificate.pdf", wrapper.GetCertificatePdf)
+	router.POST(baseURL+"/certificates/:certificateId/prints", wrapper.RecordCertificatePrint)
+	router.POST(baseURL+"/certificates/:certificateId/revoke", wrapper.RevokeCertificate)
 	router.GET(baseURL+"/class-section-mappings", wrapper.ListClassSectionMappings)
 	router.POST(baseURL+"/class-section-mappings", wrapper.CreateClassSectionMapping)
 	router.DELETE(baseURL+"/class-section-mappings/:mappingId", wrapper.DeleteClassSectionMapping)
@@ -31707,6 +32015,388 @@ type UpdateCertificateTemplate404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateCertificateTemplate404ApplicationProblemPlusJSONResponse) VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificatesRequestObject struct {
+	Params ListCertificatesParams
+}
+
+type ListCertificatesResponseObject interface {
+	VisitListCertificatesResponse(w http.ResponseWriter) error
+}
+
+type ListCertificates200JSONResponse CertificatePage
+
+func (response ListCertificates200JSONResponse) VisitListCertificatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificates400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificates400ApplicationProblemPlusJSONResponse) VisitListCertificatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificates401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificates401ApplicationProblemPlusJSONResponse) VisitListCertificatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCertificates403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListCertificates403ApplicationProblemPlusJSONResponse) VisitListCertificatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type IssueCertificateRequestObject struct {
+	Body *IssueCertificateJSONRequestBody
+}
+
+type IssueCertificateResponseObject interface {
+	VisitIssueCertificateResponse(w http.ResponseWriter) error
+}
+
+type IssueCertificate201JSONResponse CertificateDetail
+
+func (response IssueCertificate201JSONResponse) VisitIssueCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type IssueCertificate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response IssueCertificate400ApplicationProblemPlusJSONResponse) VisitIssueCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type IssueCertificate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response IssueCertificate401ApplicationProblemPlusJSONResponse) VisitIssueCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type IssueCertificate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response IssueCertificate403ApplicationProblemPlusJSONResponse) VisitIssueCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificateRequestObject struct {
+	CertificateId CertificateIdPath `json:"certificateId"`
+}
+
+type GetCertificateResponseObject interface {
+	VisitGetCertificateResponse(w http.ResponseWriter) error
+}
+
+type GetCertificate200JSONResponse CertificateDetail
+
+func (response GetCertificate200JSONResponse) VisitGetCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificate401ApplicationProblemPlusJSONResponse) VisitGetCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificate403ApplicationProblemPlusJSONResponse) VisitGetCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificate404ApplicationProblemPlusJSONResponse) VisitGetCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificatePdfRequestObject struct {
+	CertificateId CertificateIdPath `json:"certificateId"`
+}
+
+type GetCertificatePdfResponseObject interface {
+	VisitGetCertificatePdfResponse(w http.ResponseWriter) error
+}
+
+type GetCertificatePdf200ResponseHeaders struct {
+	ContentDisposition string
+}
+
+type GetCertificatePdf200ApplicationpdfResponse struct {
+	Body          io.Reader
+	Headers       GetCertificatePdf200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetCertificatePdf200ApplicationpdfResponse) VisitGetCertificatePdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/pdf")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprint(response.Headers.ContentDisposition))
+	w.WriteHeader(200)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
+}
+
+type GetCertificatePdf401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificatePdf401ApplicationProblemPlusJSONResponse) VisitGetCertificatePdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificatePdf403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificatePdf403ApplicationProblemPlusJSONResponse) VisitGetCertificatePdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificatePdf404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificatePdf404ApplicationProblemPlusJSONResponse) VisitGetCertificatePdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificatePdf409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response GetCertificatePdf409ApplicationProblemPlusJSONResponse) VisitGetCertificatePdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCertificatePdf422ApplicationProblemPlusJSONResponse Problem
+
+func (response GetCertificatePdf422ApplicationProblemPlusJSONResponse) VisitGetCertificatePdfResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RecordCertificatePrintRequestObject struct {
+	CertificateId CertificateIdPath `json:"certificateId"`
+	Body          *RecordCertificatePrintJSONRequestBody
+}
+
+type RecordCertificatePrintResponseObject interface {
+	VisitRecordCertificatePrintResponse(w http.ResponseWriter) error
+}
+
+type RecordCertificatePrint200JSONResponse Certificate
+
+func (response RecordCertificatePrint200JSONResponse) VisitRecordCertificatePrintResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RecordCertificatePrint400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response RecordCertificatePrint400ApplicationProblemPlusJSONResponse) VisitRecordCertificatePrintResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RecordCertificatePrint401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response RecordCertificatePrint401ApplicationProblemPlusJSONResponse) VisitRecordCertificatePrintResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RecordCertificatePrint403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response RecordCertificatePrint403ApplicationProblemPlusJSONResponse) VisitRecordCertificatePrintResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RecordCertificatePrint404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response RecordCertificatePrint404ApplicationProblemPlusJSONResponse) VisitRecordCertificatePrintResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RecordCertificatePrint409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response RecordCertificatePrint409ApplicationProblemPlusJSONResponse) VisitRecordCertificatePrintResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeCertificateRequestObject struct {
+	CertificateId CertificateIdPath `json:"certificateId"`
+	Body          *RevokeCertificateJSONRequestBody
+}
+
+type RevokeCertificateResponseObject interface {
+	VisitRevokeCertificateResponse(w http.ResponseWriter) error
+}
+
+type RevokeCertificate200JSONResponse Certificate
+
+func (response RevokeCertificate200JSONResponse) VisitRevokeCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeCertificate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeCertificate400ApplicationProblemPlusJSONResponse) VisitRevokeCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeCertificate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeCertificate401ApplicationProblemPlusJSONResponse) VisitRevokeCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeCertificate403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeCertificate403ApplicationProblemPlusJSONResponse) VisitRevokeCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeCertificate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeCertificate404ApplicationProblemPlusJSONResponse) VisitRevokeCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeCertificate409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeCertificate409ApplicationProblemPlusJSONResponse) VisitRevokeCertificateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -56779,6 +57469,24 @@ type StrictServerInterface interface {
 	// Replace a certificate template's fields
 	// (PUT /certificate-templates/{templateId})
 	UpdateCertificateTemplate(ctx context.Context, request UpdateCertificateTemplateRequestObject) (UpdateCertificateTemplateResponseObject, error)
+	// List issued certificates
+	// (GET /certificates)
+	ListCertificates(ctx context.Context, request ListCertificatesRequestObject) (ListCertificatesResponseObject, error)
+	// Issue a certificate to a student
+	// (POST /certificates)
+	IssueCertificate(ctx context.Context, request IssueCertificateRequestObject) (IssueCertificateResponseObject, error)
+	// One certificate with its text
+	// (GET /certificates/{certificateId})
+	GetCertificate(ctx context.Context, request GetCertificateRequestObject) (GetCertificateResponseObject, error)
+	// The certificate as a print-ready PDF
+	// (GET /certificates/{certificateId}/certificate.pdf)
+	GetCertificatePdf(ctx context.Context, request GetCertificatePdfRequestObject) (GetCertificatePdfResponseObject, error)
+	// Record that copies of a certificate were printed
+	// (POST /certificates/{certificateId}/prints)
+	RecordCertificatePrint(ctx context.Context, request RecordCertificatePrintRequestObject) (RecordCertificatePrintResponseObject, error)
+	// Revoke an issued certificate
+	// (POST /certificates/{certificateId}/revoke)
+	RevokeCertificate(ctx context.Context, request RevokeCertificateRequestObject) (RevokeCertificateResponseObject, error)
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx context.Context, request ListClassSectionMappingsRequestObject) (ListClassSectionMappingsResponseObject, error)
@@ -60244,6 +60952,172 @@ func (sh *strictHandler) UpdateCertificateTemplate(ctx echo.Context, templateId 
 		return err
 	} else if validResponse, ok := response.(UpdateCertificateTemplateResponseObject); ok {
 		return validResponse.VisitUpdateCertificateTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListCertificates operation middleware
+func (sh *strictHandler) ListCertificates(ctx echo.Context, params ListCertificatesParams) error {
+	var request ListCertificatesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListCertificates(ctx.Request().Context(), request.(ListCertificatesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCertificates")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListCertificatesResponseObject); ok {
+		return validResponse.VisitListCertificatesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// IssueCertificate operation middleware
+func (sh *strictHandler) IssueCertificate(ctx echo.Context) error {
+	var request IssueCertificateRequestObject
+
+	var body IssueCertificateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.IssueCertificate(ctx.Request().Context(), request.(IssueCertificateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "IssueCertificate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(IssueCertificateResponseObject); ok {
+		return validResponse.VisitIssueCertificateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetCertificate operation middleware
+func (sh *strictHandler) GetCertificate(ctx echo.Context, certificateId CertificateIdPath) error {
+	var request GetCertificateRequestObject
+
+	request.CertificateId = certificateId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCertificate(ctx.Request().Context(), request.(GetCertificateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCertificate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetCertificateResponseObject); ok {
+		return validResponse.VisitGetCertificateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetCertificatePdf operation middleware
+func (sh *strictHandler) GetCertificatePdf(ctx echo.Context, certificateId CertificateIdPath) error {
+	var request GetCertificatePdfRequestObject
+
+	request.CertificateId = certificateId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCertificatePdf(ctx.Request().Context(), request.(GetCertificatePdfRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCertificatePdf")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetCertificatePdfResponseObject); ok {
+		return validResponse.VisitGetCertificatePdfResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// RecordCertificatePrint operation middleware
+func (sh *strictHandler) RecordCertificatePrint(ctx echo.Context, certificateId CertificateIdPath) error {
+	var request RecordCertificatePrintRequestObject
+
+	request.CertificateId = certificateId
+
+	var body RecordCertificatePrintJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.RecordCertificatePrint(ctx.Request().Context(), request.(RecordCertificatePrintRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RecordCertificatePrint")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(RecordCertificatePrintResponseObject); ok {
+		return validResponse.VisitRecordCertificatePrintResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// RevokeCertificate operation middleware
+func (sh *strictHandler) RevokeCertificate(ctx echo.Context, certificateId CertificateIdPath) error {
+	var request RevokeCertificateRequestObject
+
+	request.CertificateId = certificateId
+
+	var body RevokeCertificateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.RevokeCertificate(ctx.Request().Context(), request.(RevokeCertificateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RevokeCertificate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(RevokeCertificateResponseObject); ok {
+		return validResponse.VisitRevokeCertificateResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

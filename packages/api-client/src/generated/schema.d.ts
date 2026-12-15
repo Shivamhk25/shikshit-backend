@@ -3325,6 +3325,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List issued certificates
+         * @description Needs `crt.certificates.view` institute-wide. Every read is audited (never the search text). `q` matches the
+         *     certificate number, the certificate title and the student's name or code. Rows carry no certificate text.
+         */
+        get: operations["listCertificates"];
+        put?: never;
+        /**
+         * Issue a certificate to a student
+         * @description Needs `crt.certificates.create` institute-wide. In one transaction: renders the template's placeholders with the
+         *     student's data, gives the next certificate number (`CRT-000012`, per institute, never reused) and saves the
+         *     rendered text. The text is a snapshot; later edits to the student or the template do not change it. The student
+         *     may be in any status. 400 names the fields to correct: `studentId` and `templateId` (unknown, or the template is
+         *     switched off), `issuedOn` (not in the future), `remarks` (internal note, up to 500 characters, never printed). When
+         *     the template uses a placeholder the student has no value for (for example the class of a student with no
+         *     enrolment) the answer is 400 with code `missing_student_data` on `studentId`, naming the missing details.
+         *     Phone numbers and emails are never available to a certificate; the APAAR ID is.
+         */
+        post: operations["issueCertificate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificates/{certificateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One certificate with its text
+         * @description Needs `crt.certificates.view` institute-wide. The read is audited.
+         */
+        get: operations["getCertificate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificates/{certificateId}/certificate.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The certificate as a print-ready PDF
+         * @description The saved text laid out on an A4 page. Needs `crt.certificates.view` institute-wide; the read is audited. A
+         *     revoked certificate answers 409 `revoked`. Downloading does not count as a print: record prints with
+         *     `POST /certificates/{id}/prints`. The file name is the certificate number, never the student's name. Text outside
+         *     Latin letters (for example Devanagari) cannot be drawn yet, so the PDF is refused with 422 `pdf_unsupported_text`;
+         *     the message names the parts (labels only, never the text). The JSON certificate still works.
+         */
+        get: operations["getCertificatePdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificates/{certificateId}/prints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record that copies of a certificate were printed
+         * @description Needs `crt.certificates.edit` institute-wide. Adds one print to the certificate (`printCount` goes up by one,
+         *     `copiesPrinted` by `copies`) and keeps who printed and when. 1 to 50 copies. A revoked certificate answers 409
+         *     `revoked`.
+         */
+        post: operations["recordCertificatePrint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificates/{certificateId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an issued certificate
+         * @description Needs `crt.certificates.delete` institute-wide. The certificate stays on file with its number and the reason; it
+         *     can no longer be printed or downloaded. A certificate is never deleted. Revoking twice answers 409
+         *     `already_revoked`.
+         */
+        post: operations["revokeCertificate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/certificate-templates": {
         parameters: {
             query?: never;
@@ -10909,6 +11037,76 @@ export interface components {
             reportedBy?: string | null;
             note?: string | null;
         };
+        /** @enum {string} */
+        CertificateStatus: "issued" | "revoked";
+        /** @description The template the certificate was issued from, as it was then. */
+        CertificateTemplateRef: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+        };
+        /** @description The student the certificate was issued to, as they were then. */
+        CertificateStudentRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description The student registration code. */
+            code: string;
+        };
+        Certificate: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given when issued, for example CRT-000012. */
+            number: string;
+            template: components["schemas"]["CertificateTemplateRef"];
+            student: components["schemas"]["CertificateStudentRef"];
+            /** Format: date */
+            issuedOn: string;
+            /** @description Internal note, never printed. */
+            remarks: string | null;
+            status: components["schemas"]["CertificateStatus"];
+            /** Format: date-time */
+            revokedAt: string | null;
+            revokeReason: string | null;
+            /** @description How many times it was printed. */
+            printCount: number;
+            /** @description How many copies in all. */
+            copiesPrinted: number;
+            /** Format: date-time */
+            lastPrintedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CertificatePage: {
+            items: components["schemas"]["Certificate"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        CertificateIssue: {
+            /** Format: uuid */
+            studentId: string;
+            /** Format: uuid */
+            templateId: string;
+            /**
+             * Format: date
+             * @description Defaults to today in India, not in the future.
+             */
+            issuedOn?: string;
+            remarks?: string;
+        };
+        CertificateDetail: components["schemas"]["Certificate"] & {
+            /** @description The line before the text, rendered. */
+            salutation: string | null;
+            /** @description The rendered text, plain; a blank line starts a new paragraph. Never changes after issue. */
+            body: string;
+            signedBy: string | null;
+        };
+        CertificatePrint: {
+            copies: number;
+        };
+        CertificateRevoke: {
+            reason: string;
+        };
         CertificateTemplate: {
             /** Format: uuid */
             id: string;
@@ -13687,6 +13885,7 @@ export interface components {
         BatchId: string;
         /** @description Required on money, posting and send operations; repeating a key returns the original result. */
         IdempotencyKey: string;
+        CertificateIdPath: string;
         TransferIdPath: string;
         PauseIdPath: string;
         ChoiceIdPath: string;
@@ -22445,6 +22644,189 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listCertificates: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `number, certificate, student, code, issued, printed`. Default `-number` (newest first). */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: components["schemas"]["CertificateStatus"];
+                templateId?: string;
+                studentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificatePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    issueCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateIssue"];
+            };
+        };
+        responses: {
+            /** @description Issued. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The certificate. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCertificatePdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="certificate-<number>.pdf"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            /** @description A part holds text the PDF fonts cannot draw (code `pdf_unsupported_text`). The detail lists the labels. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    recordCertificatePrint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificatePrint"];
+            };
+        };
+        responses: {
+            /** @description The certificate with its new counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Certificate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    revokeCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificateId: components["parameters"]["CertificateIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateRevoke"];
+            };
+        };
+        responses: {
+            /** @description The revoked certificate. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Certificate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listCertificateTemplates: {

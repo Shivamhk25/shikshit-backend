@@ -21,7 +21,7 @@ type Placeholder struct {
 }
 
 // Certificate lists what a certificate body may use: the student, the school and the certificate itself. The APAAR ID
-// is the one identity number allowed (founder answer A-37); contact details (phones, emails) are deliberately absent.
+// is the one identity number allowed (founder answer A-37, recorded in shikshit-company PR #34, chore/approvals-exm-asg-trn); contact details (phones, emails) are deliberately absent.
 var Certificate = []Placeholder{
 	{"student.name", "Student's full name", "Aarav Sharma"},
 	{"student.firstName", "Student's first name", "Aarav"},
@@ -128,4 +128,34 @@ func Check(errs *crud.FieldErrors, field, text string, allowed []Placeholder) {
 	if len(unknown) > 0 {
 		errs.Add(field, "unknown_placeholder", "Unknown placeholder: "+strings.Join(unknown, ", ")+". Choose one from the list.")
 	}
+}
+
+// Render replaces each {{name}} in text with values[name], in one pass: a value that itself holds "{{...}}" is never
+// expanded again. It returns the names that were used but have no value (missing or blank), in order of first use,
+// and leaves those placeholders in place. Text is expected to have passed Check.
+func Render(text string, values map[string]string) (string, []string) {
+	var missing []string
+	seen := map[string]bool{}
+	out := placeholderRE.ReplaceAllStringFunc(text, func(m string) string {
+		name := strings.TrimSpace(m[2 : len(m)-2])
+		if v := strings.TrimSpace(values[name]); v != "" {
+			return v
+		}
+		if !seen[name] {
+			seen[name] = true
+			missing = append(missing, name)
+		}
+		return m
+	})
+	return out, missing
+}
+
+// Label returns the label of a placeholder in list, or its name when it is not listed.
+func Label(list []Placeholder, name string) string {
+	for _, p := range list {
+		if p.Name == name {
+			return p.Label
+		}
+	}
+	return name
 }

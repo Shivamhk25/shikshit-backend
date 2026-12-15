@@ -106,6 +106,8 @@ var Screens = []Screen{
 	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_insights", Label: "Assignment insights", Icon: "chart-column", Order: 53, Permission: "asg.assignment_insights.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
+	// issued certificates carry a child's name, birth date, class and parents: whole-school grants only (CRT-01)
+	{ID: "certificates", Label: "Certificates", Icon: "award", Order: 65, Permission: "crt.certificates.view", Module: "crt", TenantWide: true},
 	{ID: "certificate_templates", Label: "Certificate templates", Icon: "scroll-text", Order: 66, Permission: "crt.certificate_templates.view", Module: "crt"},
 	{ID: "print_templates", Label: "Print templates", Icon: "printer", Order: 67, Permission: "crt.print_templates.view", Module: "crt"},
 	{ID: "report_card_templates", Label: "Report card templates", Icon: "file-spreadsheet", Order: 68, Permission: "crt.report_card_templates.view", Module: "crt"},

@@ -68,7 +68,7 @@ func TestEveryKindHasTokensAndNamesAreUnique(t *testing.T) {
 	}
 }
 
-// A-37 (e): a certificate may show the APAAR ID, never a phone number or an email address.
+// Founder answer A-37 (e), recorded in shikshit-company PR #34 (chore/approvals-exm-asg-trn): a certificate may show the APAAR ID, never a phone number or an email address.
 func TestCertificatesMayShowTheAPAARIDButNoContactDetails(t *testing.T) {
 	var errs crud.FieldErrors
 	Check(&errs, "body", "{{student.name}}, APAAR ID {{student.apaarId}}", Certificate)
@@ -85,5 +85,21 @@ func TestCertificatesMayShowTheAPAARIDButNoContactDetails(t *testing.T) {
 				t.Errorf("certificate placeholder %s carries contact or identity data (%s)", p.Name, banned)
 			}
 		}
+	}
+}
+
+func TestRenderReplacesOnceAndNamesMissingValues(t *testing.T) {
+	vals := map[string]string{"student.name": "Asha {{school.name}}", "school.name": "Demo School", "student.className": "  "}
+	got, missing := Render("Dear {{ student.name }}, class {{student.className}} at {{school.name}}; {{student.apaarId}} {{student.apaarId}}", vals)
+	// a value that looks like a placeholder is never expanded a second time
+	if want := "Dear Asha {{school.name}}, class {{student.className}} at Demo School; {{student.apaarId}} {{student.apaarId}}"; got != want {
+		t.Errorf("rendered = %q", got)
+	}
+	// blank and absent values are both missing, once each, in order of use
+	if len(missing) != 2 || missing[0] != "student.className" || missing[1] != "student.apaarId" {
+		t.Errorf("missing = %v", missing)
+	}
+	if Label(Certificate, "student.className") != "Class" || Label(Certificate, "nope") != "nope" {
+		t.Errorf("label lookup wrong")
 	}
 }
