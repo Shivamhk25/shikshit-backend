@@ -1887,6 +1887,610 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /examination-types:
+    get:
+      operationId: listExaminationTypes
+      summary: List examination types
+      tags:
+        - exm
+      x-permission: exm.examination_types.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, weightage, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationTypePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createExaminationType
+      summary: Add a examination type
+      tags:
+        - exm
+      x-permission: exm.examination_types.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationTypeInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /examination-types/{examinationTypeId}:
+    parameters:
+      - name: examinationTypeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getExaminationType
+      summary: Get a examination type
+      tags:
+        - exm
+      x-permission: exm.examination_types.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The examination type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationType'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateExaminationType
+      summary: Replace a examination type's fields
+      tags:
+        - exm
+      x-permission: exm.examination_types.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationTypeInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteExaminationType
+      summary: Delete a examination type (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.examination_types.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /grade-scales:
+    get:
+      operationId: listGradeScales
+      summary: List grade scales
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScalePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createGradeScale
+      summary: Add a grade scale
+      tags:
+        - exm
+      x-permission: exm.grade_scales.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScale'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grade-scales/{scaleId}:
+    parameters:
+      - name: scaleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getGradeScale
+      summary: Get a grade scale
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The grade scale.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScale'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateGradeScale
+      summary: Replace a grade scale's fields
+      tags:
+        - exm
+      x-permission: exm.grade_scales.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScale'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteGradeScale
+      summary: Delete a grade scale (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.grade_scales.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grade-scale-bands:
+    get:
+      operationId: listGradeScaleBands
+      summary: List grade scale bands
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: scaleId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBandPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createGradeScaleBand
+      summary: Add a grade scale band
+      tags:
+        - exm
+      x-permission: exm.grade_scales.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleBandInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grade-scale-bands/{bandId}:
+    parameters:
+      - name: bandId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getGradeScaleBand
+      summary: Get a grade scale band
+      tags:
+        - exm
+      x-permission: exm.grade_scales.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The grade scale band.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBand'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateGradeScaleBand
+      summary: Replace a grade scale band's fields
+      tags:
+        - exm
+      x-permission: exm.grade_scales.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeScaleBandInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeScaleBand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteGradeScaleBand
+      summary: Delete a grade scale band (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.grade_scales.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /examinations:
+    get:
+      operationId: listExaminations
+      summary: List examinations
+      tags:
+        - exm
+      x-permission: exm.examinations.view
+      x-module: exm
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: yearId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: termId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: examinationTypeId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: subjectId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: teacherId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExaminationPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createExamination
+      summary: Add a examination
+      tags:
+        - exm
+      x-permission: exm.examinations.create
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Examination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /examinations/{examinationId}:
+    parameters:
+      - name: examinationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getExamination
+      summary: Get a examination
+      tags:
+        - exm
+      x-permission: exm.examinations.view
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '200':
+          description: The examination.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Examination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateExamination
+      summary: Replace a examination's fields
+      tags:
+        - exm
+      x-permission: exm.examinations.edit
+      x-module: exm
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Examination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteExamination
+      summary: Delete a examination (soft delete; its code can be reused)
+      tags:
+        - exm
+      x-permission: exm.examinations.delete
+      x-module: exm
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /entity-configs:
     get:
       operationId: listEntityConfigs
@@ -4181,6 +4785,160 @@ paths:
       tags:
         - aca
       x-permission: aca.daily_diary.delete
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /duty-types:
+    get:
+      operationId: listDutyTypes
+      summary: List duty types
+      tags:
+        - aca
+      x-permission: aca.duty_types.view
+      x-module: aca
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, name, staffType, startTime, displayOrder, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: staffType
+          in: query
+          schema:
+            type: string
+            enum:
+              - teaching
+              - non_teaching
+              - any
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyTypePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createDutyType
+      summary: Add a duty type
+      tags:
+        - aca
+      x-permission: aca.duty_types.create
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutyTypeInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /duty-types/{dutyTypeId}:
+    parameters:
+      - name: dutyTypeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getDutyType
+      summary: Get a duty type
+      tags:
+        - aca
+      x-permission: aca.duty_types.view
+      x-module: aca
+      x-parity: Companion
+      responses:
+        '200':
+          description: The duty type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyType'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateDutyType
+      summary: Replace a duty type's fields
+      tags:
+        - aca
+      x-permission: aca.duty_types.edit
+      x-module: aca
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DutyTypeInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DutyType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteDutyType
+      summary: Delete a duty type (soft delete; its code can be reused)
+      tags:
+        - aca
+      x-permission: aca.duty_types.delete
       x-module: aca
       x-parity: Companion
       responses:
@@ -8438,6 +9196,570 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates:
+    get:
+      operationId: listCertificateTemplates
+      summary: List certificate templates
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createCertificateTemplate
+      summary: Add a certificate template
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates/placeholders:
+    get:
+      operationId: listCertificatePlaceholders
+      summary: Placeholders a certificate body may use
+      description: Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every supported placeholder, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePlaceholderList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificate-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getCertificateTemplate
+      summary: Get a certificate template
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The certificate template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateCertificateTemplate
+      summary: Replace a certificate template's fields
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteCertificateTemplate
+      summary: Delete a certificate template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.certificate_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates:
+    get:
+      operationId: listPrintTemplates
+      summary: List print templates
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: documentKind
+          in: query
+          schema:
+            type: string
+            enum:
+              - fee_receipt
+              - transfer_certificate
+        - name: isDefault
+          in: query
+          schema:
+            type: boolean
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createPrintTemplate
+      summary: Add a print template
+      tags:
+        - crt
+      x-permission: crt.print_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates/tokens/{kind}:
+    parameters:
+      - name: kind
+        in: path
+        required: true
+        description: A document kind; any other value is 404.
+        schema:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+    get:
+      operationId: listPrintTemplateTokens
+      summary: Tokens the note and footer of a print template may use, for one document kind
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every token of the kind, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplateTokens'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPrintTemplate
+      summary: Get a print template
+      tags:
+        - crt
+      x-permission: crt.print_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The print template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updatePrintTemplate
+      summary: Replace a print template's fields
+      tags:
+        - crt
+      x-permission: crt.print_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deletePrintTemplate
+      summary: Delete a print template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.print_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates:
+    get:
+      operationId: listReportCardTemplates
+      summary: List report card templates
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `code, title, classCode, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: classId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createReportCardTemplate
+      summary: Add a report card template
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/signature-options:
+    get:
+      operationId: listReportCardSignatureOptions
+      summary: Who may sign a report card
+      description: The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: Every signer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardSignatureOptionList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getReportCardTemplate
+      summary: Get a report card template
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.view
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '200':
+          description: The report card template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateReportCardTemplate
+      summary: Replace a report card template's fields
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.edit
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateInput'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteReportCardTemplate
+      summary: Delete a report card template (soft delete; its code can be reused)
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.delete
+      x-module: crt
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /report-card-templates/{templateId}/copy:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: copyReportCardTemplate
+      summary: Copy a report card template under a new code
+      description: Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+      tags:
+        - crt
+      x-permission: crt.report_card_templates.create
+      x-module: crt
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCardTemplateCopyInput'
+      responses:
+        '201':
+          description: The copy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCardTemplate'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -17110,6 +18432,467 @@ components:
             - active
             - inactive
           default: active
+    ExaminationType:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - weightage
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        weightage:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: 'Share in the final result, in basis points: 25% = 2500, at most 10000.'
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ExaminationTypePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExaminationType'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    ExaminationTypeInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+        - weightage
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        weightage:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: 'Share in the final result, in basis points: 25% = 2500, at most 10000.'
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    GradeScale:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - description
+        - bandCount
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        bandCount:
+          type: integer
+          description: How many bands the scale has (GET /grade-scale-bands?scaleId=...).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    GradeScalePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeScale'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    GradeScaleInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    GradeScaleBand:
+      type: object
+      required:
+        - id
+        - scaleId
+        - scaleName
+        - grade
+        - minPercent
+        - maxPercent
+        - gradePoint
+        - color
+        - remarks
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        scaleId:
+          type: string
+          format: uuid
+          description: The grade scale the band belongs to.
+        scaleName:
+          type: string
+        grade:
+          type: string
+          maxLength: 20
+          description: The label, such as A1 or 7. Unique within the scale.
+        minPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Lowest percentage, in basis points (91% = 9100), included.
+        maxPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+        gradePoint:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Optional grade point, such as 10 or 3.7; at most two decimals.
+        color:
+          type: string
+          nullable: true
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Hex colour such as #2E7D32.'
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 200
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    GradeScaleBandPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeScaleBand'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    GradeScaleBandInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - scaleId
+        - grade
+        - minPercent
+        - maxPercent
+      properties:
+        scaleId:
+          type: string
+          format: uuid
+          description: The grade scale the band belongs to.
+        grade:
+          type: string
+          maxLength: 20
+          description: The label, such as A1 or 7. Unique within the scale.
+        minPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Lowest percentage, in basis points (91% = 9100), included.
+        maxPercent:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.
+        gradePoint:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Optional grade point, such as 10 or 3.7; at most two decimals.
+        color:
+          type: string
+          nullable: true
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Hex colour such as #2E7D32.'
+        remarks:
+          type: string
+          nullable: true
+          maxLength: 200
+    Examination:
+      type: object
+      required:
+        - id
+        - title
+        - examinationTypeId
+        - examinationTypeCode
+        - examinationTypeName
+        - termId
+        - termTitle
+        - yearId
+        - yearName
+        - classId
+        - classCode
+        - className
+        - sectionId
+        - sectionCode
+        - sectionName
+        - subjectId
+        - subjectCode
+        - subjectName
+        - teacherId
+        - teacherName
+        - examDate
+        - startTime
+        - endTime
+        - maxMarks
+        - passingMarks
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 150
+        examinationTypeId:
+          type: string
+          format: uuid
+          description: An active examination type.
+        examinationTypeCode:
+          type: string
+        examinationTypeName:
+          type: string
+        termId:
+          type: string
+          format: uuid
+          description: The academic term; the examination belongs to the term's academic year.
+        termTitle:
+          type: string
+        yearId:
+          type: string
+          format: uuid
+        yearName:
+          type: string
+        classId:
+          type: string
+          format: uuid
+        classCode:
+          type: string
+        className:
+          type: string
+        sectionId:
+          type: string
+          format: uuid
+          description: A section mapped to the class in the term's academic year.
+        sectionCode:
+          type: string
+        sectionName:
+          type: string
+        subjectId:
+          type: string
+          format: uuid
+        subjectCode:
+          type: string
+        subjectName:
+          type: string
+        teacherId:
+          type: string
+          format: uuid
+          nullable: true
+          description: An active staff member (GET /colleagues).
+        teacherName:
+          type: string
+          nullable: true
+        examDate:
+          type: string
+          format: date
+          description: A day inside the academic term.
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, India time.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, after the start time; needs a start time.
+        maxMarks:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        passingMarks:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: Not above maxMarks.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ExaminationPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Examination'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    ExaminationInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - title
+        - examinationTypeId
+        - termId
+        - classId
+        - sectionId
+        - subjectId
+        - examDate
+        - maxMarks
+        - passingMarks
+      properties:
+        title:
+          type: string
+          maxLength: 150
+        examinationTypeId:
+          type: string
+          format: uuid
+          description: An active examination type.
+        termId:
+          type: string
+          format: uuid
+          description: The academic term; the examination belongs to the term's academic year.
+        classId:
+          type: string
+          format: uuid
+        sectionId:
+          type: string
+          format: uuid
+          description: A section mapped to the class in the term's academic year.
+        subjectId:
+          type: string
+          format: uuid
+        teacherId:
+          type: string
+          format: uuid
+          nullable: true
+          description: An active staff member (GET /colleagues).
+        examDate:
+          type: string
+          format: date
+          description: A day inside the academic term.
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, India time.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: 24-hour HH:MM, after the start time; needs a start time.
+        maxMarks:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        passingMarks:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: Not above maxMarks.
     EntityConfig:
       type: object
       required:
@@ -19114,6 +20897,144 @@ components:
           nullable: true
           maxLength: 1000
           description: A note for parents and students.
+    DutyType:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - staffType
+        - startTime
+        - endTime
+        - staffNeeded
+        - needsFreePeriod
+        - displayOrder
+        - description
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        staffType:
+          type: string
+          enum:
+            - teaching
+            - non_teaching
+            - any
+          description: 'Who may take this duty: teaching staff, non-teaching staff or anyone.'
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour. Set together with endTime or leave both empty.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour; after startTime.
+        staffNeeded:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: How many people the duty needs at a time.
+        needsFreePeriod:
+          type: boolean
+          description: The person on duty must have no class at that time.
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 100000
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DutyTypePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DutyType'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    DutyTypeInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - name
+        - staffType
+        - staffNeeded
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 100
+        staffType:
+          type: string
+          enum:
+            - teaching
+            - non_teaching
+            - any
+          description: 'Who may take this duty: teaching staff, non-teaching staff or anyone.'
+        startTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour. Set together with endTime or leave both empty.
+        endTime:
+          type: string
+          nullable: true
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: HH:MM, 24-hour; after startTime.
+        staffNeeded:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: How many people the duty needs at a time.
+        needsFreePeriod:
+          type: boolean
+          default: false
+          description: The person on duty must have no class at that time.
+        displayOrder:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
     Student:
       type: object
       required:
@@ -22961,6 +24882,555 @@ components:
           type: string
           nullable: true
           maxLength: 1000
+    CertificateTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - signedBy
+        - printQr
+        - salutation
+        - description
+        - body
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Bonafide Certificate.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Principal.
+        printQr:
+          type: boolean
+          description: Print a QR code on the certificate.
+        salutation:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: For example To whom it may concern. Plain text; may use the placeholders.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 10000
+          description: Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CertificateTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CertificateTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    CertificateTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - title
+        - body
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Bonafide Certificate.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Principal.
+        printQr:
+          type: boolean
+          default: false
+          description: Print a QR code on the certificate.
+        salutation:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: For example To whom it may concern. Plain text; may use the placeholders.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        body:
+          type: string
+          maxLength: 10000
+          description: Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    TemplatePlaceholder:
+      type: object
+      required:
+        - name
+        - label
+        - example
+      properties:
+        name:
+          type: string
+          description: Written in the text as {{name}}.
+        label:
+          type: string
+        example:
+          type: string
+          description: A sample value, for previews.
+    TemplatePlaceholderList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePlaceholder'
+    PrintTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - documentKind
+        - title
+        - note
+        - noteOnlyWhenApplies
+        - signedBy
+        - perPage
+        - footerNote
+        - description
+        - isDefault
+        - printQr
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+          description: The printed document this template is for.
+        title:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+        noteOnlyWhenApplies:
+          type: boolean
+          description: Print the note only when every token it uses has a value on that document. Needs a note.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Cashier.
+        perPage:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text; may use the tokens of the document kind.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        isDefault:
+          type: boolean
+          description: Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+        printQr:
+          type: boolean
+          description: Print a QR code on the document.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PrintTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrintTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    PrintTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - documentKind
+        - title
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+          description: The printed document this template is for.
+        title:
+          type: string
+          maxLength: 150
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind}).
+        noteOnlyWhenApplies:
+          type: boolean
+          default: false
+          description: Print the note only when every token it uses has a value on that document. Needs a note.
+        signedBy:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: The label under the signature line, for example Cashier.
+        perPage:
+          type: integer
+          minimum: 1
+          maximum: 4
+          default: 1
+          description: Copies printed on one A4 page, for example 2 for a school copy and a parent copy.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text; may use the tokens of the document kind.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        isDefault:
+          type: boolean
+          default: false
+          description: Used for its document kind unless another is chosen. At most one default per document kind; it must be active.
+        printQr:
+          type: boolean
+          default: false
+          description: Print a QR code on the document.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    PrintTemplateTokens:
+      type: object
+      required:
+        - documentKind
+        - items
+      properties:
+        documentKind:
+          type: string
+          enum:
+            - fee_receipt
+            - transfer_certificate
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplatePlaceholder'
+    ReportCardTemplate:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - classId
+        - classCode
+        - termIds
+        - termCodes
+        - showAttendance
+        - showGradeLegend
+        - showStudentPhoto
+        - showBoardLogo
+        - signatures
+        - classTeacherBlankLine
+        - printDigitalSignatures
+        - footerNote
+        - description
+        - marksHeading
+        - coScholasticHeading
+        - nonScholasticHeading
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Term 1 Report Card.
+        classId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The class this template is for; empty for every class.
+        classCode:
+          type: string
+          nullable: true
+        termIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 12
+          description: The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.
+        termCodes:
+          type: array
+          items:
+            type: string
+          description: Codes of termIds, in the same order.
+        showAttendance:
+          type: boolean
+          description: Print the student's attendance.
+        showGradeLegend:
+          type: boolean
+          description: Print the legend of the grade scale.
+        showStudentPhoto:
+          type: boolean
+        showBoardLogo:
+          type: boolean
+          description: Print the board's logo next to the school's.
+        signatures:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+          description: 'Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once.'
+        classTeacherBlankLine:
+          type: boolean
+          description: Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+        printDigitalSignatures:
+          type: boolean
+          description: Print each signer's stored signature image above their line.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text, no HTML.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        marksHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the marks grid, for example Scholastic Areas. Plain text.
+        coScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the co-scholastic grid. Plain text.
+        nonScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the non-scholastic grid. Plain text.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ReportCardTemplatePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardTemplate'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    ReportCardTemplateInput:
+      type: object
+      description: Every field is replaced on update. Blank optional text is stored as null.
+      required:
+        - code
+        - title
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 150
+          description: For example Term 1 Report Card.
+        classId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The class this template is for; empty for every class.
+        termIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 12
+          description: The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.
+        showAttendance:
+          type: boolean
+          default: false
+          description: Print the student's attendance.
+        showGradeLegend:
+          type: boolean
+          default: false
+          description: Print the legend of the grade scale.
+        showStudentPhoto:
+          type: boolean
+          default: false
+        showBoardLogo:
+          type: boolean
+          default: false
+          description: Print the board's logo next to the school's.
+        signatures:
+          type: array
+          items:
+            type: string
+          maxItems: 4
+          description: 'Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once.'
+        classTeacherBlankLine:
+          type: boolean
+          default: false
+          description: Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.
+        printDigitalSignatures:
+          type: boolean
+          default: false
+          description: Print each signer's stored signature image above their line.
+        footerNote:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Plain text, no HTML.
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        marksHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the marks grid, for example Scholastic Areas. Plain text.
+        coScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the co-scholastic grid. Plain text.
+        nonScholasticHeading:
+          type: string
+          nullable: true
+          maxLength: 100
+          description: Heading of the non-scholastic grid. Plain text.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          default: active
+    ReportCardSignatureOption:
+      type: object
+      required:
+        - code
+        - label
+      properties:
+        code:
+          type: string
+          description: Stored in a template's signatures.
+        label:
+          type: string
+    ReportCardSignatureOptionList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportCardSignatureOption'
+    ReportCardTemplateCopyInput:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          maxLength: 20
+          description: The new template's code; unique in the institute.
+        title:
+          type: string
+          nullable: true
+          maxLength: 150
+          description: Leave empty to keep the source's title.
     StudentEnrollment:
       type: object
       required:

@@ -2135,6 +2135,756 @@ export const deleteAttendanceStatusParams = zod.object({
 
 
 /**
+ * @summary List examination types
+ */
+export const listExaminationTypesQueryPageDefault = 1;
+
+export const listExaminationTypesQueryPageSizeDefault = 50;
+export const listExaminationTypesQueryPageSizeMax = 200;
+
+
+
+export const listExaminationTypesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listExaminationTypesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listExaminationTypesQueryPageSizeMax).default(listExaminationTypesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, weightage, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listExaminationTypesResponseItemsItemCodeMax = 20;
+
+export const listExaminationTypesResponseItemsItemNameMax = 100;
+
+export const listExaminationTypesResponseItemsItemWeightageMin = 0;
+export const listExaminationTypesResponseItemsItemWeightageMax = 10000;
+
+export const listExaminationTypesResponseItemsItemDescriptionMax = 500;
+
+
+export const listExaminationTypesResponsePageSizeMax = 200;
+
+export const listExaminationTypesResponsePageTotalMin = 0;
+
+
+
+export const listExaminationTypesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listExaminationTypesResponseItemsItemCodeMax),
+  "name": zod.string().max(listExaminationTypesResponseItemsItemNameMax),
+  "weightage": zod.number().min(listExaminationTypesResponseItemsItemWeightageMin).max(listExaminationTypesResponseItemsItemWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(listExaminationTypesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listExaminationTypesResponsePageSizeMax),
+  "total": zod.number().min(listExaminationTypesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a examination type
+ */
+export const createExaminationTypeBodyCodeMax = 20;
+
+export const createExaminationTypeBodyNameMax = 100;
+
+export const createExaminationTypeBodyWeightageMin = 0;
+export const createExaminationTypeBodyWeightageMax = 10000;
+
+export const createExaminationTypeBodyDescriptionMax = 500;
+
+export const createExaminationTypeBodyStatusDefault = "active";
+
+export const createExaminationTypeBody = zod.object({
+  "code": zod.string().max(createExaminationTypeBodyCodeMax),
+  "name": zod.string().max(createExaminationTypeBodyNameMax),
+  "weightage": zod.number().min(createExaminationTypeBodyWeightageMin).max(createExaminationTypeBodyWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(createExaminationTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createExaminationTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a examination type
+ */
+export const getExaminationTypeParams = zod.object({
+  "examinationTypeId": zod.string().uuid()
+})
+
+export const getExaminationTypeResponseCodeMax = 20;
+
+export const getExaminationTypeResponseNameMax = 100;
+
+export const getExaminationTypeResponseWeightageMin = 0;
+export const getExaminationTypeResponseWeightageMax = 10000;
+
+export const getExaminationTypeResponseDescriptionMax = 500;
+
+
+
+export const getExaminationTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getExaminationTypeResponseCodeMax),
+  "name": zod.string().max(getExaminationTypeResponseNameMax),
+  "weightage": zod.number().min(getExaminationTypeResponseWeightageMin).max(getExaminationTypeResponseWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(getExaminationTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a examination type's fields
+ */
+export const updateExaminationTypeParams = zod.object({
+  "examinationTypeId": zod.string().uuid()
+})
+
+export const updateExaminationTypeBodyCodeMax = 20;
+
+export const updateExaminationTypeBodyNameMax = 100;
+
+export const updateExaminationTypeBodyWeightageMin = 0;
+export const updateExaminationTypeBodyWeightageMax = 10000;
+
+export const updateExaminationTypeBodyDescriptionMax = 500;
+
+export const updateExaminationTypeBodyStatusDefault = "active";
+
+export const updateExaminationTypeBody = zod.object({
+  "code": zod.string().max(updateExaminationTypeBodyCodeMax),
+  "name": zod.string().max(updateExaminationTypeBodyNameMax),
+  "weightage": zod.number().min(updateExaminationTypeBodyWeightageMin).max(updateExaminationTypeBodyWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(updateExaminationTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateExaminationTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateExaminationTypeResponseCodeMax = 20;
+
+export const updateExaminationTypeResponseNameMax = 100;
+
+export const updateExaminationTypeResponseWeightageMin = 0;
+export const updateExaminationTypeResponseWeightageMax = 10000;
+
+export const updateExaminationTypeResponseDescriptionMax = 500;
+
+
+
+export const updateExaminationTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateExaminationTypeResponseCodeMax),
+  "name": zod.string().max(updateExaminationTypeResponseNameMax),
+  "weightage": zod.number().min(updateExaminationTypeResponseWeightageMin).max(updateExaminationTypeResponseWeightageMax).describe('Share in the final result, in basis points: 25% = 2500, at most 10000.'),
+  "description": zod.string().max(updateExaminationTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a examination type (soft delete; its code can be reused)
+ */
+export const deleteExaminationTypeParams = zod.object({
+  "examinationTypeId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List grade scales
+ */
+export const listGradeScalesQueryPageDefault = 1;
+
+export const listGradeScalesQueryPageSizeDefault = 50;
+export const listGradeScalesQueryPageSizeMax = 200;
+
+
+
+export const listGradeScalesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listGradeScalesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listGradeScalesQueryPageSizeMax).default(listGradeScalesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listGradeScalesResponseItemsItemCodeMax = 20;
+
+export const listGradeScalesResponseItemsItemNameMax = 100;
+
+export const listGradeScalesResponseItemsItemDescriptionMax = 500;
+
+
+export const listGradeScalesResponsePageSizeMax = 200;
+
+export const listGradeScalesResponsePageTotalMin = 0;
+
+
+
+export const listGradeScalesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listGradeScalesResponseItemsItemCodeMax),
+  "name": zod.string().max(listGradeScalesResponseItemsItemNameMax),
+  "description": zod.string().max(listGradeScalesResponseItemsItemDescriptionMax).nullable(),
+  "bandCount": zod.number().describe('How many bands the scale has (GET \/grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listGradeScalesResponsePageSizeMax),
+  "total": zod.number().min(listGradeScalesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale
+ */
+export const createGradeScaleBodyCodeMax = 20;
+
+export const createGradeScaleBodyNameMax = 100;
+
+export const createGradeScaleBodyDescriptionMax = 500;
+
+export const createGradeScaleBodyStatusDefault = "active";
+
+export const createGradeScaleBody = zod.object({
+  "code": zod.string().max(createGradeScaleBodyCodeMax),
+  "name": zod.string().max(createGradeScaleBodyNameMax),
+  "description": zod.string().max(createGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a grade scale
+ */
+export const getGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const getGradeScaleResponseCodeMax = 20;
+
+export const getGradeScaleResponseNameMax = 100;
+
+export const getGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const getGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getGradeScaleResponseCodeMax),
+  "name": zod.string().max(getGradeScaleResponseNameMax),
+  "description": zod.string().max(getGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().describe('How many bands the scale has (GET \/grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a grade scale's fields
+ */
+export const updateGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+export const updateGradeScaleBodyCodeMax = 20;
+
+export const updateGradeScaleBodyNameMax = 100;
+
+export const updateGradeScaleBodyDescriptionMax = 500;
+
+export const updateGradeScaleBodyStatusDefault = "active";
+
+export const updateGradeScaleBody = zod.object({
+  "code": zod.string().max(updateGradeScaleBodyCodeMax),
+  "name": zod.string().max(updateGradeScaleBodyNameMax),
+  "description": zod.string().max(updateGradeScaleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateGradeScaleBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleResponseCodeMax = 20;
+
+export const updateGradeScaleResponseNameMax = 100;
+
+export const updateGradeScaleResponseDescriptionMax = 500;
+
+
+
+export const updateGradeScaleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateGradeScaleResponseCodeMax),
+  "name": zod.string().max(updateGradeScaleResponseNameMax),
+  "description": zod.string().max(updateGradeScaleResponseDescriptionMax).nullable(),
+  "bandCount": zod.number().describe('How many bands the scale has (GET \/grade-scale-bands?scaleId=...).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a grade scale (soft delete; its code can be reused)
+ */
+export const deleteGradeScaleParams = zod.object({
+  "scaleId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List grade scale bands
+ */
+export const listGradeScaleBandsQueryPageDefault = 1;
+
+export const listGradeScaleBandsQueryPageSizeDefault = 50;
+export const listGradeScaleBandsQueryPageSizeMax = 200;
+
+
+
+export const listGradeScaleBandsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listGradeScaleBandsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listGradeScaleBandsQueryPageSizeMax).default(listGradeScaleBandsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `grade, minPercent, maxPercent, gradePoint, createdAt`.'),
+  "q": zod.string().optional(),
+  "scaleId": zod.string().uuid().optional()
+})
+
+export const listGradeScaleBandsResponseItemsItemGradeMax = 20;
+
+export const listGradeScaleBandsResponseItemsItemMinPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMinPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemMaxPercentMin = 0;
+export const listGradeScaleBandsResponseItemsItemMaxPercentMax = 10000;
+
+export const listGradeScaleBandsResponseItemsItemGradePointMin = 0;
+export const listGradeScaleBandsResponseItemsItemGradePointMax = 100;
+
+export const listGradeScaleBandsResponseItemsItemColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const listGradeScaleBandsResponseItemsItemRemarksMax = 200;
+
+
+export const listGradeScaleBandsResponsePageSizeMax = 200;
+
+export const listGradeScaleBandsResponsePageTotalMin = 0;
+
+
+
+export const listGradeScaleBandsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(listGradeScaleBandsResponseItemsItemGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(listGradeScaleBandsResponseItemsItemMinPercentMin).max(listGradeScaleBandsResponseItemsItemMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(listGradeScaleBandsResponseItemsItemMaxPercentMin).max(listGradeScaleBandsResponseItemsItemMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(listGradeScaleBandsResponseItemsItemGradePointMin).max(listGradeScaleBandsResponseItemsItemGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(listGradeScaleBandsResponseItemsItemColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(listGradeScaleBandsResponseItemsItemRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listGradeScaleBandsResponsePageSizeMax),
+  "total": zod.number().min(listGradeScaleBandsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a grade scale band
+ */
+export const createGradeScaleBandBodyGradeMax = 20;
+
+export const createGradeScaleBandBodyMinPercentMin = 0;
+export const createGradeScaleBandBodyMinPercentMax = 10000;
+
+export const createGradeScaleBandBodyMaxPercentMin = 0;
+export const createGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const createGradeScaleBandBodyGradePointMin = 0;
+export const createGradeScaleBandBodyGradePointMax = 100;
+
+export const createGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const createGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const createGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(createGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(createGradeScaleBandBodyMinPercentMin).max(createGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(createGradeScaleBandBodyMaxPercentMin).max(createGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(createGradeScaleBandBodyGradePointMin).max(createGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(createGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(createGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a grade scale band
+ */
+export const getGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const getGradeScaleBandResponseGradeMax = 20;
+
+export const getGradeScaleBandResponseMinPercentMin = 0;
+export const getGradeScaleBandResponseMinPercentMax = 10000;
+
+export const getGradeScaleBandResponseMaxPercentMin = 0;
+export const getGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const getGradeScaleBandResponseGradePointMin = 0;
+export const getGradeScaleBandResponseGradePointMax = 100;
+
+export const getGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const getGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(getGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(getGradeScaleBandResponseMinPercentMin).max(getGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(getGradeScaleBandResponseMaxPercentMin).max(getGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(getGradeScaleBandResponseGradePointMin).max(getGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(getGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(getGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a grade scale band's fields
+ */
+export const updateGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+export const updateGradeScaleBandBodyGradeMax = 20;
+
+export const updateGradeScaleBandBodyMinPercentMin = 0;
+export const updateGradeScaleBandBodyMinPercentMax = 10000;
+
+export const updateGradeScaleBandBodyMaxPercentMin = 0;
+export const updateGradeScaleBandBodyMaxPercentMax = 10000;
+
+export const updateGradeScaleBandBodyGradePointMin = 0;
+export const updateGradeScaleBandBodyGradePointMax = 100;
+
+export const updateGradeScaleBandBodyColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandBodyRemarksMax = 200;
+
+
+
+export const updateGradeScaleBandBody = zod.object({
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "grade": zod.string().max(updateGradeScaleBandBodyGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(updateGradeScaleBandBodyMinPercentMin).max(updateGradeScaleBandBodyMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(updateGradeScaleBandBodyMaxPercentMin).max(updateGradeScaleBandBodyMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandBodyGradePointMin).max(updateGradeScaleBandBodyGradePointMax).nullish().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandBodyColorRegExp).nullish().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandBodyRemarksMax).nullish()
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateGradeScaleBandResponseGradeMax = 20;
+
+export const updateGradeScaleBandResponseMinPercentMin = 0;
+export const updateGradeScaleBandResponseMinPercentMax = 10000;
+
+export const updateGradeScaleBandResponseMaxPercentMin = 0;
+export const updateGradeScaleBandResponseMaxPercentMax = 10000;
+
+export const updateGradeScaleBandResponseGradePointMin = 0;
+export const updateGradeScaleBandResponseGradePointMax = 100;
+
+export const updateGradeScaleBandResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateGradeScaleBandResponseRemarksMax = 200;
+
+
+
+export const updateGradeScaleBandResponse = zod.object({
+  "id": zod.string().uuid(),
+  "scaleId": zod.string().uuid().describe('The grade scale the band belongs to.'),
+  "scaleName": zod.string(),
+  "grade": zod.string().max(updateGradeScaleBandResponseGradeMax).describe('The label, such as A1 or 7. Unique within the scale.'),
+  "minPercent": zod.number().min(updateGradeScaleBandResponseMinPercentMin).max(updateGradeScaleBandResponseMinPercentMax).describe('Lowest percentage, in basis points (91% = 9100), included.'),
+  "maxPercent": zod.number().min(updateGradeScaleBandResponseMaxPercentMin).max(updateGradeScaleBandResponseMaxPercentMax).describe('Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap.'),
+  "gradePoint": zod.number().min(updateGradeScaleBandResponseGradePointMin).max(updateGradeScaleBandResponseGradePointMax).nullable().describe('Optional grade point, such as 10 or 3.7; at most two decimals.'),
+  "color": zod.string().regex(updateGradeScaleBandResponseColorRegExp).nullable().describe('Hex colour such as #2E7D32.'),
+  "remarks": zod.string().max(updateGradeScaleBandResponseRemarksMax).nullable(),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a grade scale band (soft delete; its code can be reused)
+ */
+export const deleteGradeScaleBandParams = zod.object({
+  "bandId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List examinations
+ */
+export const listExaminationsQueryPageDefault = 1;
+
+export const listExaminationsQueryPageSizeDefault = 50;
+export const listExaminationsQueryPageSizeMax = 200;
+
+
+
+export const listExaminationsQueryParams = zod.object({
+  "page": zod.number().min(1).default(listExaminationsQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listExaminationsQueryPageSizeMax).default(listExaminationsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt`.'),
+  "q": zod.string().optional(),
+  "yearId": zod.string().uuid().optional(),
+  "termId": zod.string().uuid().optional(),
+  "examinationTypeId": zod.string().uuid().optional(),
+  "classId": zod.string().uuid().optional(),
+  "sectionId": zod.string().uuid().optional(),
+  "subjectId": zod.string().uuid().optional(),
+  "teacherId": zod.string().uuid().optional()
+})
+
+export const listExaminationsResponseItemsItemTitleMax = 150;
+
+export const listExaminationsResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listExaminationsResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listExaminationsResponseItemsItemMaxMarksMax = 1000;
+
+export const listExaminationsResponseItemsItemPassingMarksMin = 0;
+export const listExaminationsResponseItemsItemPassingMarksMax = 1000;
+
+
+export const listExaminationsResponsePageSizeMax = 200;
+
+export const listExaminationsResponsePageTotalMin = 0;
+
+
+
+export const listExaminationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(listExaminationsResponseItemsItemTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET \/colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(listExaminationsResponseItemsItemStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(listExaminationsResponseItemsItemEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(listExaminationsResponseItemsItemMaxMarksMax),
+  "passingMarks": zod.number().min(listExaminationsResponseItemsItemPassingMarksMin).max(listExaminationsResponseItemsItemPassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listExaminationsResponsePageSizeMax),
+  "total": zod.number().min(listExaminationsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a examination
+ */
+export const createExaminationBodyTitleMax = 150;
+
+export const createExaminationBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createExaminationBodyMaxMarksMax = 1000;
+
+export const createExaminationBodyPassingMarksMin = 0;
+export const createExaminationBodyPassingMarksMax = 1000;
+
+
+
+export const createExaminationBody = zod.object({
+  "title": zod.string().max(createExaminationBodyTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "subjectId": zod.string().uuid(),
+  "teacherId": zod.string().uuid().nullish().describe('An active staff member (GET \/colleagues).'),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(createExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(createExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(createExaminationBodyMaxMarksMax),
+  "passingMarks": zod.number().min(createExaminationBodyPassingMarksMin).max(createExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a examination
+ */
+export const getExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+export const getExaminationResponseTitleMax = 150;
+
+export const getExaminationResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getExaminationResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getExaminationResponseMaxMarksMax = 1000;
+
+export const getExaminationResponsePassingMarksMin = 0;
+export const getExaminationResponsePassingMarksMax = 1000;
+
+
+
+export const getExaminationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(getExaminationResponseTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET \/colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(getExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(getExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(getExaminationResponseMaxMarksMax),
+  "passingMarks": zod.number().min(getExaminationResponsePassingMarksMin).max(getExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a examination's fields
+ */
+export const updateExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+export const updateExaminationBodyTitleMax = 150;
+
+export const updateExaminationBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationBodyMaxMarksMax = 1000;
+
+export const updateExaminationBodyPassingMarksMin = 0;
+export const updateExaminationBodyPassingMarksMax = 1000;
+
+
+
+export const updateExaminationBody = zod.object({
+  "title": zod.string().max(updateExaminationBodyTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "classId": zod.string().uuid(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "subjectId": zod.string().uuid(),
+  "teacherId": zod.string().uuid().nullish().describe('An active staff member (GET \/colleagues).'),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(updateExaminationBodyStartTimeRegExp).nullish().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateExaminationBodyEndTimeRegExp).nullish().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(updateExaminationBodyMaxMarksMax),
+  "passingMarks": zod.number().min(updateExaminationBodyPassingMarksMin).max(updateExaminationBodyPassingMarksMax).describe('Not above maxMarks.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateExaminationResponseTitleMax = 150;
+
+export const updateExaminationResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateExaminationResponseMaxMarksMax = 1000;
+
+export const updateExaminationResponsePassingMarksMin = 0;
+export const updateExaminationResponsePassingMarksMax = 1000;
+
+
+
+export const updateExaminationResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(updateExaminationResponseTitleMax),
+  "examinationTypeId": zod.string().uuid().describe('An active examination type.'),
+  "examinationTypeCode": zod.string(),
+  "examinationTypeName": zod.string(),
+  "termId": zod.string().uuid().describe('The academic term; the examination belongs to the term\'s academic year.'),
+  "termTitle": zod.string(),
+  "yearId": zod.string().uuid(),
+  "yearName": zod.string(),
+  "classId": zod.string().uuid(),
+  "classCode": zod.string(),
+  "className": zod.string(),
+  "sectionId": zod.string().uuid().describe('A section mapped to the class in the term\'s academic year.'),
+  "sectionCode": zod.string(),
+  "sectionName": zod.string(),
+  "subjectId": zod.string().uuid(),
+  "subjectCode": zod.string(),
+  "subjectName": zod.string(),
+  "teacherId": zod.string().uuid().nullable().describe('An active staff member (GET \/colleagues).'),
+  "teacherName": zod.string().nullable(),
+  "examDate": zod.string().date().describe('A day inside the academic term.'),
+  "startTime": zod.string().regex(updateExaminationResponseStartTimeRegExp).nullable().describe('24-hour HH:MM, India time.'),
+  "endTime": zod.string().regex(updateExaminationResponseEndTimeRegExp).nullable().describe('24-hour HH:MM, after the start time; needs a start time.'),
+  "maxMarks": zod.number().min(1).max(updateExaminationResponseMaxMarksMax),
+  "passingMarks": zod.number().min(updateExaminationResponsePassingMarksMin).max(updateExaminationResponsePassingMarksMax).describe('Not above maxMarks.'),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a examination (soft delete; its code can be reused)
+ */
+export const deleteExaminationParams = zod.object({
+  "examinationId": zod.string().uuid()
+})
+
+
+/**
  * @summary List entity configs
  */
 export const listEntityConfigsQueryPageDefault = 1;
@@ -4889,6 +5639,217 @@ export const updateDailyDiaryEntryResponse = zod.object({
  */
 export const deleteDailyDiaryEntryParams = zod.object({
   "entryId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List duty types
+ */
+export const listDutyTypesQueryPageDefault = 1;
+
+export const listDutyTypesQueryPageSizeDefault = 50;
+export const listDutyTypesQueryPageSizeMax = 200;
+
+
+
+export const listDutyTypesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listDutyTypesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listDutyTypesQueryPageSizeMax).default(listDutyTypesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, staffType, startTime, displayOrder, createdAt`.'),
+  "q": zod.string().optional(),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listDutyTypesResponseItemsItemCodeMax = 20;
+
+export const listDutyTypesResponseItemsItemNameMax = 100;
+
+export const listDutyTypesResponseItemsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyTypesResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const listDutyTypesResponseItemsItemStaffNeededMax = 100;
+
+export const listDutyTypesResponseItemsItemDisplayOrderMin = 0;
+export const listDutyTypesResponseItemsItemDisplayOrderMax = 100000;
+
+export const listDutyTypesResponseItemsItemDescriptionMax = 500;
+
+
+export const listDutyTypesResponsePageSizeMax = 200;
+
+export const listDutyTypesResponsePageTotalMin = 0;
+
+
+
+export const listDutyTypesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listDutyTypesResponseItemsItemCodeMax),
+  "name": zod.string().max(listDutyTypesResponseItemsItemNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(listDutyTypesResponseItemsItemStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(listDutyTypesResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(listDutyTypesResponseItemsItemStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(listDutyTypesResponseItemsItemDisplayOrderMin).max(listDutyTypesResponseItemsItemDisplayOrderMax),
+  "description": zod.string().max(listDutyTypesResponseItemsItemDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listDutyTypesResponsePageSizeMax),
+  "total": zod.number().min(listDutyTypesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a duty type
+ */
+export const createDutyTypeBodyCodeMax = 20;
+
+export const createDutyTypeBodyNameMax = 100;
+
+export const createDutyTypeBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyTypeBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const createDutyTypeBodyStaffNeededMax = 100;
+
+export const createDutyTypeBodyNeedsFreePeriodDefault = false;export const createDutyTypeBodyDisplayOrderDefault = 0;
+export const createDutyTypeBodyDisplayOrderMin = 0;
+export const createDutyTypeBodyDisplayOrderMax = 100000;
+
+export const createDutyTypeBodyDescriptionMax = 500;
+
+export const createDutyTypeBodyStatusDefault = "active";
+
+export const createDutyTypeBody = zod.object({
+  "code": zod.string().max(createDutyTypeBodyCodeMax),
+  "name": zod.string().max(createDutyTypeBodyNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(createDutyTypeBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(createDutyTypeBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(createDutyTypeBodyStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().optional().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(createDutyTypeBodyDisplayOrderMin).max(createDutyTypeBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(createDutyTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(createDutyTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Get a duty type
+ */
+export const getDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+export const getDutyTypeResponseCodeMax = 20;
+
+export const getDutyTypeResponseNameMax = 100;
+
+export const getDutyTypeResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyTypeResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getDutyTypeResponseStaffNeededMax = 100;
+
+export const getDutyTypeResponseDisplayOrderMin = 0;
+export const getDutyTypeResponseDisplayOrderMax = 100000;
+
+export const getDutyTypeResponseDescriptionMax = 500;
+
+
+
+export const getDutyTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getDutyTypeResponseCodeMax),
+  "name": zod.string().max(getDutyTypeResponseNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(getDutyTypeResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(getDutyTypeResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(getDutyTypeResponseStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(getDutyTypeResponseDisplayOrderMin).max(getDutyTypeResponseDisplayOrderMax),
+  "description": zod.string().max(getDutyTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a duty type's fields
+ */
+export const updateDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
+})
+
+export const updateDutyTypeBodyCodeMax = 20;
+
+export const updateDutyTypeBodyNameMax = 100;
+
+export const updateDutyTypeBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeBodyEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeBodyStaffNeededMax = 100;
+
+export const updateDutyTypeBodyNeedsFreePeriodDefault = false;export const updateDutyTypeBodyDisplayOrderDefault = 0;
+export const updateDutyTypeBodyDisplayOrderMin = 0;
+export const updateDutyTypeBodyDisplayOrderMax = 100000;
+
+export const updateDutyTypeBodyDescriptionMax = 500;
+
+export const updateDutyTypeBodyStatusDefault = "active";
+
+export const updateDutyTypeBody = zod.object({
+  "code": zod.string().max(updateDutyTypeBodyCodeMax),
+  "name": zod.string().max(updateDutyTypeBodyNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(updateDutyTypeBodyStartTimeRegExp).nullish().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyTypeBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(updateDutyTypeBodyStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().optional().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(updateDutyTypeBodyDisplayOrderMin).max(updateDutyTypeBodyDisplayOrderMax).optional(),
+  "description": zod.string().max(updateDutyTypeBodyDescriptionMax).nullish(),
+  "status": zod.enum(['active', 'inactive']).default(updateDutyTypeBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateDutyTypeResponseCodeMax = 20;
+
+export const updateDutyTypeResponseNameMax = 100;
+
+export const updateDutyTypeResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateDutyTypeResponseStaffNeededMax = 100;
+
+export const updateDutyTypeResponseDisplayOrderMin = 0;
+export const updateDutyTypeResponseDisplayOrderMax = 100000;
+
+export const updateDutyTypeResponseDescriptionMax = 500;
+
+
+
+export const updateDutyTypeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateDutyTypeResponseCodeMax),
+  "name": zod.string().max(updateDutyTypeResponseNameMax),
+  "staffType": zod.enum(['teaching', 'non_teaching', 'any']).describe('Who may take this duty: teaching staff, non-teaching staff or anyone.'),
+  "startTime": zod.string().regex(updateDutyTypeResponseStartTimeRegExp).nullable().describe('HH:MM, 24-hour. Set together with endTime or leave both empty.'),
+  "endTime": zod.string().regex(updateDutyTypeResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
+  "staffNeeded": zod.number().min(1).max(updateDutyTypeResponseStaffNeededMax).describe('How many people the duty needs at a time.'),
+  "needsFreePeriod": zod.boolean().describe('The person on duty must have no class at that time.'),
+  "displayOrder": zod.number().min(updateDutyTypeResponseDisplayOrderMin).max(updateDutyTypeResponseDisplayOrderMax),
+  "description": zod.string().max(updateDutyTypeResponseDescriptionMax).nullable(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a duty type (soft delete; its code can be reused)
+ */
+export const deleteDutyTypeParams = zod.object({
+  "dutyTypeId": zod.string().uuid()
 })
 
 
@@ -9587,6 +10548,763 @@ export const updateStudentAbsenceResponse = zod.object({
  */
 export const deleteStudentAbsenceParams = zod.object({
   "absenceId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List certificate templates
+ */
+export const listCertificateTemplatesQueryPageDefault = 1;
+
+export const listCertificateTemplatesQueryPageSizeDefault = 50;
+export const listCertificateTemplatesQueryPageSizeMax = 200;
+
+
+
+export const listCertificateTemplatesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listCertificateTemplatesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listCertificateTemplatesQueryPageSizeMax).default(listCertificateTemplatesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listCertificateTemplatesResponseItemsItemCodeMax = 20;
+
+export const listCertificateTemplatesResponseItemsItemTitleMax = 150;
+
+export const listCertificateTemplatesResponseItemsItemSignedByMax = 100;
+
+export const listCertificateTemplatesResponseItemsItemSalutationMax = 200;
+
+export const listCertificateTemplatesResponseItemsItemDescriptionMax = 500;
+
+export const listCertificateTemplatesResponseItemsItemBodyMax = 10000;
+
+
+export const listCertificateTemplatesResponsePageSizeMax = 200;
+
+export const listCertificateTemplatesResponsePageTotalMin = 0;
+
+
+
+export const listCertificateTemplatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listCertificateTemplatesResponseItemsItemCodeMax),
+  "title": zod.string().max(listCertificateTemplatesResponseItemsItemTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(listCertificateTemplatesResponseItemsItemSignedByMax).nullable().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(listCertificateTemplatesResponseItemsItemSalutationMax).nullable().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(listCertificateTemplatesResponseItemsItemDescriptionMax).nullable(),
+  "body": zod.string().max(listCertificateTemplatesResponseItemsItemBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listCertificateTemplatesResponsePageSizeMax),
+  "total": zod.number().min(listCertificateTemplatesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a certificate template
+ */
+export const createCertificateTemplateBodyCodeMax = 20;
+
+export const createCertificateTemplateBodyTitleMax = 150;
+
+export const createCertificateTemplateBodySignedByMax = 100;
+
+export const createCertificateTemplateBodyPrintQrDefault = false;export const createCertificateTemplateBodySalutationMax = 200;
+
+export const createCertificateTemplateBodyDescriptionMax = 500;
+
+export const createCertificateTemplateBodyBodyMax = 10000;
+
+export const createCertificateTemplateBodyStatusDefault = "active";
+
+export const createCertificateTemplateBody = zod.object({
+  "code": zod.string().max(createCertificateTemplateBodyCodeMax),
+  "title": zod.string().max(createCertificateTemplateBodyTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(createCertificateTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(createCertificateTemplateBodySalutationMax).nullish().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(createCertificateTemplateBodyDescriptionMax).nullish(),
+  "body": zod.string().max(createCertificateTemplateBodyBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']).default(createCertificateTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * Write a placeholder in double braces, for example `{{student.name}}`. Plain text only; HTML tags are refused.
+ * @summary Placeholders a certificate body may use
+ */
+export const listCertificatePlaceholdersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "name": zod.string().describe('Written in the text as {{name}}.'),
+  "label": zod.string(),
+  "example": zod.string().describe('A sample value, for previews.')
+}))
+})
+
+
+/**
+ * @summary Get a certificate template
+ */
+export const getCertificateTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const getCertificateTemplateResponseCodeMax = 20;
+
+export const getCertificateTemplateResponseTitleMax = 150;
+
+export const getCertificateTemplateResponseSignedByMax = 100;
+
+export const getCertificateTemplateResponseSalutationMax = 200;
+
+export const getCertificateTemplateResponseDescriptionMax = 500;
+
+export const getCertificateTemplateResponseBodyMax = 10000;
+
+
+
+export const getCertificateTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getCertificateTemplateResponseCodeMax),
+  "title": zod.string().max(getCertificateTemplateResponseTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(getCertificateTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(getCertificateTemplateResponseSalutationMax).nullable().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(getCertificateTemplateResponseDescriptionMax).nullable(),
+  "body": zod.string().max(getCertificateTemplateResponseBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a certificate template's fields
+ */
+export const updateCertificateTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const updateCertificateTemplateBodyCodeMax = 20;
+
+export const updateCertificateTemplateBodyTitleMax = 150;
+
+export const updateCertificateTemplateBodySignedByMax = 100;
+
+export const updateCertificateTemplateBodyPrintQrDefault = false;export const updateCertificateTemplateBodySalutationMax = 200;
+
+export const updateCertificateTemplateBodyDescriptionMax = 500;
+
+export const updateCertificateTemplateBodyBodyMax = 10000;
+
+export const updateCertificateTemplateBodyStatusDefault = "active";
+
+export const updateCertificateTemplateBody = zod.object({
+  "code": zod.string().max(updateCertificateTemplateBodyCodeMax),
+  "title": zod.string().max(updateCertificateTemplateBodyTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(updateCertificateTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(updateCertificateTemplateBodySalutationMax).nullish().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(updateCertificateTemplateBodyDescriptionMax).nullish(),
+  "body": zod.string().max(updateCertificateTemplateBodyBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']).default(updateCertificateTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateCertificateTemplateResponseCodeMax = 20;
+
+export const updateCertificateTemplateResponseTitleMax = 150;
+
+export const updateCertificateTemplateResponseSignedByMax = 100;
+
+export const updateCertificateTemplateResponseSalutationMax = 200;
+
+export const updateCertificateTemplateResponseDescriptionMax = 500;
+
+export const updateCertificateTemplateResponseBodyMax = 10000;
+
+
+
+export const updateCertificateTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateCertificateTemplateResponseCodeMax),
+  "title": zod.string().max(updateCertificateTemplateResponseTitleMax).describe('For example Bonafide Certificate.'),
+  "signedBy": zod.string().max(updateCertificateTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Principal.'),
+  "printQr": zod.boolean().describe('Print a QR code on the certificate.'),
+  "salutation": zod.string().max(updateCertificateTemplateResponseSalutationMax).nullable().describe('For example To whom it may concern. Plain text; may use the placeholders.'),
+  "description": zod.string().max(updateCertificateTemplateResponseDescriptionMax).nullable(),
+  "body": zod.string().max(updateCertificateTemplateResponseBodyMax).describe('Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET \/certificate-templates\/placeholders; an unknown one is refused (unknown_placeholder).'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a certificate template (soft delete; its code can be reused)
+ */
+export const deleteCertificateTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List print templates
+ */
+export const listPrintTemplatesQueryPageDefault = 1;
+
+export const listPrintTemplatesQueryPageSizeDefault = 50;
+export const listPrintTemplatesQueryPageSizeMax = 200;
+
+
+
+export const listPrintTemplatesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listPrintTemplatesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listPrintTemplatesQueryPageSizeMax).default(listPrintTemplatesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, documentKind, title, createdAt`.'),
+  "q": zod.string().optional(),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).optional(),
+  "isDefault": zod.boolean().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listPrintTemplatesResponseItemsItemCodeMax = 20;
+
+export const listPrintTemplatesResponseItemsItemTitleMax = 150;
+
+export const listPrintTemplatesResponseItemsItemNoteMax = 1000;
+
+export const listPrintTemplatesResponseItemsItemSignedByMax = 100;
+
+export const listPrintTemplatesResponseItemsItemPerPageMax = 4;
+
+export const listPrintTemplatesResponseItemsItemFooterNoteMax = 500;
+
+export const listPrintTemplatesResponseItemsItemDescriptionMax = 500;
+
+
+export const listPrintTemplatesResponsePageSizeMax = 200;
+
+export const listPrintTemplatesResponsePageTotalMin = 0;
+
+
+
+export const listPrintTemplatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listPrintTemplatesResponseItemsItemCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(listPrintTemplatesResponseItemsItemTitleMax),
+  "note": zod.string().max(listPrintTemplatesResponseItemsItemNoteMax).nullable().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(listPrintTemplatesResponseItemsItemSignedByMax).nullable().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(listPrintTemplatesResponseItemsItemPerPageMax).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(listPrintTemplatesResponseItemsItemFooterNoteMax).nullable().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(listPrintTemplatesResponseItemsItemDescriptionMax).nullable(),
+  "isDefault": zod.boolean().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listPrintTemplatesResponsePageSizeMax),
+  "total": zod.number().min(listPrintTemplatesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a print template
+ */
+export const createPrintTemplateBodyCodeMax = 20;
+
+export const createPrintTemplateBodyTitleMax = 150;
+
+export const createPrintTemplateBodyNoteMax = 1000;
+
+export const createPrintTemplateBodyNoteOnlyWhenAppliesDefault = false;export const createPrintTemplateBodySignedByMax = 100;
+
+export const createPrintTemplateBodyPerPageDefault = 1;
+export const createPrintTemplateBodyPerPageMax = 4;
+
+export const createPrintTemplateBodyFooterNoteMax = 500;
+
+export const createPrintTemplateBodyDescriptionMax = 500;
+
+export const createPrintTemplateBodyIsDefaultDefault = false;export const createPrintTemplateBodyPrintQrDefault = false;export const createPrintTemplateBodyStatusDefault = "active";
+
+export const createPrintTemplateBody = zod.object({
+  "code": zod.string().max(createPrintTemplateBodyCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(createPrintTemplateBodyTitleMax),
+  "note": zod.string().max(createPrintTemplateBodyNoteMax).nullish().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().optional().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(createPrintTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(createPrintTemplateBodyPerPageMax).default(createPrintTemplateBodyPerPageDefault).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(createPrintTemplateBodyFooterNoteMax).nullish().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(createPrintTemplateBodyDescriptionMax).nullish(),
+  "isDefault": zod.boolean().optional().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']).default(createPrintTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * @summary Tokens the note and footer of a print template may use, for one document kind
+ */
+export const listPrintTemplateTokensParams = zod.object({
+  "kind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('A document kind; any other value is 404.')
+})
+
+export const listPrintTemplateTokensResponse = zod.object({
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']),
+  "items": zod.array(zod.object({
+  "name": zod.string().describe('Written in the text as {{name}}.'),
+  "label": zod.string(),
+  "example": zod.string().describe('A sample value, for previews.')
+}))
+})
+
+
+/**
+ * @summary Get a print template
+ */
+export const getPrintTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const getPrintTemplateResponseCodeMax = 20;
+
+export const getPrintTemplateResponseTitleMax = 150;
+
+export const getPrintTemplateResponseNoteMax = 1000;
+
+export const getPrintTemplateResponseSignedByMax = 100;
+
+export const getPrintTemplateResponsePerPageMax = 4;
+
+export const getPrintTemplateResponseFooterNoteMax = 500;
+
+export const getPrintTemplateResponseDescriptionMax = 500;
+
+
+
+export const getPrintTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getPrintTemplateResponseCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(getPrintTemplateResponseTitleMax),
+  "note": zod.string().max(getPrintTemplateResponseNoteMax).nullable().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(getPrintTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(getPrintTemplateResponsePerPageMax).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(getPrintTemplateResponseFooterNoteMax).nullable().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(getPrintTemplateResponseDescriptionMax).nullable(),
+  "isDefault": zod.boolean().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a print template's fields
+ */
+export const updatePrintTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const updatePrintTemplateBodyCodeMax = 20;
+
+export const updatePrintTemplateBodyTitleMax = 150;
+
+export const updatePrintTemplateBodyNoteMax = 1000;
+
+export const updatePrintTemplateBodyNoteOnlyWhenAppliesDefault = false;export const updatePrintTemplateBodySignedByMax = 100;
+
+export const updatePrintTemplateBodyPerPageDefault = 1;
+export const updatePrintTemplateBodyPerPageMax = 4;
+
+export const updatePrintTemplateBodyFooterNoteMax = 500;
+
+export const updatePrintTemplateBodyDescriptionMax = 500;
+
+export const updatePrintTemplateBodyIsDefaultDefault = false;export const updatePrintTemplateBodyPrintQrDefault = false;export const updatePrintTemplateBodyStatusDefault = "active";
+
+export const updatePrintTemplateBody = zod.object({
+  "code": zod.string().max(updatePrintTemplateBodyCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(updatePrintTemplateBodyTitleMax),
+  "note": zod.string().max(updatePrintTemplateBodyNoteMax).nullish().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().optional().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(updatePrintTemplateBodySignedByMax).nullish().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(updatePrintTemplateBodyPerPageMax).default(updatePrintTemplateBodyPerPageDefault).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(updatePrintTemplateBodyFooterNoteMax).nullish().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(updatePrintTemplateBodyDescriptionMax).nullish(),
+  "isDefault": zod.boolean().optional().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().optional().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']).default(updatePrintTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updatePrintTemplateResponseCodeMax = 20;
+
+export const updatePrintTemplateResponseTitleMax = 150;
+
+export const updatePrintTemplateResponseNoteMax = 1000;
+
+export const updatePrintTemplateResponseSignedByMax = 100;
+
+export const updatePrintTemplateResponsePerPageMax = 4;
+
+export const updatePrintTemplateResponseFooterNoteMax = 500;
+
+export const updatePrintTemplateResponseDescriptionMax = 500;
+
+
+
+export const updatePrintTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updatePrintTemplateResponseCodeMax),
+  "documentKind": zod.enum(['fee_receipt', 'transfer_certificate']).describe('The printed document this template is for.'),
+  "title": zod.string().max(updatePrintTemplateResponseTitleMax),
+  "note": zod.string().max(updatePrintTemplateResponseNoteMax).nullable().describe('Small print. Plain text; may use the tokens of the document kind (GET \/print-templates\/tokens\/{kind}).'),
+  "noteOnlyWhenApplies": zod.boolean().describe('Print the note only when every token it uses has a value on that document. Needs a note.'),
+  "signedBy": zod.string().max(updatePrintTemplateResponseSignedByMax).nullable().describe('The label under the signature line, for example Cashier.'),
+  "perPage": zod.number().min(1).max(updatePrintTemplateResponsePerPageMax).describe('Copies printed on one A4 page, for example 2 for a school copy and a parent copy.'),
+  "footerNote": zod.string().max(updatePrintTemplateResponseFooterNoteMax).nullable().describe('Plain text; may use the tokens of the document kind.'),
+  "description": zod.string().max(updatePrintTemplateResponseDescriptionMax).nullable(),
+  "isDefault": zod.boolean().describe('Used for its document kind unless another is chosen. At most one default per document kind; it must be active.'),
+  "printQr": zod.boolean().describe('Print a QR code on the document.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a print template (soft delete; its code can be reused)
+ */
+export const deletePrintTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+
+/**
+ * @summary List report card templates
+ */
+export const listReportCardTemplatesQueryPageDefault = 1;
+
+export const listReportCardTemplatesQueryPageSizeDefault = 50;
+export const listReportCardTemplatesQueryPageSizeMax = 200;
+
+
+
+export const listReportCardTemplatesQueryParams = zod.object({
+  "page": zod.number().min(1).default(listReportCardTemplatesQueryPageDefault),
+  "pageSize": zod.number().min(1).max(listReportCardTemplatesQueryPageSizeMax).default(listReportCardTemplatesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, classCode, createdAt`.'),
+  "q": zod.string().optional(),
+  "classId": zod.string().uuid().optional(),
+  "status": zod.enum(['active', 'inactive']).optional()
+})
+
+export const listReportCardTemplatesResponseItemsItemCodeMax = 20;
+
+export const listReportCardTemplatesResponseItemsItemTitleMax = 150;
+
+export const listReportCardTemplatesResponseItemsItemTermIdsMax = 12;
+
+export const listReportCardTemplatesResponseItemsItemSignaturesMax = 4;
+
+export const listReportCardTemplatesResponseItemsItemFooterNoteMax = 500;
+
+export const listReportCardTemplatesResponseItemsItemDescriptionMax = 500;
+
+export const listReportCardTemplatesResponseItemsItemMarksHeadingMax = 100;
+
+export const listReportCardTemplatesResponseItemsItemCoScholasticHeadingMax = 100;
+
+export const listReportCardTemplatesResponseItemsItemNonScholasticHeadingMax = 100;
+
+
+export const listReportCardTemplatesResponsePageSizeMax = 200;
+
+export const listReportCardTemplatesResponsePageTotalMin = 0;
+
+
+
+export const listReportCardTemplatesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(listReportCardTemplatesResponseItemsItemCodeMax),
+  "title": zod.string().max(listReportCardTemplatesResponseItemsItemTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullable().describe('The class this template is for; empty for every class.'),
+  "classCode": zod.string().nullable(),
+  "termIds": zod.array(zod.string().uuid()).max(listReportCardTemplatesResponseItemsItemTermIdsMax).describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "termCodes": zod.array(zod.string()).describe('Codes of termIds, in the same order.'),
+  "showAttendance": zod.boolean().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean(),
+  "showBoardLogo": zod.boolean().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(listReportCardTemplatesResponseItemsItemSignaturesMax).describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(listReportCardTemplatesResponseItemsItemFooterNoteMax).nullable().describe('Plain text, no HTML.'),
+  "description": zod.string().max(listReportCardTemplatesResponseItemsItemDescriptionMax).nullable(),
+  "marksHeading": zod.string().max(listReportCardTemplatesResponseItemsItemMarksHeadingMax).nullable().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(listReportCardTemplatesResponseItemsItemCoScholasticHeadingMax).nullable().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(listReportCardTemplatesResponseItemsItemNonScholasticHeadingMax).nullable().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})),
+  "page": zod.object({
+  "number": zod.number().min(1),
+  "size": zod.number().min(1).max(listReportCardTemplatesResponsePageSizeMax),
+  "total": zod.number().min(listReportCardTemplatesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a report card template
+ */
+export const createReportCardTemplateBodyCodeMax = 20;
+
+export const createReportCardTemplateBodyTitleMax = 150;
+
+export const createReportCardTemplateBodyTermIdsMax = 12;
+
+export const createReportCardTemplateBodyShowAttendanceDefault = false;export const createReportCardTemplateBodyShowGradeLegendDefault = false;export const createReportCardTemplateBodyShowStudentPhotoDefault = false;export const createReportCardTemplateBodyShowBoardLogoDefault = false;export const createReportCardTemplateBodySignaturesMax = 4;
+
+export const createReportCardTemplateBodyClassTeacherBlankLineDefault = false;export const createReportCardTemplateBodyPrintDigitalSignaturesDefault = false;export const createReportCardTemplateBodyFooterNoteMax = 500;
+
+export const createReportCardTemplateBodyDescriptionMax = 500;
+
+export const createReportCardTemplateBodyMarksHeadingMax = 100;
+
+export const createReportCardTemplateBodyCoScholasticHeadingMax = 100;
+
+export const createReportCardTemplateBodyNonScholasticHeadingMax = 100;
+
+export const createReportCardTemplateBodyStatusDefault = "active";
+
+export const createReportCardTemplateBody = zod.object({
+  "code": zod.string().max(createReportCardTemplateBodyCodeMax),
+  "title": zod.string().max(createReportCardTemplateBodyTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullish().describe('The class this template is for; empty for every class.'),
+  "termIds": zod.array(zod.string().uuid()).max(createReportCardTemplateBodyTermIdsMax).optional().describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "showAttendance": zod.boolean().optional().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().optional().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean().optional(),
+  "showBoardLogo": zod.boolean().optional().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(createReportCardTemplateBodySignaturesMax).optional().describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().optional().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().optional().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(createReportCardTemplateBodyFooterNoteMax).nullish().describe('Plain text, no HTML.'),
+  "description": zod.string().max(createReportCardTemplateBodyDescriptionMax).nullish(),
+  "marksHeading": zod.string().max(createReportCardTemplateBodyMarksHeadingMax).nullish().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(createReportCardTemplateBodyCoScholasticHeadingMax).nullish().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(createReportCardTemplateBodyNonScholasticHeadingMax).nullish().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']).default(createReportCardTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+
+/**
+ * The fixed list a template's `signatures` are chosen from, in display order. The same for every school.
+ * @summary Who may sign a report card
+ */
+export const listReportCardSignatureOptionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "code": zod.string().describe('Stored in a template\'s signatures.'),
+  "label": zod.string()
+}))
+})
+
+
+/**
+ * @summary Get a report card template
+ */
+export const getReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const getReportCardTemplateResponseCodeMax = 20;
+
+export const getReportCardTemplateResponseTitleMax = 150;
+
+export const getReportCardTemplateResponseTermIdsMax = 12;
+
+export const getReportCardTemplateResponseSignaturesMax = 4;
+
+export const getReportCardTemplateResponseFooterNoteMax = 500;
+
+export const getReportCardTemplateResponseDescriptionMax = 500;
+
+export const getReportCardTemplateResponseMarksHeadingMax = 100;
+
+export const getReportCardTemplateResponseCoScholasticHeadingMax = 100;
+
+export const getReportCardTemplateResponseNonScholasticHeadingMax = 100;
+
+
+
+export const getReportCardTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(getReportCardTemplateResponseCodeMax),
+  "title": zod.string().max(getReportCardTemplateResponseTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullable().describe('The class this template is for; empty for every class.'),
+  "classCode": zod.string().nullable(),
+  "termIds": zod.array(zod.string().uuid()).max(getReportCardTemplateResponseTermIdsMax).describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "termCodes": zod.array(zod.string()).describe('Codes of termIds, in the same order.'),
+  "showAttendance": zod.boolean().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean(),
+  "showBoardLogo": zod.boolean().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(getReportCardTemplateResponseSignaturesMax).describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(getReportCardTemplateResponseFooterNoteMax).nullable().describe('Plain text, no HTML.'),
+  "description": zod.string().max(getReportCardTemplateResponseDescriptionMax).nullable(),
+  "marksHeading": zod.string().max(getReportCardTemplateResponseMarksHeadingMax).nullable().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(getReportCardTemplateResponseCoScholasticHeadingMax).nullable().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(getReportCardTemplateResponseNonScholasticHeadingMax).nullable().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Replace a report card template's fields
+ */
+export const updateReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const updateReportCardTemplateBodyCodeMax = 20;
+
+export const updateReportCardTemplateBodyTitleMax = 150;
+
+export const updateReportCardTemplateBodyTermIdsMax = 12;
+
+export const updateReportCardTemplateBodyShowAttendanceDefault = false;export const updateReportCardTemplateBodyShowGradeLegendDefault = false;export const updateReportCardTemplateBodyShowStudentPhotoDefault = false;export const updateReportCardTemplateBodyShowBoardLogoDefault = false;export const updateReportCardTemplateBodySignaturesMax = 4;
+
+export const updateReportCardTemplateBodyClassTeacherBlankLineDefault = false;export const updateReportCardTemplateBodyPrintDigitalSignaturesDefault = false;export const updateReportCardTemplateBodyFooterNoteMax = 500;
+
+export const updateReportCardTemplateBodyDescriptionMax = 500;
+
+export const updateReportCardTemplateBodyMarksHeadingMax = 100;
+
+export const updateReportCardTemplateBodyCoScholasticHeadingMax = 100;
+
+export const updateReportCardTemplateBodyNonScholasticHeadingMax = 100;
+
+export const updateReportCardTemplateBodyStatusDefault = "active";
+
+export const updateReportCardTemplateBody = zod.object({
+  "code": zod.string().max(updateReportCardTemplateBodyCodeMax),
+  "title": zod.string().max(updateReportCardTemplateBodyTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullish().describe('The class this template is for; empty for every class.'),
+  "termIds": zod.array(zod.string().uuid()).max(updateReportCardTemplateBodyTermIdsMax).optional().describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "showAttendance": zod.boolean().optional().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().optional().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean().optional(),
+  "showBoardLogo": zod.boolean().optional().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(updateReportCardTemplateBodySignaturesMax).optional().describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().optional().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().optional().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(updateReportCardTemplateBodyFooterNoteMax).nullish().describe('Plain text, no HTML.'),
+  "description": zod.string().max(updateReportCardTemplateBodyDescriptionMax).nullish(),
+  "marksHeading": zod.string().max(updateReportCardTemplateBodyMarksHeadingMax).nullish().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(updateReportCardTemplateBodyCoScholasticHeadingMax).nullish().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(updateReportCardTemplateBodyNonScholasticHeadingMax).nullish().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']).default(updateReportCardTemplateBodyStatusDefault)
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateReportCardTemplateResponseCodeMax = 20;
+
+export const updateReportCardTemplateResponseTitleMax = 150;
+
+export const updateReportCardTemplateResponseTermIdsMax = 12;
+
+export const updateReportCardTemplateResponseSignaturesMax = 4;
+
+export const updateReportCardTemplateResponseFooterNoteMax = 500;
+
+export const updateReportCardTemplateResponseDescriptionMax = 500;
+
+export const updateReportCardTemplateResponseMarksHeadingMax = 100;
+
+export const updateReportCardTemplateResponseCoScholasticHeadingMax = 100;
+
+export const updateReportCardTemplateResponseNonScholasticHeadingMax = 100;
+
+
+
+export const updateReportCardTemplateResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().max(updateReportCardTemplateResponseCodeMax),
+  "title": zod.string().max(updateReportCardTemplateResponseTitleMax).describe('For example Term 1 Report Card.'),
+  "classId": zod.string().uuid().nullable().describe('The class this template is for; empty for every class.'),
+  "classCode": zod.string().nullable(),
+  "termIds": zod.array(zod.string().uuid()).max(updateReportCardTemplateResponseTermIdsMax).describe('The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order.'),
+  "termCodes": zod.array(zod.string()).describe('Codes of termIds, in the same order.'),
+  "showAttendance": zod.boolean().describe('Print the student\'s attendance.'),
+  "showGradeLegend": zod.boolean().describe('Print the legend of the grade scale.'),
+  "showStudentPhoto": zod.boolean(),
+  "showBoardLogo": zod.boolean().describe('Print the board\'s logo next to the school\'s.'),
+  "signatures": zod.array(zod.string()).max(updateReportCardTemplateResponseSignaturesMax).describe('Who signs, in print order: codes from GET \/report-card-templates\/signature-options, each at most once.'),
+  "classTeacherBlankLine": zod.boolean().describe('Leave the class teacher\'s line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures.'),
+  "printDigitalSignatures": zod.boolean().describe('Print each signer\'s stored signature image above their line.'),
+  "footerNote": zod.string().max(updateReportCardTemplateResponseFooterNoteMax).nullable().describe('Plain text, no HTML.'),
+  "description": zod.string().max(updateReportCardTemplateResponseDescriptionMax).nullable(),
+  "marksHeading": zod.string().max(updateReportCardTemplateResponseMarksHeadingMax).nullable().describe('Heading of the marks grid, for example Scholastic Areas. Plain text.'),
+  "coScholasticHeading": zod.string().max(updateReportCardTemplateResponseCoScholasticHeadingMax).nullable().describe('Heading of the co-scholastic grid. Plain text.'),
+  "nonScholasticHeading": zod.string().max(updateReportCardTemplateResponseNonScholasticHeadingMax).nullable().describe('Heading of the non-scholastic grid. Plain text.'),
+  "status": zod.enum(['active', 'inactive']),
+  "createdAt": zod.string().datetime({}),
+  "updatedAt": zod.string().datetime({})
+})
+
+
+/**
+ * @summary Delete a report card template (soft delete; its code can be reused)
+ */
+export const deleteReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+
+/**
+ * Every setting is copied, including the class, the terms and the status; the copy is audited as a new template.
+ * @summary Copy a report card template under a new code
+ */
+export const copyReportCardTemplateParams = zod.object({
+  "templateId": zod.string().uuid()
+})
+
+export const copyReportCardTemplateBodyCodeMax = 20;
+
+export const copyReportCardTemplateBodyTitleMax = 150;
+
+
+
+export const copyReportCardTemplateBody = zod.object({
+  "code": zod.string().max(copyReportCardTemplateBodyCodeMax).describe('The new template\'s code; unique in the institute.'),
+  "title": zod.string().max(copyReportCardTemplateBodyTitleMax).nullish().describe('Leave empty to keep the source\'s title.')
 })
 
 
