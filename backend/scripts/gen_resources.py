@@ -811,7 +811,7 @@ RESOURCES += [
 RESOURCES += [
     dict(
         stem="examinationtypes", nouns="examination types", module="exm", name="ExaminationType", plural="ExaminationTypes", path="/examination-types", idParam="examinationTypeId",
-        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=False,
+        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=True,
         sort="code, name, weightage, createdAt",
         filters=[STATUS_FILTER],
         fields=[
@@ -996,50 +996,8 @@ RESOURCES += [
 ]
 
 
-# EXM-10 examination types, EXM-07 grade scales and their bands, EXM-02 examinations. Percentages are basis points.
+# EXM-02 examinations.
 RESOURCES += [
-    dict(
-        stem="examinationtypes", nouns="examination types", module="exm", name="ExaminationType", plural="ExaminationTypes", path="/examination-types", idParam="examinationTypeId",
-        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=True,
-        sort="code, name, weightage, createdAt",
-        filters=[STATUS_FILTER],
-        fields=[
-            dict(n="code", k="string", req=True, max=20),
-            dict(n="name", k="string", req=True, max=100),
-            dict(n="weightage", k="int", req=True, lo=0, hi=10000, desc="Share in the final result, in basis points: 25% = 2500, at most 10000."),
-            dict(n="description", k="string?", max=500),
-            STATUS,
-        ],
-    ),
-    dict(
-        stem="gradescales", nouns="grade scales", module="exm", name="GradeScale", plural="GradeScales", path="/grade-scales", idParam="scaleId",
-        perm="exm.grade_scales", pkg="gradescales", domain="Scale", field="gradeScales", noun="grade scale", in_use=False,
-        sort="code, name, createdAt",
-        filters=[STATUS_FILTER],
-        fields=[
-            dict(n="code", k="string", req=True, max=20),
-            dict(n="name", k="string", req=True, max=100),
-            dict(n="description", k="string?", max=500),
-            dict(n="bandCount", k="int", ro=True, desc="How many bands the scale has (GET /grade-scale-bands?scaleId=...)."),
-            STATUS,
-        ],
-    ),
-    dict(
-        stem="gradescalebands", nouns="grade scale bands", module="exm", name="GradeScaleBand", plural="GradeScaleBands", path="/grade-scale-bands", idParam="bandId",
-        perm="exm.grade_scales", pkg="gradebands", domain="Band", field="gradeScaleBands", noun="grade scale band", in_use=False,
-        sort="grade, minPercent, maxPercent, gradePoint, createdAt",
-        filters=[dict(n="scaleId", k="uuid")],
-        fields=[
-            dict(n="scaleId", k="uuid", req=True, desc="The grade scale the band belongs to."),
-            dict(n="scaleName", k="string", ro=True),
-            dict(n="grade", k="string", req=True, max=20, desc="The label, such as A1 or 7. Unique within the scale."),
-            dict(n="minPercent", k="int", req=True, lo=0, hi=10000, desc="Lowest percentage, in basis points (91% = 9100), included."),
-            dict(n="maxPercent", k="int", req=True, lo=0, hi=10000, desc="Highest percentage, in basis points (100% = 10000), included. Not below minPercent; bands of one scale must not overlap."),
-            dict(n="gradePoint", k="number?", lo=0, hi=100, desc="Optional grade point, such as 10 or 3.7; at most two decimals."),
-            dict(n="color", k="string?", pattern="^#[0-9A-Fa-f]{6}$", desc="Hex colour such as #2E7D32."),
-            dict(n="remarks", k="string?", max=200),
-        ],
-    ),
     dict(
         stem="examinations", nouns="examinations", module="exm", name="Examination", plural="Examinations", path="/examinations", idParam="examinationId",
         perm="exm.examinations", pkg="examinations", domain="Examination", field="examinations", noun="examination", in_use=False,
