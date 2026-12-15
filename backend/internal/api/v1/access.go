@@ -514,6 +514,9 @@ var scopedResources = map[string]*scopePolicy{
 	// grants only, like the admission registrations they come from (EXM-09). A class-section grant is refused; the default
 	// Teacher role holds a separate tenant-wide grant for this resource only (founder, A-35 a; migration 000083).
 	"exm.entrance_exam_registrations": {},
+	// results are the same applicants' marks and rank: tenant-wide grants only. The default Teacher role holds no grant for
+	// this resource (migration 000135); the Registrar enters results, publishing and corrections need edit (EXM-04).
+	"exm.entrance_exam_results": {},
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},

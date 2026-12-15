@@ -983,6 +983,133 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/entrance-exam-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the candidates of an entrance exam with their results
+         * @description Needs `exm.entrance_exam_results.view` institute-wide. `entranceExamId` is required. Lists the registered candidates
+         *     (withdrawn ones are not candidates), also those with no result yet (`outcome` `pending`). Qualified means not
+         *     absent and marks at least the passing marks (the ones frozen at publishing once published). `rank` is competition
+         *     ranking: equal marks share a rank (1, 2, 2, 4) and absent or pending candidates have none. Every read is audited
+         *     (never the search text). `q` matches the roll number, the application number or the applicant's name.
+         */
+        get: operations["listEntranceExamResults"];
+        /**
+         * Save results for candidates of an exam
+         * @description Needs `exm.entrance_exam_results.create` institute-wide. Saves up to 200 results of one exam in one transaction:
+         *     all or none. A candidate's earlier result is replaced, so the call can be repeated. Each entry is marks (0 up to the
+         *     exam's maximum, at most two decimals) or `absent` with no marks. 400 names each refused entry as `items[i].marks`
+         *     or `items[i].registrationId` (`not_a_candidate`: not registered for this exam or withdrawn; `duplicate`). Ranks are
+         *     recomputed. 409 `published` once the results are published: change one with a correction.
+         */
+        put: operations["saveEntranceExamResults"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-results/{registrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: components["parameters"]["EntranceResultRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One candidate with the result
+         * @description Needs `exm.entrance_exam_results.view` institute-wide. `registrationId` is the entrance exam registration's id. The read is audited.
+         */
+        get: operations["getEntranceExamResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-results/{registrationId}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: components["parameters"]["EntranceResultRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct a published result
+         * @description Needs `exm.entrance_exam_results.edit` institute-wide. The only way to change a result once the exam's results are
+         *     published (409 `not_published` before that: use the save). A reason of 5 to 500 characters is required. The old and
+         *     new values and the reason are kept as a correction (never edited or deleted); the audit trail records only that a
+         *     correction was made. Ranks are recomputed; the qualifying marks stay the ones frozen at publishing. A candidate
+         *     registered after publishing gets a result this way too. 400 `unchanged` when nothing changes.
+         */
+        post: operations["correctEntranceExamResult"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-result-sheets/{entranceExamId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: components["parameters"]["EntranceResultExamIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The state and figures of an exam's results
+         * @description Needs `exm.entrance_exam_results.view` institute-wide. Counts only, no names.
+         */
+        get: operations["getEntranceExamResultSheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-result-sheets/{entranceExamId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: components["parameters"]["EntranceResultExamIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish the results of an exam
+         * @description Needs `exm.entrance_exam_results.edit` institute-wide. Freezes the results: the ranks are set and the exam's
+         *     maximum and passing marks are kept as they are now. From then on only corrections change a result. 409
+         *     `already_published`, `no_candidates` (nobody registered) or `results_incomplete` (a registered candidate has no
+         *     result: enter marks or mark them absent).
+         */
+        post: operations["publishEntranceExamResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -8000,6 +8127,88 @@ export interface components {
             /** @description Applicants that were registered already and are returned unchanged. */
             alreadyRegistered: number;
         };
+        /** @enum {string} */
+        EntranceExamOutcome: "pending" | "absent" | "qualified" | "not_qualified";
+        EntranceExamResult: {
+            /**
+             * Format: uuid
+             * @description The entrance exam registration (EXM-09) this result belongs to.
+             */
+            registrationId: string;
+            /** Format: uuid */
+            entranceExamId: string;
+            rollNumber: number;
+            /** @description The admission registration's number, REG-000045. */
+            applicationNumber: string;
+            applicantName: string;
+            /** @description The class the applicant applied for. */
+            className: string;
+            /** @description Null while no result is entered. */
+            absent: boolean | null;
+            /**
+             * Format: double
+             * @description Null when absent or pending.
+             */
+            marks: number | null;
+            /** @description Competition ranking among candidates with marks; null when absent or pending. */
+            rank: number | null;
+            outcome: components["schemas"]["EntranceExamOutcome"];
+            /** @description True when the outcome is qualified. */
+            qualified: boolean;
+            /** @description How many corrections were made after publishing. */
+            correctionCount: number;
+            /** Format: date-time */
+            lastCorrectedAt: string | null;
+        };
+        EntranceExamResultPage: {
+            items: components["schemas"]["EntranceExamResult"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        EntranceExamResultEntry: {
+            /** Format: uuid */
+            registrationId: string;
+            absent: boolean;
+            /**
+             * Format: double
+             * @description Required unless absent; none when absent.
+             */
+            marks?: number | null;
+        };
+        EntranceExamResultsSave: {
+            /** Format: uuid */
+            entranceExamId: string;
+            items: components["schemas"]["EntranceExamResultEntry"][];
+        };
+        EntranceExamResultSheet: {
+            /** Format: uuid */
+            entranceExamId: string;
+            /** @description EEX-000001 */
+            code: string;
+            title: string;
+            /** @description The exam's, or the one frozen at publishing. */
+            maxMarks: number;
+            /**
+             * Format: double
+             * @description The exam's, or the one frozen at publishing.
+             */
+            passingMarks: number;
+            published: boolean;
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** @description Registered candidates. */
+            candidates: number;
+            /** @description Candidates with no result yet. */
+            pending: number;
+            absent: number;
+            qualified: number;
+            notQualified: number;
+        };
+        EntranceExamResultCorrection: {
+            absent: boolean;
+            /** Format: double */
+            marks?: number | null;
+            reason: string;
+        };
         EntityConfig: {
             /** Format: uuid */
             id: string;
@@ -13683,6 +13892,8 @@ export interface components {
         Search: string;
         RolloverStep: components["schemas"]["RolloverStepId"];
         EntranceRegistrationIdPath: string;
+        EntranceResultRegistrationIdPath: string;
+        EntranceResultExamIdPath: string;
         OnboardingDomain: "academic" | "students" | "staff" | "fees" | "library" | "transport" | "residential" | "cafeteria" | "inventory" | "health" | "devices" | "communication" | "certificates";
         BatchId: string;
         /** @description Required on money, posting and send operations; repeating a key returns the original result. */
@@ -16326,6 +16537,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntranceExamRegistration"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listEntranceExamResults: {
+        parameters: {
+            query: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `rollNumber, applicant, rank, marks, outcome`. Default `rollNumber`. Candidates without a rank or marks come last when ascending. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId: string;
+                outcome?: components["schemas"]["EntranceExamOutcome"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamResultPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    saveEntranceExamResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamResultsSave"];
+            };
+        };
+        responses: {
+            /** @description The figures of the exam's results after the save. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamResultSheet"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getEntranceExamResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: components["parameters"]["EntranceResultRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The candidate and the result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    correctEntranceExamResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                registrationId: components["parameters"]["EntranceResultRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamResultCorrection"];
+            };
+        };
+        responses: {
+            /** @description The candidate with the corrected result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getEntranceExamResultSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: components["parameters"]["EntranceResultExamIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The figures. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamResultSheet"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    publishEntranceExamResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceExamId: components["parameters"]["EntranceResultExamIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The figures after publishing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamResultSheet"];
                 };
             };
             401: components["responses"]["Unauthorized"];

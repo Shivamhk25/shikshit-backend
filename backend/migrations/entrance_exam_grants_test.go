@@ -113,6 +113,7 @@ func TestEntranceExamGrantsFollowFounderAnswerA34(t *testing.T) {
 		AND r.code = 'teacher' AND role_permissions.permission_code = 'exm.marks_collection.edit'`, edited)
 
 	// later migrations that change the same grants are undone first, in reverse order, as a real rollback would
+	runMigrationFile(t, d, "000135_entrance_exam_results.down.sql")
 	runMigrationFile(t, d, "000133_exam_masters_teacher_view.down.sql")
 	runMigrationFile(t, d, "000122_entrance_exam_founder_answers.down.sql")
 	checkA34(t, "after the down migration", "template", asSet(templateGrants(t, d, "teacher")), asSet(templateGrants(t, d, "registrar")), false)
@@ -133,6 +134,7 @@ func TestEntranceExamGrantsFollowFounderAnswerA34(t *testing.T) {
 	before := accessVersion(t, conn, tina)
 	runMigrationFile(t, d, "000122_entrance_exam_founder_answers.up.sql")
 	runMigrationFile(t, d, "000133_exam_masters_teacher_view.up.sql")
+	runMigrationFile(t, d, "000135_entrance_exam_results.up.sql")
 	checkA34(t, "after the up migration", "template", asSet(templateGrants(t, d, "teacher")), asSet(templateGrants(t, d, "registrar")), true)
 	checkA34(t, "after the up migration", "existing institute's", grantsOf(t, d, tenant, "teacher"), grantsOf(t, d, tenant, "registrar"), true)
 	if after := accessVersion(t, conn, tina); after <= before {

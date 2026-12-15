@@ -1,0 +1,285 @@
+# Entrance exam results (EXM-04): the marks (or absence) of each registered candidate of an entrance exam, the rank,
+# whether the candidate qualified, publishing, and corrections after publishing. Written by hand: results are saved in
+# bulk, publishing is an action and a correction needs a reason.
+# Candidates are applicants, so the list shows a child's name: only holders of the permission for the whole school may
+# use these operations (a class-section grant is refused with 403) and every read of candidates is audited, never with
+# the search text. Entering results needs `create`; publishing and correcting need `edit` (Principal and Admin; the
+# Registrar enters results but does not publish). The Teacher has no access.
+paths:
+  /entrance-exam-results:
+    get:
+      operationId: listEntranceExamResults
+      summary: List the candidates of an entrance exam with their results
+      description: |
+        Needs `exm.entrance_exam_results.view` institute-wide. `entranceExamId` is required. Lists the registered candidates
+        (withdrawn ones are not candidates), also those with no result yet (`outcome` `pending`). Qualified means not
+        absent and marks at least the passing marks (the ones frozen at publishing once published). `rank` is competition
+        ranking: equal marks share a rank (1, 2, 2, 4) and absent or pending candidates have none. Every read is audited
+        (never the search text). `q` matches the roll number, the application number or the applicant's name.
+      tags: [exm]
+      x-permission: exm.entrance_exam_results.view
+      x-module: exm
+      x-parity: Web-only
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `rollNumber, applicant, rank, marks, outcome`. Default `rollNumber`. Candidates without a rank or marks come last when ascending.
+          schema: { type: string }
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - name: entranceExamId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: outcome
+          in: query
+          schema: { $ref: '#/components/schemas/EntranceExamOutcome' }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamResultPage'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+    put:
+      operationId: saveEntranceExamResults
+      summary: Save results for candidates of an exam
+      description: |
+        Needs `exm.entrance_exam_results.create` institute-wide. Saves up to 200 results of one exam in one transaction:
+        all or none. A candidate's earlier result is replaced, so the call can be repeated. Each entry is marks (0 up to the
+        exam's maximum, at most two decimals) or `absent` with no marks. 400 names each refused entry as `items[i].marks`
+        or `items[i].registrationId` (`not_a_candidate`: not registered for this exam or withdrawn; `duplicate`). Ranks are
+        recomputed. 409 `published` once the results are published: change one with a correction.
+      tags: [exm]
+      x-permission: exm.entrance_exam_results.create
+      x-module: exm
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntranceExamResultsSave'
+      responses:
+        '200':
+          description: The figures of the exam's results after the save.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamResultSheet'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /entrance-exam-results/{registrationId}:
+    parameters:
+      - $ref: '#/components/parameters/EntranceResultRegistrationIdPath'
+    get:
+      operationId: getEntranceExamResult
+      summary: One candidate with the result
+      description: Needs `exm.entrance_exam_results.view` institute-wide. `registrationId` is the entrance exam registration's id. The read is audited.
+      tags: [exm]
+      x-permission: exm.entrance_exam_results.view
+      x-module: exm
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The candidate and the result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamResult'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /entrance-exam-results/{registrationId}/correct:
+    parameters:
+      - $ref: '#/components/parameters/EntranceResultRegistrationIdPath'
+    post:
+      operationId: correctEntranceExamResult
+      summary: Correct a published result
+      description: |
+        Needs `exm.entrance_exam_results.edit` institute-wide. The only way to change a result once the exam's results are
+        published (409 `not_published` before that: use the save). A reason of 5 to 500 characters is required. The old and
+        new values and the reason are kept as a correction (never edited or deleted); the audit trail records only that a
+        correction was made. Ranks are recomputed; the qualifying marks stay the ones frozen at publishing. A candidate
+        registered after publishing gets a result this way too. 400 `unchanged` when nothing changes.
+      tags: [exm]
+      x-permission: exm.entrance_exam_results.edit
+      x-module: exm
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntranceExamResultCorrection'
+      responses:
+        '200':
+          description: The candidate with the corrected result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamResult'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /entrance-exam-result-sheets/{entranceExamId}:
+    parameters:
+      - $ref: '#/components/parameters/EntranceResultExamIdPath'
+    get:
+      operationId: getEntranceExamResultSheet
+      summary: The state and figures of an exam's results
+      description: Needs `exm.entrance_exam_results.view` institute-wide. Counts only, no names.
+      tags: [exm]
+      x-permission: exm.entrance_exam_results.view
+      x-module: exm
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamResultSheet'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /entrance-exam-result-sheets/{entranceExamId}/publish:
+    parameters:
+      - $ref: '#/components/parameters/EntranceResultExamIdPath'
+    post:
+      operationId: publishEntranceExamResults
+      summary: Publish the results of an exam
+      description: |
+        Needs `exm.entrance_exam_results.edit` institute-wide. Freezes the results: the ranks are set and the exam's
+        maximum and passing marks are kept as they are now. From then on only corrections change a result. 409
+        `already_published`, `no_candidates` (nobody registered) or `results_incomplete` (a registered candidate has no
+        result: enter marks or mark them absent).
+      tags: [exm]
+      x-permission: exm.entrance_exam_results.edit
+      x-module: exm
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The figures after publishing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntranceExamResultSheet'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  parameters:
+    EntranceResultRegistrationIdPath:
+      name: registrationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    EntranceResultExamIdPath:
+      name: entranceExamId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    EntranceExamOutcome:
+      type: string
+      enum: [pending, absent, qualified, not_qualified]
+    EntranceExamResult:
+      type: object
+      required: [registrationId, entranceExamId, rollNumber, applicationNumber, applicantName, className, absent, marks, rank, outcome, qualified, correctionCount, lastCorrectedAt]
+      properties:
+        registrationId: { type: string, format: uuid, description: "The entrance exam registration (EXM-09) this result belongs to." }
+        entranceExamId: { type: string, format: uuid }
+        rollNumber: { type: integer }
+        applicationNumber: { type: string, description: "The admission registration's number, REG-000045." }
+        applicantName: { type: string }
+        className: { type: string, description: "The class the applicant applied for." }
+        absent: { type: boolean, nullable: true, description: "Null while no result is entered." }
+        marks: { type: number, format: double, nullable: true, description: "Null when absent or pending." }
+        rank: { type: integer, nullable: true, description: "Competition ranking among candidates with marks; null when absent or pending." }
+        outcome: { $ref: '#/components/schemas/EntranceExamOutcome' }
+        qualified: { type: boolean, description: "True when the outcome is qualified." }
+        correctionCount: { type: integer, description: "How many corrections were made after publishing." }
+        lastCorrectedAt: { type: string, format: date-time, nullable: true }
+    EntranceExamResultPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EntranceExamResult' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+    EntranceExamResultEntry:
+      type: object
+      required: [registrationId, absent]
+      properties:
+        registrationId: { type: string, format: uuid }
+        absent: { type: boolean }
+        marks: { type: number, format: double, nullable: true, description: "Required unless absent; none when absent." }
+    EntranceExamResultsSave:
+      type: object
+      required: [entranceExamId, items]
+      properties:
+        entranceExamId: { type: string, format: uuid }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { $ref: '#/components/schemas/EntranceExamResultEntry' }
+    EntranceExamResultCorrection:
+      type: object
+      required: [absent, reason]
+      properties:
+        absent: { type: boolean }
+        marks: { type: number, format: double, nullable: true }
+        reason: { type: string, minLength: 5, maxLength: 500 }
+    EntranceExamResultSheet:
+      type: object
+      required: [entranceExamId, code, title, maxMarks, passingMarks, published, publishedAt, candidates, pending, absent, qualified, notQualified]
+      properties:
+        entranceExamId: { type: string, format: uuid }
+        code: { type: string, description: "EEX-000001" }
+        title: { type: string }
+        maxMarks: { type: integer, description: "The exam's, or the one frozen at publishing." }
+        passingMarks: { type: number, format: double, description: "The exam's, or the one frozen at publishing." }
+        published: { type: boolean }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        candidates: { type: integer, description: "Registered candidates." }
+        pending: { type: integer, description: "Candidates with no result yet." }
+        absent: { type: integer }
+        qualified: { type: integer }
+        notQualified: { type: integer }

@@ -103,6 +103,8 @@ var Screens = []Screen{
 	{ID: "entrance_exam_mapping", Label: "Entrance exam mapping", Icon: "git-merge", Order: 53, Permission: "exm.entrance_exam_mapping.view", Module: "exm"},
 	// the applicants registered for each entrance exam, with their roll numbers (EXM-09)
 	{ID: "entrance_exam_registrations", Label: "Entrance exam registrations", Icon: "users", Order: 53, Permission: "exm.entrance_exam_registrations.view", Module: "exm"},
+	// entering, publishing and correcting the marks of those candidates (EXM-04, web only)
+	{ID: "entrance_exam_results", Label: "Entrance exam results", Icon: "trophy", Order: 53, Permission: "exm.entrance_exam_results.view", Module: "exm"},
 	{ID: "assignments", Label: "Assignments", Icon: "notebook-pen", Order: 53, Permission: "asg.assignments.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_submissions", Label: "Assignment submissions", Icon: "inbox", Order: 53, Permission: "asg.assignment_submissions.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
 	{ID: "assignment_insights", Label: "Assignment insights", Icon: "chart-column", Order: 53, Permission: "asg.assignment_insights.view", Module: "asg", TenantWide: true, NarrowScope: "class_section"},
