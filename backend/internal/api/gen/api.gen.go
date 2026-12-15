@@ -1431,6 +1431,14 @@ const (
 	StaffDocumentContentTypeImagepng       StaffDocumentContentType = "image/png"
 )
 
+// Defines values for StaffLeaveRequestStatus.
+const (
+	StaffLeaveRequestStatusApproved  StaffLeaveRequestStatus = "approved"
+	StaffLeaveRequestStatusPending   StaffLeaveRequestStatus = "pending"
+	StaffLeaveRequestStatusRejected  StaffLeaveRequestStatus = "rejected"
+	StaffLeaveRequestStatusWithdrawn StaffLeaveRequestStatus = "withdrawn"
+)
+
 // Defines values for StudentGender.
 const (
 	StudentGenderFemale StudentGender = "female"
@@ -2623,6 +2631,14 @@ const (
 	ListSectionsParamsStatusInactive ListSectionsParamsStatus = "inactive"
 )
 
+// Defines values for ListStaffLeaveRequestsParamsStatus.
+const (
+	ListStaffLeaveRequestsParamsStatusApproved  ListStaffLeaveRequestsParamsStatus = "approved"
+	ListStaffLeaveRequestsParamsStatusPending   ListStaffLeaveRequestsParamsStatus = "pending"
+	ListStaffLeaveRequestsParamsStatusRejected  ListStaffLeaveRequestsParamsStatus = "rejected"
+	ListStaffLeaveRequestsParamsStatusWithdrawn ListStaffLeaveRequestsParamsStatus = "withdrawn"
+)
+
 // Defines values for ListStudentAbsencesParamsStage.
 const (
 	ListStudentAbsencesParamsStageExcused    ListStudentAbsencesParamsStage = "excused"
@@ -2670,11 +2686,11 @@ const (
 
 // Defines values for ListStudentRegistrationsParamsStatus.
 const (
-	ListStudentRegistrationsParamsStatusAccepted    ListStudentRegistrationsParamsStatus = "accepted"
-	ListStudentRegistrationsParamsStatusRejected    ListStudentRegistrationsParamsStatus = "rejected"
-	ListStudentRegistrationsParamsStatusSubmitted   ListStudentRegistrationsParamsStatus = "submitted"
-	ListStudentRegistrationsParamsStatusUnderReview ListStudentRegistrationsParamsStatus = "under_review"
-	ListStudentRegistrationsParamsStatusWithdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
+	Accepted    ListStudentRegistrationsParamsStatus = "accepted"
+	Rejected    ListStudentRegistrationsParamsStatus = "rejected"
+	Submitted   ListStudentRegistrationsParamsStatus = "submitted"
+	UnderReview ListStudentRegistrationsParamsStatus = "under_review"
+	Withdrawn   ListStudentRegistrationsParamsStatus = "withdrawn"
 )
 
 // Defines values for ListStudentsParamsStatus.
@@ -2812,10 +2828,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -6638,6 +6654,23 @@ type LateFeeRulePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// LeaveBalance defines model for LeaveBalance.
+type LeaveBalance struct {
+	AnnualDays    *float64           `json:"annualDays"`
+	Code          string             `json:"code"`
+	LeaveTypeId   openapi_types.UUID `json:"leaveTypeId"`
+	Name          string             `json:"name"`
+	PendingDays   float64            `json:"pendingDays"`
+	RemainingDays *float64           `json:"remainingDays"`
+	UsedDays      float64            `json:"usedDays"`
+	Year          int                `json:"year"`
+}
+
+// LeaveBalanceList defines model for LeaveBalanceList.
+type LeaveBalanceList struct {
+	Items []LeaveBalance `json:"items"`
+}
+
 // LeaveRequest defines model for LeaveRequest.
 type LeaveRequest struct {
 	// Code The number of its absence report (ABS-000123), the number the school sees.
@@ -8284,6 +8317,44 @@ type StaffDocumentContentType string
 // StaffDocumentList defines model for StaffDocumentList.
 type StaffDocumentList struct {
 	Items []StaffDocument `json:"items"`
+}
+
+// StaffLeaveRequest defines model for StaffLeaveRequest.
+type StaffLeaveRequest struct {
+	// Days Calendar days counted, 0.5 for a half day.
+	Days         float64                 `json:"days"`
+	DecidedAt    *time.Time              `json:"decidedAt"`
+	DecisionNote *string                 `json:"decisionNote"`
+	FirstDay     openapi_types.Date      `json:"firstDay"`
+	HalfDay      bool                    `json:"halfDay"`
+	Id           openapi_types.UUID      `json:"id"`
+	LastDay      openapi_types.Date      `json:"lastDay"`
+	LeaveType    string                  `json:"leaveType"`
+	LeaveTypeId  openapi_types.UUID      `json:"leaveTypeId"`
+	Reason       string                  `json:"reason"`
+	RequestedAt  time.Time               `json:"requestedAt"`
+	StaffName    string                  `json:"staffName"`
+	Status       StaffLeaveRequestStatus `json:"status"`
+	UserId       openapi_types.UUID      `json:"userId"`
+}
+
+// StaffLeaveRequestStatus defines model for StaffLeaveRequest.Status.
+type StaffLeaveRequestStatus string
+
+// StaffLeaveRequestInput defines model for StaffLeaveRequestInput.
+type StaffLeaveRequestInput struct {
+	FirstDay openapi_types.Date `json:"firstDay"`
+
+	// HalfDay Half a day; only when firstDay equals lastDay. Counts 0.5.
+	HalfDay     *bool              `json:"halfDay,omitempty"`
+	LastDay     openapi_types.Date `json:"lastDay"`
+	LeaveTypeId openapi_types.UUID `json:"leaveTypeId"`
+	Reason      string             `json:"reason"`
+}
+
+// StaffLeaveRequestList defines model for StaffLeaveRequestList.
+type StaffLeaveRequestList struct {
+	Items []StaffLeaveRequest `json:"items"`
 }
 
 // StaffProfile defines model for StaffProfile.
@@ -11725,6 +11796,15 @@ type ListSectionsParams struct {
 // ListSectionsParamsStatus defines parameters for ListSections.
 type ListSectionsParamsStatus string
 
+// ListStaffLeaveRequestsParams defines parameters for ListStaffLeaveRequests.
+type ListStaffLeaveRequestsParams struct {
+	Status *ListStaffLeaveRequestsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	UserId *openapi_types.UUID                 `form:"userId,omitempty" json:"userId,omitempty"`
+}
+
+// ListStaffLeaveRequestsParamsStatus defines parameters for ListStaffLeaveRequests.
+type ListStaffLeaveRequestsParamsStatus string
+
 // ListStudentAbsencesParams defines parameters for ListStudentAbsences.
 type ListStudentAbsencesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -12484,6 +12564,9 @@ type SetMyPreferencesJSONRequestBody = Preferences
 
 // UpdateMyStaffProfileJSONRequestBody defines body for UpdateMyStaffProfile for application/json ContentType.
 type UpdateMyStaffProfileJSONRequestBody = StaffProfileUpdate
+
+// CreateMyStaffLeaveRequestJSONRequestBody defines body for CreateMyStaffLeaveRequest for application/json ContentType.
+type CreateMyStaffLeaveRequestJSONRequestBody = StaffLeaveRequestInput
 
 // AssignControlTowerDomainJSONRequestBody defines body for AssignControlTowerDomain for application/json ContentType.
 type AssignControlTowerDomainJSONRequestBody = ControlTowerAssignment
@@ -13680,6 +13763,18 @@ type ServerInterface interface {
 	// Change the fields a staff member owns
 	// (PATCH /me/profile)
 	UpdateMyStaffProfile(ctx echo.Context) error
+	// My leave requests, newest first (at most 50)
+	// (GET /me/staff-leave-requests)
+	ListMyStaffLeaveRequests(ctx echo.Context) error
+	// Ask for leave
+	// (POST /me/staff-leave-requests)
+	CreateMyStaffLeaveRequest(ctx echo.Context) error
+	// Withdraw a request still waiting for a decision
+	// (POST /me/staff-leave-requests/{id}/withdraw)
+	WithdrawMyStaffLeaveRequest(ctx echo.Context, id string) error
+	// My leave balance per leave type for this calendar year (India)
+	// (GET /me/staff-leave/balances)
+	GetMyLeaveBalances(ctx echo.Context) error
 	// The Today view of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/today)
 	GetMyToday(ctx echo.Context, params GetMyTodayParams) error
@@ -14013,6 +14108,9 @@ type ServerInterface interface {
 	// Replace a section's fields
 	// (PUT /sections/{sectionId})
 	UpdateSection(ctx echo.Context, sectionId openapi_types.UUID) error
+	// Every staff member's leave requests (HR and Admin)
+	// (GET /staff-leave-requests)
+	ListStaffLeaveRequests(ctx echo.Context, params ListStaffLeaveRequestsParams) error
 	// List student absences
 	// (GET /student-absences)
 	ListStudentAbsences(ctx echo.Context, params ListStudentAbsencesParams) error
@@ -20599,6 +20697,57 @@ func (w *ServerInterfaceWrapper) UpdateMyStaffProfile(ctx echo.Context) error {
 	return err
 }
 
+// ListMyStaffLeaveRequests converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyStaffLeaveRequests(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyStaffLeaveRequests(ctx)
+	return err
+}
+
+// CreateMyStaffLeaveRequest converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateMyStaffLeaveRequest(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateMyStaffLeaveRequest(ctx)
+	return err
+}
+
+// WithdrawMyStaffLeaveRequest converts echo context to params.
+func (w *ServerInterfaceWrapper) WithdrawMyStaffLeaveRequest(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", ctx.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter id: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.WithdrawMyStaffLeaveRequest(ctx, id)
+	return err
+}
+
+// GetMyLeaveBalances converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyLeaveBalances(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyLeaveBalances(ctx)
+	return err
+}
+
 // GetMyToday converts echo context to params.
 func (w *ServerInterfaceWrapper) GetMyToday(ctx echo.Context) error {
 	var err error
@@ -23059,6 +23208,33 @@ func (w *ServerInterfaceWrapper) UpdateSection(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateSection(ctx, sectionId)
+	return err
+}
+
+// ListStaffLeaveRequests converts echo context to params.
+func (w *ServerInterfaceWrapper) ListStaffLeaveRequests(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListStaffLeaveRequestsParams
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "userId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "userId", ctx.QueryParams(), &params.UserId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter userId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListStaffLeaveRequests(ctx, params)
 	return err
 }
 
@@ -27143,6 +27319,10 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/me/preferences", wrapper.SetMyPreferences)
 	router.GET(baseURL+"/me/profile", wrapper.GetMyStaffProfile)
 	router.PATCH(baseURL+"/me/profile", wrapper.UpdateMyStaffProfile)
+	router.GET(baseURL+"/me/staff-leave-requests", wrapper.ListMyStaffLeaveRequests)
+	router.POST(baseURL+"/me/staff-leave-requests", wrapper.CreateMyStaffLeaveRequest)
+	router.POST(baseURL+"/me/staff-leave-requests/:id/withdraw", wrapper.WithdrawMyStaffLeaveRequest)
+	router.GET(baseURL+"/me/staff-leave/balances", wrapper.GetMyLeaveBalances)
 	router.GET(baseURL+"/me/today", wrapper.GetMyToday)
 	router.GET(baseURL+"/me/workspace", wrapper.GetMyWorkspace)
 	router.GET(baseURL+"/onboarding/control-tower", wrapper.GetControlTower)
@@ -27254,6 +27434,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/sections/:sectionId", wrapper.DeleteSection)
 	router.GET(baseURL+"/sections/:sectionId", wrapper.GetSection)
 	router.PUT(baseURL+"/sections/:sectionId", wrapper.UpdateSection)
+	router.GET(baseURL+"/staff-leave-requests", wrapper.ListStaffLeaveRequests)
 	router.GET(baseURL+"/student-absences", wrapper.ListStudentAbsences)
 	router.POST(baseURL+"/student-absences", wrapper.CreateStudentAbsence)
 	router.DELETE(baseURL+"/student-absences/:absenceId", wrapper.DeleteStudentAbsence)
@@ -41395,6 +41576,215 @@ func (response UpdateMyStaffProfile404ApplicationProblemPlusJSONResponse) VisitU
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListMyStaffLeaveRequestsRequestObject struct {
+}
+
+type ListMyStaffLeaveRequestsResponseObject interface {
+	VisitListMyStaffLeaveRequestsResponse(w http.ResponseWriter) error
+}
+
+type ListMyStaffLeaveRequests200JSONResponse StaffLeaveRequestList
+
+func (response ListMyStaffLeaveRequests200JSONResponse) VisitListMyStaffLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyStaffLeaveRequests401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyStaffLeaveRequests401ApplicationProblemPlusJSONResponse) VisitListMyStaffLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyStaffLeaveRequests403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyStaffLeaveRequests403ApplicationProblemPlusJSONResponse) VisitListMyStaffLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyStaffLeaveRequestRequestObject struct {
+	Body *CreateMyStaffLeaveRequestJSONRequestBody
+}
+
+type CreateMyStaffLeaveRequestResponseObject interface {
+	VisitCreateMyStaffLeaveRequestResponse(w http.ResponseWriter) error
+}
+
+type CreateMyStaffLeaveRequest201JSONResponse StaffLeaveRequest
+
+func (response CreateMyStaffLeaveRequest201JSONResponse) VisitCreateMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyStaffLeaveRequest400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyStaffLeaveRequest400ApplicationProblemPlusJSONResponse) VisitCreateMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyStaffLeaveRequest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyStaffLeaveRequest401ApplicationProblemPlusJSONResponse) VisitCreateMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyStaffLeaveRequest403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyStaffLeaveRequest403ApplicationProblemPlusJSONResponse) VisitCreateMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyStaffLeaveRequest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyStaffLeaveRequest404ApplicationProblemPlusJSONResponse) VisitCreateMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyStaffLeaveRequest409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyStaffLeaveRequest409ApplicationProblemPlusJSONResponse) VisitCreateMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyStaffLeaveRequestRequestObject struct {
+	Id string `json:"id"`
+}
+
+type WithdrawMyStaffLeaveRequestResponseObject interface {
+	VisitWithdrawMyStaffLeaveRequestResponse(w http.ResponseWriter) error
+}
+
+type WithdrawMyStaffLeaveRequest200JSONResponse StaffLeaveRequest
+
+func (response WithdrawMyStaffLeaveRequest200JSONResponse) VisitWithdrawMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyStaffLeaveRequest401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyStaffLeaveRequest401ApplicationProblemPlusJSONResponse) VisitWithdrawMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyStaffLeaveRequest403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyStaffLeaveRequest403ApplicationProblemPlusJSONResponse) VisitWithdrawMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyStaffLeaveRequest404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyStaffLeaveRequest404ApplicationProblemPlusJSONResponse) VisitWithdrawMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type WithdrawMyStaffLeaveRequest409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response WithdrawMyStaffLeaveRequest409ApplicationProblemPlusJSONResponse) VisitWithdrawMyStaffLeaveRequestResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyLeaveBalancesRequestObject struct {
+}
+
+type GetMyLeaveBalancesResponseObject interface {
+	VisitGetMyLeaveBalancesResponse(w http.ResponseWriter) error
+}
+
+type GetMyLeaveBalances200JSONResponse LeaveBalanceList
+
+func (response GetMyLeaveBalances200JSONResponse) VisitGetMyLeaveBalancesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyLeaveBalances401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyLeaveBalances401ApplicationProblemPlusJSONResponse) VisitGetMyLeaveBalancesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyLeaveBalances403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyLeaveBalances403ApplicationProblemPlusJSONResponse) VisitGetMyLeaveBalancesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetMyTodayRequestObject struct {
 	Params GetMyTodayParams
 }
@@ -47538,6 +47928,56 @@ type UpdateSection404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateSection404ApplicationProblemPlusJSONResponse) VisitUpdateSectionResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStaffLeaveRequestsRequestObject struct {
+	Params ListStaffLeaveRequestsParams
+}
+
+type ListStaffLeaveRequestsResponseObject interface {
+	VisitListStaffLeaveRequestsResponse(w http.ResponseWriter) error
+}
+
+type ListStaffLeaveRequests200JSONResponse StaffLeaveRequestList
+
+func (response ListStaffLeaveRequests200JSONResponse) VisitListStaffLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStaffLeaveRequests400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListStaffLeaveRequests400ApplicationProblemPlusJSONResponse) VisitListStaffLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStaffLeaveRequests401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListStaffLeaveRequests401ApplicationProblemPlusJSONResponse) VisitListStaffLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListStaffLeaveRequests403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListStaffLeaveRequests403ApplicationProblemPlusJSONResponse) VisitListStaffLeaveRequestsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -57295,6 +57735,18 @@ type StrictServerInterface interface {
 	// Change the fields a staff member owns
 	// (PATCH /me/profile)
 	UpdateMyStaffProfile(ctx context.Context, request UpdateMyStaffProfileRequestObject) (UpdateMyStaffProfileResponseObject, error)
+	// My leave requests, newest first (at most 50)
+	// (GET /me/staff-leave-requests)
+	ListMyStaffLeaveRequests(ctx context.Context, request ListMyStaffLeaveRequestsRequestObject) (ListMyStaffLeaveRequestsResponseObject, error)
+	// Ask for leave
+	// (POST /me/staff-leave-requests)
+	CreateMyStaffLeaveRequest(ctx context.Context, request CreateMyStaffLeaveRequestRequestObject) (CreateMyStaffLeaveRequestResponseObject, error)
+	// Withdraw a request still waiting for a decision
+	// (POST /me/staff-leave-requests/{id}/withdraw)
+	WithdrawMyStaffLeaveRequest(ctx context.Context, request WithdrawMyStaffLeaveRequestRequestObject) (WithdrawMyStaffLeaveRequestResponseObject, error)
+	// My leave balance per leave type for this calendar year (India)
+	// (GET /me/staff-leave/balances)
+	GetMyLeaveBalances(ctx context.Context, request GetMyLeaveBalancesRequestObject) (GetMyLeaveBalancesResponseObject, error)
 	// The Today view of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/today)
 	GetMyToday(ctx context.Context, request GetMyTodayRequestObject) (GetMyTodayResponseObject, error)
@@ -57628,6 +58080,9 @@ type StrictServerInterface interface {
 	// Replace a section's fields
 	// (PUT /sections/{sectionId})
 	UpdateSection(ctx context.Context, request UpdateSectionRequestObject) (UpdateSectionResponseObject, error)
+	// Every staff member's leave requests (HR and Admin)
+	// (GET /staff-leave-requests)
+	ListStaffLeaveRequests(ctx context.Context, request ListStaffLeaveRequestsRequestObject) (ListStaffLeaveRequestsResponseObject, error)
 	// List student absences
 	// (GET /student-absences)
 	ListStudentAbsences(ctx context.Context, request ListStudentAbsencesRequestObject) (ListStudentAbsencesResponseObject, error)
@@ -64829,6 +65284,106 @@ func (sh *strictHandler) UpdateMyStaffProfile(ctx echo.Context) error {
 	return nil
 }
 
+// ListMyStaffLeaveRequests operation middleware
+func (sh *strictHandler) ListMyStaffLeaveRequests(ctx echo.Context) error {
+	var request ListMyStaffLeaveRequestsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyStaffLeaveRequests(ctx.Request().Context(), request.(ListMyStaffLeaveRequestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyStaffLeaveRequests")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyStaffLeaveRequestsResponseObject); ok {
+		return validResponse.VisitListMyStaffLeaveRequestsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateMyStaffLeaveRequest operation middleware
+func (sh *strictHandler) CreateMyStaffLeaveRequest(ctx echo.Context) error {
+	var request CreateMyStaffLeaveRequestRequestObject
+
+	var body CreateMyStaffLeaveRequestJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateMyStaffLeaveRequest(ctx.Request().Context(), request.(CreateMyStaffLeaveRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateMyStaffLeaveRequest")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateMyStaffLeaveRequestResponseObject); ok {
+		return validResponse.VisitCreateMyStaffLeaveRequestResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// WithdrawMyStaffLeaveRequest operation middleware
+func (sh *strictHandler) WithdrawMyStaffLeaveRequest(ctx echo.Context, id string) error {
+	var request WithdrawMyStaffLeaveRequestRequestObject
+
+	request.Id = id
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.WithdrawMyStaffLeaveRequest(ctx.Request().Context(), request.(WithdrawMyStaffLeaveRequestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "WithdrawMyStaffLeaveRequest")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(WithdrawMyStaffLeaveRequestResponseObject); ok {
+		return validResponse.VisitWithdrawMyStaffLeaveRequestResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyLeaveBalances operation middleware
+func (sh *strictHandler) GetMyLeaveBalances(ctx echo.Context) error {
+	var request GetMyLeaveBalancesRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyLeaveBalances(ctx.Request().Context(), request.(GetMyLeaveBalancesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyLeaveBalances")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyLeaveBalancesResponseObject); ok {
+		return validResponse.VisitGetMyLeaveBalancesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // GetMyToday operation middleware
 func (sh *strictHandler) GetMyToday(ctx echo.Context, params GetMyTodayParams) error {
 	var request GetMyTodayRequestObject
@@ -67794,6 +68349,31 @@ func (sh *strictHandler) UpdateSection(ctx echo.Context, sectionId openapi_types
 		return err
 	} else if validResponse, ok := response.(UpdateSectionResponseObject); ok {
 		return validResponse.VisitUpdateSectionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListStaffLeaveRequests operation middleware
+func (sh *strictHandler) ListStaffLeaveRequests(ctx echo.Context, params ListStaffLeaveRequestsParams) error {
+	var request ListStaffLeaveRequestsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListStaffLeaveRequests(ctx.Request().Context(), request.(ListStaffLeaveRequestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListStaffLeaveRequests")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListStaffLeaveRequestsResponseObject); ok {
+		return validResponse.VisitListStaffLeaveRequestsResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
