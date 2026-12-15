@@ -1096,6 +1096,28 @@ const (
 	INR MyTodayFeesCurrency = "INR"
 )
 
+// Defines values for OnboardingPlanDomainStatus.
+const (
+	OnboardingPlanDomainStatusInProgress  OnboardingPlanDomainStatus = "in_progress"
+	OnboardingPlanDomainStatusNeedsReview OnboardingPlanDomainStatus = "needs_review"
+	OnboardingPlanDomainStatusNotStarted  OnboardingPlanDomainStatus = "not_started"
+	OnboardingPlanDomainStatusReady       OnboardingPlanDomainStatus = "ready"
+)
+
+// Defines values for OnboardingTaskStatus.
+const (
+	OnboardingTaskStatusDone       OnboardingTaskStatus = "done"
+	OnboardingTaskStatusInProgress OnboardingTaskStatus = "in_progress"
+	OnboardingTaskStatusTodo       OnboardingTaskStatus = "todo"
+)
+
+// Defines values for OnboardingTaskUpdateStatus.
+const (
+	OnboardingTaskUpdateStatusDone       OnboardingTaskUpdateStatus = "done"
+	OnboardingTaskUpdateStatusInProgress OnboardingTaskUpdateStatus = "in_progress"
+	OnboardingTaskUpdateStatusTodo       OnboardingTaskUpdateStatus = "todo"
+)
+
 // Defines values for ParentAccountStatus.
 const (
 	ParentAccountStatusActive   ParentAccountStatus = "active"
@@ -2500,6 +2522,13 @@ const (
 	Upsert UploadImportMultipartBodyStrategy = "upsert"
 )
 
+// Defines values for ListOnboardingTasksParamsStatus.
+const (
+	Done       ListOnboardingTasksParamsStatus = "done"
+	InProgress ListOnboardingTasksParamsStatus = "in_progress"
+	Todo       ListOnboardingTasksParamsStatus = "todo"
+)
+
 // Defines values for ListPaymentDeclarationsParamsStatus.
 const (
 	ListPaymentDeclarationsParamsStatusAccepted         ListPaymentDeclarationsParamsStatus = "accepted"
@@ -2590,8 +2619,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListReportCardTemplatesParamsStatus.
@@ -7101,6 +7130,78 @@ type NotificationPage struct {
 	UnreadCount int      `json:"unreadCount"`
 }
 
+// OnboardingPlan defines model for OnboardingPlan.
+type OnboardingPlan struct {
+	Domains []OnboardingPlanDomain `json:"domains"`
+	Done    int                    `json:"done"`
+
+	// Percent done of total; 0 when there are no tasks.
+	Percent int  `json:"percent"`
+	Seeded  bool `json:"seeded"`
+
+	// Total Tasks in the plan.
+	Total int `json:"total"`
+}
+
+// OnboardingPlanDomain defines model for OnboardingPlanDomain.
+type OnboardingPlanDomain struct {
+	// BlockerText For example 'Students waiting for Academic structure'.
+	BlockerText *string                    `json:"blockerText"`
+	Done        int                        `json:"done"`
+	DueDate     *openapi_types.Date        `json:"dueDate"`
+	Id          string                     `json:"id"`
+	OwnerId     *openapi_types.UUID        `json:"ownerId"`
+	Percent     int                        `json:"percent"`
+	Status      OnboardingPlanDomainStatus `json:"status"`
+	Tasks       int                        `json:"tasks"`
+	Title       string                     `json:"title"`
+	WaitingFor  []ControlTowerBlocker      `json:"waitingFor"`
+}
+
+// OnboardingPlanDomainStatus defines model for OnboardingPlanDomain.Status.
+type OnboardingPlanDomainStatus string
+
+// OnboardingTask defines model for OnboardingTask.
+type OnboardingTask struct {
+	AssigneeId   *openapi_types.UUID `json:"assigneeId"`
+	AssigneeName *string             `json:"assigneeName"`
+
+	// BlockerText Note typed by a person.
+	BlockerText *string             `json:"blockerText"`
+	CompletedAt *time.Time          `json:"completedAt"`
+	DependsOnId *openapi_types.UUID `json:"dependsOnId"`
+	Domain      string              `json:"domain"`
+	DueDate     *openapi_types.Date `json:"dueDate"`
+	Id          openapi_types.UUID  `json:"id"`
+
+	// Overdue Past its due date and not done.
+	Overdue bool                 `json:"overdue"`
+	Status  OnboardingTaskStatus `json:"status"`
+	Title   string               `json:"title"`
+
+	// WaitingFor Set while the prerequisite task is not done.
+	WaitingFor *string `json:"waitingFor"`
+}
+
+// OnboardingTaskStatus defines model for OnboardingTask.Status.
+type OnboardingTaskStatus string
+
+// OnboardingTaskList defines model for OnboardingTaskList.
+type OnboardingTaskList struct {
+	Items []OnboardingTask `json:"items"`
+}
+
+// OnboardingTaskUpdate defines model for OnboardingTaskUpdate.
+type OnboardingTaskUpdate struct {
+	AssigneeId  *openapi_types.UUID        `json:"assigneeId"`
+	BlockerText *string                    `json:"blockerText"`
+	DueDate     *openapi_types.Date        `json:"dueDate"`
+	Status      OnboardingTaskUpdateStatus `json:"status"`
+}
+
+// OnboardingTaskUpdateStatus defines model for OnboardingTaskUpdate.Status.
+type OnboardingTaskUpdateStatus string
+
 // PageInfo Pagination metadata returned by every list endpoint.
 type PageInfo struct {
 	Number int `json:"number"`
@@ -11401,6 +11502,18 @@ type ListImportRowsParams struct {
 	Status   *ImportRowStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
+// ListOnboardingTasksParams defines parameters for ListOnboardingTasks.
+type ListOnboardingTasksParams struct {
+	Domain *string                          `form:"domain,omitempty" json:"domain,omitempty"`
+	Status *ListOnboardingTasksParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Mine Only tasks assigned to the caller.
+	Mine *bool `form:"mine,omitempty" json:"mine,omitempty"`
+}
+
+// ListOnboardingTasksParamsStatus defines parameters for ListOnboardingTasks.
+type ListOnboardingTasksParamsStatus string
+
 // ListParentLinksParams defines parameters for ListParentLinks.
 type ListParentLinksParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -12505,6 +12618,9 @@ type RejectImportBatchJSONRequestBody RejectImportBatchJSONBody
 
 // UpdateImportSettingsJSONRequestBody defines body for UpdateImportSettings for application/json ContentType.
 type UpdateImportSettingsJSONRequestBody = ImportSettingsInput
+
+// UpdateOnboardingTaskJSONRequestBody defines body for UpdateOnboardingTask for application/json ContentType.
+type UpdateOnboardingTaskJSONRequestBody = OnboardingTaskUpdate
 
 // LinkParentAccountJSONRequestBody defines body for LinkParentAccount for application/json ContentType.
 type LinkParentAccountJSONRequestBody LinkParentAccountJSONBody
@@ -13737,12 +13853,27 @@ type ServerInterface interface {
 	// Where the institute stands on a setup pack
 	// (GET /onboarding/packs/{pack})
 	GetImportPack(ctx echo.Context, pack string) error
+	// The onboarding plan, domain by domain, with progress from its tasks
+	// (GET /onboarding/plan)
+	GetOnboardingPlan(ctx echo.Context) error
+	// Create the default tasks for the institute's enabled modules
+	// (POST /onboarding/plan/seed)
+	SeedOnboardingPlan(ctx echo.Context) error
 	// The institute's import settings
 	// (GET /onboarding/settings)
 	GetImportSettings(ctx echo.Context) error
 	// Change the institute's import settings
 	// (PUT /onboarding/settings)
 	UpdateImportSettings(ctx echo.Context) error
+	// Onboarding tasks, in plan order; `mine` lists the caller's own
+	// (GET /onboarding/tasks)
+	ListOnboardingTasks(ctx echo.Context, params ListOnboardingTasksParams) error
+	// One onboarding task
+	// (GET /onboarding/tasks/{id})
+	GetOnboardingTask(ctx echo.Context, id openapi_types.UUID) error
+	// Assign a task, set its due date, status or blocker note
+	// (PUT /onboarding/tasks/{id})
+	UpdateOnboardingTask(ctx echo.Context, id openapi_types.UUID) error
 	// Download the CSV template for an entity
 	// (GET /onboarding/templates/{entity})
 	DownloadImportTemplate(ctx echo.Context, entity string) error
@@ -20954,6 +21085,28 @@ func (w *ServerInterfaceWrapper) GetImportPack(ctx echo.Context) error {
 	return err
 }
 
+// GetOnboardingPlan converts echo context to params.
+func (w *ServerInterfaceWrapper) GetOnboardingPlan(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetOnboardingPlan(ctx)
+	return err
+}
+
+// SeedOnboardingPlan converts echo context to params.
+func (w *ServerInterfaceWrapper) SeedOnboardingPlan(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SeedOnboardingPlan(ctx)
+	return err
+}
+
 // GetImportSettings converts echo context to params.
 func (w *ServerInterfaceWrapper) GetImportSettings(ctx echo.Context) error {
 	var err error
@@ -20973,6 +21126,76 @@ func (w *ServerInterfaceWrapper) UpdateImportSettings(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateImportSettings(ctx)
+	return err
+}
+
+// ListOnboardingTasks converts echo context to params.
+func (w *ServerInterfaceWrapper) ListOnboardingTasks(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListOnboardingTasksParams
+	// ------------- Optional query parameter "domain" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "domain", ctx.QueryParams(), &params.Domain)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter domain: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "mine" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "mine", ctx.QueryParams(), &params.Mine)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter mine: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListOnboardingTasks(ctx, params)
+	return err
+}
+
+// GetOnboardingTask converts echo context to params.
+func (w *ServerInterfaceWrapper) GetOnboardingTask(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", ctx.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter id: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetOnboardingTask(ctx, id)
+	return err
+}
+
+// UpdateOnboardingTask converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateOnboardingTask(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", ctx.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter id: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateOnboardingTask(ctx, id)
 	return err
 }
 
@@ -27162,8 +27385,13 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/onboarding/imports/:batchId/rollback", wrapper.RollbackImportBatch)
 	router.GET(baseURL+"/onboarding/imports/:batchId/rows", wrapper.ListImportRows)
 	router.GET(baseURL+"/onboarding/packs/:pack", wrapper.GetImportPack)
+	router.GET(baseURL+"/onboarding/plan", wrapper.GetOnboardingPlan)
+	router.POST(baseURL+"/onboarding/plan/seed", wrapper.SeedOnboardingPlan)
 	router.GET(baseURL+"/onboarding/settings", wrapper.GetImportSettings)
 	router.PUT(baseURL+"/onboarding/settings", wrapper.UpdateImportSettings)
+	router.GET(baseURL+"/onboarding/tasks", wrapper.ListOnboardingTasks)
+	router.GET(baseURL+"/onboarding/tasks/:id", wrapper.GetOnboardingTask)
+	router.PUT(baseURL+"/onboarding/tasks/:id", wrapper.UpdateOnboardingTask)
 	router.GET(baseURL+"/onboarding/templates/:entity", wrapper.DownloadImportTemplate)
 	router.GET(baseURL+"/parent-links", wrapper.ListParentLinks)
 	router.POST(baseURL+"/parent-links", wrapper.LinkParentAccount)
@@ -42487,6 +42715,82 @@ func (response GetImportPack404ApplicationProblemPlusJSONResponse) VisitGetImpor
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetOnboardingPlanRequestObject struct {
+}
+
+type GetOnboardingPlanResponseObject interface {
+	VisitGetOnboardingPlanResponse(w http.ResponseWriter) error
+}
+
+type GetOnboardingPlan200JSONResponse OnboardingPlan
+
+func (response GetOnboardingPlan200JSONResponse) VisitGetOnboardingPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnboardingPlan401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnboardingPlan401ApplicationProblemPlusJSONResponse) VisitGetOnboardingPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnboardingPlan403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnboardingPlan403ApplicationProblemPlusJSONResponse) VisitGetOnboardingPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SeedOnboardingPlanRequestObject struct {
+}
+
+type SeedOnboardingPlanResponseObject interface {
+	VisitSeedOnboardingPlanResponse(w http.ResponseWriter) error
+}
+
+type SeedOnboardingPlan200JSONResponse OnboardingPlan
+
+func (response SeedOnboardingPlan200JSONResponse) VisitSeedOnboardingPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SeedOnboardingPlan401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SeedOnboardingPlan401ApplicationProblemPlusJSONResponse) VisitSeedOnboardingPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SeedOnboardingPlan403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SeedOnboardingPlan403ApplicationProblemPlusJSONResponse) VisitSeedOnboardingPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetImportSettingsRequestObject struct {
 }
 
@@ -42593,6 +42897,168 @@ type UpdateImportSettings404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateImportSettings404ApplicationProblemPlusJSONResponse) VisitUpdateImportSettingsResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListOnboardingTasksRequestObject struct {
+	Params ListOnboardingTasksParams
+}
+
+type ListOnboardingTasksResponseObject interface {
+	VisitListOnboardingTasksResponse(w http.ResponseWriter) error
+}
+
+type ListOnboardingTasks200JSONResponse OnboardingTaskList
+
+func (response ListOnboardingTasks200JSONResponse) VisitListOnboardingTasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListOnboardingTasks401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListOnboardingTasks401ApplicationProblemPlusJSONResponse) VisitListOnboardingTasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListOnboardingTasks403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListOnboardingTasks403ApplicationProblemPlusJSONResponse) VisitListOnboardingTasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnboardingTaskRequestObject struct {
+	Id openapi_types.UUID `json:"id"`
+}
+
+type GetOnboardingTaskResponseObject interface {
+	VisitGetOnboardingTaskResponse(w http.ResponseWriter) error
+}
+
+type GetOnboardingTask200JSONResponse OnboardingTask
+
+func (response GetOnboardingTask200JSONResponse) VisitGetOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnboardingTask401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnboardingTask401ApplicationProblemPlusJSONResponse) VisitGetOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnboardingTask403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnboardingTask403ApplicationProblemPlusJSONResponse) VisitGetOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetOnboardingTask404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetOnboardingTask404ApplicationProblemPlusJSONResponse) VisitGetOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateOnboardingTaskRequestObject struct {
+	Id   openapi_types.UUID `json:"id"`
+	Body *UpdateOnboardingTaskJSONRequestBody
+}
+
+type UpdateOnboardingTaskResponseObject interface {
+	VisitUpdateOnboardingTaskResponse(w http.ResponseWriter) error
+}
+
+type UpdateOnboardingTask200JSONResponse OnboardingTask
+
+func (response UpdateOnboardingTask200JSONResponse) VisitUpdateOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateOnboardingTask400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateOnboardingTask400ApplicationProblemPlusJSONResponse) VisitUpdateOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateOnboardingTask401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateOnboardingTask401ApplicationProblemPlusJSONResponse) VisitUpdateOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateOnboardingTask403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateOnboardingTask403ApplicationProblemPlusJSONResponse) VisitUpdateOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateOnboardingTask404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateOnboardingTask404ApplicationProblemPlusJSONResponse) VisitUpdateOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateOnboardingTask409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateOnboardingTask409ApplicationProblemPlusJSONResponse) VisitUpdateOnboardingTaskResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -57352,12 +57818,27 @@ type StrictServerInterface interface {
 	// Where the institute stands on a setup pack
 	// (GET /onboarding/packs/{pack})
 	GetImportPack(ctx context.Context, request GetImportPackRequestObject) (GetImportPackResponseObject, error)
+	// The onboarding plan, domain by domain, with progress from its tasks
+	// (GET /onboarding/plan)
+	GetOnboardingPlan(ctx context.Context, request GetOnboardingPlanRequestObject) (GetOnboardingPlanResponseObject, error)
+	// Create the default tasks for the institute's enabled modules
+	// (POST /onboarding/plan/seed)
+	SeedOnboardingPlan(ctx context.Context, request SeedOnboardingPlanRequestObject) (SeedOnboardingPlanResponseObject, error)
 	// The institute's import settings
 	// (GET /onboarding/settings)
 	GetImportSettings(ctx context.Context, request GetImportSettingsRequestObject) (GetImportSettingsResponseObject, error)
 	// Change the institute's import settings
 	// (PUT /onboarding/settings)
 	UpdateImportSettings(ctx context.Context, request UpdateImportSettingsRequestObject) (UpdateImportSettingsResponseObject, error)
+	// Onboarding tasks, in plan order; `mine` lists the caller's own
+	// (GET /onboarding/tasks)
+	ListOnboardingTasks(ctx context.Context, request ListOnboardingTasksRequestObject) (ListOnboardingTasksResponseObject, error)
+	// One onboarding task
+	// (GET /onboarding/tasks/{id})
+	GetOnboardingTask(ctx context.Context, request GetOnboardingTaskRequestObject) (GetOnboardingTaskResponseObject, error)
+	// Assign a task, set its due date, status or blocker note
+	// (PUT /onboarding/tasks/{id})
+	UpdateOnboardingTask(ctx context.Context, request UpdateOnboardingTaskRequestObject) (UpdateOnboardingTaskResponseObject, error)
 	// Download the CSV template for an entity
 	// (GET /onboarding/templates/{entity})
 	DownloadImportTemplate(ctx context.Context, request DownloadImportTemplateRequestObject) (DownloadImportTemplateResponseObject, error)
@@ -65327,6 +65808,52 @@ func (sh *strictHandler) GetImportPack(ctx echo.Context, pack string) error {
 	return nil
 }
 
+// GetOnboardingPlan operation middleware
+func (sh *strictHandler) GetOnboardingPlan(ctx echo.Context) error {
+	var request GetOnboardingPlanRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetOnboardingPlan(ctx.Request().Context(), request.(GetOnboardingPlanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetOnboardingPlan")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetOnboardingPlanResponseObject); ok {
+		return validResponse.VisitGetOnboardingPlanResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SeedOnboardingPlan operation middleware
+func (sh *strictHandler) SeedOnboardingPlan(ctx echo.Context) error {
+	var request SeedOnboardingPlanRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SeedOnboardingPlan(ctx.Request().Context(), request.(SeedOnboardingPlanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SeedOnboardingPlan")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SeedOnboardingPlanResponseObject); ok {
+		return validResponse.VisitSeedOnboardingPlanResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // GetImportSettings operation middleware
 func (sh *strictHandler) GetImportSettings(ctx echo.Context) error {
 	var request GetImportSettingsRequestObject
@@ -65373,6 +65900,87 @@ func (sh *strictHandler) UpdateImportSettings(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(UpdateImportSettingsResponseObject); ok {
 		return validResponse.VisitUpdateImportSettingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListOnboardingTasks operation middleware
+func (sh *strictHandler) ListOnboardingTasks(ctx echo.Context, params ListOnboardingTasksParams) error {
+	var request ListOnboardingTasksRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListOnboardingTasks(ctx.Request().Context(), request.(ListOnboardingTasksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListOnboardingTasks")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListOnboardingTasksResponseObject); ok {
+		return validResponse.VisitListOnboardingTasksResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetOnboardingTask operation middleware
+func (sh *strictHandler) GetOnboardingTask(ctx echo.Context, id openapi_types.UUID) error {
+	var request GetOnboardingTaskRequestObject
+
+	request.Id = id
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetOnboardingTask(ctx.Request().Context(), request.(GetOnboardingTaskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetOnboardingTask")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetOnboardingTaskResponseObject); ok {
+		return validResponse.VisitGetOnboardingTaskResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateOnboardingTask operation middleware
+func (sh *strictHandler) UpdateOnboardingTask(ctx echo.Context, id openapi_types.UUID) error {
+	var request UpdateOnboardingTaskRequestObject
+
+	request.Id = id
+
+	var body UpdateOnboardingTaskJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateOnboardingTask(ctx.Request().Context(), request.(UpdateOnboardingTaskRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateOnboardingTask")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateOnboardingTaskResponseObject); ok {
+		return validResponse.VisitUpdateOnboardingTaskResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

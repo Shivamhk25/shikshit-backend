@@ -94,6 +94,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"GetControlTower":           {"onb.control_tower.view", "onb"},
 	"AssignControlTowerDomain":  {"onb.control_tower.edit", "onb"},
 	"MoveControlTowerDomain":    {"onb.control_tower.edit", "onb"},
+	"GetOnboardingPlan":         {"onb.tasks.view", "onb"},
+	"SeedOnboardingPlan":        {"onb.tasks.create", "onb"},
+	"ListOnboardingTasks":       {"onb.tasks.view", "onb"},
+	"GetOnboardingTask":         {"onb.tasks.view", "onb"},
+	"UpdateOnboardingTask":      {"onb.tasks.edit", "onb"},
 	"GetGoLive":                 {"onb.golive.view", "onb"},
 	"SignOffGoLive":             {"onb.golive.signoff", "onb"},
 	"RevokeGoLive":              {"onb.golive.signoff", "onb"},
@@ -521,7 +526,10 @@ var scopedResources = map[string]*scopePolicy{
 	// a family's fees, concessions and receipts: school-wide grants only
 	// duty assignments name a staff member: a teacher (class-section grant) reads only their own, never anyone else's
 	// (founder, 2026-11-30); school-wide grants (Principal, Registrar, HR manager) read all
-	"aca.duty_assignments":                {ownRecords: true},
+	"aca.duty_assignments": {ownRecords: true},
+	// onboarding tasks: a caller with a narrower grant sees and updates only the tasks assigned to them (the service
+	// refuses a change of assignee or due date); the plan and seeding need a school-wide grant (ONB-03)
+	"onb.tasks":                           {ownRecords: true, ownRecordWrites: true},
 	"fee.student_concessions":             {},
 	"fee.fee_collection":                  {},
 	"fee.student_fee_elections":           {},
@@ -556,7 +564,9 @@ var scopedResources = map[string]*scopePolicy{
 //
 // ownRecords: a caller without a school-wide grant may only read the records that name them (their own duty
 // assignments); every write is refused. It takes precedence over classSections.
-type scopePolicy struct{ classSections, classSectionWrites, ownRecords bool }
+//
+// ownRecordWrites: such a caller may also change the records that name them (the service limits what they may change).
+type scopePolicy struct{ classSections, classSectionWrites, ownRecords, ownRecordWrites bool }
 
 // narrowToScope returns the context to serve the request with, or false to refuse it. scopes are the caller's scopes
 // for the resource ("tenant", "class_section:<mapping id>", ...).
@@ -566,7 +576,7 @@ func narrowToScope(ctx context.Context, p *scopePolicy, scopes []string, permiss
 	}
 	if p.ownRecords {
 		who, ok := PrincipalFrom(ctx)
-		if !ok || who.UserID == "" || !strings.HasSuffix(permission, ".view") {
+		if !ok || who.UserID == "" || (!strings.HasSuffix(permission, ".view") && !(p.ownRecordWrites && strings.HasSuffix(permission, ".edit"))) {
 			return ctx, false
 		}
 		return scope.WithOwnRecords(ctx, who.UserID), true
