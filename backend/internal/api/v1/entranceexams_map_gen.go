@@ -24,6 +24,7 @@ func toGenEntranceExam(d entranceexams.EntranceExam) gen.EntranceExam {
 		MaxMarks:     d.MaxMarks,
 		PassingMarks: d.PassingMarks,
 		Instructions: d.Instructions,
+		ClassCount:   d.ClassCount,
 		CreatedAt:    d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
 }

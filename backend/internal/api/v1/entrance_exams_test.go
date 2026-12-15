@@ -14,8 +14,8 @@ func entranceExamBody(year, extra string) string {
 
 // TestEntranceExamsFollowPermissionsAndRules: an entrance exam is numbered by the database, belongs to an academic
 // year, ends after it starts and its passing marks do not exceed the maximum; it may be held before the year begins.
-// A year with an exam cannot be deleted. The Principal and the Teacher manage exams, the Registrar only reads, the
-// Accountant has no access, and another institute's exams are invisible.
+// A year with an exam cannot be deleted. The Principal and the Registrar manage exams, the Teacher only reads (founder
+// answer A-34, migration 000082), the Accountant has no access, and another institute's exams are invisible.
 func TestEntranceExamsFollowPermissionsAndRules(t *testing.T) {
 	s := newAccessStack(t)
 	boss, principal, registrar, accountant := s.signIn(t, "boss").AccessToken, s.signIn(t, "pria").AccessToken, s.signIn(t, "clerk").AccessToken, s.signIn(t, "acct").AccessToken
@@ -40,13 +40,14 @@ func TestEntranceExamsFollowPermissionsAndRules(t *testing.T) {
 		t.Errorf("entrance exam = %+v", got)
 	}
 	examURL := "/entrance-exams/" + got.ID
-	rec = s.call("POST", "/entrance-exams", s.signIn(t, "tina").AccessToken, exam(""))
+	teacher := s.signIn(t, "tina").AccessToken
+	rec = s.call("POST", "/entrance-exams", registrar, exam(""))
 	if rec.Code != http.StatusCreated {
-		// the default Teacher role holds exm.*.*: entrance exams hold no child data, so a class-section grant is not narrowed
-		t.Fatalf("teacher create = %d %s", rec.Code, rec.Body)
+		t.Fatalf("registrar create = %d %s", rec.Code, rec.Body)
 	}
-	if c := decode[struct{ Code string }](t, rec).Code; c <= got.Code {
-		t.Errorf("second exam code %q is not after %q", c, got.Code)
+	second := decode[struct{ ID, Code string }](t, rec)
+	if second.Code <= got.Code {
+		t.Errorf("second exam code %q is not after %q", second.Code, got.Code)
 	}
 
 	rec = s.call("POST", "/academic-years", boss, `{"code":"OLD","name":"Old year","startDate":"2020-04-01","endDate":"2021-03-31"}`)
@@ -82,11 +83,20 @@ func TestEntranceExamsFollowPermissionsAndRules(t *testing.T) {
 		t.Errorf("delete a year with exams = %d, want 409", r.Code)
 	}
 
-	// the Registrar reads and writes nothing; the Accountant has no entrance exam permission
+	// the Teacher reads and writes nothing; the Registrar edits; the Accountant has no entrance exam permission
+	if r := s.call("GET", "/entrance-exams?yearId="+year, teacher, ""); r.Code != http.StatusOK || decode[struct{ Page struct{ Total int } }](t, r).Page.Total != 2 {
+		t.Errorf("teacher list = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("GET", examURL, teacher, ""); r.Code != http.StatusOK {
+		t.Errorf("teacher get = %d %s", r.Code, r.Body)
+	}
 	for _, o := range [][3]string{{"POST", "/entrance-exams", exam("")}, {"PUT", examURL, exam("")}, {"DELETE", examURL, ""}} {
-		if r := s.call(o[0], o[1], registrar, o[2]); r.Code != http.StatusForbidden {
-			t.Errorf("registrar %s = %d, want 403", o[0], r.Code)
+		if r := s.call(o[0], o[1], teacher, o[2]); r.Code != http.StatusForbidden {
+			t.Errorf("teacher %s = %d, want 403", o[0], r.Code)
 		}
+	}
+	if r := s.call("PUT", examURL, registrar, exam(`,"examCentre":"Library"`)); r.Code != http.StatusOK {
+		t.Errorf("registrar update = %d %s", r.Code, r.Body)
 	}
 	for _, path := range []string{"/entrance-exams", examURL} {
 		if r := s.call("GET", path, accountant, ""); r.Code != http.StatusForbidden {
@@ -121,6 +131,9 @@ func TestEntranceExamsFollowPermissionsAndRules(t *testing.T) {
 
 	if r := s.call("DELETE", examURL, principal, ""); r.Code != http.StatusNoContent {
 		t.Errorf("delete exam = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("DELETE", "/entrance-exams/"+second.ID, registrar, ""); r.Code != http.StatusNoContent {
+		t.Errorf("registrar delete = %d %s", r.Code, r.Body)
 	}
 	var n int
 	_ = s.adm.QueryRow(bg, `SELECT count(*) FROM audit_log WHERE resource_type = 'entrance_exam'`).Scan(&n)

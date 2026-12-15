@@ -61,12 +61,16 @@ type Handler struct {
 
 	classSectionMappings ClassSectionMappingService
 	entranceExams        EntranceExamService
+	entranceExamMappings EntranceExamMappingService
 	subjectClassMappings SubjectClassMappingService
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
 	dailyDiary           DailyDiaryEntryService
 	myDiary              MyDiaryService
 	dutyTypes            DutyTypeService
+
+	// EXM-09 candidates (personal data: audited reads)
+	entranceRegistrations EntranceRegistrationService
 
 	students               StudentService
 	studentEnrollments     StudentEnrollmentService

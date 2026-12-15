@@ -185,6 +185,11 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateEntranceExam":        {"exm.entrance_exams.create", "exm"},
 	"UpdateEntranceExam":        {"exm.entrance_exams.edit", "exm"},
 	"DeleteEntranceExam":        {"exm.entrance_exams.delete", "exm"},
+	"ListEntranceExamMappings":  {"exm.entrance_exam_mapping.view", "exm"},
+	"GetEntranceExamMapping":    {"exm.entrance_exam_mapping.view", "exm"},
+	"CreateEntranceExamMapping": {"exm.entrance_exam_mapping.create", "exm"},
+	"UpdateEntranceExamMapping": {"exm.entrance_exam_mapping.edit", "exm"},
+	"DeleteEntranceExamMapping": {"exm.entrance_exam_mapping.delete", "exm"},
 	"ListEntityConfigs":         {"ten.entity_configs.view", "ten"},
 	"GetEntityConfig":           {"ten.entity_configs.view", "ten"},
 	"CreateEntityConfig":        {"ten.entity_configs.create", "ten"},
@@ -483,6 +488,11 @@ var scopedResources = map[string]*scopePolicy{
 	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
 	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
 	"exm.examinations": {classSections: true, classSectionWrites: true},
+	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
+	// entrance exam candidates are applicants (a child's name, the class applied for) with no class section yet: tenant-wide
+	// grants only, like the admission registrations they come from (EXM-09). A class-section grant is refused; the default
+	// Teacher role holds a separate tenant-wide grant for this resource only (founder, A-35 a; migration 000083).
+	"exm.entrance_exam_registrations": {},
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},

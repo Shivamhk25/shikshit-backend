@@ -840,6 +840,149 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/entrance-exam-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List entrance exam mappings */
+        get: operations["listEntranceExamMappings"];
+        put?: never;
+        /** Add a entrance exam mapping */
+        post: operations["createEntranceExamMapping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-mappings/{mappingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a entrance exam mapping */
+        get: operations["getEntranceExamMapping"];
+        /** Replace a entrance exam mapping's fields */
+        put: operations["updateEntranceExamMapping"];
+        post?: never;
+        /** Delete a entrance exam mapping (soft delete; its code can be reused) */
+        delete: operations["deleteEntranceExamMapping"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List entrance exam candidates
+         * @description Needs `exm.entrance_exam_registrations.view` institute-wide. Every read is audited (never the search text). `q`
+         *     matches the roll number, the exam code, the application number (REG-) or the applicant's name.
+         */
+        get: operations["listEntranceExamRegistrations"];
+        put?: never;
+        /**
+         * Register applicants for an entrance exam
+         * @description Needs `exm.entrance_exam_registrations.create` institute-wide. Registers up to 200 applicants for one exam in one
+         *     transaction: all or none. Each new candidate gets the exam's next roll number; numbers are never reused or
+         *     reassigned. An applicant already registered for the exam is returned unchanged, so the call can be repeated. A
+         *     candidate withdrawn from the exam is registered again: the same registration goes back to `registered` with its
+         *     roll number and is counted in `reRegistered`. 400 names each refused applicant as `studentRegistrationIds[i]`
+         *     with code `not_found`, `application_rejected` or `application_withdrawn` (the admission application is rejected
+         *     or withdrawn), `other_year` (applied for another academic year than the exam's) or `class_not_mapped` (the exam
+         *     is mapped to classes and the applicant's class is not one of them). These checks apply to new and returning
+         *     candidates, not to those already registered.
+         */
+        post: operations["createEntranceExamRegistrations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the entrance exam candidates as a CSV file
+         * @description Needs `exm.entrance_exam_registrations.view` institute-wide (A-35 d). The same filters, search and sort as the
+         *     list give the same rows in the same order, all of them, without paging. Columns: exam code, exam title, exam
+         *     date, roll number, application number (REG-), applicant name, class, status. UTF-8 with a header row; a cell
+         *     that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with `'` so a spreadsheet does not
+         *     run it as a formula. At most 5000 rows: more answer 422 `export_too_large` (narrow the filters). Every export is
+         *     audited with the filters and the row count, never the search text.
+         */
+        get: operations["exportEntranceExamRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations/{entranceRegistrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One entrance exam candidate
+         * @description Needs `exm.entrance_exam_registrations.view` institute-wide. The read is audited.
+         */
+        get: operations["getEntranceExamRegistration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrance-exam-registrations/{entranceRegistrationId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a candidate from the exam
+         * @description Needs `exm.entrance_exam_registrations.edit` institute-wide. The candidate keeps the roll number, which is not
+         *     given to anyone else. Withdrawing a withdrawn candidate answers 409 `withdrawn`; to bring them back, register
+         *     them again with `POST /entrance-exam-registrations` (same row, same roll number).
+         */
+        post: operations["withdrawEntranceExamRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entity-configs": {
         parameters: {
             query?: never;
@@ -7511,6 +7654,8 @@ export interface components {
             /** @description Not above maxMarks. */
             passingMarks: number;
             instructions: string | null;
+            /** @description Classes the exam is mapped to (GET /entrance-exam-mappings). */
+            classCount: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -7543,6 +7688,114 @@ export interface components {
             /** @description Not above maxMarks. */
             passingMarks: number;
             instructions?: string | null;
+        };
+        EntranceExamMapping: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entranceExamId: string;
+            entranceExamCode: string;
+            entranceExamTitle: string;
+            /**
+             * Format: uuid
+             * @description The entrance exam's academic year.
+             */
+            yearId: string;
+            yearName: string;
+            /**
+             * Format: uuid
+             * @description An active class. Applicants registered for this class in the exam's year take the exam.
+             */
+            classId: string;
+            classCode: string;
+            className: string;
+            /** @description Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths. */
+            minAgeMonths: number | null;
+            /** @description Oldest age allowed, in whole completed months on ageOnDate. */
+            maxAgeMonths: number | null;
+            /**
+             * Format: date
+             * @description The date the age is measured on. Required when an age is given, and only then.
+             */
+            ageOnDate: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntranceExamMappingPage: {
+            items: components["schemas"]["EntranceExamMapping"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        EntranceExamMappingInput: {
+            /** Format: uuid */
+            entranceExamId: string;
+            /**
+             * Format: uuid
+             * @description An active class. Applicants registered for this class in the exam's year take the exam.
+             */
+            classId: string;
+            /** @description Youngest age allowed, in whole completed months on ageOnDate. Not above maxAgeMonths. */
+            minAgeMonths?: number | null;
+            /** @description Oldest age allowed, in whole completed months on ageOnDate. */
+            maxAgeMonths?: number | null;
+            /**
+             * Format: date
+             * @description The date the age is measured on. Required when an age is given, and only then.
+             */
+            ageOnDate?: string | null;
+        };
+        /** @enum {string} */
+        EntranceExamRegistrationStatus: "registered" | "withdrawn";
+        EntranceExamRegistration: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            entranceExamId: string;
+            /** @description EEX-000001 */
+            entranceExamCode: string;
+            entranceExamTitle: string;
+            /** Format: date */
+            examDate: string;
+            /** @description Given by the database per exam, from 1; never reused or reassigned, also when a withdrawn candidate is registered again. */
+            rollNumber: number;
+            /** Format: uuid */
+            studentRegistrationId: string;
+            /** @description The admission registration's number, REG-000045. */
+            applicationNumber: string;
+            applicantName: string;
+            /**
+             * Format: uuid
+             * @description The class the applicant applied for.
+             */
+            classId: string;
+            className: string;
+            status: components["schemas"]["EntranceExamRegistrationStatus"];
+            /** Format: date-time */
+            withdrawnAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EntranceExamRegistrationPage: {
+            items: components["schemas"]["EntranceExamRegistration"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        EntranceExamRegistrationCreate: {
+            /** Format: uuid */
+            entranceExamId: string;
+            studentRegistrationIds: string[];
+        };
+        EntranceExamRegistrationBatch: {
+            items: components["schemas"]["EntranceExamRegistration"][];
+            /** @description Applicants registered for the first time by this call. */
+            created: number;
+            /** @description Withdrawn candidates registered again by this call, each keeping their roll number. */
+            reRegistered: number;
+            /** @description Applicants that were registered already and are returned unchanged. */
+            alreadyRegistered: number;
         };
         EntityConfig: {
             /** Format: uuid */
@@ -12815,6 +13068,7 @@ export interface components {
         PageSize: number;
         Search: string;
         RolloverStep: components["schemas"]["RolloverStepId"];
+        EntranceRegistrationIdPath: string;
         OnboardingDomain: "academic" | "students" | "staff" | "fees" | "library" | "transport" | "residential" | "cafeteria" | "inventory" | "health" | "devices" | "communication" | "certificates";
         BatchId: string;
         /** @description Required on money, posting and send operations; repeating a key returns the original result. */
@@ -15167,6 +15421,297 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listEntranceExamMappings: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `className, entranceExamCode, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                yearId?: string;
+                classId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMappingPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entrance exam mapping. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamMapping"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteEntranceExamMapping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mappingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listEntranceExamRegistrations: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `entranceExamCode, rollNumber, applicationNumber, applicant, status, createdAt`. Default `entranceExamCode,rollNumber`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                status?: components["schemas"]["EntranceExamRegistrationStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistrationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createEntranceExamRegistrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntranceExamRegistrationCreate"];
+            };
+        };
+        responses: {
+            /** @description The registrations of every requested applicant, and how many were new, registered again or already registered. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistrationBatch"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    exportEntranceExamRegistrations: {
+        parameters: {
+            query?: {
+                /** @description As in the list. Default `entranceExamCode,rollNumber`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                entranceExamId?: string;
+                status?: components["schemas"]["EntranceExamRegistrationStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CSV file. */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="entrance-exam-candidates-<YYYY-MM-DD>.csv"` (the date in India). */
+                    "Content-Disposition"?: string;
+                    /** @description `no-store` */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description More than 5000 candidates match (code `export_too_large`); narrow the filters and export again. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getEntranceExamRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The candidate. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistration"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    withdrawEntranceExamRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entranceRegistrationId: components["parameters"]["EntranceRegistrationIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The candidate after the withdrawal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntranceExamRegistration"];
+                };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -22379,6 +22924,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getAdmissionInsights: {
