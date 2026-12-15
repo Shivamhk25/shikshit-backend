@@ -11,7 +11,7 @@ import (
 // directly: a custom role with stu.*.* on class sections must still not write, and a scope the resource cannot apply
 // must refuse the request instead of being skipped.
 func TestNarrowToScope(t *testing.T) {
-	students, addresses := scopedResources["stu.students"], scopedResources["stu.student_addresses"]
+	students, addresses, conduct := scopedResources["stu.students"], scopedResources["stu.student_addresses"], scopedResources["stu.student_conduct"]
 	cases := []struct {
 		name       string
 		policy     *scopePolicy
@@ -30,6 +30,8 @@ func TestNarrowToScope(t *testing.T) {
 		{"hostel scope", students, []string{"assigned_hostel:3"}, "stu.students.view", false, nil},
 		{"addresses by class section", addresses, []string{"class_section:1"}, "stu.student_addresses.view", false, nil},
 		{"addresses institute-wide", addresses, []string{"tenant"}, "stu.student_addresses.view", true, nil},
+		{"conduct by class section", conduct, []string{"class_section:1"}, "stu.student_conduct.view", false, nil},
+		{"conduct institute-wide", conduct, []string{"tenant"}, "stu.student_conduct.view", true, nil},
 	}
 	for _, c := range cases {
 		ctx, ok := narrowToScope(context.Background(), c.policy, c.scopes, c.permission)

@@ -29,7 +29,7 @@ Mobile against the mock: create the client with `baseUrl: 'http://<your-machine-
 
 ## Rules for every operation (enforced by `make api-lint`)
 
-- Exactly one access declaration: `x-permission: module.resource.action`, or `x-authenticated: true`, or `x-public: true`. See `docs/plan/01-access-model.md` §7.
+- Exactly one access declaration: `x-permission: module.resource.action`, or `x-authenticated: true` (any signed-in user, for operations on the caller's own data), or `x-public: true`, or `x-platform: true`. See `docs/plan/01-access-model.md` §7. The Go sets in `internal/api/v1` (`operationAccess`, `selfOperations`, `publicOperations`, `platformOperations`) must match; the middleware refuses any operation in none of them with 403, and `TestEveryContractOperationHasExactlyOneAccessRule` / `TestEveryGeneratedOperationIsClassified` fail the build.
 - `operationId` (unique), `summary`, at least one tag.
 - `x-parity` is one of `Both | Companion | Web-only | Platform` (`docs/plan/08-web-mobile-sync.md`).
 - Errors use `application/problem+json` (`Problem`) with a stable `code`.
