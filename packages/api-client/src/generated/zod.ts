@@ -10163,6 +10163,7 @@ export const ListTransportRoutesQueryParams = zod.object({
   "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, name, runs, distanceMeters, estimatedMinutes, createdAt`.'),
   "q": zod.string().optional(),
   "runs": zod.enum(['pickup', 'drop', 'both']).optional(),
+  "shift": zod.string().optional(),
   "status": zod.enum(['active', 'inactive']).optional()
 })
 
@@ -10179,6 +10180,8 @@ export const listTransportRoutesResponseItemsItemDistanceMetersMax = 500000;
 
 export const listTransportRoutesResponseItemsItemEstimatedMinutesMin = 1;
 export const listTransportRoutesResponseItemsItemEstimatedMinutesMax = 600;
+
+export const listTransportRoutesResponseItemsItemShiftMax = 30;
 
 export const listTransportRoutesResponseItemsItemDescriptionMax = 500;
 
@@ -10201,6 +10204,7 @@ export const ListTransportRoutesResponse = zod.object({
   "destination": zod.string().max(listTransportRoutesResponseItemsItemDestinationMax),
   "distanceMeters": zod.number().int().min(listTransportRoutesResponseItemsItemDistanceMetersMin).max(listTransportRoutesResponseItemsItemDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
   "estimatedMinutes": zod.number().int().min(listTransportRoutesResponseItemsItemEstimatedMinutesMin).max(listTransportRoutesResponseItemsItemEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(listTransportRoutesResponseItemsItemShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
   "description": zod.string().max(listTransportRoutesResponseItemsItemDescriptionMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
@@ -10231,6 +10235,8 @@ export const createTransportRouteBodyDistanceMetersMax = 500000;
 export const createTransportRouteBodyEstimatedMinutesMin = 1;
 export const createTransportRouteBodyEstimatedMinutesMax = 600;
 
+export const createTransportRouteBodyShiftMax = 30;
+
 export const createTransportRouteBodyDescriptionMax = 500;
 
 export const createTransportRouteBodyStatusDefault = `active`;
@@ -10243,6 +10249,7 @@ export const CreateTransportRouteBody = zod.object({
   "destination": zod.string().max(createTransportRouteBodyDestinationMax),
   "distanceMeters": zod.number().int().min(createTransportRouteBodyDistanceMetersMin).max(createTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
   "estimatedMinutes": zod.number().int().min(createTransportRouteBodyEstimatedMinutesMin).max(createTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(createTransportRouteBodyShiftMax).nullish().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
   "description": zod.string().max(createTransportRouteBodyDescriptionMax).nullish(),
   "status": zod.enum(['active', 'inactive']).default(createTransportRouteBodyStatusDefault)
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
@@ -10261,6 +10268,8 @@ export const createTransportRouteResponseDistanceMetersMax = 500000;
 export const createTransportRouteResponseEstimatedMinutesMin = 1;
 export const createTransportRouteResponseEstimatedMinutesMax = 600;
 
+export const createTransportRouteResponseShiftMax = 30;
+
 export const createTransportRouteResponseDescriptionMax = 500;
 
 
@@ -10274,6 +10283,7 @@ export const CreateTransportRouteResponse = zod.object({
   "destination": zod.string().max(createTransportRouteResponseDestinationMax),
   "distanceMeters": zod.number().int().min(createTransportRouteResponseDistanceMetersMin).max(createTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
   "estimatedMinutes": zod.number().int().min(createTransportRouteResponseEstimatedMinutesMin).max(createTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(createTransportRouteResponseShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
   "description": zod.string().max(createTransportRouteResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
@@ -10302,6 +10312,8 @@ export const getTransportRouteResponseDistanceMetersMax = 500000;
 export const getTransportRouteResponseEstimatedMinutesMin = 1;
 export const getTransportRouteResponseEstimatedMinutesMax = 600;
 
+export const getTransportRouteResponseShiftMax = 30;
+
 export const getTransportRouteResponseDescriptionMax = 500;
 
 
@@ -10315,6 +10327,7 @@ export const GetTransportRouteResponse = zod.object({
   "destination": zod.string().max(getTransportRouteResponseDestinationMax),
   "distanceMeters": zod.number().int().min(getTransportRouteResponseDistanceMetersMin).max(getTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
   "estimatedMinutes": zod.number().int().min(getTransportRouteResponseEstimatedMinutesMin).max(getTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(getTransportRouteResponseShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
   "description": zod.string().max(getTransportRouteResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
@@ -10343,6 +10356,8 @@ export const updateTransportRouteBodyDistanceMetersMax = 500000;
 export const updateTransportRouteBodyEstimatedMinutesMin = 1;
 export const updateTransportRouteBodyEstimatedMinutesMax = 600;
 
+export const updateTransportRouteBodyShiftMax = 30;
+
 export const updateTransportRouteBodyDescriptionMax = 500;
 
 export const updateTransportRouteBodyStatusDefault = `active`;
@@ -10355,6 +10370,7 @@ export const UpdateTransportRouteBody = zod.object({
   "destination": zod.string().max(updateTransportRouteBodyDestinationMax),
   "distanceMeters": zod.number().int().min(updateTransportRouteBodyDistanceMetersMin).max(updateTransportRouteBodyDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
   "estimatedMinutes": zod.number().int().min(updateTransportRouteBodyEstimatedMinutesMin).max(updateTransportRouteBodyEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(updateTransportRouteBodyShiftMax).nullish().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
   "description": zod.string().max(updateTransportRouteBodyDescriptionMax).nullish(),
   "status": zod.enum(['active', 'inactive']).default(updateTransportRouteBodyStatusDefault)
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
@@ -10373,6 +10389,8 @@ export const updateTransportRouteResponseDistanceMetersMax = 500000;
 export const updateTransportRouteResponseEstimatedMinutesMin = 1;
 export const updateTransportRouteResponseEstimatedMinutesMax = 600;
 
+export const updateTransportRouteResponseShiftMax = 30;
+
 export const updateTransportRouteResponseDescriptionMax = 500;
 
 
@@ -10386,6 +10404,7 @@ export const UpdateTransportRouteResponse = zod.object({
   "destination": zod.string().max(updateTransportRouteResponseDestinationMax),
   "distanceMeters": zod.number().int().min(updateTransportRouteResponseDistanceMetersMin).max(updateTransportRouteResponseDistanceMetersMax).describe('Approximate length in metres (12.5 km = 12500).'),
   "estimatedMinutes": zod.number().int().min(updateTransportRouteResponseEstimatedMinutesMin).max(updateTransportRouteResponseEstimatedMinutesMax).describe('Estimated time for one trip, in minutes.'),
+  "shift": zod.string().max(updateTransportRouteResponseShiftMax).nullable().describe('Optional, for example Morning shift. The list filter matches it ignoring case.'),
   "description": zod.string().max(updateTransportRouteResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
@@ -10423,7 +10442,8 @@ export const ListTransportVehiclesQueryParams = zod.object({
   "vehicleType": zod.enum(['bus', 'mini_bus', 'van', 'auto', 'car', 'other']).optional(),
   "fuelType": zod.enum(['diesel', 'petrol', 'cng', 'lpg', 'electric', 'hybrid']).optional(),
   "isOwned": zod.boolean().optional(),
-  "status": zod.enum(['active', 'under_maintenance', 'inactive']).optional()
+  "status": zod.enum(['active', 'under_maintenance', 'inactive']).optional(),
+  "documentStatus": zod.enum(['valid', 'expiring_soon', 'expired']).optional()
 })
 
 export const listTransportVehiclesResponseItemsItemCodeMax = 20;
@@ -10462,6 +10482,11 @@ export const ListTransportVehiclesResponse = zod.object({
   "seatingCapacity": zod.number().int().min(listTransportVehiclesResponseItemsItemSeatingCapacityMin).max(listTransportVehiclesResponseItemsItemSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
   "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
   "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
   "description": zod.string().max(listTransportVehiclesResponseItemsItemDescriptionMax).nullable(),
   "status": zod.enum(['active', 'under_maintenance', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
@@ -10506,6 +10531,10 @@ export const CreateTransportVehicleBody = zod.object({
   "seatingCapacity": zod.number().int().min(createTransportVehicleBodySeatingCapacityMin).max(createTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
   "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullish(),
   "isOwned": zod.boolean().default(createTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullish().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullish().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullish().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullish().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
   "description": zod.string().max(createTransportVehicleBodyDescriptionMax).nullish(),
   "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(createTransportVehicleBodyStatusDefault)
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
@@ -10538,6 +10567,11 @@ export const CreateTransportVehicleResponse = zod.object({
   "seatingCapacity": zod.number().int().min(createTransportVehicleResponseSeatingCapacityMin).max(createTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
   "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
   "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
   "description": zod.string().max(createTransportVehicleResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'under_maintenance', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
@@ -10580,6 +10614,11 @@ export const GetTransportVehicleResponse = zod.object({
   "seatingCapacity": zod.number().int().min(getTransportVehicleResponseSeatingCapacityMin).max(getTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
   "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
   "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
   "description": zod.string().max(getTransportVehicleResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'under_maintenance', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
@@ -10622,6 +10661,10 @@ export const UpdateTransportVehicleBody = zod.object({
   "seatingCapacity": zod.number().int().min(updateTransportVehicleBodySeatingCapacityMin).max(updateTransportVehicleBodySeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
   "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullish(),
   "isOwned": zod.boolean().default(updateTransportVehicleBodyIsOwnedDefault).describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullish().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullish().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullish().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullish().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
   "description": zod.string().max(updateTransportVehicleBodyDescriptionMax).nullish(),
   "status": zod.enum(['active', 'under_maintenance', 'inactive']).default(updateTransportVehicleBodyStatusDefault)
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
@@ -10654,6 +10697,11 @@ export const UpdateTransportVehicleResponse = zod.object({
   "seatingCapacity": zod.number().int().min(updateTransportVehicleResponseSeatingCapacityMin).max(updateTransportVehicleResponseSeatingCapacityMax).describe('Seats for passengers, not counting the driver.'),
   "fuelType": zod.union([zod.literal('diesel'),zod.literal('petrol'),zod.literal('cng'),zod.literal('lpg'),zod.literal('electric'),zod.literal('hybrid'),zod.literal(null)]).nullable(),
   "isOwned": zod.boolean().describe('Owned by the school; false when hired or contracted.'),
+  "fitnessExpiresOn": zod.string().date().nullable().describe('Last valid day of the fitness certificate.'),
+  "permitExpiresOn": zod.string().date().nullable().describe('Last valid day of the permit.'),
+  "insuranceExpiresOn": zod.string().date().nullable().describe('Last valid day of the insurance.'),
+  "pucExpiresOn": zod.string().date().nullable().describe('Last valid day of the pollution-under-control (PUC) certificate.'),
+  "documentStatus": zod.union([zod.literal('valid'),zod.literal('expiring_soon'),zod.literal('expired'),zod.literal(null)]).nullable().describe('From the earliest of the four dates, India time: expired after it, expiring_soon from 30 days before it, otherwise valid. Null when no date is recorded. The Transport managers (or, when the school has none, its Principals) are reminded 30 days before, 7 days before and on the day.'),
   "description": zod.string().max(updateTransportVehicleResponseDescriptionMax).nullable(),
   "status": zod.enum(['active', 'under_maintenance', 'inactive']),
   "createdAt": zod.string().datetime({"offset":true}),
