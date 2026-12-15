@@ -108,6 +108,7 @@ type Handler struct {
 	payments               PaymentService
 	feeReports             FeeReportService
 	transportFees          TransportFeeService
+	transportStops         TransportStopService
 	regPayments            RegistrationPaymentService
 	declarations           DeclarationService
 	gateway                GatewayService
