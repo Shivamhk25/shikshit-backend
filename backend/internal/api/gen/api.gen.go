@@ -1255,6 +1255,48 @@ const (
 	Keep         PromotionUpdateInputRollMode = "keep"
 )
 
+// Defines values for PtmBookingMode.
+const (
+	PtmBookingModeInPerson PtmBookingMode = "in_person"
+	PtmBookingModeOnline   PtmBookingMode = "online"
+)
+
+// Defines values for PtmBookingStatus.
+const (
+	PtmBookingStatusBooked    PtmBookingStatus = "booked"
+	PtmBookingStatusCancelled PtmBookingStatus = "cancelled"
+)
+
+// Defines values for PtmEventMode.
+const (
+	PtmEventModeInPerson PtmEventMode = "in_person"
+	PtmEventModeOnline   PtmEventMode = "online"
+)
+
+// Defines values for PtmEventStatus.
+const (
+	PtmEventStatusCancelled PtmEventStatus = "cancelled"
+	PtmEventStatusOpen      PtmEventStatus = "open"
+)
+
+// Defines values for PtmEventInputMode.
+const (
+	PtmEventInputModeInPerson PtmEventInputMode = "in_person"
+	PtmEventInputModeOnline   PtmEventInputMode = "online"
+)
+
+// Defines values for PtmScheduleSlotMode.
+const (
+	PtmScheduleSlotModeInPerson PtmScheduleSlotMode = "in_person"
+	PtmScheduleSlotModeOnline   PtmScheduleSlotMode = "online"
+)
+
+// Defines values for PtmSlotMode.
+const (
+	InPerson PtmSlotMode = "in_person"
+	Online   PtmSlotMode = "online"
+)
+
 // Defines values for RegistrationPaymentMethod.
 const (
 	RegistrationPaymentMethodBankTransfer RegistrationPaymentMethod = "bank_transfer"
@@ -7594,6 +7636,124 @@ type PromotionUpdateInput struct {
 // PromotionUpdateInputRollMode defines model for PromotionUpdateInput.RollMode.
 type PromotionUpdateInputRollMode string
 
+// PtmBooking defines model for PtmBooking.
+type PtmBooking struct {
+	// CancelUntil The last moment the parent may cancel.
+	CancelUntil time.Time          `json:"cancelUntil"`
+	EndsAt      time.Time          `json:"endsAt"`
+	EventTitle  string             `json:"eventTitle"`
+	Id          openapi_types.UUID `json:"id"`
+	Mode        PtmBookingMode     `json:"mode"`
+	StartsAt    time.Time          `json:"startsAt"`
+	Status      PtmBookingStatus   `json:"status"`
+	StudentId   openapi_types.UUID `json:"studentId"`
+	StudentName string             `json:"studentName"`
+	TeacherName string             `json:"teacherName"`
+	Venue       *string            `json:"venue"`
+}
+
+// PtmBookingMode defines model for PtmBooking.Mode.
+type PtmBookingMode string
+
+// PtmBookingStatus defines model for PtmBooking.Status.
+type PtmBookingStatus string
+
+// PtmBookingInput defines model for PtmBookingInput.
+type PtmBookingInput struct {
+	SlotId    openapi_types.UUID `json:"slotId"`
+	StudentId openapi_types.UUID `json:"studentId"`
+}
+
+// PtmBookingList defines model for PtmBookingList.
+type PtmBookingList struct {
+	Items []PtmBooking `json:"items"`
+}
+
+// PtmEvent defines model for PtmEvent.
+type PtmEvent struct {
+	BookedCount       int                `json:"bookedCount"`
+	CancelCutoffHours int                `json:"cancelCutoffHours"`
+	CreatedAt         time.Time          `json:"createdAt"`
+	Id                openapi_types.UUID `json:"id"`
+	Mode              PtmEventMode       `json:"mode"`
+	SlotCount         int                `json:"slotCount"`
+	SlotMinutes       int                `json:"slotMinutes"`
+	Status            PtmEventStatus     `json:"status"`
+	Title             string             `json:"title"`
+	Venue             *string            `json:"venue"`
+}
+
+// PtmEventMode defines model for PtmEvent.Mode.
+type PtmEventMode string
+
+// PtmEventStatus defines model for PtmEvent.Status.
+type PtmEventStatus string
+
+// PtmEventInput defines model for PtmEventInput.
+type PtmEventInput struct {
+	// CancelCutoffHours Hours before a slot after which a parent can no longer cancel; default 24.
+	CancelCutoffHours *int              `json:"cancelCutoffHours,omitempty"`
+	Mode              PtmEventInputMode `json:"mode"`
+	SlotMinutes       int               `json:"slotMinutes"`
+	Slots             []PtmSlotInput    `json:"slots"`
+	Title             string            `json:"title"`
+	Venue             *string           `json:"venue"`
+}
+
+// PtmEventInputMode defines model for PtmEventInput.Mode.
+type PtmEventInputMode string
+
+// PtmEventList defines model for PtmEventList.
+type PtmEventList struct {
+	Items []PtmEvent `json:"items"`
+}
+
+// PtmScheduleList defines model for PtmScheduleList.
+type PtmScheduleList struct {
+	Items []PtmScheduleSlot `json:"items"`
+}
+
+// PtmScheduleSlot defines model for PtmScheduleSlot.
+type PtmScheduleSlot struct {
+	EndsAt     time.Time           `json:"endsAt"`
+	EventTitle string              `json:"eventTitle"`
+	Mode       PtmScheduleSlotMode `json:"mode"`
+	SlotId     openapi_types.UUID  `json:"slotId"`
+	StartsAt   time.Time           `json:"startsAt"`
+
+	// StudentName The booked child; null while the slot is free.
+	StudentName *string `json:"studentName"`
+	Venue       *string `json:"venue"`
+}
+
+// PtmScheduleSlotMode defines model for PtmScheduleSlot.Mode.
+type PtmScheduleSlotMode string
+
+// PtmSlot defines model for PtmSlot.
+type PtmSlot struct {
+	EndsAt      time.Time          `json:"endsAt"`
+	EventTitle  string             `json:"eventTitle"`
+	Id          openapi_types.UUID `json:"id"`
+	Mode        PtmSlotMode        `json:"mode"`
+	StartsAt    time.Time          `json:"startsAt"`
+	TeacherName string             `json:"teacherName"`
+	Venue       *string            `json:"venue"`
+}
+
+// PtmSlotMode defines model for PtmSlot.Mode.
+type PtmSlotMode string
+
+// PtmSlotInput defines model for PtmSlotInput.
+type PtmSlotInput struct {
+	StartsAt  time.Time          `json:"startsAt"`
+	TeacherId openapi_types.UUID `json:"teacherId"`
+}
+
+// PtmSlotList defines model for PtmSlotList.
+type PtmSlotList struct {
+	Items []PtmSlot `json:"items"`
+}
+
 // ReadinessCheck defines model for ReadinessCheck.
 type ReadinessCheck struct {
 	Done  int    `json:"done"`
@@ -11356,6 +11516,11 @@ type ListMyNotificationsParams struct {
 	Unread *bool `form:"unread,omitempty" json:"unread,omitempty"`
 }
 
+// ListMyPtmSlotsParams defines parameters for ListMyPtmSlots.
+type ListMyPtmSlotsParams struct {
+	StudentId string `form:"studentId" json:"studentId"`
+}
+
 // GetMyTodayParams defines parameters for GetMyToday.
 type GetMyTodayParams struct {
 	StudentId *string `form:"studentId,omitempty" json:"studentId,omitempty"`
@@ -12485,6 +12650,9 @@ type SetMyPreferencesJSONRequestBody = Preferences
 // UpdateMyStaffProfileJSONRequestBody defines body for UpdateMyStaffProfile for application/json ContentType.
 type UpdateMyStaffProfileJSONRequestBody = StaffProfileUpdate
 
+// CreateMyPtmBookingJSONRequestBody defines body for CreateMyPtmBooking for application/json ContentType.
+type CreateMyPtmBookingJSONRequestBody = PtmBookingInput
+
 // AssignControlTowerDomainJSONRequestBody defines body for AssignControlTowerDomain for application/json ContentType.
 type AssignControlTowerDomainJSONRequestBody = ControlTowerAssignment
 
@@ -12568,6 +12736,9 @@ type UpdatePromotionJSONRequestBody = PromotionUpdateInput
 
 // UndoPromotionJSONRequestBody defines body for UndoPromotion for application/json ContentType.
 type UndoPromotionJSONRequestBody = PromotionUndoInput
+
+// CreatePtmEventJSONRequestBody defines body for CreatePtmEvent for application/json ContentType.
+type CreatePtmEventJSONRequestBody = PtmEventInput
 
 // PostRegistrationPaymentJSONRequestBody defines body for PostRegistrationPayment for application/json ContentType.
 type PostRegistrationPaymentJSONRequestBody = RegistrationPaymentInput
@@ -13680,6 +13851,21 @@ type ServerInterface interface {
 	// Change the fields a staff member owns
 	// (PATCH /me/profile)
 	UpdateMyStaffProfile(ctx echo.Context) error
+	// The signed-in parent's own bookings
+	// (GET /me/ptm-bookings)
+	ListMyPtmBookings(ctx echo.Context) error
+	// Book a slot for one of the parent's children
+	// (POST /me/ptm-bookings)
+	CreateMyPtmBooking(ctx echo.Context) error
+	// Cancel a booking
+	// (POST /me/ptm-bookings/{id}/cancel)
+	CancelMyPtmBooking(ctx echo.Context, id string) error
+	// The signed-in teacher's own meeting slots
+	// (GET /me/ptm-schedule)
+	GetMyPtmSchedule(ctx echo.Context) error
+	// Free future slots of the teachers of one of the parent's children
+	// (GET /me/ptm-slots)
+	ListMyPtmSlots(ctx echo.Context, params ListMyPtmSlotsParams) error
 	// The Today view of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/today)
 	GetMyToday(ctx echo.Context, params GetMyTodayParams) error
@@ -13908,6 +14094,15 @@ type ServerInterface interface {
 	// Take back a committed batch inside the undo window
 	// (POST /promotions/{batchId}/undo)
 	UndoPromotion(ctx echo.Context, batchId openapi_types.UUID) error
+	// List meeting days
+	// (GET /ptm-events)
+	ListPtmEvents(ctx echo.Context) error
+	// Create a meeting day with its slots
+	// (POST /ptm-events)
+	CreatePtmEvent(ctx echo.Context) error
+	// Cancel a meeting day and every booking in it
+	// (POST /ptm-events/{id}/cancel)
+	CancelPtmEvent(ctx echo.Context, id string) error
 	// List registration payments
 	// (GET /registration-payments)
 	ListRegistrationPayments(ctx echo.Context, params ListRegistrationPaymentsParams) error
@@ -20599,6 +20794,77 @@ func (w *ServerInterfaceWrapper) UpdateMyStaffProfile(ctx echo.Context) error {
 	return err
 }
 
+// ListMyPtmBookings converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyPtmBookings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyPtmBookings(ctx)
+	return err
+}
+
+// CreateMyPtmBooking converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateMyPtmBooking(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateMyPtmBooking(ctx)
+	return err
+}
+
+// CancelMyPtmBooking converts echo context to params.
+func (w *ServerInterfaceWrapper) CancelMyPtmBooking(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", ctx.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter id: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CancelMyPtmBooking(ctx, id)
+	return err
+}
+
+// GetMyPtmSchedule converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyPtmSchedule(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyPtmSchedule(ctx)
+	return err
+}
+
+// ListMyPtmSlots converts echo context to params.
+func (w *ServerInterfaceWrapper) ListMyPtmSlots(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMyPtmSlotsParams
+	// ------------- Required query parameter "studentId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "studentId", ctx.QueryParams(), &params.StudentId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter studentId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListMyPtmSlots(ctx, params)
+	return err
+}
+
 // GetMyToday converts echo context to params.
 func (w *ServerInterfaceWrapper) GetMyToday(ctx echo.Context) error {
 	var err error
@@ -22255,6 +22521,46 @@ func (w *ServerInterfaceWrapper) UndoPromotion(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UndoPromotion(ctx, batchId)
+	return err
+}
+
+// ListPtmEvents converts echo context to params.
+func (w *ServerInterfaceWrapper) ListPtmEvents(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListPtmEvents(ctx)
+	return err
+}
+
+// CreatePtmEvent converts echo context to params.
+func (w *ServerInterfaceWrapper) CreatePtmEvent(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreatePtmEvent(ctx)
+	return err
+}
+
+// CancelPtmEvent converts echo context to params.
+func (w *ServerInterfaceWrapper) CancelPtmEvent(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", ctx.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter id: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CancelPtmEvent(ctx, id)
 	return err
 }
 
@@ -27143,6 +27449,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/me/preferences", wrapper.SetMyPreferences)
 	router.GET(baseURL+"/me/profile", wrapper.GetMyStaffProfile)
 	router.PATCH(baseURL+"/me/profile", wrapper.UpdateMyStaffProfile)
+	router.GET(baseURL+"/me/ptm-bookings", wrapper.ListMyPtmBookings)
+	router.POST(baseURL+"/me/ptm-bookings", wrapper.CreateMyPtmBooking)
+	router.POST(baseURL+"/me/ptm-bookings/:id/cancel", wrapper.CancelMyPtmBooking)
+	router.GET(baseURL+"/me/ptm-schedule", wrapper.GetMyPtmSchedule)
+	router.GET(baseURL+"/me/ptm-slots", wrapper.ListMyPtmSlots)
 	router.GET(baseURL+"/me/today", wrapper.GetMyToday)
 	router.GET(baseURL+"/me/workspace", wrapper.GetMyWorkspace)
 	router.GET(baseURL+"/onboarding/control-tower", wrapper.GetControlTower)
@@ -27219,6 +27530,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/promotions/:batchId/commit", wrapper.CommitPromotion)
 	router.POST(baseURL+"/promotions/:batchId/preview", wrapper.PreviewPromotion)
 	router.POST(baseURL+"/promotions/:batchId/undo", wrapper.UndoPromotion)
+	router.GET(baseURL+"/ptm-events", wrapper.ListPtmEvents)
+	router.POST(baseURL+"/ptm-events", wrapper.CreatePtmEvent)
+	router.POST(baseURL+"/ptm-events/:id/cancel", wrapper.CancelPtmEvent)
 	router.GET(baseURL+"/registration-payments", wrapper.ListRegistrationPayments)
 	router.POST(baseURL+"/registration-payments", wrapper.PostRegistrationPayment)
 	router.GET(baseURL+"/registration-payments/:paymentId", wrapper.GetRegistrationPayment)
@@ -41395,6 +41709,285 @@ func (response UpdateMyStaffProfile404ApplicationProblemPlusJSONResponse) VisitU
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListMyPtmBookingsRequestObject struct {
+}
+
+type ListMyPtmBookingsResponseObject interface {
+	VisitListMyPtmBookingsResponse(w http.ResponseWriter) error
+}
+
+type ListMyPtmBookings200JSONResponse PtmBookingList
+
+func (response ListMyPtmBookings200JSONResponse) VisitListMyPtmBookingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyPtmBookings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyPtmBookings401ApplicationProblemPlusJSONResponse) VisitListMyPtmBookingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyPtmBookings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyPtmBookings403ApplicationProblemPlusJSONResponse) VisitListMyPtmBookingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyPtmBookings404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyPtmBookings404ApplicationProblemPlusJSONResponse) VisitListMyPtmBookingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyPtmBookingRequestObject struct {
+	Body *CreateMyPtmBookingJSONRequestBody
+}
+
+type CreateMyPtmBookingResponseObject interface {
+	VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error
+}
+
+type CreateMyPtmBooking200JSONResponse PtmBooking
+
+func (response CreateMyPtmBooking200JSONResponse) VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyPtmBooking201JSONResponse PtmBooking
+
+func (response CreateMyPtmBooking201JSONResponse) VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyPtmBooking400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyPtmBooking400ApplicationProblemPlusJSONResponse) VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyPtmBooking401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyPtmBooking401ApplicationProblemPlusJSONResponse) VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyPtmBooking403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyPtmBooking403ApplicationProblemPlusJSONResponse) VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyPtmBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyPtmBooking404ApplicationProblemPlusJSONResponse) VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateMyPtmBooking409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreateMyPtmBooking409ApplicationProblemPlusJSONResponse) VisitCreateMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelMyPtmBookingRequestObject struct {
+	Id string `json:"id"`
+}
+
+type CancelMyPtmBookingResponseObject interface {
+	VisitCancelMyPtmBookingResponse(w http.ResponseWriter) error
+}
+
+type CancelMyPtmBooking200JSONResponse PtmBooking
+
+func (response CancelMyPtmBooking200JSONResponse) VisitCancelMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelMyPtmBooking401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CancelMyPtmBooking401ApplicationProblemPlusJSONResponse) VisitCancelMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelMyPtmBooking403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CancelMyPtmBooking403ApplicationProblemPlusJSONResponse) VisitCancelMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelMyPtmBooking404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CancelMyPtmBooking404ApplicationProblemPlusJSONResponse) VisitCancelMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelMyPtmBooking409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CancelMyPtmBooking409ApplicationProblemPlusJSONResponse) VisitCancelMyPtmBookingResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyPtmScheduleRequestObject struct {
+}
+
+type GetMyPtmScheduleResponseObject interface {
+	VisitGetMyPtmScheduleResponse(w http.ResponseWriter) error
+}
+
+type GetMyPtmSchedule200JSONResponse PtmScheduleList
+
+func (response GetMyPtmSchedule200JSONResponse) VisitGetMyPtmScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyPtmSchedule401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyPtmSchedule401ApplicationProblemPlusJSONResponse) VisitGetMyPtmScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyPtmSchedule403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyPtmSchedule403ApplicationProblemPlusJSONResponse) VisitGetMyPtmScheduleResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyPtmSlotsRequestObject struct {
+	Params ListMyPtmSlotsParams
+}
+
+type ListMyPtmSlotsResponseObject interface {
+	VisitListMyPtmSlotsResponse(w http.ResponseWriter) error
+}
+
+type ListMyPtmSlots200JSONResponse PtmSlotList
+
+func (response ListMyPtmSlots200JSONResponse) VisitListMyPtmSlotsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyPtmSlots401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyPtmSlots401ApplicationProblemPlusJSONResponse) VisitListMyPtmSlotsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyPtmSlots403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyPtmSlots403ApplicationProblemPlusJSONResponse) VisitListMyPtmSlotsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListMyPtmSlots404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListMyPtmSlots404ApplicationProblemPlusJSONResponse) VisitListMyPtmSlotsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetMyTodayRequestObject struct {
 	Params GetMyTodayParams
 }
@@ -45477,6 +46070,155 @@ type UndoPromotion409ApplicationProblemPlusJSONResponse struct {
 func (response UndoPromotion409ApplicationProblemPlusJSONResponse) VisitUndoPromotionResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPtmEventsRequestObject struct {
+}
+
+type ListPtmEventsResponseObject interface {
+	VisitListPtmEventsResponse(w http.ResponseWriter) error
+}
+
+type ListPtmEvents200JSONResponse PtmEventList
+
+func (response ListPtmEvents200JSONResponse) VisitListPtmEventsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPtmEvents401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListPtmEvents401ApplicationProblemPlusJSONResponse) VisitListPtmEventsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPtmEvents403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListPtmEvents403ApplicationProblemPlusJSONResponse) VisitListPtmEventsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePtmEventRequestObject struct {
+	Body *CreatePtmEventJSONRequestBody
+}
+
+type CreatePtmEventResponseObject interface {
+	VisitCreatePtmEventResponse(w http.ResponseWriter) error
+}
+
+type CreatePtmEvent201JSONResponse PtmEvent
+
+func (response CreatePtmEvent201JSONResponse) VisitCreatePtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePtmEvent400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePtmEvent400ApplicationProblemPlusJSONResponse) VisitCreatePtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePtmEvent401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePtmEvent401ApplicationProblemPlusJSONResponse) VisitCreatePtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePtmEvent403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePtmEvent403ApplicationProblemPlusJSONResponse) VisitCreatePtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreatePtmEvent409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response CreatePtmEvent409ApplicationProblemPlusJSONResponse) VisitCreatePtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelPtmEventRequestObject struct {
+	Id string `json:"id"`
+}
+
+type CancelPtmEventResponseObject interface {
+	VisitCancelPtmEventResponse(w http.ResponseWriter) error
+}
+
+type CancelPtmEvent200JSONResponse PtmEvent
+
+func (response CancelPtmEvent200JSONResponse) VisitCancelPtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelPtmEvent401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CancelPtmEvent401ApplicationProblemPlusJSONResponse) VisitCancelPtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelPtmEvent403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CancelPtmEvent403ApplicationProblemPlusJSONResponse) VisitCancelPtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CancelPtmEvent404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CancelPtmEvent404ApplicationProblemPlusJSONResponse) VisitCancelPtmEventResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -57295,6 +58037,21 @@ type StrictServerInterface interface {
 	// Change the fields a staff member owns
 	// (PATCH /me/profile)
 	UpdateMyStaffProfile(ctx context.Context, request UpdateMyStaffProfileRequestObject) (UpdateMyStaffProfileResponseObject, error)
+	// The signed-in parent's own bookings
+	// (GET /me/ptm-bookings)
+	ListMyPtmBookings(ctx context.Context, request ListMyPtmBookingsRequestObject) (ListMyPtmBookingsResponseObject, error)
+	// Book a slot for one of the parent's children
+	// (POST /me/ptm-bookings)
+	CreateMyPtmBooking(ctx context.Context, request CreateMyPtmBookingRequestObject) (CreateMyPtmBookingResponseObject, error)
+	// Cancel a booking
+	// (POST /me/ptm-bookings/{id}/cancel)
+	CancelMyPtmBooking(ctx context.Context, request CancelMyPtmBookingRequestObject) (CancelMyPtmBookingResponseObject, error)
+	// The signed-in teacher's own meeting slots
+	// (GET /me/ptm-schedule)
+	GetMyPtmSchedule(ctx context.Context, request GetMyPtmScheduleRequestObject) (GetMyPtmScheduleResponseObject, error)
+	// Free future slots of the teachers of one of the parent's children
+	// (GET /me/ptm-slots)
+	ListMyPtmSlots(ctx context.Context, request ListMyPtmSlotsRequestObject) (ListMyPtmSlotsResponseObject, error)
 	// The Today view of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/today)
 	GetMyToday(ctx context.Context, request GetMyTodayRequestObject) (GetMyTodayResponseObject, error)
@@ -57523,6 +58280,15 @@ type StrictServerInterface interface {
 	// Take back a committed batch inside the undo window
 	// (POST /promotions/{batchId}/undo)
 	UndoPromotion(ctx context.Context, request UndoPromotionRequestObject) (UndoPromotionResponseObject, error)
+	// List meeting days
+	// (GET /ptm-events)
+	ListPtmEvents(ctx context.Context, request ListPtmEventsRequestObject) (ListPtmEventsResponseObject, error)
+	// Create a meeting day with its slots
+	// (POST /ptm-events)
+	CreatePtmEvent(ctx context.Context, request CreatePtmEventRequestObject) (CreatePtmEventResponseObject, error)
+	// Cancel a meeting day and every booking in it
+	// (POST /ptm-events/{id}/cancel)
+	CancelPtmEvent(ctx context.Context, request CancelPtmEventRequestObject) (CancelPtmEventResponseObject, error)
 	// List registration payments
 	// (GET /registration-payments)
 	ListRegistrationPayments(ctx context.Context, request ListRegistrationPaymentsRequestObject) (ListRegistrationPaymentsResponseObject, error)
@@ -64829,6 +65595,131 @@ func (sh *strictHandler) UpdateMyStaffProfile(ctx echo.Context) error {
 	return nil
 }
 
+// ListMyPtmBookings operation middleware
+func (sh *strictHandler) ListMyPtmBookings(ctx echo.Context) error {
+	var request ListMyPtmBookingsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyPtmBookings(ctx.Request().Context(), request.(ListMyPtmBookingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyPtmBookings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyPtmBookingsResponseObject); ok {
+		return validResponse.VisitListMyPtmBookingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateMyPtmBooking operation middleware
+func (sh *strictHandler) CreateMyPtmBooking(ctx echo.Context) error {
+	var request CreateMyPtmBookingRequestObject
+
+	var body CreateMyPtmBookingJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateMyPtmBooking(ctx.Request().Context(), request.(CreateMyPtmBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateMyPtmBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateMyPtmBookingResponseObject); ok {
+		return validResponse.VisitCreateMyPtmBookingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CancelMyPtmBooking operation middleware
+func (sh *strictHandler) CancelMyPtmBooking(ctx echo.Context, id string) error {
+	var request CancelMyPtmBookingRequestObject
+
+	request.Id = id
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CancelMyPtmBooking(ctx.Request().Context(), request.(CancelMyPtmBookingRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CancelMyPtmBooking")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CancelMyPtmBookingResponseObject); ok {
+		return validResponse.VisitCancelMyPtmBookingResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyPtmSchedule operation middleware
+func (sh *strictHandler) GetMyPtmSchedule(ctx echo.Context) error {
+	var request GetMyPtmScheduleRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyPtmSchedule(ctx.Request().Context(), request.(GetMyPtmScheduleRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyPtmSchedule")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyPtmScheduleResponseObject); ok {
+		return validResponse.VisitGetMyPtmScheduleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListMyPtmSlots operation middleware
+func (sh *strictHandler) ListMyPtmSlots(ctx echo.Context, params ListMyPtmSlotsParams) error {
+	var request ListMyPtmSlotsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListMyPtmSlots(ctx.Request().Context(), request.(ListMyPtmSlotsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListMyPtmSlots")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListMyPtmSlotsResponseObject); ok {
+		return validResponse.VisitListMyPtmSlotsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // GetMyToday operation middleware
 func (sh *strictHandler) GetMyToday(ctx echo.Context, params GetMyTodayParams) error {
 	var request GetMyTodayRequestObject
@@ -66845,6 +67736,83 @@ func (sh *strictHandler) UndoPromotion(ctx echo.Context, batchId openapi_types.U
 		return err
 	} else if validResponse, ok := response.(UndoPromotionResponseObject); ok {
 		return validResponse.VisitUndoPromotionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListPtmEvents operation middleware
+func (sh *strictHandler) ListPtmEvents(ctx echo.Context) error {
+	var request ListPtmEventsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListPtmEvents(ctx.Request().Context(), request.(ListPtmEventsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPtmEvents")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListPtmEventsResponseObject); ok {
+		return validResponse.VisitListPtmEventsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreatePtmEvent operation middleware
+func (sh *strictHandler) CreatePtmEvent(ctx echo.Context) error {
+	var request CreatePtmEventRequestObject
+
+	var body CreatePtmEventJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreatePtmEvent(ctx.Request().Context(), request.(CreatePtmEventRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreatePtmEvent")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreatePtmEventResponseObject); ok {
+		return validResponse.VisitCreatePtmEventResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CancelPtmEvent operation middleware
+func (sh *strictHandler) CancelPtmEvent(ctx echo.Context, id string) error {
+	var request CancelPtmEventRequestObject
+
+	request.Id = id
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CancelPtmEvent(ctx.Request().Context(), request.(CancelPtmEventRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CancelPtmEvent")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CancelPtmEventResponseObject); ok {
+		return validResponse.VisitCancelPtmEventResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
