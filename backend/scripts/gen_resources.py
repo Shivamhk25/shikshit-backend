@@ -760,6 +760,49 @@ RESOURCES += [
 ]
 
 
+# Staff duties (ACA-25 types, ACA-09 rosters, ACA-19 assignments). Times of day are "HH:MM" text, as on campuses.
+HHMM = "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+DUTY_TIMES = [
+    dict(n="startTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour. Set together with endTime or leave both empty."),
+    dict(n="endTime", k="string?", pattern=HHMM, desc="HH:MM, 24-hour; after startTime."),
+]
+RESOURCES += [
+    dict(
+        stem="dutytypes", nouns="duty types", module="aca", name="DutyType", plural="DutyTypes", path="/duty-types", idParam="dutyTypeId",
+        perm="aca.duty_types", pkg="dutytypes", domain="DutyType", field="dutyTypes", noun="duty type", in_use=True,
+        sort="code, name, staffType, startTime, displayOrder, createdAt",
+        filters=[dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"]), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="staffType", k="enum", enum=["teaching", "non_teaching", "any"], req=True, desc="Who may take this duty: teaching staff, non-teaching staff or anyone."),
+            *DUTY_TIMES,
+            dict(n="staffNeeded", k="int", req=True, lo=1, hi=100, desc="How many people the duty needs at a time."),
+            dict(n="needsFreePeriod", k="bool", default=False, desc="The person on duty must have no class at that time."),
+            dict(n="displayOrder", k="int", default=0, lo=0, hi=100000),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
+# EXM-10 examination types. Percentages are basis points.
+RESOURCES += [
+    dict(
+        stem="examinationtypes", nouns="examination types", module="exm", name="ExaminationType", plural="ExaminationTypes", path="/examination-types", idParam="examinationTypeId",
+        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=False,
+        sort="code, name, weightage, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="name", k="string", req=True, max=100),
+            dict(n="weightage", k="int", req=True, lo=0, hi=10000, desc="Share in the final result, in basis points: 25% = 2500, at most 10000."),
+            dict(n="description", k="string?", max=500),
+            STATUS,
+        ],
+    ),
+]
+
 ASSIGNMENT_TYPES = ["homework", "classwork", "project", "other"]
 LIFECYCLES = ["draft", "published", "closed"]
 # the assignments that assignment insights (ASG-01) count; the lists take the same filter so a drill-down matches
@@ -825,6 +868,75 @@ RESOURCES += [
             dict(n="remarks", k="string?", max=1000),
             dict(n="text", k="string?", ro=True, desc="The text a parent or the student handed in from home (SLF-05); null for work the school recorded."),
             dict(n="source", k="enum", enum=["school", "family"], ro=True, desc="school: recorded by staff; family: handed in by a parent or the student through self-service (SLF-05)."),
+        ],
+    ),
+]
+
+CRT_KINDS = ["fee_receipt", "transfer_certificate"]
+
+RESOURCES += [
+    dict(
+        stem="certificatetemplates", nouns="certificate templates", module="crt", name="CertificateTemplate", plural="CertificateTemplates", path="/certificate-templates", idParam="templateId",
+        perm="crt.certificate_templates", pkg="certificatetemplates", domain="Template", field="certificateTemplates", noun="certificate template", in_use=False,
+        sort="code, title, createdAt",
+        filters=[STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=150, desc="For example Bonafide Certificate."),
+            dict(n="signedBy", k="string?", max=100, desc="The label under the signature line, for example Principal."),
+            dict(n="printQr", k="bool", default=False, desc="Print a QR code on the certificate."),
+            dict(n="salutation", k="string?", max=200, desc="For example To whom it may concern. Plain text; may use the placeholders."),
+            dict(n="description", k="string?", max=500),
+            dict(n="body", k="string", req=True, max=10000,
+                 desc="Plain text, no HTML; a blank line starts a new paragraph. Placeholders such as {{student.name}} come from GET /certificate-templates/placeholders; an unknown one is refused (unknown_placeholder)."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="printtemplates", nouns="print templates", module="crt", name="PrintTemplate", plural="PrintTemplates", path="/print-templates", idParam="templateId",
+        perm="crt.print_templates", pkg="printtemplates", domain="Template", field="printTemplates", noun="print template", in_use=False,
+        sort="code, documentKind, title, createdAt",
+        filters=[dict(n="documentKind", k="enum", enum=CRT_KINDS), dict(n="isDefault", k="bool"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="documentKind", k="enum", enum=CRT_KINDS, req=True, desc="The printed document this template is for."),
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="note", k="string?", max=1000, desc="Small print. Plain text; may use the tokens of the document kind (GET /print-templates/tokens/{kind})."),
+            dict(n="noteOnlyWhenApplies", k="bool", default=False, desc="Print the note only when every token it uses has a value on that document. Needs a note."),
+            dict(n="signedBy", k="string?", max=100, desc="The label under the signature line, for example Cashier."),
+            dict(n="perPage", k="int", default=1, lo=1, hi=4, desc="Copies printed on one A4 page, for example 2 for a school copy and a parent copy."),
+            dict(n="footerNote", k="string?", max=500, desc="Plain text; may use the tokens of the document kind."),
+            dict(n="description", k="string?", max=500),
+            dict(n="isDefault", k="bool", default=False, desc="Used for its document kind unless another is chosen. At most one default per document kind; it must be active."),
+            dict(n="printQr", k="bool", default=False, desc="Print a QR code on the document."),
+            STATUS,
+        ],
+    ),
+    dict(
+        stem="reportcardtemplates", nouns="report card templates", module="crt", name="ReportCardTemplate", plural="ReportCardTemplates", path="/report-card-templates", idParam="templateId",
+        perm="crt.report_card_templates", pkg="reportcardtemplates", domain="Template", field="reportCardTemplates", noun="report card template", in_use=False,
+        sort="code, title, classCode, createdAt",
+        filters=[dict(n="classId", k="uuid"), STATUS_FILTER],
+        fields=[
+            dict(n="code", k="string", req=True, max=20),
+            dict(n="title", k="string", req=True, max=150, desc="For example Term 1 Report Card."),
+            dict(n="classId", k="uuid?", desc="The class this template is for; empty for every class."),
+            dict(n="classCode", k="string?", ro=True),
+            dict(n="termIds", k="uuid[]", items=12, desc="The academic terms this template covers, all of one academic year; empty for any term. Responses list only live terms, in date order."),
+            dict(n="termCodes", k="string[]", ro=True, desc="Codes of termIds, in the same order."),
+            dict(n="showAttendance", k="bool", default=False, desc="Print the student's attendance."),
+            dict(n="showGradeLegend", k="bool", default=False, desc="Print the legend of the grade scale."),
+            dict(n="showStudentPhoto", k="bool", default=False),
+            dict(n="showBoardLogo", k="bool", default=False, desc="Print the board's logo next to the school's."),
+            dict(n="signatures", k="string[]", items=4, desc="Who signs, in print order: codes from GET /report-card-templates/signature-options, each at most once."),
+            dict(n="classTeacherBlankLine", k="bool", default=False, desc="Leave the class teacher's line blank for a pen signature, even when digital signatures are printed. Needs class_teacher in signatures."),
+            dict(n="printDigitalSignatures", k="bool", default=False, desc="Print each signer's stored signature image above their line."),
+            dict(n="footerNote", k="string?", max=500, desc="Plain text, no HTML."),
+            dict(n="description", k="string?", max=500),
+            dict(n="marksHeading", k="string?", max=100, desc="Heading of the marks grid, for example Scholastic Areas. Plain text."),
+            dict(n="coScholasticHeading", k="string?", max=100, desc="Heading of the co-scholastic grid. Plain text."),
+            dict(n="nonScholasticHeading", k="string?", max=100, desc="Heading of the non-scholastic grid. Plain text."),
+            STATUS,
         ],
     ),
 ]
