@@ -5692,6 +5692,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ptm-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List meeting days
+         * @description Newest first, with how many slots exist and how many are booked. Needs `cns.ptm_schedules.view` held tenant-wide (403 otherwise).
+         */
+        get: operations["listPtmEvents"];
+        put?: never;
+        /**
+         * Create a meeting day with its slots
+         * @description Each slot starts in the future and lasts `slotMinutes`; a teacher cannot have two slots starting together (409 `slot_exists`); `teacherId` must be an active user of the institute (400 `unknown_teacher`). 1 to 200 slots. Needs `cns.ptm_schedules.create` held tenant-wide.
+         */
+        post: operations["createPtmEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ptm-events/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a meeting day and every booking in it
+         * @description Idempotent: cancelling a cancelled day returns it. Needs `cns.ptm_schedules.edit` held tenant-wide.
+         */
+        post: operations["cancelPtmEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/ptm-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in teacher's own meeting slots
+         * @description Upcoming and past slots of the meeting days that are open, with the booked child's name only (no parent details). Only the caller's own slots. Needs `cns.ptms.view`. The read is audited.
+         */
+        get: operations["getMyPtmSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/ptm-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Free future slots of the teachers of one of the parent's children
+         * @description `studentId` is required. A teacher counts when assigned the class section the child is enrolled in. Booked slots are not listed. Needs `slf.ptm_booking.view`; 404 for a child not linked to the account or while the Counseling or Students module is off.
+         */
+        get: operations["listMyPtmSlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/ptm-bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in parent's own bookings
+         * @description Only bookings made by this account for children linked to it, newest first, at most 100. Needs `slf.ptm_booking.view`. The read is audited.
+         */
+        get: operations["listMyPtmBookings"];
+        put?: never;
+        /**
+         * Book a slot for one of the parent's children
+         * @description Idempotent: the same account booking the same slot for the same child again returns the existing booking (200); 201 for a new one. 409 `slot_taken` when someone else holds the slot, `already_booked` when the child already has a slot with this teacher that day, `slot_past` for a slot that started, `event_cancelled`. 404 for a child not linked to the account or an unknown slot. Needs `slf.ptm_booking.create`.
+         */
+        post: operations["createMyPtmBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/ptm-bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a booking
+         * @description Idempotent. Only the account that booked may cancel (403 for another guardian of the same child); 409 `too_late` inside the meeting day's cancellation cut-off (default 24 hours before the slot, set per day). 404 for a booking of a child not linked to the account. Needs `slf.ptm_booking.create`.
+         */
+        post: operations["cancelMyPtmBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/diary": {
         parameters: {
             query?: never;
@@ -13140,6 +13268,106 @@ export interface components {
             studentId: string;
             /** @description The work, as text; trimmed. */
             text: string;
+        };
+        PtmEvent: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            venue: string | null;
+            /** @enum {string} */
+            mode: "in_person" | "online";
+            slotMinutes: number;
+            cancelCutoffHours: number;
+            /** @enum {string} */
+            status: "open" | "cancelled";
+            slotCount: number;
+            bookedCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PtmEventList: {
+            items: components["schemas"]["PtmEvent"][];
+        };
+        PtmSlotInput: {
+            /** Format: uuid */
+            teacherId: string;
+            /** Format: date-time */
+            startsAt: string;
+        };
+        PtmEventInput: {
+            title: string;
+            venue?: string | null;
+            /** @enum {string} */
+            mode: "in_person" | "online";
+            slotMinutes: number;
+            /** @description Hours before a slot after which a parent can no longer cancel; default 24. */
+            cancelCutoffHours?: number;
+            slots: components["schemas"]["PtmSlotInput"][];
+        };
+        PtmScheduleSlot: {
+            /** Format: uuid */
+            slotId: string;
+            eventTitle: string;
+            venue: string | null;
+            /** @enum {string} */
+            mode: "in_person" | "online";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @description The booked child; null while the slot is free. */
+            studentName: string | null;
+        };
+        PtmScheduleList: {
+            items: components["schemas"]["PtmScheduleSlot"][];
+        };
+        PtmSlot: {
+            /** Format: uuid */
+            id: string;
+            eventTitle: string;
+            teacherName: string;
+            venue: string | null;
+            /** @enum {string} */
+            mode: "in_person" | "online";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        PtmSlotList: {
+            items: components["schemas"]["PtmSlot"][];
+        };
+        PtmBooking: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            teacherName: string;
+            eventTitle: string;
+            venue: string | null;
+            /** @enum {string} */
+            mode: "in_person" | "online";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            status: "booked" | "cancelled";
+            /**
+             * Format: date-time
+             * @description The last moment the parent may cancel.
+             */
+            cancelUntil: string;
+        };
+        PtmBookingList: {
+            items: components["schemas"]["PtmBooking"][];
+        };
+        PtmBookingInput: {
+            /** Format: uuid */
+            slotId: string;
+            /** Format: uuid */
+            studentId: string;
         };
         MyDiaryEntry: {
             /** Format: uuid */
@@ -26836,6 +27064,215 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listPtmEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The meeting days. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmEventList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createPtmEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PtmEventInput"];
+            };
+        };
+        responses: {
+            /** @description The meeting day. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmEvent"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    cancelPtmEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The cancelled day. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmEvent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyPtmSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The slots. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmScheduleList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listMyPtmSlots: {
+        parameters: {
+            query: {
+                studentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The free slots. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmSlotList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listMyPtmBookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bookings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmBookingList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createMyPtmBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PtmBookingInput"];
+            };
+        };
+        responses: {
+            /** @description The same account had already booked this slot for this child. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmBooking"];
+                };
+            };
+            /** @description The new booking. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmBooking"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    cancelMyPtmBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PtmBooking"];
+                };
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

@@ -545,6 +545,18 @@ paths:
     $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments~1{assignmentId}'
   /me/assignments/{assignmentId}/submission:
     $ref: './modules/slf-homework.yaml#/paths/~1me~1assignments~1{assignmentId}~1submission'
+  /ptm-events:
+    $ref: './modules/slf-ptm.yaml#/paths/~1ptm-events'
+  /ptm-events/{id}/cancel:
+    $ref: './modules/slf-ptm.yaml#/paths/~1ptm-events~1{id}~1cancel'
+  /me/ptm-schedule:
+    $ref: './modules/slf-ptm.yaml#/paths/~1me~1ptm-schedule'
+  /me/ptm-slots:
+    $ref: './modules/slf-ptm.yaml#/paths/~1me~1ptm-slots'
+  /me/ptm-bookings:
+    $ref: './modules/slf-ptm.yaml#/paths/~1me~1ptm-bookings'
+  /me/ptm-bookings/{id}/cancel:
+    $ref: './modules/slf-ptm.yaml#/paths/~1me~1ptm-bookings~1{id}~1cancel'
   /me/diary:
     $ref: './modules/slf-diary.yaml#/paths/~1me~1diary'
   /me/today:
