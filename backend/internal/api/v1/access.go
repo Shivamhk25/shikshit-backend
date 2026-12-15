@@ -509,6 +509,9 @@ var scopedResources = map[string]*scopePolicy{
 	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
 	// they are assigned to; the service narrows reads and answers 404 for any other examination (EXM-02)
 	"exm.examinations": {classSections: true, classSectionWrites: true},
+	// marks are a child's results: a teacher reads and saves the marks of the examinations of their class sections only;
+	// the service answers 404 for any other examination and audits every read and save (EXM-01)
+	"exm.marks_collection": {classSections: true, classSectionWrites: true},
 	// examinations are academic records of a class section: a teacher reads and sets the papers of the class sections
 	// entrance exam candidates are applicants (a child's name, the class applied for) with no class section yet: tenant-wide
 	// grants only, like the admission registrations they come from (EXM-09). A class-section grant is refused; the default

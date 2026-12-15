@@ -997,6 +997,27 @@ const (
 	LeaveRequestStatusWithdrawn LeaveRequestStatus = "withdrawn"
 )
 
+// Defines values for MarksRowStatus.
+const (
+	MarksRowStatusAbsent  MarksRowStatus = "absent"
+	MarksRowStatusEntered MarksRowStatus = "entered"
+	MarksRowStatusExempt  MarksRowStatus = "exempt"
+)
+
+// Defines values for MarksStudentState.
+const (
+	MarksStudentStateApproved  MarksStudentState = "approved"
+	MarksStudentStateDraft     MarksStudentState = "draft"
+	MarksStudentStateSubmitted MarksStudentState = "submitted"
+)
+
+// Defines values for MarksStudentStatus.
+const (
+	MarksStudentStatusAbsent  MarksStudentStatus = "absent"
+	MarksStudentStatusEntered MarksStudentStatus = "entered"
+	MarksStudentStatusExempt  MarksStudentStatus = "exempt"
+)
+
 // Defines values for MfaChallengeMfaRequired.
 const (
 	Setup  MfaChallengeMfaRequired = "setup"
@@ -2625,9 +2646,9 @@ const (
 
 // Defines values for ListStudentAbsencesParamsStage.
 const (
-	ListStudentAbsencesParamsStageExcused    ListStudentAbsencesParamsStage = "excused"
-	ListStudentAbsencesParamsStageNotExcused ListStudentAbsencesParamsStage = "not_excused"
-	ListStudentAbsencesParamsStageReported   ListStudentAbsencesParamsStage = "reported"
+	Excused    ListStudentAbsencesParamsStage = "excused"
+	NotExcused ListStudentAbsencesParamsStage = "not_excused"
+	Reported   ListStudentAbsencesParamsStage = "reported"
 )
 
 // Defines values for ListStudentAddressesParamsKind.
@@ -2812,10 +2833,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -6686,6 +6707,80 @@ type LoginRequest struct {
 	Password string `json:"password"`
 	Username string `json:"username"`
 }
+
+// MarksExamination defines model for MarksExamination.
+type MarksExamination struct {
+	ClassName string             `json:"className"`
+	ExamDate  openapi_types.Date `json:"examDate"`
+
+	// GradeScaleCode The effective grade scale; null when none applies, so no grades are shown.
+	GradeScaleCode *string            `json:"gradeScaleCode"`
+	Id             openapi_types.UUID `json:"id"`
+	MaxMarks       int                `json:"maxMarks"`
+
+	// PassingMarks May have two decimals.
+	PassingMarks float64 `json:"passingMarks"`
+	SectionName  string  `json:"sectionName"`
+	SubjectName  string  `json:"subjectName"`
+	Title        string  `json:"title"`
+}
+
+// MarksRow defines model for MarksRow.
+type MarksRow struct {
+	// Marks Required when `entered`, forbidden otherwise. Two decimals at most, 0 to the maximum.
+	Marks     *float64           `json:"marks"`
+	Status    MarksRowStatus     `json:"status"`
+	StudentId openapi_types.UUID `json:"studentId"`
+}
+
+// MarksRowStatus defines model for MarksRow.Status.
+type MarksRowStatus string
+
+// MarksSave defines model for MarksSave.
+type MarksSave struct {
+	ExaminationId openapi_types.UUID `json:"examinationId"`
+	Rows          []MarksRow         `json:"rows"`
+}
+
+// MarksSaveResult defines model for MarksSaveResult.
+type MarksSaveResult struct {
+	Created   int `json:"created"`
+	Unchanged int `json:"unchanged"`
+	Updated   int `json:"updated"`
+}
+
+// MarksSheet defines model for MarksSheet.
+type MarksSheet struct {
+	// Editable Whether this caller may save this sheet: holds create and no row is past draft.
+	Editable    bool             `json:"editable"`
+	Examination MarksExamination `json:"examination"`
+	Students    []MarksStudent   `json:"students"`
+}
+
+// MarksStudent defines model for MarksStudent.
+type MarksStudent struct {
+	// Grade Derived from the grade scale at read time; never stored.
+	Grade      *string  `json:"grade"`
+	GradePoint *float64 `json:"gradePoint"`
+	Marks      *float64 `json:"marks"`
+	Name       string   `json:"name"`
+
+	// Percent Marks over the maximum, two decimals.
+	Percent          *float64           `json:"percent"`
+	RegistrationCode string             `json:"registrationCode"`
+	RollNumber       *string            `json:"rollNumber"`
+	State            *MarksStudentState `json:"state"`
+
+	// Status Null until a save.
+	Status    *MarksStudentStatus `json:"status"`
+	StudentId openapi_types.UUID  `json:"studentId"`
+}
+
+// MarksStudentState defines model for MarksStudent.State.
+type MarksStudentState string
+
+// MarksStudentStatus Null until a save.
+type MarksStudentStatus string
 
 // MfaChallenge defines model for MfaChallenge.
 type MfaChallenge struct {
@@ -11276,6 +11371,11 @@ type ListLateFeeRulesParamsValueType string
 // ListLateFeeRulesParamsStatus defines parameters for ListLateFeeRules.
 type ListLateFeeRulesParamsStatus string
 
+// GetMarksCollectionParams defines parameters for GetMarksCollection.
+type GetMarksCollectionParams struct {
+	ExaminationId openapi_types.UUID `form:"examinationId" json:"examinationId"`
+}
+
 // GetMyAccessParams defines parameters for GetMyAccess.
 type GetMyAccessParams struct {
 	// XClient Calling client, used to filter screens the client cannot render.
@@ -12455,6 +12555,9 @@ type CreateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 // UpdateLateFeeRuleJSONRequestBody defines body for UpdateLateFeeRule for application/json ContentType.
 type UpdateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 
+// SaveMarksCollectionJSONRequestBody defines body for SaveMarksCollection for application/json ContentType.
+type SaveMarksCollectionJSONRequestBody = MarksSave
+
 // SubmitMyAssignmentJSONRequestBody defines body for SubmitMyAssignment for application/json ContentType.
 type SubmitMyAssignmentJSONRequestBody = MySubmissionInput
 
@@ -13575,6 +13678,12 @@ type ServerInterface interface {
 	// Replace a late fee rule and its fee types
 	// (PUT /late-fee-rules/{ruleId})
 	UpdateLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error
+	// The marks sheet of one examination
+	// (GET /marks-collection)
+	GetMarksCollection(ctx echo.Context, params GetMarksCollectionParams) error
+	// Save the draft marks of one examination in one go
+	// (PUT /marks-collection)
+	SaveMarksCollection(ctx echo.Context) error
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx echo.Context, params GetMyAccessParams) error
@@ -19986,6 +20095,37 @@ func (w *ServerInterfaceWrapper) UpdateLateFeeRule(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateLateFeeRule(ctx, ruleId)
+	return err
+}
+
+// GetMarksCollection converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMarksCollection(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetMarksCollectionParams
+	// ------------- Required query parameter "examinationId" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "examinationId", ctx.QueryParams(), &params.ExaminationId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter examinationId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMarksCollection(ctx, params)
+	return err
+}
+
+// SaveMarksCollection converts echo context to params.
+func (w *ServerInterfaceWrapper) SaveMarksCollection(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SaveMarksCollection(ctx)
 	return err
 }
 
@@ -27108,6 +27248,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/late-fee-rules/:ruleId", wrapper.DeleteLateFeeRule)
 	router.GET(baseURL+"/late-fee-rules/:ruleId", wrapper.GetLateFeeRule)
 	router.PUT(baseURL+"/late-fee-rules/:ruleId", wrapper.UpdateLateFeeRule)
+	router.GET(baseURL+"/marks-collection", wrapper.GetMarksCollection)
+	router.PUT(baseURL+"/marks-collection", wrapper.SaveMarksCollection)
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
 	router.GET(baseURL+"/me/assignments", wrapper.ListMyAssignments)
 	router.GET(baseURL+"/me/assignments/:assignmentId", wrapper.GetMyAssignment)
@@ -39620,6 +39762,139 @@ type UpdateLateFeeRule404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateLateFeeRule404ApplicationProblemPlusJSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMarksCollectionRequestObject struct {
+	Params GetMarksCollectionParams
+}
+
+type GetMarksCollectionResponseObject interface {
+	VisitGetMarksCollectionResponse(w http.ResponseWriter) error
+}
+
+type GetMarksCollection200JSONResponse MarksSheet
+
+func (response GetMarksCollection200JSONResponse) VisitGetMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMarksCollection400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetMarksCollection400ApplicationProblemPlusJSONResponse) VisitGetMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMarksCollection401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMarksCollection401ApplicationProblemPlusJSONResponse) VisitGetMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMarksCollection403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMarksCollection403ApplicationProblemPlusJSONResponse) VisitGetMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMarksCollection404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMarksCollection404ApplicationProblemPlusJSONResponse) VisitGetMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveMarksCollectionRequestObject struct {
+	Body *SaveMarksCollectionJSONRequestBody
+}
+
+type SaveMarksCollectionResponseObject interface {
+	VisitSaveMarksCollectionResponse(w http.ResponseWriter) error
+}
+
+type SaveMarksCollection200JSONResponse MarksSaveResult
+
+func (response SaveMarksCollection200JSONResponse) VisitSaveMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveMarksCollection400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SaveMarksCollection400ApplicationProblemPlusJSONResponse) VisitSaveMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveMarksCollection401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SaveMarksCollection401ApplicationProblemPlusJSONResponse) VisitSaveMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveMarksCollection403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SaveMarksCollection403ApplicationProblemPlusJSONResponse) VisitSaveMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveMarksCollection404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SaveMarksCollection404ApplicationProblemPlusJSONResponse) VisitSaveMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SaveMarksCollection409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response SaveMarksCollection409ApplicationProblemPlusJSONResponse) VisitSaveMarksCollectionResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -57190,6 +57465,12 @@ type StrictServerInterface interface {
 	// Replace a late fee rule and its fee types
 	// (PUT /late-fee-rules/{ruleId})
 	UpdateLateFeeRule(ctx context.Context, request UpdateLateFeeRuleRequestObject) (UpdateLateFeeRuleResponseObject, error)
+	// The marks sheet of one examination
+	// (GET /marks-collection)
+	GetMarksCollection(ctx context.Context, request GetMarksCollectionRequestObject) (GetMarksCollectionResponseObject, error)
+	// Save the draft marks of one examination in one go
+	// (PUT /marks-collection)
+	SaveMarksCollection(ctx context.Context, request SaveMarksCollectionRequestObject) (SaveMarksCollectionResponseObject, error)
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx context.Context, request GetMyAccessRequestObject) (GetMyAccessResponseObject, error)
@@ -63921,6 +64202,60 @@ func (sh *strictHandler) UpdateLateFeeRule(ctx echo.Context, ruleId openapi_type
 		return err
 	} else if validResponse, ok := response.(UpdateLateFeeRuleResponseObject); ok {
 		return validResponse.VisitUpdateLateFeeRuleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMarksCollection operation middleware
+func (sh *strictHandler) GetMarksCollection(ctx echo.Context, params GetMarksCollectionParams) error {
+	var request GetMarksCollectionRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMarksCollection(ctx.Request().Context(), request.(GetMarksCollectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMarksCollection")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMarksCollectionResponseObject); ok {
+		return validResponse.VisitGetMarksCollectionResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SaveMarksCollection operation middleware
+func (sh *strictHandler) SaveMarksCollection(ctx echo.Context) error {
+	var request SaveMarksCollectionRequestObject
+
+	var body SaveMarksCollectionJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SaveMarksCollection(ctx.Request().Context(), request.(SaveMarksCollectionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SaveMarksCollection")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SaveMarksCollectionResponseObject); ok {
+		return validResponse.VisitSaveMarksCollectionResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

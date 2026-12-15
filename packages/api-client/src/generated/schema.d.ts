@@ -463,6 +463,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/marks-collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The marks sheet of one examination
+         * @description Needs `exm.marks_collection.view`. Lists every student enrolled in the examination's class section that year, ordered
+         *     by roll number, with their draft marks, if any. Not paged: a class section is at most a few hundred students.
+         *     404 when the examination does not exist or is not one of the caller's class sections. The read is audited: marks
+         *     are a child's results.
+         */
+        get: operations["getMarksCollection"];
+        /**
+         * Save the draft marks of one examination in one go
+         * @description Needs `exm.marks_collection.create`. **All or nothing, one transaction.** Every row is checked first; if any row is
+         *     wrong nothing is written and 400 lists every problem keyed `rows[<studentId>].<field>` (`not_in_section`,
+         *     `duplicate_student`, `marks_required`, `marks_not_allowed`, `out_of_range`, `too_precise`, `above_max`). A student
+         *     not listed keeps what they have. Saving the same rows again changes nothing (idempotent). 409 `locked` when any
+         *     listed student's row is no longer a draft. Each save is audited with the rows before and after. At most 200 rows.
+         */
+        put: operations["saveMarksCollection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/capture-attendance": {
         parameters: {
             query?: never;
@@ -7282,6 +7313,76 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+        };
+        MarksExamination: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date */
+            examDate: string;
+            className: string;
+            sectionName: string;
+            subjectName: string;
+            maxMarks: number;
+            /**
+             * Format: double
+             * @description May have two decimals.
+             */
+            passingMarks: number;
+            /** @description The effective grade scale; null when none applies, so no grades are shown. */
+            gradeScaleCode: string | null;
+        };
+        MarksStudent: {
+            /** Format: uuid */
+            studentId: string;
+            name: string;
+            registrationCode: string;
+            rollNumber: string | null;
+            /**
+             * @description Null until a save.
+             * @enum {string|null}
+             */
+            status: "entered" | "absent" | "exempt" | null;
+            /** Format: double */
+            marks: number | null;
+            /**
+             * Format: double
+             * @description Marks over the maximum, two decimals.
+             */
+            percent: number | null;
+            /** @description Derived from the grade scale at read time; never stored. */
+            grade: string | null;
+            /** Format: double */
+            gradePoint: number | null;
+            /** @enum {string|null} */
+            state: "draft" | "submitted" | "approved" | null;
+        };
+        MarksSheet: {
+            examination: components["schemas"]["MarksExamination"];
+            /** @description Whether this caller may save this sheet: holds create and no row is past draft. */
+            editable: boolean;
+            students: components["schemas"]["MarksStudent"][];
+        };
+        MarksRow: {
+            /** Format: uuid */
+            studentId: string;
+            /** @enum {string} */
+            status: "entered" | "absent" | "exempt";
+            /**
+             * Format: double
+             * @description Required when `entered`, forbidden otherwise. Two decimals at most, 0 to the maximum.
+             */
+            marks?: number | null;
+        };
+        MarksSave: {
+            /** Format: uuid */
+            examinationId: string;
+            rows: components["schemas"]["MarksRow"][];
+        };
+        MarksSaveResult: {
+            created: number;
+            updated: number;
+            unchanged: number;
         };
         CaptureNamed: {
             /** Format: uuid */
@@ -14898,6 +14999,61 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getMarksCollection: {
+        parameters: {
+            query: {
+                examinationId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sheet. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSheet"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    saveMarksCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarksSave"];
+            };
+        };
+        responses: {
+            /** @description What was done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksSaveResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
