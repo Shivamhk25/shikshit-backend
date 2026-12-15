@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// fieldCode returns the code of the first field error of a 400 answer.
-func fieldCode(t *testing.T, rec *httptest.ResponseRecorder) string {
+// routeStopFieldCode returns the code of the first field error of a 400 answer.
+func routeStopFieldCode(t *testing.T, rec *httptest.ResponseRecorder) string {
 	t.Helper()
 	b := decode[struct {
 		Errors []struct{ Field, Code string }
@@ -92,7 +92,7 @@ func TestRouteStopsKeepTheirOrder(t *testing.T) {
 		"unknown stop":           {body(route, 0, ""), "stopId:not_found"},
 	} {
 		r := s.call("POST", "/transport-route-stop-mappings", tm, tc.body)
-		if r.Code != http.StatusBadRequest || fieldCode(t, r) != tc.want {
+		if r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != tc.want {
 			t.Errorf("%s = %d %s, want %s", name, r.Code, r.Body, tc.want)
 		}
 	}
@@ -119,17 +119,17 @@ func TestRouteStopsKeepTheirOrder(t *testing.T) {
 			t.Errorf("after moving to %d: %s, want %s", step.n, got, step.want)
 		}
 	}
-	if r := put(mc, c, 5, ""); r.Code != http.StatusBadRequest || fieldCode(t, r) != "stopNumber:out_of_range" {
+	if r := put(mc, c, 5, ""); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "stopNumber:out_of_range" {
 		t.Errorf("move past the end = %d %s", r.Code, r.Body)
 	}
-	if r := put(ma, a, 4, `,"pickupArrival":"07:00"`); r.Code != http.StatusBadRequest || fieldCode(t, r) != "pickupArrival:out_of_order" {
+	if r := put(ma, a, 4, `,"pickupArrival":"07:00"`); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "pickupArrival:out_of_order" {
 		t.Errorf("move A behind later pickups = %d %s", r.Code, r.Body)
 	}
 	if r := put(ma, a, 4, `,"pickupArrival":"07:00","status":"inactive"`); r.Code != http.StatusOK {
 		t.Errorf("an inactive stop's times are not part of the run = %d %s", r.Code, r.Body)
 	}
 	moved := strings.Replace(body(c, 0, ""), route, other, 1)
-	if r := s.call("PUT", one, tm, moved); r.Code != http.StatusBadRequest || fieldCode(t, r) != "routeId:fixed" {
+	if r := s.call("PUT", one, tm, moved); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "routeId:fixed" {
 		t.Errorf("move to another route = %d %s", r.Code, r.Body)
 	}
 
@@ -175,7 +175,7 @@ func TestRouteStopsKeepTheirOrder(t *testing.T) {
 	if r := s.call("DELETE", "/transport-stops/"+c, tm, ""); r.Code != http.StatusNoContent {
 		t.Errorf("delete a stop no route uses = %d %s", r.Code, r.Body)
 	}
-	if r := s.call("POST", "/transport-route-stop-mappings", tm, body(c, 0, "")); r.Code != http.StatusBadRequest || fieldCode(t, r) != "stopId:not_found" {
+	if r := s.call("POST", "/transport-route-stop-mappings", tm, body(c, 0, "")); r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "stopId:not_found" {
 		t.Errorf("add a deleted stop = %d %s", r.Code, r.Body)
 	}
 	if n := s.auditRows(t, "transport_route_stop"); n < 10 {
@@ -201,7 +201,7 @@ func TestDropRunMayGoEitherWay(t *testing.T) {
 		t.Fatalf("reverse drop refused = %d %s", mb.Code, mb.Body)
 	}
 	r := add(c, `,"dropArrival":"15:25"`)
-	if r.Code != http.StatusBadRequest || fieldCode(t, r) != "dropArrival:out_of_order" || !strings.Contains(r.Body.String(), "stop 3 (C)") {
+	if r.Code != http.StatusBadRequest || routeStopFieldCode(t, r) != "dropArrival:out_of_order" || !strings.Contains(r.Body.String(), "stop 3 (C)") {
 		t.Errorf("drop changing direction = %d %s", r.Code, r.Body)
 	}
 	if r := add(c, `,"dropArrival":"15:10"`); r.Code != http.StatusCreated {

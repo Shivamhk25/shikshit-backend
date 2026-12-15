@@ -29,7 +29,7 @@ func WithStudentIdentity(s StudentIdentityService) Option {
 }
 
 func init() {
-	for _, op := range []string{"SearchStudentIdentity", "GetStudentIdentity"} {
+	for _, op := range []string{"SearchStudentIdentity", "GetStudentIdentity", "GetStudentIdentityCardPdf"} {
 		operationAccess[op] = struct{ Permission, Module string }{"stu.student_identity.view", "stu"}
 	}
 }

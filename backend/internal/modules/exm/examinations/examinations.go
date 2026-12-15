@@ -1,0 +1,356 @@
+// Package examinations implements EXM-02 Examinations: one paper of one subject for one class section on one day, of
+// an examination type, in an academic term. The academic year is the term's year (the database keeps them in step).
+// A caller limited to class sections (a teacher) reads and writes only the examinations of those class sections; any
+// other examination is answered as if it did not exist.
+package examinations
+
+import (
+	"context"
+	"errors"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/aca/refs"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/colleagues"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
+)
+
+// ErrNotFound is returned when the examination does not exist in this institute (or is outside the caller's scope).
+var ErrNotFound = resource.ErrNotFound
+
+// MaxMarks is the highest maximum an examination may have.
+const MaxMarks = 1000
+
+// Examination is an examination as the API shows it. Times are "HH:MM", India time.
+type Examination struct {
+	ID                  string    `json:"id"`
+	Title               string    `json:"title"`
+	ExaminationTypeID   string    `json:"examinationTypeId"`
+	ExaminationTypeCode string    `json:"examinationTypeCode"`
+	ExaminationTypeName string    `json:"examinationTypeName"`
+	TermID              string    `json:"termId"`
+	TermTitle           string    `json:"termTitle"`
+	YearID              string    `json:"yearId"`
+	YearName            string    `json:"yearName"`
+	ClassID             string    `json:"classId"`
+	ClassCode           string    `json:"classCode"`
+	ClassName           string    `json:"className"`
+	SectionID           string    `json:"sectionId"`
+	SectionCode         string    `json:"sectionCode"`
+	SectionName         string    `json:"sectionName"`
+	SubjectID           string    `json:"subjectId"`
+	SubjectCode         string    `json:"subjectCode"`
+	SubjectName         string    `json:"subjectName"`
+	TeacherID           *string   `json:"teacherId"`
+	TeacherName         *string   `json:"teacherName"`
+	ExamDate            string    `json:"examDate"`
+	StartTime           *string   `json:"startTime"`
+	EndTime             *string   `json:"endTime"`
+	MaxMarks            int       `json:"maxMarks"`
+	PassingMarks        int       `json:"passingMarks"`
+	CreatedAt           time.Time `json:"createdAt"`
+	UpdatedAt           time.Time `json:"updatedAt"`
+}
+
+// Input is what create and replace accept. There is no year: it is the term's.
+type Input struct {
+	Title, ExaminationTypeID, TermID, ClassID, SectionID, SubjectID string
+	TeacherID                                                       *string
+	ExamDate                                                        string
+	StartTime, EndTime                                              *string
+	MaxMarks, PassingMarks                                          int
+}
+
+// Filter narrows a list.
+type Filter struct{ YearID, TermID, ExaminationTypeID, ClassID, SectionID, SubjectID, TeacherID string }
+
+// SortKeys are the sort keys clients may use.
+var SortKeys = crud.Sorts{"title": "title", "examDate": "exam_date", "className": "class_name", "sectionName": "section_name", "subjectName": "subject_name",
+	"examinationTypeCode": "examination_type_code", "termTitle": "term_title", "createdAt": "created_at"}
+
+// DefaultSort lists in calendar order.
+const DefaultSort = "examDate"
+
+func ref(table, col, alias string) string {
+	return `(SELECT x.` + col + ` FROM ` + table + ` x WHERE x.tenant_id = examinations.tenant_id AND x.id = examinations.` + alias + `)`
+}
+
+var columns = `id::text, title, examination_type_id::text, ` +
+	ref("examination_types", "code", "examination_type_id") + ` AS examination_type_code, ` +
+	ref("examination_types", "name", "examination_type_id") + ` AS examination_type_name, term_id::text, ` +
+	ref("academic_terms", "title", "term_id") + ` AS term_title, year_id::text, ` +
+	ref("academic_years", "name", "year_id") + ` AS year_name, class_id::text, ` +
+	ref("classes", "code", "class_id") + ` AS class_code, ` + ref("classes", "name", "class_id") + ` AS class_name, section_id::text, ` +
+	ref("sections", "code", "section_id") + ` AS section_code, ` + ref("sections", "name", "section_id") + ` AS section_name, subject_id::text, ` +
+	ref("subjects", "code", "subject_id") + ` AS subject_code, ` + ref("subjects", "name", "subject_id") + ` AS subject_name, teacher_id::text, ` +
+	ref("users", "display_name", "teacher_id") + ` AS teacher_name,
+	exam_date::text, to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI'), max_marks, passing_marks, created_at, updated_at`
+
+func scan(r resource.Scanner) (Examination, error) {
+	var e Examination
+	err := r.Scan(&e.ID, &e.Title, &e.ExaminationTypeID, &e.ExaminationTypeCode, &e.ExaminationTypeName, &e.TermID, &e.TermTitle, &e.YearID, &e.YearName,
+		&e.ClassID, &e.ClassCode, &e.ClassName, &e.SectionID, &e.SectionCode, &e.SectionName, &e.SubjectID, &e.SubjectCode, &e.SubjectName,
+		&e.TeacherID, &e.TeacherName, &e.ExamDate, &e.StartTime, &e.EndTime, &e.MaxMarks, &e.PassingMarks, &e.CreatedAt, &e.UpdatedAt)
+	return e, err
+}
+
+var timeRE = regexp.MustCompile(`^([01][0-9]|2[0-3]):[0-5][0-9]$`)
+
+// Normalise trims and validates one examination on its own; rules that need other records are in Check.
+func Normalise(in Input) (Input, error) {
+	var errs crud.FieldErrors
+	in.Title = strings.TrimSpace(in.Title)
+	in.ExaminationTypeID, in.TermID = strings.TrimSpace(in.ExaminationTypeID), strings.TrimSpace(in.TermID)
+	in.ClassID, in.SectionID, in.SubjectID = strings.TrimSpace(in.ClassID), strings.TrimSpace(in.SectionID), strings.TrimSpace(in.SubjectID)
+	in.TeacherID, in.StartTime, in.EndTime = crud.TrimPtr(in.TeacherID), crud.TrimPtr(in.StartTime), crud.TrimPtr(in.EndTime)
+	in.ExamDate = strings.TrimSpace(in.ExamDate)
+	errs.Required("title", "a title", in.Title, 150)
+	refs.Require(&errs, "examinationTypeId", "an examination type", in.ExaminationTypeID)
+	refs.Require(&errs, "termId", "an academic term", in.TermID)
+	refs.Require(&errs, "classId", "a class", in.ClassID)
+	refs.Require(&errs, "sectionId", "a section", in.SectionID)
+	refs.Require(&errs, "subjectId", "a subject", in.SubjectID)
+	if in.TeacherID != nil && !refs.IsUUID(*in.TeacherID) {
+		errs.Add("teacherId", "invalid", "This is not a valid id.")
+	}
+	if _, err := time.Parse(crud.DateLayout, in.ExamDate); err != nil {
+		errs.Add("examDate", "invalid_date", "Enter the date as YYYY-MM-DD.")
+	}
+	timesOK := true
+	for _, t := range []struct {
+		field string
+		v     *string
+	}{{"startTime", in.StartTime}, {"endTime", in.EndTime}} {
+		if t.v != nil && !timeRE.MatchString(*t.v) {
+			errs.Add(t.field, "invalid_time", "Enter the time as HH:MM, for example 09:30.")
+			timesOK = false
+		}
+	}
+	if timesOK && in.EndTime != nil {
+		if in.StartTime == nil {
+			errs.Add("startTime", "required", "Enter the start time as well.")
+		} else if *in.EndTime <= *in.StartTime { // HH:MM compares correctly as text
+			errs.Add("endTime", "before_start", "The end time must be after the start time.")
+		}
+	}
+	errs.Range("maxMarks", "maximum marks", in.MaxMarks, 1, MaxMarks)
+	errs.Range("passingMarks", "passing marks", in.PassingMarks, 0, MaxMarks)
+	if in.PassingMarks > in.MaxMarks {
+		errs.Add("passingMarks", "above_max", "Passing marks cannot be more than the maximum marks.")
+	}
+	return in, errs.OrNil()
+}
+
+// scopeSQL is true when the examination's class section is one of the bound class-section mappings.
+const scopeSQL = `EXISTS (SELECT 1 FROM class_section_mappings csm WHERE csm.tenant_id = examinations.tenant_id
+	AND csm.year_id = examinations.year_id AND csm.class_id = examinations.class_id AND csm.section_id = examinations.section_id
+	AND csm.deleted_at IS NULL AND csm.id::text = ANY(?))`
+
+// restrict narrows reads to the caller's class sections, when the access check put such a limit on the context.
+func restrict(ctx context.Context) (resource.Cond, bool) {
+	ids, ok := scope.ClassSections(ctx)
+	if !ok {
+		return resource.Cond{}, false
+	}
+	return resource.Cond{SQL: scopeSQL, Args: []any{ids}}, true
+}
+
+// visible is true when the live examination id exists and is inside the caller's limit (if any).
+func visible(ctx context.Context, tx pgx.Tx, id string) (bool, error) {
+	c, limited := restrict(ctx)
+	if !limited {
+		return true, nil
+	}
+	var ok bool
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM examinations WHERE id::text = $1 AND deleted_at IS NULL AND `+strings.Replace(c.SQL, "?", "$2", 1)+`)`, id, c.Args[0]).Scan(&ok)
+	return ok, err
+}
+
+// sectionMapped is true when the class section is mapped in the year and, for a caller limited to class sections,
+// is one of theirs.
+func sectionMapped(ctx context.Context, tx pgx.Tx, yearID, classID, sectionID string) (bool, error) {
+	var mapping string
+	err := tx.QueryRow(ctx, `SELECT id::text FROM class_section_mappings WHERE year_id::text = $1 AND class_id::text = $2 AND section_id::text = $3 AND deleted_at IS NULL`,
+		yearID, classID, sectionID).Scan(&mapping)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	ids, limited := scope.ClassSections(ctx)
+	if !limited {
+		return true, nil
+	}
+	for _, id := range ids {
+		if id == mapping {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// keeps is true when the examination being edited already has this value in column col, so editing other fields
+// still works after the type became inactive or the teacher left; only a new value must pass the stricter rule.
+func keeps(ctx context.Context, tx pgx.Tx, id, col, value string) bool {
+	if id == "" {
+		return false
+	}
+	var current *string
+	if err := tx.QueryRow(ctx, `SELECT `+col+`::text FROM examinations WHERE id = $1::uuid`, id).Scan(&current); err != nil {
+		return false
+	}
+	return current != nil && strings.EqualFold(*current, value)
+}
+
+func check(ctx context.Context, tx pgx.Tx, id string, in Input) error {
+	if id != "" {
+		ok, err := visible(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return ErrNotFound
+		}
+	}
+	var fe crud.FieldErrors
+	var yearID, termStart, termEnd string
+	err := tx.QueryRow(ctx, `SELECT year_id::text, start_date::text, end_date::text FROM academic_terms WHERE id::text = $1 AND deleted_at IS NULL`, in.TermID).
+		Scan(&yearID, &termStart, &termEnd)
+	if errors.Is(err, pgx.ErrNoRows) {
+		fe.Add("termId", "not_found", "This academic term does not exist.")
+	} else if err != nil {
+		return err
+	}
+	var typeStatus string
+	err = tx.QueryRow(ctx, `SELECT status FROM examination_types WHERE id::text = $1 AND deleted_at IS NULL`, in.ExaminationTypeID).Scan(&typeStatus)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		fe.Add("examinationTypeId", "not_found", "This examination type does not exist.")
+	case err != nil:
+		return err
+	case typeStatus != "active" && !keeps(ctx, tx, id, "examination_type_id", in.ExaminationTypeID):
+		fe.Add("examinationTypeId", "inactive", "This examination type is inactive. Choose an active one.")
+	}
+	for _, r := range []struct{ field, table, id string }{{"classId", "classes", in.ClassID}, {"sectionId", "sections", in.SectionID}, {"subjectId", "subjects", in.SubjectID}} {
+		if err := refs.Live(ctx, tx, &fe, r.field, r.table, r.id); err != nil {
+			return err
+		}
+	}
+	if in.TeacherID != nil && !keeps(ctx, tx, id, "teacher_id", *in.TeacherID) {
+		ok, err := colleagues.Is(ctx, tx, *in.TeacherID)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			fe.Add("teacherId", "not_found", "This person is not an active staff member of this institute.")
+		}
+	}
+	if len(fe) > 0 {
+		return fe
+	}
+	if in.ExamDate < termStart || in.ExamDate > termEnd { // ISO dates compare correctly as text
+		fe.Add("examDate", "outside_term", "The date must be inside the academic term ("+termStart+" to "+termEnd+").")
+	}
+	mapped, err := sectionMapped(ctx, tx, yearID, in.ClassID, in.SectionID)
+	if err != nil {
+		return err
+	}
+	if !mapped {
+		fe.Add("sectionId", "not_mapped", "This section is not mapped to this class in the term's academic year.")
+	}
+	return fe.OrNil()
+}
+
+var spec = resource.Spec[Examination, Input]{
+	Table: "examinations", Action: "examinations", ResourceType: "examination",
+	Columns: columns, Scan: scan, ID: func(e Examination) string { return e.ID },
+	// year_id is set by the database from the term
+	WriteColumns: []string{"title", "examination_type_id", "term_id", "class_id", "section_id", "subject_id", "teacher_id", "exam_date", "start_time", "end_time", "max_marks", "passing_marks"},
+	Args: func(in Input) []any {
+		return []any{in.Title, in.ExaminationTypeID, in.TermID, in.ClassID, in.SectionID, in.SubjectID, in.TeacherID, in.ExamDate, in.StartTime, in.EndTime, in.MaxMarks, in.PassingMarks}
+	},
+	SearchColumns: []string{"title", ref("subjects", "name", "subject_id"), ref("classes", "name", "class_id")},
+	Sorts:         SortKeys, DefaultSort: DefaultSort,
+	Normalise: Normalise,
+	Check:     check,
+	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
+		ok, err := visible(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return ErrNotFound
+		}
+		return nil
+	},
+	Constraints: map[string]crud.FieldError{
+		"examinations_tenant_id_examination_type_id_fkey": {Field: "examinationTypeId", Code: "not_found", Message: "This examination type does not exist."},
+		"examinations_tenant_id_term_id_fkey":             {Field: "termId", Code: "not_found", Message: "This academic term does not exist."},
+		"examinations_tenant_id_class_id_fkey":            {Field: "classId", Code: "not_found", Message: "This class does not exist."},
+		"examinations_tenant_id_section_id_fkey":          {Field: "sectionId", Code: "not_found", Message: "This section does not exist."},
+		"examinations_tenant_id_subject_id_fkey":          {Field: "subjectId", Code: "not_found", Message: "This subject does not exist."},
+		"examinations_tenant_id_teacher_id_fkey":          {Field: "teacherId", Code: "not_found", Message: "This staff member does not exist."},
+	},
+}
+
+// Service reads and writes examinations.
+type Service struct{ DB tenancy.Beginner }
+
+func (s Service) store() resource.Store[Examination, Input] {
+	return resource.Store[Examination, Input]{DB: s.DB, Spec: spec}
+}
+
+// List returns one page of examinations, narrowed to the caller's class sections when they are limited to some.
+func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Page[Examination], error) {
+	var conds []resource.Cond
+	for _, c := range []struct{ col, v string }{{"year_id::text", f.YearID}, {"term_id::text", f.TermID}, {"examination_type_id::text", f.ExaminationTypeID},
+		{"class_id::text", f.ClassID}, {"section_id::text", f.SectionID}, {"subject_id::text", f.SubjectID}, {"teacher_id::text", f.TeacherID}} {
+		if c.v != "" {
+			conds = append(conds, resource.Cond{SQL: c.col + " = ?", Args: []any{c.v}})
+		}
+	}
+	if c, limited := restrict(ctx); limited {
+		conds = append(conds, c)
+	}
+	return s.store().List(ctx, q, conds...)
+}
+
+// Get returns one examination; one outside the caller's class sections is not found.
+func (s Service) Get(ctx context.Context, id string) (Examination, error) {
+	var out Examination
+	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		ok, err := visible(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return ErrNotFound
+		}
+		out, err = s.store().GetIn(ctx, tx, id)
+		return err
+	})
+	return out, err
+}
+
+// Create adds an examination.
+func (s Service) Create(ctx context.Context, a audit.Actor, in Input) (Examination, error) {
+	return s.store().Create(ctx, a, in)
+}
+
+// Update replaces an examination's fields.
+func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input) (Examination, error) {
+	return s.store().Update(ctx, a, id, in)
+}
+
+// Delete soft-deletes an examination.
+func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
+	return s.store().Delete(ctx, a, id)
+}

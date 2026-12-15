@@ -1,0 +1,272 @@
+package apiv1_test
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
+)
+
+// dutyUser adds a user holding one of the institute's default roles (by template code) and signs them in. It returns
+// the user's id and token.
+func (s accessStack) dutyUser(t *testing.T, name, role string) (string, string) {
+	t.Helper()
+	hash, _ := identity.HashPassword(password)
+	var uid string
+	if err := s.adm.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status, password_hash) VALUES ($1, $2::text, $2::text, 'active', $3) RETURNING id::text`, s.tenantID, name, hash).Scan(&uid); err != nil {
+		t.Fatal(err)
+	}
+	if role != "" {
+		if _, err := s.adm.Exec(bg, `INSERT INTO user_roles (tenant_id, user_id, role_id) SELECT $1, $2, id FROM roles WHERE tenant_id = $1 AND code = $3`, s.tenantID, uid, role); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return uid, s.signIn(t, name).AccessToken
+}
+
+// dutyMatrix checks the default access to one duty resource: the Admin and the Principal manage it; the Registrar, a
+// Teacher (whose class-section grant reads these school masters school-wide, as with rooms) and the HR manager read
+// but every write is refused; the Accountant and a user with no role are refused everything; anonymous callers get
+// 401. The screen is offered to exactly the people who may read.
+func (s accessStack) dutyMatrix(t *testing.T, list, one, body, screen string) {
+	t.Helper()
+	_, hr := s.dutyUser(t, "hrm", "hr_manager")
+	clerk, tina, acct, nobody := s.signIn(t, "clerk").AccessToken, s.signIn(t, "tina").AccessToken, s.signIn(t, "acct").AccessToken, s.signIn(t, "nobody").AccessToken
+	writes := [][3]string{{"POST", list, body}, {"PUT", one, body}, {"DELETE", one, ""}}
+	for name, tok := range map[string]string{"registrar": clerk, "teacher": tina, "hr manager": hr} {
+		for _, p := range []string{list, one} {
+			if r := s.call("GET", p, tok, ""); r.Code != http.StatusOK {
+				t.Errorf("%s GET %s = %d", name, p, r.Code)
+			}
+		}
+		for _, o := range writes {
+			if r := s.call(o[0], o[1], tok, o[2]); r.Code != http.StatusForbidden {
+				t.Errorf("%s %s %s = %d, want 403", name, o[0], o[1], r.Code)
+			}
+		}
+	}
+	for name, tok := range map[string]string{"accountant": acct, "nobody": nobody} {
+		for _, o := range append([][3]string{{"GET", list, ""}, {"GET", one, ""}}, writes...) {
+			if r := s.call(o[0], o[1], tok, o[2]); r.Code != http.StatusForbidden {
+				t.Errorf("%s %s %s = %d, want 403", name, o[0], o[1], r.Code)
+			}
+		}
+	}
+	for _, o := range append([][3]string{{"GET", list, ""}, {"GET", one, ""}}, writes...) {
+		if r := s.call(o[0], o[1], "", o[2]); r.Code != http.StatusUnauthorized {
+			t.Errorf("anonymous %s %s = %d, want 401", o[0], o[1], r.Code)
+		}
+	}
+	for user, want := range map[string]bool{"boss": true, "pria": true, "clerk": true, "tina": true, "hrm": true, "acct": false, "nobody": false} {
+		got, _ := s.access(t, user)
+		seen := false
+		for _, n := range got.Workspace.Navigation {
+			seen = seen || n.ScreenID == screen
+		}
+		if seen != want {
+			t.Errorf("%s offered screen %s = %v, want %v", user, screen, seen, want)
+		}
+	}
+}
+
+// dutyTotal returns the total of a list the caller may read.
+func (s accessStack) dutyTotal(t *testing.T, path, tok string) int {
+	t.Helper()
+	r := s.call("GET", path, tok, "")
+	if r.Code != http.StatusOK {
+		t.Fatalf("GET %s = %d %s", path, r.Code, r.Body)
+	}
+	return decode[struct{ Page struct{ Total int } }](t, r).Page.Total
+}
+
+// dutyRival adds a second institute for cross-tenant checks.
+func (s accessStack) dutyRival(t *testing.T) string {
+	t.Helper()
+	var id string
+	if err := s.adm.QueryRow(bg, `INSERT INTO tenants (code, name) VALUES ('rival', 'Rival School') RETURNING id::text`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+// dutyAudit counts audit rows of one resource type in the demo institute.
+func (s accessStack) dutyAudit(t *testing.T, resourceType string) int {
+	t.Helper()
+	var n int
+	if err := s.adm.QueryRow(bg, `SELECT count(*) FROM audit_log WHERE tenant_id = $1 AND resource_type = $2`, s.tenantID, resourceType).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// dutyNotFoundElsewhere checks that another institute's record cannot be read, changed or deleted.
+func (s accessStack) dutyNotFoundElsewhere(t *testing.T, one, tok, body string) {
+	t.Helper()
+	for _, o := range [][3]string{{"GET", one, ""}, {"PUT", one, body}, {"DELETE", one, ""}} {
+		if r := s.call(o[0], o[1], tok, o[2]); r.Code != http.StatusNotFound {
+			t.Errorf("other institute %s %s = %d, want 404", o[0], o[1], r.Code)
+		}
+	}
+}
+
+// TestDutyTypesFollowThePermissionMatrix: the Principal manages duty types (ACA-25); see dutyMatrix for everyone else.
+// Codes are unique in any case and reusable after a delete, times come in pairs with the end after the start, another
+// institute's types are invisible, and every change is audited.
+func TestDutyTypesFollowThePermissionMatrix(t *testing.T) {
+	s := newAccessStack(t)
+	pria := s.signIn(t, "pria").AccessToken
+	body := `{"code":"GATE","name":"Gate duty","staffType":"any","startTime":"07:30","endTime":"08:15","staffNeeded":2,"needsFreePeriod":true}`
+	rec := s.call("POST", "/duty-types", pria, body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("principal create = %d %s", rec.Code, rec.Body)
+	}
+	got := decode[struct {
+		ID, Status, StartTime string
+		StaffNeeded           int
+		NeedsFreePeriod       bool
+	}](t, rec)
+	if got.Status != "active" || got.StartTime != "07:30" || got.StaffNeeded != 2 || !got.NeedsFreePeriod {
+		t.Errorf("created = %+v", got)
+	}
+	one := "/duty-types/" + got.ID
+	s.dutyMatrix(t, "/duty-types", one, body, "duty_types")
+
+	for name, b := range map[string]string{
+		"code taken (any case)": `{"code":"gate","name":"Again","staffType":"any","staffNeeded":1}`,
+		"start without end":     `{"code":"D2","name":"x","staffType":"any","staffNeeded":1,"startTime":"08:00"}`,
+		"end before start":      `{"code":"D3","name":"x","staffType":"any","staffNeeded":1,"startTime":"09:00","endTime":"08:00"}`,
+		"no staff needed":       `{"code":"D4","name":"x","staffType":"any","staffNeeded":0}`,
+		"unknown staff type":    `{"code":"D5","name":"x","staffType":"everyone","staffNeeded":1}`,
+	} {
+		if r := s.call("POST", "/duty-types", pria, b); r.Code != http.StatusBadRequest {
+			t.Errorf("%s = %d %s", name, r.Code, r.Body)
+		}
+	}
+	rival := s.dutyRival(t)
+	var rivalType string
+	if err := s.adm.QueryRow(bg, `INSERT INTO duty_types (tenant_id, code, name, staff_type) VALUES ($1, 'GATE2', 'Rival gate', 'any') RETURNING id::text`, rival).Scan(&rivalType); err != nil {
+		t.Fatal(err)
+	}
+	s.dutyNotFoundElsewhere(t, "/duty-types/"+rivalType, pria, body)
+	if n := s.dutyTotal(t, "/duty-types?staffType=any", pria); n != 1 {
+		t.Errorf("duty types for anyone = %d, want 1 (own institute only)", n)
+	}
+	if r := s.call("PUT", one, pria, `{"code":"GATE","name":"Gate duty","staffType":"non_teaching","staffNeeded":1,"status":"inactive"}`); r.Code != http.StatusOK {
+		t.Errorf("edit = %d %s", r.Code, r.Body)
+	}
+	if n := s.dutyTotal(t, "/duty-types?status=inactive&staffType=non_teaching", pria); n != 1 {
+		t.Errorf("inactive non-teaching types = %d, want 1", n)
+	}
+	if r := s.call("DELETE", one, s.signIn(t, "boss").AccessToken, ""); r.Code != http.StatusNoContent {
+		t.Errorf("admin delete = %d", r.Code)
+	}
+	if r := s.call("GET", one, pria, ""); r.Code != http.StatusNotFound {
+		t.Errorf("GET deleted = %d", r.Code)
+	}
+	if r := s.call("POST", "/duty-types", pria, body); r.Code != http.StatusCreated {
+		t.Errorf("reuse a deleted type's code = %d %s", r.Code, r.Body)
+	}
+	if n := s.dutyAudit(t, "duty_type"); n < 4 {
+		t.Errorf("audit rows = %d, want at least 4", n)
+	}
+}
+
+// dutyType adds an active duty type through the API and returns its id.
+func (s accessStack) dutyType(t *testing.T, tok, code string) string {
+	t.Helper()
+	r := s.call("POST", "/duty-types", tok, `{"code":"`+code+`","name":"Duty `+code+`","staffType":"any","staffNeeded":1}`)
+	if r.Code != http.StatusCreated {
+		t.Fatalf("add duty type %s = %d %s", code, r.Code, r.Body)
+	}
+	return decode[struct{ ID string }](t, r).ID
+}
+
+// TestDutyRostersFollowThePermissionMatrix: the Principal manages duty rosters (ACA-09); see dutyMatrix for everyone
+// else. A weekly roster needs a weekday and a monthly one a day of the month, the dates and times must be in order, the
+// duty type must be this institute's and active, and a type a roster uses cannot be deleted.
+func TestDutyRostersFollowThePermissionMatrix(t *testing.T) {
+	s := newAccessStack(t)
+	pria := s.signIn(t, "pria").AccessToken
+	gate := s.dutyType(t, pria, "GATE")
+	body := `{"code":"R1","title":"Monday gate","dutyTypeId":"` + gate + `","repeats":"weekly","weekday":"monday","dayOfMonth":5,"fromDate":"2026-06-01","untilDate":"2027-03-31","startTime":"07:30","endTime":"08:15"}`
+	rec := s.call("POST", "/duty-rosters", pria, body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("principal create = %d %s", rec.Code, rec.Body)
+	}
+	got := decode[struct {
+		ID, Status, DutyTypeName, Weekday string
+		DayOfMonth                        *int
+		IncludeClosedDays                 bool
+	}](t, rec)
+	if got.Status != "active" || got.DutyTypeName != "Duty GATE" || got.Weekday != "monday" || got.DayOfMonth != nil || got.IncludeClosedDays {
+		t.Errorf("created = %+v (a weekly roster keeps no day of the month)", got)
+	}
+	one := "/duty-rosters/" + got.ID
+	s.dutyMatrix(t, "/duty-rosters", one, body, "duty_rosters")
+
+	rival := s.dutyRival(t)
+	var rivalType, rivalRoster string
+	if err := s.adm.QueryRow(bg, `INSERT INTO duty_types (tenant_id, code, name, staff_type) VALUES ($1, 'RT', 'Rival type', 'any') RETURNING id::text`, rival).Scan(&rivalType); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO duty_rosters (tenant_id, code, title, duty_type_id, repeats, from_date) VALUES ($1, 'RR', 'Rival roster', $2, 'daily', '2026-06-01') RETURNING id::text`, rival, rivalType).Scan(&rivalRoster); err != nil {
+		t.Fatal(err)
+	}
+	inactive := s.dutyType(t, pria, "OLD")
+	if r := s.call("PUT", "/duty-types/"+inactive, pria, `{"code":"OLD","name":"Old","staffType":"any","staffNeeded":1,"status":"inactive"}`); r.Code != http.StatusOK {
+		t.Fatalf("make type inactive = %d", r.Code)
+	}
+	for name, b := range map[string]string{
+		"code taken (any case)":  `{"code":"r1","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01"}`,
+		"weekly without weekday": `{"code":"R2","title":"x","dutyTypeId":"` + gate + `","repeats":"weekly","fromDate":"2026-06-01"}`,
+		"monthly without day":    `{"code":"R3","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","weekday":"monday","fromDate":"2026-06-01"}`,
+		"monthly day 32":         `{"code":"R4","title":"x","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":32,"fromDate":"2026-06-01"}`,
+		"until before from":      `{"code":"R5","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","untilDate":"2026-05-31"}`,
+		"ends before starts":     `{"code":"R6","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","startTime":"09:00","endTime":"08:00"}`,
+		"only a start time":      `{"code":"R7","title":"x","dutyTypeId":"` + gate + `","repeats":"daily","fromDate":"2026-06-01","startTime":"09:00"}`,
+		"another school's type":  `{"code":"R8","title":"x","dutyTypeId":"` + rivalType + `","repeats":"daily","fromDate":"2026-06-01"}`,
+		"an inactive duty type":  `{"code":"R9","title":"x","dutyTypeId":"` + inactive + `","repeats":"daily","fromDate":"2026-06-01"}`,
+	} {
+		if r := s.call("POST", "/duty-rosters", pria, b); r.Code != http.StatusBadRequest {
+			t.Errorf("%s = %d %s", name, r.Code, r.Body)
+		}
+	}
+	s.dutyNotFoundElsewhere(t, "/duty-rosters/"+rivalRoster, pria, body)
+	monthly := `{"code":"R10","title":"Fee day","dutyTypeId":"` + gate + `","repeats":"monthly","dayOfMonth":10,"fromDate":"2026-06-01","includeClosedDays":true}`
+	if r := s.call("POST", "/duty-rosters", pria, monthly); r.Code != http.StatusCreated {
+		t.Errorf("monthly roster = %d %s", r.Code, r.Body)
+	}
+	if n := s.dutyTotal(t, "/duty-rosters?dutyTypeId="+gate+"&repeats=weekly", pria); n != 1 {
+		t.Errorf("weekly gate rosters = %d, want 1", n)
+	}
+	if n := s.dutyTotal(t, "/duty-rosters", pria); n != 2 {
+		t.Errorf("rosters = %d, want 2 (own institute only)", n)
+	}
+	// a type in use cannot be deleted; once its rosters are gone it can
+	if r := s.call("DELETE", "/duty-types/"+gate, pria, ""); r.Code != http.StatusConflict {
+		t.Errorf("delete a duty type in use = %d, want 409", r.Code)
+	}
+	// the roster keeps its type after the type is made inactive, so its other fields can still be edited
+	if r := s.call("PUT", "/duty-types/"+gate, pria, `{"code":"GATE","name":"Duty GATE","staffType":"any","staffNeeded":1,"status":"inactive"}`); r.Code != http.StatusOK {
+		t.Fatalf("make gate inactive = %d", r.Code)
+	}
+	if r := s.call("PUT", one, pria, `{"code":"R1","title":"Daily gate","dutyTypeId":"`+gate+`","repeats":"daily","weekday":"monday","fromDate":"2026-06-01","status":"inactive"}`); r.Code != http.StatusOK {
+		t.Errorf("edit a roster of an inactive type = %d %s", r.Code, r.Body)
+	} else if g := decode[struct{ Weekday *string }](t, s.call("GET", one, pria, "")); g.Weekday != nil {
+		t.Errorf("a daily roster kept weekday %q", *g.Weekday)
+	}
+	for _, r := range decode[struct{ Items []struct{ ID string } }](t, s.call("GET", "/duty-rosters", pria, "")).Items {
+		if c := s.call("DELETE", "/duty-rosters/"+r.ID, pria, ""); c.Code != http.StatusNoContent {
+			t.Errorf("delete roster = %d", c.Code)
+		}
+	}
+	if r := s.call("DELETE", "/duty-types/"+gate, pria, ""); r.Code != http.StatusNoContent {
+		t.Errorf("delete a duty type no longer used = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("POST", "/duty-rosters", pria, `{"code":"r1","title":"Again","dutyTypeId":"`+s.dutyType(t, pria, "LUNCH")+`","repeats":"daily","fromDate":"2026-06-01"}`); r.Code != http.StatusCreated {
+		t.Errorf("reuse a deleted roster's code = %d %s", r.Code, r.Body)
+	}
+	if n := s.dutyAudit(t, "duty_roster"); n < 5 {
+		t.Errorf("audit rows = %d, want at least 5", n)
+	}
+}
