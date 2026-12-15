@@ -1,0 +1,122 @@
+paths:
+  /access-delegations:
+    get:
+      operationId: listAccessDelegations
+      summary: List temporary access
+      description: Roles lent to users for a period, newest first, at most 500. Filter by user or status (active, scheduled, expired, revoked); expired and revoked ones stay for the access review.
+      tags: [iam]
+      x-permission: iam.delegations.view
+      x-module: iam
+      x-parity: Both
+      parameters:
+        - name: granteeId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, scheduled, expired, revoked] }
+      responses:
+        '200':
+          description: The delegations.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AccessDelegation'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    post:
+      operationId: createAccessDelegation
+      summary: Lend a role to a user for a period
+      description: |
+        The caller is the grantor. Every permission of the role must be one the caller holds through their own roles,
+        at that scope (403 `cannot_grant` otherwise); permissions lent to the caller do not count. The caller cannot
+        lend to themselves. The access stops at its end time by itself and can be revoked earlier. A reason is
+        required and the period is at most 90 days (provisional, awaiting the founder).
+      tags: [iam]
+      x-permission: iam.delegations.create
+      x-module: iam
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessDelegationInput'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessDelegation'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /access-delegations/{delegationId}:
+    parameters:
+      - name: delegationId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      operationId: revokeAccessDelegation
+      summary: Revoke temporary access now
+      description: Ends the delegation immediately; the row stays, as revoked. One that already ended is not found.
+      tags: [iam]
+      x-permission: iam.delegations.delete
+      x-module: iam
+      x-parity: Both
+      responses:
+        '204':
+          description: Revoked.
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    AccessDelegation:
+      type: object
+      required: [id, granteeId, granteeName, roleId, roleName, grantorId, grantorName, startsAt, endsAt, reason, status, revokedAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        granteeId: { type: string, format: uuid }
+        granteeName: { type: string }
+        roleId: { type: string, format: uuid }
+        roleName: { type: string }
+        grantorId: { type: string, format: uuid }
+        grantorName: { type: string }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        reason: { type: string }
+        status: { type: string, enum: [scheduled, active, expired, revoked], description: "Computed from the clock when read." }
+        revokedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    AccessDelegationInput:
+      type: object
+      required: [granteeId, roleId, endsAt, reason]
+      properties:
+        granteeId: { type: string, format: uuid }
+        roleId: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time, nullable: true, description: "Blank means now." }
+        endsAt: { type: string, format: date-time }
+        reason: { type: string, maxLength: 300 }

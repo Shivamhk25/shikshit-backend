@@ -34,6 +34,14 @@ const (
 	AcademicYearInputStatusInactive AcademicYearInputStatus = "inactive"
 )
 
+// Defines values for AccessDelegationStatus.
+const (
+	AccessDelegationStatusActive    AccessDelegationStatus = "active"
+	AccessDelegationStatusExpired   AccessDelegationStatus = "expired"
+	AccessDelegationStatusRevoked   AccessDelegationStatus = "revoked"
+	AccessDelegationStatusScheduled AccessDelegationStatus = "scheduled"
+)
+
 // Defines values for AccessTenantBrandPreset.
 const (
 	AccessTenantBrandPresetClassic  AccessTenantBrandPreset = "classic"
@@ -1943,6 +1951,14 @@ const (
 	ListAcademicYearsParamsStatusInactive ListAcademicYearsParamsStatus = "inactive"
 )
 
+// Defines values for ListAccessDelegationsParamsStatus.
+const (
+	ListAccessDelegationsParamsStatusActive    ListAccessDelegationsParamsStatus = "active"
+	ListAccessDelegationsParamsStatusExpired   ListAccessDelegationsParamsStatus = "expired"
+	ListAccessDelegationsParamsStatusRevoked   ListAccessDelegationsParamsStatus = "revoked"
+	ListAccessDelegationsParamsStatusScheduled ListAccessDelegationsParamsStatus = "scheduled"
+)
+
 // Defines values for ListAdmissionsParamsState.
 const (
 	Admitted ListAdmissionsParamsState = "admitted"
@@ -2362,8 +2378,8 @@ const (
 
 // Defines values for ListRegistrationPaymentsParamsStatus.
 const (
-	ListRegistrationPaymentsParamsStatusCancelled ListRegistrationPaymentsParamsStatus = "cancelled"
-	ListRegistrationPaymentsParamsStatusPaid      ListRegistrationPaymentsParamsStatus = "paid"
+	Cancelled ListRegistrationPaymentsParamsStatus = "cancelled"
+	Paid      ListRegistrationPaymentsParamsStatus = "paid"
 )
 
 // Defines values for ListReportCardTemplatesParamsStatus.
@@ -2531,10 +2547,10 @@ const (
 
 // Defines values for ListUsersParamsStatus.
 const (
-	Active   ListUsersParamsStatus = "active"
-	Disabled ListUsersParamsStatus = "disabled"
-	Invited  ListUsersParamsStatus = "invited"
-	Locked   ListUsersParamsStatus = "locked"
+	ListUsersParamsStatusActive   ListUsersParamsStatus = "active"
+	ListUsersParamsStatusDisabled ListUsersParamsStatus = "disabled"
+	ListUsersParamsStatusInvited  ListUsersParamsStatus = "invited"
+	ListUsersParamsStatusLocked   ListUsersParamsStatus = "locked"
 )
 
 // AcademicTerm defines model for AcademicTerm.
@@ -2649,6 +2665,39 @@ type AcceptInviteInput struct {
 // AcceptInviteResponse defines model for AcceptInviteResponse.
 type AcceptInviteResponse struct {
 	Message string `json:"message"`
+}
+
+// AccessDelegation defines model for AccessDelegation.
+type AccessDelegation struct {
+	CreatedAt   time.Time          `json:"createdAt"`
+	EndsAt      time.Time          `json:"endsAt"`
+	GranteeId   openapi_types.UUID `json:"granteeId"`
+	GranteeName string             `json:"granteeName"`
+	GrantorId   openapi_types.UUID `json:"grantorId"`
+	GrantorName string             `json:"grantorName"`
+	Id          openapi_types.UUID `json:"id"`
+	Reason      string             `json:"reason"`
+	RevokedAt   *time.Time         `json:"revokedAt"`
+	RoleId      openapi_types.UUID `json:"roleId"`
+	RoleName    string             `json:"roleName"`
+	StartsAt    time.Time          `json:"startsAt"`
+
+	// Status Computed from the clock when read.
+	Status AccessDelegationStatus `json:"status"`
+}
+
+// AccessDelegationStatus Computed from the clock when read.
+type AccessDelegationStatus string
+
+// AccessDelegationInput defines model for AccessDelegationInput.
+type AccessDelegationInput struct {
+	EndsAt    time.Time          `json:"endsAt"`
+	GranteeId openapi_types.UUID `json:"granteeId"`
+	Reason    string             `json:"reason"`
+	RoleId    openapi_types.UUID `json:"roleId"`
+
+	// StartsAt Blank means now.
+	StartsAt *time.Time `json:"startsAt"`
 }
 
 // AccessPayload defines model for AccessPayload.
@@ -9456,6 +9505,15 @@ type ListAcademicYearsParams struct {
 // ListAcademicYearsParamsStatus defines parameters for ListAcademicYears.
 type ListAcademicYearsParamsStatus string
 
+// ListAccessDelegationsParams defines parameters for ListAccessDelegations.
+type ListAccessDelegationsParams struct {
+	GranteeId *openapi_types.UUID                `form:"granteeId,omitempty" json:"granteeId,omitempty"`
+	Status    *ListAccessDelegationsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListAccessDelegationsParamsStatus defines parameters for ListAccessDelegations.
+type ListAccessDelegationsParamsStatus string
+
 // GetAdmissionInsightsParams defines parameters for GetAdmissionInsights.
 type GetAdmissionInsightsParams struct {
 	YearId  *openapi_types.UUID `form:"yearId,omitempty" json:"yearId,omitempty"`
@@ -10970,6 +11028,9 @@ type CreateAcademicYearJSONRequestBody = AcademicYearInput
 // UpdateAcademicYearJSONRequestBody defines body for UpdateAcademicYear for application/json ContentType.
 type UpdateAcademicYearJSONRequestBody = AcademicYearInput
 
+// CreateAccessDelegationJSONRequestBody defines body for CreateAccessDelegation for application/json ContentType.
+type CreateAccessDelegationJSONRequestBody = AccessDelegationInput
+
 // AdmitRegistrationsJSONRequestBody defines body for AdmitRegistrations for application/json ContentType.
 type AdmitRegistrationsJSONRequestBody = AdmitBatch
 
@@ -11673,6 +11734,15 @@ type ServerInterface interface {
 	// Replace a academic year's fields
 	// (PUT /academic-years/{yearId})
 	UpdateAcademicYear(ctx echo.Context, yearId openapi_types.UUID) error
+	// List temporary access
+	// (GET /access-delegations)
+	ListAccessDelegations(ctx echo.Context, params ListAccessDelegationsParams) error
+	// Lend a role to a user for a period
+	// (POST /access-delegations)
+	CreateAccessDelegation(ctx echo.Context) error
+	// Revoke temporary access now
+	// (DELETE /access-delegations/{delegationId})
+	RevokeAccessDelegation(ctx echo.Context, delegationId openapi_types.UUID) error
 	// Admission insights dashboard (enquiries, follow-ups, registrations, conversion, monthly trend)
 	// (GET /admission-insights)
 	GetAdmissionInsights(ctx echo.Context, params GetAdmissionInsightsParams) error
@@ -13341,6 +13411,62 @@ func (w *ServerInterfaceWrapper) UpdateAcademicYear(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateAcademicYear(ctx, yearId)
+	return err
+}
+
+// ListAccessDelegations converts echo context to params.
+func (w *ServerInterfaceWrapper) ListAccessDelegations(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAccessDelegationsParams
+	// ------------- Optional query parameter "granteeId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "granteeId", ctx.QueryParams(), &params.GranteeId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter granteeId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListAccessDelegations(ctx, params)
+	return err
+}
+
+// CreateAccessDelegation converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateAccessDelegation(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateAccessDelegation(ctx)
+	return err
+}
+
+// RevokeAccessDelegation converts echo context to params.
+func (w *ServerInterfaceWrapper) RevokeAccessDelegation(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "delegationId" -------------
+	var delegationId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "delegationId", ctx.Param("delegationId"), &delegationId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter delegationId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.RevokeAccessDelegation(ctx, delegationId)
 	return err
 }
 
@@ -24252,6 +24378,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/academic-years/:yearId", wrapper.DeleteAcademicYear)
 	router.GET(baseURL+"/academic-years/:yearId", wrapper.GetAcademicYear)
 	router.PUT(baseURL+"/academic-years/:yearId", wrapper.UpdateAcademicYear)
+	router.GET(baseURL+"/access-delegations", wrapper.ListAccessDelegations)
+	router.POST(baseURL+"/access-delegations", wrapper.CreateAccessDelegation)
+	router.DELETE(baseURL+"/access-delegations/:delegationId", wrapper.RevokeAccessDelegation)
 	router.GET(baseURL+"/admission-insights", wrapper.GetAdmissionInsights)
 	router.GET(baseURL+"/admissions", wrapper.ListAdmissions)
 	router.POST(baseURL+"/admissions/bulk", wrapper.AdmitRegistrations)
@@ -25351,6 +25480,179 @@ type UpdateAcademicYear404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateAcademicYear404ApplicationProblemPlusJSONResponse) VisitUpdateAcademicYearResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessDelegationsRequestObject struct {
+	Params ListAccessDelegationsParams
+}
+
+type ListAccessDelegationsResponseObject interface {
+	VisitListAccessDelegationsResponse(w http.ResponseWriter) error
+}
+
+type ListAccessDelegations200JSONResponse struct {
+	Items []AccessDelegation `json:"items"`
+}
+
+func (response ListAccessDelegations200JSONResponse) VisitListAccessDelegationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessDelegations400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListAccessDelegations400ApplicationProblemPlusJSONResponse) VisitListAccessDelegationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessDelegations401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListAccessDelegations401ApplicationProblemPlusJSONResponse) VisitListAccessDelegationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessDelegations403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListAccessDelegations403ApplicationProblemPlusJSONResponse) VisitListAccessDelegationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListAccessDelegations404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListAccessDelegations404ApplicationProblemPlusJSONResponse) VisitListAccessDelegationsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAccessDelegationRequestObject struct {
+	Body *CreateAccessDelegationJSONRequestBody
+}
+
+type CreateAccessDelegationResponseObject interface {
+	VisitCreateAccessDelegationResponse(w http.ResponseWriter) error
+}
+
+type CreateAccessDelegation201JSONResponse AccessDelegation
+
+func (response CreateAccessDelegation201JSONResponse) VisitCreateAccessDelegationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAccessDelegation400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAccessDelegation400ApplicationProblemPlusJSONResponse) VisitCreateAccessDelegationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAccessDelegation401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAccessDelegation401ApplicationProblemPlusJSONResponse) VisitCreateAccessDelegationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAccessDelegation403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAccessDelegation403ApplicationProblemPlusJSONResponse) VisitCreateAccessDelegationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateAccessDelegation404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateAccessDelegation404ApplicationProblemPlusJSONResponse) VisitCreateAccessDelegationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeAccessDelegationRequestObject struct {
+	DelegationId openapi_types.UUID `json:"delegationId"`
+}
+
+type RevokeAccessDelegationResponseObject interface {
+	VisitRevokeAccessDelegationResponse(w http.ResponseWriter) error
+}
+
+type RevokeAccessDelegation204Response struct {
+}
+
+func (response RevokeAccessDelegation204Response) VisitRevokeAccessDelegationResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type RevokeAccessDelegation401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeAccessDelegation401ApplicationProblemPlusJSONResponse) VisitRevokeAccessDelegationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeAccessDelegation403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeAccessDelegation403ApplicationProblemPlusJSONResponse) VisitRevokeAccessDelegationResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type RevokeAccessDelegation404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response RevokeAccessDelegation404ApplicationProblemPlusJSONResponse) VisitRevokeAccessDelegationResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -51239,6 +51541,15 @@ type StrictServerInterface interface {
 	// Replace a academic year's fields
 	// (PUT /academic-years/{yearId})
 	UpdateAcademicYear(ctx context.Context, request UpdateAcademicYearRequestObject) (UpdateAcademicYearResponseObject, error)
+	// List temporary access
+	// (GET /access-delegations)
+	ListAccessDelegations(ctx context.Context, request ListAccessDelegationsRequestObject) (ListAccessDelegationsResponseObject, error)
+	// Lend a role to a user for a period
+	// (POST /access-delegations)
+	CreateAccessDelegation(ctx context.Context, request CreateAccessDelegationRequestObject) (CreateAccessDelegationResponseObject, error)
+	// Revoke temporary access now
+	// (DELETE /access-delegations/{delegationId})
+	RevokeAccessDelegation(ctx context.Context, request RevokeAccessDelegationRequestObject) (RevokeAccessDelegationResponseObject, error)
 	// Admission insights dashboard (enquiries, follow-ups, registrations, conversion, monthly trend)
 	// (GET /admission-insights)
 	GetAdmissionInsights(ctx context.Context, request GetAdmissionInsightsRequestObject) (GetAdmissionInsightsResponseObject, error)
@@ -52925,6 +53236,85 @@ func (sh *strictHandler) UpdateAcademicYear(ctx echo.Context, yearId openapi_typ
 		return err
 	} else if validResponse, ok := response.(UpdateAcademicYearResponseObject); ok {
 		return validResponse.VisitUpdateAcademicYearResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListAccessDelegations operation middleware
+func (sh *strictHandler) ListAccessDelegations(ctx echo.Context, params ListAccessDelegationsParams) error {
+	var request ListAccessDelegationsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAccessDelegations(ctx.Request().Context(), request.(ListAccessDelegationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAccessDelegations")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListAccessDelegationsResponseObject); ok {
+		return validResponse.VisitListAccessDelegationsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateAccessDelegation operation middleware
+func (sh *strictHandler) CreateAccessDelegation(ctx echo.Context) error {
+	var request CreateAccessDelegationRequestObject
+
+	var body CreateAccessDelegationJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateAccessDelegation(ctx.Request().Context(), request.(CreateAccessDelegationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateAccessDelegation")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateAccessDelegationResponseObject); ok {
+		return validResponse.VisitCreateAccessDelegationResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// RevokeAccessDelegation operation middleware
+func (sh *strictHandler) RevokeAccessDelegation(ctx echo.Context, delegationId openapi_types.UUID) error {
+	var request RevokeAccessDelegationRequestObject
+
+	request.DelegationId = delegationId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.RevokeAccessDelegation(ctx.Request().Context(), request.(RevokeAccessDelegationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RevokeAccessDelegation")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(RevokeAccessDelegationResponseObject); ok {
+		return validResponse.VisitRevokeAccessDelegationResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

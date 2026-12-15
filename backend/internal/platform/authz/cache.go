@@ -33,6 +33,9 @@ type cacheEntry struct {
 	expires time.Time
 }
 
+// delegationTTL is the longest an access that includes a delegation is remembered.
+const delegationTTL = 10 * time.Second
+
 // Resolve always reads fresh data (used by /me/access, which must show the truth).
 func (c *Cache) Resolve(ctx context.Context, userID string) (Access, error) {
 	return c.Next.Resolve(ctx, userID)
@@ -67,12 +70,23 @@ func (c *Cache) ResolveAt(ctx context.Context, userID string, version int64) (Ac
 	if max <= 0 {
 		max = 10000
 	}
+	expires := now().Add(ttl)
+	if a.Delegated {
+		// A delegation (IAM-06) must stop at its end time, and it depends on the grantor still holding the
+		// permissions, which no version bump on the grantee announces. So it is never cached past its end or for long.
+		if short := now().Add(delegationTTL); short.Before(expires) {
+			expires = short
+		}
+		if a.DelegatedUntil.Before(expires) {
+			expires = a.DelegatedUntil
+		}
+	}
 	c.mu.Lock()
 	if c.entries == nil || len(c.entries) >= max {
 		c.entries = make(map[cacheKey]cacheEntry)
 	}
 	// Cache under the version we actually read, so a bump between authentication and this load is not masked.
-	c.entries[cacheKey{t.ID, userID, a.Version}] = cacheEntry{a, now().Add(ttl)}
+	c.entries[cacheKey{t.ID, userID, a.Version}] = cacheEntry{a, expires}
 	c.mu.Unlock()
 	return a, nil
 }

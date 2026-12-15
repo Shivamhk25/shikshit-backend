@@ -12,6 +12,7 @@ import (
 
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/api/gen"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/api/problem"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/authz"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
@@ -25,6 +26,11 @@ type AccessResolver interface {
 // versionedResolver is implemented by resolvers that can reuse a result for the same access version (authz.Cache).
 type versionedResolver interface {
 	ResolveAt(ctx context.Context, userID string, version int64) (authz.Access, error)
+}
+
+// delegationUseRecorder is implemented by resolvers that can audit a request allowed only by a delegation.
+type delegationUseRecorder interface {
+	RecordDelegationUse(ctx context.Context, actor audit.Actor, operationID, permission string) error
 }
 
 // supportResolver is implemented by resolvers that can build a support visit's read-only access (authz.Service).
@@ -334,6 +340,9 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"AdmitRegistration":          {"adm.admissions.create", "adm"},
 	"PreviewAdmissions":          {"adm.admissions.create", "adm"},
 	"AdmitRegistrations":         {"adm.admissions.create", "adm"},
+	"ListAccessDelegations":      {"iam.delegations.view", "iam"},
+	"CreateAccessDelegation":     {"iam.delegations.create", "iam"},
+	"RevokeAccessDelegation":     {"iam.delegations.delete", "iam"},
 	"ListScopeAssignments":       {"iam.scope_assignments.view", "iam"},
 	"CreateScopeAssignment":      {"iam.scope_assignments.edit", "iam"},
 	"DeleteScopeAssignment":      {"iam.scope_assignments.edit", "iam"},
@@ -627,6 +636,16 @@ func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) g
 					return nil, problem.Write(c, http.StatusForbidden, "permission_denied", "You do not have permission to do this.")
 				}
 				ctx = narrowed
+			}
+			if a.UsesDelegation(need.Permission) {
+				// Temporary access (IAM-06): every request it allows is audited; if that cannot be written, refuse.
+				rec, ok := h.access.(delegationUseRecorder)
+				if !ok {
+					return nil, errAuthNotConfigured
+				}
+				if err := rec.RecordDelegationUse(ctx, actorFrom(ctx), operationID, need.Permission); err != nil {
+					return nil, err
+				}
 			}
 			ctx = context.WithValue(ctx, accessKey{}, a)
 			if p.Support != nil {

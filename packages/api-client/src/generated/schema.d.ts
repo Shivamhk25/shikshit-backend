@@ -4324,6 +4324,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/access-delegations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List temporary access
+         * @description Roles lent to users for a period, newest first, at most 500. Filter by user or status (active, scheduled, expired, revoked); expired and revoked ones stay for the access review.
+         */
+        get: operations["listAccessDelegations"];
+        put?: never;
+        /**
+         * Lend a role to a user for a period
+         * @description The caller is the grantor. Every permission of the role must be one the caller holds through their own roles,
+         *     at that scope (403 `cannot_grant` otherwise); permissions lent to the caller do not count. The caller cannot
+         *     lend to themselves. The access stops at its end time by itself and can be revoked earlier. A reason is
+         *     required and the period is at most 90 days (provisional, awaiting the founder).
+         */
+        post: operations["createAccessDelegation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-delegations/{delegationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delegationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke temporary access now
+         * @description Ends the delegation immediately; the row stays, as revoked. One that already ended is not found.
+         */
+        delete: operations["revokeAccessDelegation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/scope-assignments": {
         parameters: {
             query?: never;
@@ -11481,6 +11530,47 @@ export interface components {
         };
         StudentElectiveChangeCancel: {
             comment?: string;
+        };
+        AccessDelegation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            granteeId: string;
+            granteeName: string;
+            /** Format: uuid */
+            roleId: string;
+            roleName: string;
+            /** Format: uuid */
+            grantorId: string;
+            grantorName: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason: string;
+            /**
+             * @description Computed from the clock when read.
+             * @enum {string}
+             */
+            status: "scheduled" | "active" | "expired" | "revoked";
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AccessDelegationInput: {
+            /** Format: uuid */
+            granteeId: string;
+            /** Format: uuid */
+            roleId: string;
+            /**
+             * Format: date-time
+             * @description Blank means now.
+             */
+            startsAt?: string | null;
+            /** Format: date-time */
+            endsAt: string;
+            reason: string;
         };
         ScopeAssignment: {
             /** Format: uuid */
@@ -22899,6 +22989,86 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listAccessDelegations: {
+        parameters: {
+            query?: {
+                granteeId?: string;
+                status?: "active" | "scheduled" | "expired" | "revoked";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The delegations. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["AccessDelegation"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAccessDelegation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessDelegationInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessDelegation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    revokeAccessDelegation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delegationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listScopeAssignments: {
