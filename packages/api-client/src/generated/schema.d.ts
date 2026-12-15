@@ -1287,6 +1287,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The onboarding plan, domain by domain, with progress from its tasks
+         * @description Status per domain: `not_started` (no task started), `in_progress`, `needs_review` (every task done, not yet
+         *     confirmed) or `ready` (every task done and the control tower confirmed the domain ready). `waitingFor` names the
+         *     prerequisite domains whose tasks are not all done ("Students waiting for Academic structure"). `seeded` is false
+         *     until the plan has been created. Needs `onb.tasks.view`, held institute-wide.
+         */
+        get: operations["getOnboardingPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/plan/seed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create the default tasks for the institute's enabled modules
+         * @description Adds the template tasks that do not exist yet, for enabled modules only; running it again adds nothing twice and
+         *     never changes a task people have edited. Audited. Needs `onb.tasks.create`, held institute-wide.
+         */
+        post: operations["seedOnboardingPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Onboarding tasks, in plan order; `mine` lists the caller's own
+         * @description A caller whose grant covers their own records only gets the tasks assigned to them, whatever the filters.
+         *     Needs `onb.tasks.view`.
+         */
+        get: operations["listOnboardingTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * One onboarding task
+         * @description 404 for a task assigned to someone else when the caller's grant covers their own records only. Needs `onb.tasks.view`.
+         */
+        get: operations["getOnboardingTask"];
+        /**
+         * Assign a task, set its due date, status or blocker note
+         * @description Replaces the four fields; null clears one. The assignee must be an active user. Starting or finishing a task
+         *     whose prerequisite task is not done is refused with 409 and the reason. A caller whose grant covers their own
+         *     records only may change `status` and `blockerText` of their own tasks; sending a different `assigneeId` or
+         *     `dueDate` is 403. Audited. Needs `onb.tasks.edit`.
+         */
+        put: operations["updateOnboardingTask"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/onboarding/go-live": {
         parameters: {
             query?: never;
@@ -8357,6 +8451,66 @@ export interface components {
         ControlTowerStateChange: {
             /** @enum {string} */
             to: "open" | "review" | "ready";
+        };
+        OnboardingPlanDomain: {
+            id: string;
+            title: string;
+            /** @enum {string} */
+            status: "not_started" | "in_progress" | "needs_review" | "ready";
+            /** Format: uuid */
+            ownerId?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
+            tasks: number;
+            done: number;
+            percent: number;
+            waitingFor: components["schemas"]["ControlTowerBlocker"][];
+            /** @description For example 'Students waiting for Academic structure'. */
+            blockerText?: string | null;
+        };
+        OnboardingPlan: {
+            seeded: boolean;
+            domains: components["schemas"]["OnboardingPlanDomain"][];
+            /** @description Tasks in the plan. */
+            total: number;
+            done: number;
+            /** @description done of total; 0 when there are no tasks. */
+            percent: number;
+        };
+        OnboardingTask: {
+            /** Format: uuid */
+            id: string;
+            domain: string;
+            title: string;
+            /** @enum {string} */
+            status: "todo" | "in_progress" | "done";
+            /** Format: uuid */
+            assigneeId?: string | null;
+            assigneeName?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
+            /** @description Past its due date and not done. */
+            overdue: boolean;
+            /** @description Note typed by a person. */
+            blockerText?: string | null;
+            /** Format: uuid */
+            dependsOnId?: string | null;
+            /** @description Set while the prerequisite task is not done. */
+            waitingFor?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+        };
+        OnboardingTaskList: {
+            items: components["schemas"]["OnboardingTask"][];
+        };
+        OnboardingTaskUpdate: {
+            /** @enum {string} */
+            status: "todo" | "in_progress" | "done";
+            /** Format: uuid */
+            assigneeId?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
+            blockerText?: string | null;
         };
         GoLiveDomain: {
             id: string;
@@ -17237,6 +17391,133 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ControlTowerDomain"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getOnboardingPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingPlan"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    seedOnboardingPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The plan after seeding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingPlan"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listOnboardingTasks: {
+        parameters: {
+            query?: {
+                domain?: string;
+                status?: "todo" | "in_progress" | "done";
+                /** @description Only tasks assigned to the caller. */
+                mine?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tasks. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTaskList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getOnboardingTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The task. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTask"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateOnboardingTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingTaskUpdate"];
+            };
+        };
+        responses: {
+            /** @description The task. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTask"];
                 };
             };
             400: components["responses"]["BadRequest"];

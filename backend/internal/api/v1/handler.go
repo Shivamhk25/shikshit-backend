@@ -97,6 +97,7 @@ type Handler struct {
 	staffProfiles          StaffProfileService
 	yearRollover           YearRolloverService
 	controlTower           ControlTowerService
+	onbPlan                OnboardingPlanService
 	goLive                 GoLiveService
 	studentRegistrations   StudentRegistrationService
 	admissionInsights      AdmissionInsightsService

@@ -1,0 +1,193 @@
+# Onboarding plan, tasks and assignments (ONB-03), on top of the control tower's domains (ONB-01). The plan lists the
+# onboarding domains of the institute's enabled modules in dependency order; each has tasks seeded from a built-in
+# template (only for enabled modules), an owner and due date (the control tower's), and a percentage worked out from its
+# tasks. A task can wait on another task: it cannot be started or finished until that one is done (409). A caller who
+# holds `onb.tasks.*` for their own records only sees and updates the tasks assigned to them (they may change the status
+# and the blocker note, not the assignee or due date). The plan view is institute-wide. Tasks hold no personal data
+# about students; changes are audited.
+paths:
+  /onboarding/plan:
+    get:
+      operationId: getOnboardingPlan
+      summary: The onboarding plan, domain by domain, with progress from its tasks
+      description: |
+        Status per domain: `not_started` (no task started), `in_progress`, `needs_review` (every task done, not yet
+        confirmed) or `ready` (every task done and the control tower confirmed the domain ready). `waitingFor` names the
+        prerequisite domains whose tasks are not all done ("Students waiting for Academic structure"). `seeded` is false
+        until the plan has been created. Needs `onb.tasks.view`, held institute-wide.
+      tags: [onboarding]
+      x-permission: onb.tasks.view
+      x-module: onb
+      x-parity: Both
+      responses:
+        '200':
+          description: The plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingPlan'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+  /onboarding/plan/seed:
+    post:
+      operationId: seedOnboardingPlan
+      summary: Create the default tasks for the institute's enabled modules
+      description: |
+        Adds the template tasks that do not exist yet, for enabled modules only; running it again adds nothing twice and
+        never changes a task people have edited. Audited. Needs `onb.tasks.create`, held institute-wide.
+      tags: [onboarding]
+      x-permission: onb.tasks.create
+      x-module: onb
+      x-parity: Both
+      responses:
+        '200':
+          description: The plan after seeding.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingPlan'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+  /onboarding/tasks:
+    get:
+      operationId: listOnboardingTasks
+      summary: Onboarding tasks, in plan order; `mine` lists the caller's own
+      description: |
+        A caller whose grant covers their own records only gets the tasks assigned to them, whatever the filters.
+        Needs `onb.tasks.view`.
+      tags: [onboarding]
+      x-permission: onb.tasks.view
+      x-module: onb
+      x-parity: Both
+      parameters:
+        - { name: domain, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [todo, in_progress, done] } }
+        - { name: mine, in: query, description: "Only tasks assigned to the caller.", schema: { type: boolean } }
+      responses:
+        '200':
+          description: The tasks.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingTaskList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+  /onboarding/tasks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getOnboardingTask
+      summary: One onboarding task
+      description: 404 for a task assigned to someone else when the caller's grant covers their own records only. Needs `onb.tasks.view`.
+      tags: [onboarding]
+      x-permission: onb.tasks.view
+      x-module: onb
+      x-parity: Both
+      responses:
+        '200':
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingTask'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    put:
+      operationId: updateOnboardingTask
+      summary: Assign a task, set its due date, status or blocker note
+      description: |
+        Replaces the four fields; null clears one. The assignee must be an active user. Starting or finishing a task
+        whose prerequisite task is not done is refused with 409 and the reason. A caller whose grant covers their own
+        records only may change `status` and `blockerText` of their own tasks; sending a different `assigneeId` or
+        `dueDate` is 403. Audited. Needs `onb.tasks.edit`.
+      tags: [onboarding]
+      x-permission: onb.tasks.edit
+      x-module: onb
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingTaskUpdate'
+      responses:
+        '200':
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingTask'
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  schemas:
+    OnboardingPlan:
+      type: object
+      required: [seeded, domains, total, done, percent]
+      properties:
+        seeded: { type: boolean }
+        domains: { type: array, items: { $ref: '#/components/schemas/OnboardingPlanDomain' } }
+        total: { type: integer, description: "Tasks in the plan." }
+        done: { type: integer }
+        percent: { type: integer, minimum: 0, maximum: 100, description: "done of total; 0 when there are no tasks." }
+    OnboardingPlanDomain:
+      type: object
+      required: [id, title, status, tasks, done, percent, waitingFor]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [not_started, in_progress, needs_review, ready] }
+        ownerId: { type: string, format: uuid, nullable: true }
+        dueDate: { type: string, format: date, nullable: true }
+        tasks: { type: integer }
+        done: { type: integer }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+        waitingFor: { type: array, items: { $ref: './onb-control-tower.yaml#/components/schemas/ControlTowerBlocker' } }
+        blockerText: { type: string, nullable: true, description: "For example 'Students waiting for Academic structure'." }
+    OnboardingTask:
+      type: object
+      required: [id, domain, title, status, overdue]
+      properties:
+        id: { type: string, format: uuid }
+        domain: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [todo, in_progress, done] }
+        assigneeId: { type: string, format: uuid, nullable: true }
+        assigneeName: { type: string, nullable: true }
+        dueDate: { type: string, format: date, nullable: true }
+        overdue: { type: boolean, description: "Past its due date and not done." }
+        blockerText: { type: string, nullable: true, description: "Note typed by a person." }
+        dependsOnId: { type: string, format: uuid, nullable: true }
+        waitingFor: { type: string, nullable: true, description: "Set while the prerequisite task is not done." }
+        completedAt: { type: string, format: date-time, nullable: true }
+    OnboardingTaskList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/OnboardingTask' } }
+    OnboardingTaskUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [todo, in_progress, done] }
+        assigneeId: { type: string, format: uuid, nullable: true }
+        dueDate: { type: string, format: date, nullable: true }
+        blockerText: { type: string, nullable: true, maxLength: 500 }

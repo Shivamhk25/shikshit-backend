@@ -147,6 +147,14 @@ paths:
     $ref: './modules/onb-control-tower.yaml#/paths/~1onboarding~1control-tower~1domains~1{domain}'
   /onboarding/control-tower/domains/{domain}/state:
     $ref: './modules/onb-control-tower.yaml#/paths/~1onboarding~1control-tower~1domains~1{domain}~1state'
+  /onboarding/plan:
+    $ref: './modules/onb-plan.yaml#/paths/~1onboarding~1plan'
+  /onboarding/plan/seed:
+    $ref: './modules/onb-plan.yaml#/paths/~1onboarding~1plan~1seed'
+  /onboarding/tasks:
+    $ref: './modules/onb-plan.yaml#/paths/~1onboarding~1tasks'
+  /onboarding/tasks/{id}:
+    $ref: './modules/onb-plan.yaml#/paths/~1onboarding~1tasks~1{id}'
   /onboarding/go-live:
     $ref: './modules/onb-golive.yaml#/paths/~1onboarding~1go-live'
   /onboarding/go-live/sign-off:
