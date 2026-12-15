@@ -997,6 +997,18 @@ const (
 	LeaveRequestStatusWithdrawn LeaveRequestStatus = "withdrawn"
 )
 
+// Defines values for LessonPlanStatus.
+const (
+	LessonPlanStatusDraft     LessonPlanStatus = "draft"
+	LessonPlanStatusPublished LessonPlanStatus = "published"
+)
+
+// Defines values for LessonPlanInputStatus.
+const (
+	LessonPlanInputStatusDraft     LessonPlanInputStatus = "draft"
+	LessonPlanInputStatusPublished LessonPlanInputStatus = "published"
+)
+
 // Defines values for MfaChallengeMfaRequired.
 const (
 	Setup  MfaChallengeMfaRequired = "setup"
@@ -2466,6 +2478,12 @@ const (
 	ListLateFeeRulesParamsStatusInactive ListLateFeeRulesParamsStatus = "inactive"
 )
 
+// Defines values for ListLessonPlansParamsStatus.
+const (
+	ListLessonPlansParamsStatusDraft     ListLessonPlansParamsStatus = "draft"
+	ListLessonPlansParamsStatusPublished ListLessonPlansParamsStatus = "published"
+)
+
 // Defines values for GetMyAccessParamsXClient.
 const (
 	GetMyAccessParamsXClientAndroid GetMyAccessParamsXClient = "android"
@@ -2574,9 +2592,9 @@ const (
 
 // Defines values for ListPromotionsParamsStatus.
 const (
-	Committed ListPromotionsParamsStatus = "committed"
-	Draft     ListPromotionsParamsStatus = "draft"
-	Undone    ListPromotionsParamsStatus = "undone"
+	ListPromotionsParamsStatusCommitted ListPromotionsParamsStatus = "committed"
+	ListPromotionsParamsStatusDraft     ListPromotionsParamsStatus = "draft"
+	ListPromotionsParamsStatusUndone    ListPromotionsParamsStatus = "undone"
 )
 
 // Defines values for ListRegistrationPaymentsParamsMethod.
@@ -6672,6 +6690,76 @@ type LeaveRequestInput struct {
 // LeaveRequestList defines model for LeaveRequestList.
 type LeaveRequestList struct {
 	Items []LeaveRequest `json:"items"`
+}
+
+// LessonPlan defines model for LessonPlan.
+type LessonPlan struct {
+	// ClassName Class and section, for example 'Class 5 A'.
+	ClassName string `json:"className"`
+
+	// ClassSectionId A class-section mapping. A teacher may only use the class sections assigned to them.
+	ClassSectionId openapi_types.UUID `json:"classSectionId"`
+
+	// Content The plan itself.
+	Content   *string            `json:"content"`
+	CreatedAt time.Time          `json:"createdAt"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// Objectives What pupils should be able to do afterwards.
+	Objectives *string `json:"objectives"`
+
+	// Period A plain period number; not linked to the timetable.
+	Period *int `json:"period"`
+
+	// PlanDate The day the lesson is planned for, inside the class section's academic year.
+	PlanDate *openapi_types.Date `json:"planDate"`
+
+	// Status A draft is seen by its author and school-wide readers only.
+	Status      LessonPlanStatus   `json:"status"`
+	SubjectId   openapi_types.UUID `json:"subjectId"`
+	SubjectName string             `json:"subjectName"`
+
+	// TeacherName Who wrote the plan.
+	TeacherName *string   `json:"teacherName"`
+	Title       string    `json:"title"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+// LessonPlanStatus A draft is seen by its author and school-wide readers only.
+type LessonPlanStatus string
+
+// LessonPlanInput Every field is replaced on update. Blank optional text is stored as null.
+type LessonPlanInput struct {
+	// ClassSectionId A class-section mapping. A teacher may only use the class sections assigned to them.
+	ClassSectionId openapi_types.UUID `json:"classSectionId"`
+
+	// Content The plan itself.
+	Content *string `json:"content"`
+
+	// Objectives What pupils should be able to do afterwards.
+	Objectives *string `json:"objectives"`
+
+	// Period A plain period number; not linked to the timetable.
+	Period *int `json:"period"`
+
+	// PlanDate The day the lesson is planned for, inside the class section's academic year.
+	PlanDate *openapi_types.Date `json:"planDate"`
+
+	// Status A draft is seen by its author and school-wide readers only.
+	Status    *LessonPlanInputStatus `json:"status,omitempty"`
+	SubjectId openapi_types.UUID     `json:"subjectId"`
+	Title     string                 `json:"title"`
+}
+
+// LessonPlanInputStatus A draft is seen by its author and school-wide readers only.
+type LessonPlanInputStatus string
+
+// LessonPlanPage defines model for LessonPlanPage.
+type LessonPlanPage struct {
+	Items []LessonPlan `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
 }
 
 // LinkedFeeType defines model for LinkedFeeType.
@@ -11276,6 +11364,24 @@ type ListLateFeeRulesParamsValueType string
 // ListLateFeeRulesParamsStatus defines parameters for ListLateFeeRules.
 type ListLateFeeRulesParamsStatus string
 
+// ListLessonPlansParams defines parameters for ListLessonPlans.
+type ListLessonPlansParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `planDate, title, className, subjectName, createdAt`.
+	Sort           *string                      `form:"sort,omitempty" json:"sort,omitempty"`
+	Q              *Search                      `form:"q,omitempty" json:"q,omitempty"`
+	ClassSectionId *openapi_types.UUID          `form:"classSectionId,omitempty" json:"classSectionId,omitempty"`
+	SubjectId      *openapi_types.UUID          `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+	Status         *ListLessonPlansParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	From           *openapi_types.Date          `form:"from,omitempty" json:"from,omitempty"`
+	To             *openapi_types.Date          `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// ListLessonPlansParamsStatus defines parameters for ListLessonPlans.
+type ListLessonPlansParamsStatus string
+
 // GetMyAccessParams defines parameters for GetMyAccess.
 type GetMyAccessParams struct {
 	// XClient Calling client, used to filter screens the client cannot render.
@@ -12455,6 +12561,12 @@ type CreateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 // UpdateLateFeeRuleJSONRequestBody defines body for UpdateLateFeeRule for application/json ContentType.
 type UpdateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 
+// CreateLessonPlanJSONRequestBody defines body for CreateLessonPlan for application/json ContentType.
+type CreateLessonPlanJSONRequestBody = LessonPlanInput
+
+// UpdateLessonPlanJSONRequestBody defines body for UpdateLessonPlan for application/json ContentType.
+type UpdateLessonPlanJSONRequestBody = LessonPlanInput
+
 // SubmitMyAssignmentJSONRequestBody defines body for SubmitMyAssignment for application/json ContentType.
 type SubmitMyAssignmentJSONRequestBody = MySubmissionInput
 
@@ -13575,6 +13687,21 @@ type ServerInterface interface {
 	// Replace a late fee rule and its fee types
 	// (PUT /late-fee-rules/{ruleId})
 	UpdateLateFeeRule(ctx echo.Context, ruleId openapi_types.UUID) error
+	// List lesson plans
+	// (GET /lesson-plans)
+	ListLessonPlans(ctx echo.Context, params ListLessonPlansParams) error
+	// Add a lesson plan
+	// (POST /lesson-plans)
+	CreateLessonPlan(ctx echo.Context) error
+	// Delete a lesson plan (soft delete; its code can be reused)
+	// (DELETE /lesson-plans/{planId})
+	DeleteLessonPlan(ctx echo.Context, planId openapi_types.UUID) error
+	// Get a lesson plan
+	// (GET /lesson-plans/{planId})
+	GetLessonPlan(ctx echo.Context, planId openapi_types.UUID) error
+	// Replace a lesson plan's fields
+	// (PUT /lesson-plans/{planId})
+	UpdateLessonPlan(ctx echo.Context, planId openapi_types.UUID) error
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx echo.Context, params GetMyAccessParams) error
@@ -19986,6 +20113,147 @@ func (w *ServerInterfaceWrapper) UpdateLateFeeRule(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateLateFeeRule(ctx, ruleId)
+	return err
+}
+
+// ListLessonPlans converts echo context to params.
+func (w *ServerInterfaceWrapper) ListLessonPlans(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListLessonPlansParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "classSectionId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "classSectionId", ctx.QueryParams(), &params.ClassSectionId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter classSectionId: %s", err))
+	}
+
+	// ------------- Optional query parameter "subjectId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "subjectId", ctx.QueryParams(), &params.SubjectId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter subjectId: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Optional query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListLessonPlans(ctx, params)
+	return err
+}
+
+// CreateLessonPlan converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateLessonPlan(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateLessonPlan(ctx)
+	return err
+}
+
+// DeleteLessonPlan converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteLessonPlan(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "planId" -------------
+	var planId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "planId", ctx.Param("planId"), &planId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter planId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteLessonPlan(ctx, planId)
+	return err
+}
+
+// GetLessonPlan converts echo context to params.
+func (w *ServerInterfaceWrapper) GetLessonPlan(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "planId" -------------
+	var planId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "planId", ctx.Param("planId"), &planId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter planId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetLessonPlan(ctx, planId)
+	return err
+}
+
+// UpdateLessonPlan converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateLessonPlan(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "planId" -------------
+	var planId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "planId", ctx.Param("planId"), &planId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter planId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateLessonPlan(ctx, planId)
 	return err
 }
 
@@ -27108,6 +27376,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/late-fee-rules/:ruleId", wrapper.DeleteLateFeeRule)
 	router.GET(baseURL+"/late-fee-rules/:ruleId", wrapper.GetLateFeeRule)
 	router.PUT(baseURL+"/late-fee-rules/:ruleId", wrapper.UpdateLateFeeRule)
+	router.GET(baseURL+"/lesson-plans", wrapper.ListLessonPlans)
+	router.POST(baseURL+"/lesson-plans", wrapper.CreateLessonPlan)
+	router.DELETE(baseURL+"/lesson-plans/:planId", wrapper.DeleteLessonPlan)
+	router.GET(baseURL+"/lesson-plans/:planId", wrapper.GetLessonPlan)
+	router.PUT(baseURL+"/lesson-plans/:planId", wrapper.UpdateLessonPlan)
 	router.GET(baseURL+"/me/access", wrapper.GetMyAccess)
 	router.GET(baseURL+"/me/assignments", wrapper.ListMyAssignments)
 	router.GET(baseURL+"/me/assignments/:assignmentId", wrapper.GetMyAssignment)
@@ -39620,6 +39893,311 @@ type UpdateLateFeeRule404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateLateFeeRule404ApplicationProblemPlusJSONResponse) VisitUpdateLateFeeRuleResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLessonPlansRequestObject struct {
+	Params ListLessonPlansParams
+}
+
+type ListLessonPlansResponseObject interface {
+	VisitListLessonPlansResponse(w http.ResponseWriter) error
+}
+
+type ListLessonPlans200JSONResponse LessonPlanPage
+
+func (response ListLessonPlans200JSONResponse) VisitListLessonPlansResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLessonPlans400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListLessonPlans400ApplicationProblemPlusJSONResponse) VisitListLessonPlansResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLessonPlans401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListLessonPlans401ApplicationProblemPlusJSONResponse) VisitListLessonPlansResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLessonPlans403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListLessonPlans403ApplicationProblemPlusJSONResponse) VisitListLessonPlansResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListLessonPlans404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListLessonPlans404ApplicationProblemPlusJSONResponse) VisitListLessonPlansResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLessonPlanRequestObject struct {
+	Body *CreateLessonPlanJSONRequestBody
+}
+
+type CreateLessonPlanResponseObject interface {
+	VisitCreateLessonPlanResponse(w http.ResponseWriter) error
+}
+
+type CreateLessonPlan201JSONResponse LessonPlan
+
+func (response CreateLessonPlan201JSONResponse) VisitCreateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLessonPlan400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLessonPlan400ApplicationProblemPlusJSONResponse) VisitCreateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLessonPlan401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLessonPlan401ApplicationProblemPlusJSONResponse) VisitCreateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLessonPlan403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLessonPlan403ApplicationProblemPlusJSONResponse) VisitCreateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateLessonPlan404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateLessonPlan404ApplicationProblemPlusJSONResponse) VisitCreateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteLessonPlanRequestObject struct {
+	PlanId openapi_types.UUID `json:"planId"`
+}
+
+type DeleteLessonPlanResponseObject interface {
+	VisitDeleteLessonPlanResponse(w http.ResponseWriter) error
+}
+
+type DeleteLessonPlan204Response struct {
+}
+
+func (response DeleteLessonPlan204Response) VisitDeleteLessonPlanResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteLessonPlan401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteLessonPlan401ApplicationProblemPlusJSONResponse) VisitDeleteLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteLessonPlan403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteLessonPlan403ApplicationProblemPlusJSONResponse) VisitDeleteLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteLessonPlan404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteLessonPlan404ApplicationProblemPlusJSONResponse) VisitDeleteLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteLessonPlan409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteLessonPlan409ApplicationProblemPlusJSONResponse) VisitDeleteLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLessonPlanRequestObject struct {
+	PlanId openapi_types.UUID `json:"planId"`
+}
+
+type GetLessonPlanResponseObject interface {
+	VisitGetLessonPlanResponse(w http.ResponseWriter) error
+}
+
+type GetLessonPlan200JSONResponse LessonPlan
+
+func (response GetLessonPlan200JSONResponse) VisitGetLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLessonPlan401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetLessonPlan401ApplicationProblemPlusJSONResponse) VisitGetLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLessonPlan403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetLessonPlan403ApplicationProblemPlusJSONResponse) VisitGetLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetLessonPlan404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetLessonPlan404ApplicationProblemPlusJSONResponse) VisitGetLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLessonPlanRequestObject struct {
+	PlanId openapi_types.UUID `json:"planId"`
+	Body   *UpdateLessonPlanJSONRequestBody
+}
+
+type UpdateLessonPlanResponseObject interface {
+	VisitUpdateLessonPlanResponse(w http.ResponseWriter) error
+}
+
+type UpdateLessonPlan200JSONResponse LessonPlan
+
+func (response UpdateLessonPlan200JSONResponse) VisitUpdateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLessonPlan400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLessonPlan400ApplicationProblemPlusJSONResponse) VisitUpdateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLessonPlan401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLessonPlan401ApplicationProblemPlusJSONResponse) VisitUpdateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLessonPlan403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLessonPlan403ApplicationProblemPlusJSONResponse) VisitUpdateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLessonPlan404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLessonPlan404ApplicationProblemPlusJSONResponse) VisitUpdateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateLessonPlan409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateLessonPlan409ApplicationProblemPlusJSONResponse) VisitUpdateLessonPlanResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -57190,6 +57768,21 @@ type StrictServerInterface interface {
 	// Replace a late fee rule and its fee types
 	// (PUT /late-fee-rules/{ruleId})
 	UpdateLateFeeRule(ctx context.Context, request UpdateLateFeeRuleRequestObject) (UpdateLateFeeRuleResponseObject, error)
+	// List lesson plans
+	// (GET /lesson-plans)
+	ListLessonPlans(ctx context.Context, request ListLessonPlansRequestObject) (ListLessonPlansResponseObject, error)
+	// Add a lesson plan
+	// (POST /lesson-plans)
+	CreateLessonPlan(ctx context.Context, request CreateLessonPlanRequestObject) (CreateLessonPlanResponseObject, error)
+	// Delete a lesson plan (soft delete; its code can be reused)
+	// (DELETE /lesson-plans/{planId})
+	DeleteLessonPlan(ctx context.Context, request DeleteLessonPlanRequestObject) (DeleteLessonPlanResponseObject, error)
+	// Get a lesson plan
+	// (GET /lesson-plans/{planId})
+	GetLessonPlan(ctx context.Context, request GetLessonPlanRequestObject) (GetLessonPlanResponseObject, error)
+	// Replace a lesson plan's fields
+	// (PUT /lesson-plans/{planId})
+	UpdateLessonPlan(ctx context.Context, request UpdateLessonPlanRequestObject) (UpdateLessonPlanResponseObject, error)
 	// What the signed-in user may see and do
 	// (GET /me/access)
 	GetMyAccess(ctx context.Context, request GetMyAccessRequestObject) (GetMyAccessResponseObject, error)
@@ -63921,6 +64514,141 @@ func (sh *strictHandler) UpdateLateFeeRule(ctx echo.Context, ruleId openapi_type
 		return err
 	} else if validResponse, ok := response.(UpdateLateFeeRuleResponseObject); ok {
 		return validResponse.VisitUpdateLateFeeRuleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListLessonPlans operation middleware
+func (sh *strictHandler) ListLessonPlans(ctx echo.Context, params ListLessonPlansParams) error {
+	var request ListLessonPlansRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListLessonPlans(ctx.Request().Context(), request.(ListLessonPlansRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListLessonPlans")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListLessonPlansResponseObject); ok {
+		return validResponse.VisitListLessonPlansResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateLessonPlan operation middleware
+func (sh *strictHandler) CreateLessonPlan(ctx echo.Context) error {
+	var request CreateLessonPlanRequestObject
+
+	var body CreateLessonPlanJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateLessonPlan(ctx.Request().Context(), request.(CreateLessonPlanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateLessonPlan")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateLessonPlanResponseObject); ok {
+		return validResponse.VisitCreateLessonPlanResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteLessonPlan operation middleware
+func (sh *strictHandler) DeleteLessonPlan(ctx echo.Context, planId openapi_types.UUID) error {
+	var request DeleteLessonPlanRequestObject
+
+	request.PlanId = planId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteLessonPlan(ctx.Request().Context(), request.(DeleteLessonPlanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteLessonPlan")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteLessonPlanResponseObject); ok {
+		return validResponse.VisitDeleteLessonPlanResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetLessonPlan operation middleware
+func (sh *strictHandler) GetLessonPlan(ctx echo.Context, planId openapi_types.UUID) error {
+	var request GetLessonPlanRequestObject
+
+	request.PlanId = planId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetLessonPlan(ctx.Request().Context(), request.(GetLessonPlanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetLessonPlan")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetLessonPlanResponseObject); ok {
+		return validResponse.VisitGetLessonPlanResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateLessonPlan operation middleware
+func (sh *strictHandler) UpdateLessonPlan(ctx echo.Context, planId openapi_types.UUID) error {
+	var request UpdateLessonPlanRequestObject
+
+	request.PlanId = planId
+
+	var body UpdateLessonPlanJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateLessonPlan(ctx.Request().Context(), request.(UpdateLessonPlanRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateLessonPlan")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateLessonPlanResponseObject); ok {
+		return validResponse.VisitUpdateLessonPlanResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

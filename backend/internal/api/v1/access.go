@@ -251,11 +251,17 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"UpdateDutyAssignment":      {"aca.duty_assignments.edit", "aca"},
 	"DeleteDutyAssignment":      {"aca.duty_assignments.delete", "aca"},
 	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
-	"ListDailyDiaryEntries":    {"aca.daily_diary.view", "aca"},
-	"GetDailyDiaryEntry":       {"aca.daily_diary.view", "aca"},
-	"CreateDailyDiaryEntry":    {"aca.daily_diary.create", "aca"},
-	"UpdateDailyDiaryEntry":    {"aca.daily_diary.edit", "aca"},
-	"DeleteDailyDiaryEntry":    {"aca.daily_diary.delete", "aca"},
+	"ListDailyDiaryEntries": {"aca.daily_diary.view", "aca"},
+	"GetDailyDiaryEntry":    {"aca.daily_diary.view", "aca"},
+	"CreateDailyDiaryEntry": {"aca.daily_diary.create", "aca"},
+	"UpdateDailyDiaryEntry": {"aca.daily_diary.edit", "aca"},
+	"DeleteDailyDiaryEntry": {"aca.daily_diary.delete", "aca"},
+	// lesson plans (ACA-28): a teacher's class-section grant narrows reads to published plans of their sections and their own
+	"ListLessonPlans":          {"aca.lesson_plans.view", "aca"},
+	"GetLessonPlan":            {"aca.lesson_plans.view", "aca"},
+	"CreateLessonPlan":         {"aca.lesson_plans.create", "aca"},
+	"UpdateLessonPlan":         {"aca.lesson_plans.edit", "aca"},
+	"DeleteLessonPlan":         {"aca.lesson_plans.delete", "aca"},
 	"ListStudents":             {"stu.students.view", "stu"},
 	"GetStudent":               {"stu.students.view", "stu"},
 	"CreateStudent":            {"stu.students.create", "stu"},
@@ -517,6 +523,9 @@ var scopedResources = map[string]*scopePolicy{
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},
+	// lesson plans (ACA-28): as the diary, and the caller's user id is passed on so a teacher's own drafts stay visible and
+	// only the author changes a plan (lessonplans)
+	"aca.lesson_plans": {classSections: true, classSectionWrites: true, withUser: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	// duty assignments name a staff member: a teacher (class-section grant) reads only their own, never anyone else's
@@ -556,7 +565,7 @@ var scopedResources = map[string]*scopePolicy{
 //
 // ownRecords: a caller without a school-wide grant may only read the records that name them (their own duty
 // assignments); every write is refused. It takes precedence over classSections.
-type scopePolicy struct{ classSections, classSectionWrites, ownRecords bool }
+type scopePolicy struct{ classSections, classSectionWrites, ownRecords, withUser bool }
 
 // narrowToScope returns the context to serve the request with, or false to refuse it. scopes are the caller's scopes
 // for the resource ("tenant", "class_section:<mapping id>", ...).
@@ -583,7 +592,15 @@ func narrowToScope(ctx context.Context, p *scopePolicy, scopes []string, permiss
 		ids = append(ids, ref)
 	}
 	// no assignment at all still narrows: the caller sees nothing
-	return scope.WithClassSections(ctx, ids), true
+	ctx = scope.WithClassSections(ctx, ids)
+	if p.withUser {
+		who, ok := PrincipalFrom(ctx)
+		if !ok || who.UserID == "" {
+			return ctx, false
+		}
+		ctx = scope.WithOwnRecords(ctx, who.UserID)
+	}
+	return ctx, true
 }
 
 // permissionResource is the "module.resource" part of a permission code: "stu.students.view" gives "stu.students".

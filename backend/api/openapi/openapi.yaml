@@ -197,6 +197,10 @@ paths:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
   /daily-diary-entries/{entryId}:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries~1{entryId}'
+  /lesson-plans:
+    $ref: './modules/aca-lessonplans.yaml#/paths/~1lesson-plans'
+  /lesson-plans/{planId}:
+    $ref: './modules/aca-lessonplans.yaml#/paths/~1lesson-plans~1{planId}'
   /duty-types:
     $ref: './modules/aca-dutytypes.yaml#/paths/~1duty-types'
   /duty-types/{dutyTypeId}:
