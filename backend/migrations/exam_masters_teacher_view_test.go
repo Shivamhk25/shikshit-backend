@@ -48,7 +48,7 @@ func TestTeachersOnlyViewExamMastersFollowingFounderAnswerA30(t *testing.T) {
 	}
 	checkA30(t, "after 000090", "new institute's", grantsOf(t, d, tenant, "teacher"), true)
 
-	runMigrationFile(t, d, "000090_exam_masters_teacher_view.down.sql")
+	runMigrationFile(t, d, "000133_exam_masters_teacher_view.down.sql")
 	checkA30(t, "after the down migration", "template", asSet(templateGrants(t, d, "teacher")), false)
 	if s := templateGrants(t, d, "teacher")["exm.grade_scales.edit"]; s != "class_section" {
 		t.Errorf("restored template scope = %q, want class_section", s)
@@ -60,7 +60,7 @@ func TestTeachersOnlyViewExamMastersFollowingFounderAnswerA30(t *testing.T) {
 		AND r.code = 'teacher' AND role_permissions.permission_code = 'exm.examination_types.create'`, own)
 
 	before := accessVersion(t, conn, tina)
-	runMigrationFile(t, d, "000090_exam_masters_teacher_view.up.sql")
+	runMigrationFile(t, d, "000133_exam_masters_teacher_view.up.sql")
 	checkA30(t, "after the up migration", "template", asSet(templateGrants(t, d, "teacher")), true)
 	checkA30(t, "after the up migration", "existing institute's", grantsOf(t, d, tenant, "teacher"), true)
 	if after := accessVersion(t, conn, tina); after <= before {
