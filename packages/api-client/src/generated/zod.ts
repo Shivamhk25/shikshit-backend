@@ -7604,6 +7604,9 @@ export const listDutyRostersResponseItemsItemStartTimeRegExp = new RegExp('^([01
 export const listDutyRostersResponseItemsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const listDutyRostersResponseItemsItemNotesMax = 1000;
 
+export const listDutyRostersResponseItemsItemStaffItemPositionMin = 1;
+export const listDutyRostersResponseItemsItemStaffItemPositionMax = 50;
+
 export const listDutyRostersResponsePageNumberMin = 1;
 
 export const listDutyRostersResponsePageSizeMin = 1;
@@ -7630,6 +7633,11 @@ export const ListDutyRostersResponse = zod.object({
   "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
   "notes": zod.string().max(listDutyRostersResponseItemsItemNotesMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
+  "staff": zod.array(zod.object({
+  "userId": zod.string().uuid(),
+  "name": zod.string().describe('The staff member\'s display name.'),
+  "position": zod.number().int().min(listDutyRostersResponseItemsItemStaffItemPositionMin).max(listDutyRostersResponseItemsItemStaffItemPositionMax).describe('1 is first in the rotation.')
+})).describe('The staff in rotation order.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })),
@@ -7657,6 +7665,10 @@ export const createDutyRosterBodyIncludeClosedDaysDefault = false;
 export const createDutyRosterBodyNotesMax = 1000;
 
 export const createDutyRosterBodyStatusDefault = `active`;
+export const createDutyRosterBodyStaffUserIdsMin = 0;
+export const createDutyRosterBodyStaffUserIdsMax = 50;
+
+
 
 export const CreateDutyRosterBody = zod.object({
   "code": zod.string().max(createDutyRosterBodyCodeMax),
@@ -7671,7 +7683,8 @@ export const CreateDutyRosterBody = zod.object({
   "endTime": zod.string().regex(createDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
   "includeClosedDays": zod.boolean().default(createDutyRosterBodyIncludeClosedDaysDefault).describe('The duty also runs on holidays and other days the school is closed.'),
   "notes": zod.string().max(createDutyRosterBodyNotesMax).nullish(),
-  "status": zod.enum(['active', 'inactive']).default(createDutyRosterBodyStatusDefault)
+  "status": zod.enum(['active', 'inactive']).default(createDutyRosterBodyStatusDefault),
+  "staffUserIds": zod.array(zod.string().uuid()).min(createDutyRosterBodyStaffUserIdsMin).max(createDutyRosterBodyStaffUserIdsMax).optional().describe('The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
 export const createDutyRosterResponseCodeMax = 20;
@@ -7684,6 +7697,9 @@ export const createDutyRosterResponseDayOfMonthMax = 31;
 export const createDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const createDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const createDutyRosterResponseNotesMax = 1000;
+
+export const createDutyRosterResponseStaffItemPositionMin = 1;
+export const createDutyRosterResponseStaffItemPositionMax = 50;
 
 
 
@@ -7703,6 +7719,11 @@ export const CreateDutyRosterResponse = zod.object({
   "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
   "notes": zod.string().max(createDutyRosterResponseNotesMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
+  "staff": zod.array(zod.object({
+  "userId": zod.string().uuid(),
+  "name": zod.string().describe('The staff member\'s display name.'),
+  "position": zod.number().int().min(createDutyRosterResponseStaffItemPositionMin).max(createDutyRosterResponseStaffItemPositionMax).describe('1 is first in the rotation.')
+})).describe('The staff in rotation order.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })
@@ -7726,6 +7747,9 @@ export const getDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-
 export const getDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const getDutyRosterResponseNotesMax = 1000;
 
+export const getDutyRosterResponseStaffItemPositionMin = 1;
+export const getDutyRosterResponseStaffItemPositionMax = 50;
+
 
 
 export const GetDutyRosterResponse = zod.object({
@@ -7744,6 +7768,11 @@ export const GetDutyRosterResponse = zod.object({
   "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
   "notes": zod.string().max(getDutyRosterResponseNotesMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
+  "staff": zod.array(zod.object({
+  "userId": zod.string().uuid(),
+  "name": zod.string().describe('The staff member\'s display name.'),
+  "position": zod.number().int().min(getDutyRosterResponseStaffItemPositionMin).max(getDutyRosterResponseStaffItemPositionMax).describe('1 is first in the rotation.')
+})).describe('The staff in rotation order.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })
@@ -7769,6 +7798,10 @@ export const updateDutyRosterBodyIncludeClosedDaysDefault = false;
 export const updateDutyRosterBodyNotesMax = 1000;
 
 export const updateDutyRosterBodyStatusDefault = `active`;
+export const updateDutyRosterBodyStaffUserIdsMin = 0;
+export const updateDutyRosterBodyStaffUserIdsMax = 50;
+
+
 
 export const UpdateDutyRosterBody = zod.object({
   "code": zod.string().max(updateDutyRosterBodyCodeMax),
@@ -7783,7 +7816,8 @@ export const UpdateDutyRosterBody = zod.object({
   "endTime": zod.string().regex(updateDutyRosterBodyEndTimeRegExp).nullish().describe('HH:MM, 24-hour; after startTime.'),
   "includeClosedDays": zod.boolean().default(updateDutyRosterBodyIncludeClosedDaysDefault).describe('The duty also runs on holidays and other days the school is closed.'),
   "notes": zod.string().max(updateDutyRosterBodyNotesMax).nullish(),
-  "status": zod.enum(['active', 'inactive']).default(updateDutyRosterBodyStatusDefault)
+  "status": zod.enum(['active', 'inactive']).default(updateDutyRosterBodyStatusDefault),
+  "staffUserIds": zod.array(zod.string().uuid()).min(updateDutyRosterBodyStaffUserIdsMin).max(updateDutyRosterBodyStaffUserIdsMax).optional().describe('The staff the roster rotates through, in order: 1 to 50 different active staff users whose staff type fits the duty type. Required while the roster is active. Saving the roster creates its duty assignments for the next 30 days.')
 }).describe('Every field is replaced on update. Blank optional text is stored as null.')
 
 export const updateDutyRosterResponseCodeMax = 20;
@@ -7796,6 +7830,9 @@ export const updateDutyRosterResponseDayOfMonthMax = 31;
 export const updateDutyRosterResponseStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const updateDutyRosterResponseEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
 export const updateDutyRosterResponseNotesMax = 1000;
+
+export const updateDutyRosterResponseStaffItemPositionMin = 1;
+export const updateDutyRosterResponseStaffItemPositionMax = 50;
 
 
 
@@ -7815,6 +7852,11 @@ export const UpdateDutyRosterResponse = zod.object({
   "includeClosedDays": zod.boolean().describe('The duty also runs on holidays and other days the school is closed.'),
   "notes": zod.string().max(updateDutyRosterResponseNotesMax).nullable(),
   "status": zod.enum(['active', 'inactive']),
+  "staff": zod.array(zod.object({
+  "userId": zod.string().uuid(),
+  "name": zod.string().describe('The staff member\'s display name.'),
+  "position": zod.number().int().min(updateDutyRosterResponseStaffItemPositionMin).max(updateDutyRosterResponseStaffItemPositionMax).describe('1 is first in the rotation.')
+})).describe('The staff in rotation order.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })
@@ -7851,6 +7893,7 @@ export const ListDutyAssignmentsQueryParams = zod.object({
   "toDate": zod.string().date().optional(),
   "dutyTypeId": zod.string().uuid().optional(),
   "staffUserId": zod.string().uuid().optional(),
+  "rosterId": zod.string().uuid().optional(),
   "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).optional()
 })
 
@@ -7879,6 +7922,8 @@ export const ListDutyAssignmentsResponse = zod.object({
   "endTime": zod.string().regex(listDutyAssignmentsResponseItemsItemEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
   "remarks": zod.string().max(listDutyAssignmentsResponseItemsItemRemarksMax).nullable(),
   "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "rosterId": zod.string().uuid().nullable().describe('The duty roster that generated this assignment; empty when entered by hand.'),
+  "editedByHand": zod.boolean().describe('A generated assignment that was changed through the API; saving its roster again leaves it alone.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })),
@@ -7926,6 +7971,8 @@ export const CreateDutyAssignmentResponse = zod.object({
   "endTime": zod.string().regex(createDutyAssignmentResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
   "remarks": zod.string().max(createDutyAssignmentResponseRemarksMax).nullable(),
   "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "rosterId": zod.string().uuid().nullable().describe('The duty roster that generated this assignment; empty when entered by hand.'),
+  "editedByHand": zod.boolean().describe('A generated assignment that was changed through the API; saving its roster again leaves it alone.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })
@@ -7955,6 +8002,8 @@ export const GetDutyAssignmentResponse = zod.object({
   "endTime": zod.string().regex(getDutyAssignmentResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
   "remarks": zod.string().max(getDutyAssignmentResponseRemarksMax).nullable(),
   "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "rosterId": zod.string().uuid().nullable().describe('The duty roster that generated this assignment; empty when entered by hand.'),
+  "editedByHand": zod.boolean().describe('A generated assignment that was changed through the API; saving its roster again leaves it alone.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })
@@ -8000,6 +8049,8 @@ export const UpdateDutyAssignmentResponse = zod.object({
   "endTime": zod.string().regex(updateDutyAssignmentResponseEndTimeRegExp).nullable().describe('HH:MM, 24-hour; after startTime.'),
   "remarks": zod.string().max(updateDutyAssignmentResponseRemarksMax).nullable(),
   "status": zod.enum(['scheduled', 'done', 'missed', 'cancelled']).describe('Set by hand by the school.'),
+  "rosterId": zod.string().uuid().nullable().describe('The duty roster that generated this assignment; empty when entered by hand.'),
+  "editedByHand": zod.boolean().describe('A generated assignment that was changed through the API; saving its roster again leaves it alone.'),
   "createdAt": zod.string().datetime({"offset":true}),
   "updatedAt": zod.string().datetime({"offset":true})
 })
