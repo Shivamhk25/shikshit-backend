@@ -859,7 +859,7 @@ RESOURCES += [
 RESOURCES += [
     dict(
         stem="examinationtypes", nouns="examination types", module="exm", name="ExaminationType", plural="ExaminationTypes", path="/examination-types", idParam="examinationTypeId",
-        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=False,
+        perm="exm.examination_types", pkg="examinationtypes", domain="ExaminationType", field="examinationTypes", noun="examination type", in_use=True,
         sort="code, name, weightage, createdAt",
         filters=[STATUS_FILTER],
         fields=[
@@ -1039,6 +1039,44 @@ RESOURCES += [
             dict(n="coScholasticHeading", k="string?", max=100, desc="Heading of the co-scholastic grid. Plain text."),
             dict(n="nonScholasticHeading", k="string?", max=100, desc="Heading of the non-scholastic grid. Plain text."),
             STATUS,
+        ],
+    ),
+]
+
+
+# EXM-02 examinations.
+RESOURCES += [
+    dict(
+        stem="examinations", nouns="examinations", module="exm", name="Examination", plural="Examinations", path="/examinations", idParam="examinationId",
+        perm="exm.examinations", pkg="examinations", domain="Examination", field="examinations", noun="examination", in_use=False,
+        sort="title, examDate, className, sectionName, subjectName, examinationTypeCode, termTitle, createdAt",
+        filters=[dict(n="yearId", k="uuid"), dict(n="termId", k="uuid"), dict(n="examinationTypeId", k="uuid"), dict(n="classId", k="uuid"),
+                 dict(n="sectionId", k="uuid"), dict(n="subjectId", k="uuid"), dict(n="teacherId", k="uuid")],
+        fields=[
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="examinationTypeId", k="uuid", req=True, desc="An active examination type."),
+            dict(n="examinationTypeCode", k="string", ro=True),
+            dict(n="examinationTypeName", k="string", ro=True),
+            dict(n="termId", k="uuid", req=True, desc="The academic term; the examination belongs to the term's academic year."),
+            dict(n="termTitle", k="string", ro=True),
+            dict(n="yearId", k="uuid", ro=True),
+            dict(n="yearName", k="string", ro=True),
+            dict(n="classId", k="uuid", req=True),
+            dict(n="classCode", k="string", ro=True),
+            dict(n="className", k="string", ro=True),
+            dict(n="sectionId", k="uuid", req=True, desc="A section mapped to the class in the term's academic year."),
+            dict(n="sectionCode", k="string", ro=True),
+            dict(n="sectionName", k="string", ro=True),
+            dict(n="subjectId", k="uuid", req=True),
+            dict(n="subjectCode", k="string", ro=True),
+            dict(n="subjectName", k="string", ro=True),
+            dict(n="teacherId", k="uuid?", desc="An active staff member (GET /colleagues)."),
+            dict(n="teacherName", k="string?", ro=True),
+            dict(n="examDate", k="date", req=True, desc="A day inside the academic term."),
+            dict(n="startTime", k="string?", pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, India time."),
+            dict(n="endTime", k="string?", pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$", desc="24-hour HH:MM, after the start time; needs a start time."),
+            dict(n="maxMarks", k="int", req=True, lo=1, hi=1000),
+            dict(n="passingMarks", k="int", req=True, lo=0, hi=1000, desc="Not above maxMarks."),
         ],
     ),
 ]

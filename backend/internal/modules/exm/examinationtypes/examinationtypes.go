@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
@@ -77,6 +79,17 @@ var spec = resource.Spec[ExaminationType, Input]{
 	SearchColumns: []string{"code", "name"},
 	Sorts:         SortKeys, DefaultSort: DefaultSort,
 	Normalise: Normalise,
+	// a type still used by a live examination cannot be deleted; make it inactive instead
+	BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
+		var n int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM examinations WHERE examination_type_id::text = $1 AND deleted_at IS NULL`, id).Scan(&n); err != nil {
+			return err
+		}
+		if n > 0 {
+			return resource.InUseError{Message: "Examinations still use this type. Move them or make the type inactive."}
+		}
+		return nil
+	},
 	Constraints: map[string]crud.FieldError{
 		"examination_types_tenant_code_uq": {Field: "code", Code: "duplicate", Message: "Another examination type already uses this code."},
 	},
@@ -113,7 +126,7 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 	return s.store().Update(ctx, a, id, in)
 }
 
-// Delete soft-deletes an examination type.
+// Delete soft-deletes an examination type that no examination uses.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
 	return s.store().Delete(ctx, a, id)
 }
