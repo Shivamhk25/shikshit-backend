@@ -5909,6 +5909,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search screens and records for the command palette
+         * @description Returns matches grouped by type. A group appears only for a type the caller may see, and each type is read with
+         *     the same permission, module and data scope as that type's own list endpoint (`screen` uses the caller's own
+         *     menu; `student` and `guardian` follow `GET /students` and `GET /guardians`, so a teacher finds only students
+         *     of their class sections; `class` follows `GET /classes`; `staff` follows `GET /users`). A type the caller may
+         *     not see is left out of the answer, not refused. Groups with no match are left out.
+         *
+         *     Matching is a case-insensitive "contains" on names (and student registration codes, class codes). Phone
+         *     numbers, email addresses, government ids (APAAR, Aadhaar) are never searched and never returned. Results hold
+         *     only an id, a title and a short subtitle.
+         *
+         *     **Limits.** `q` is 2 to 100 characters (400 otherwise). `limit` is per type, 1 to 10, default 5; there is no
+         *     paging, a palette narrows by typing. **Audit.** Student, guardian and staff results are each written to the
+         *     data access log (who, which record, the fields shown, purpose `search`). The text typed is never stored.
+         *     Support visits are refused (403).
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/approvals": {
         parameters: {
             query?: never;
@@ -13298,6 +13331,23 @@ export interface components {
         ColleaguePage: {
             items: components["schemas"]["Colleague"][];
             page: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        SearchType: "screen" | "student" | "guardian" | "class" | "staff";
+        SearchHit: {
+            /** @description A screen id for type screen, a record id (uuid) otherwise. */
+            id: string;
+            title: string;
+            subtitle: string | null;
+            /** @description The screen that opens this hit, when it is in the caller's own menu; otherwise null. */
+            screenId: string | null;
+        };
+        SearchGroup: {
+            type: components["schemas"]["SearchType"];
+            items: components["schemas"]["SearchHit"][];
+        };
+        SearchResults: {
+            groups: components["schemas"]["SearchGroup"][];
         };
         /** @enum {string} */
         ApprovalStatus: "pending" | "approved" | "rejected" | "cancelled";
@@ -27105,6 +27155,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ColleaguePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                q: string;
+                /** @description Comma-separated types to search. Default is all. */
+                types?: components["schemas"]["SearchType"][];
+                /** @description Most results per type. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The groups, in the order screen, student, guardian, class, staff. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
                 };
             };
             400: components["responses"]["BadRequest"];

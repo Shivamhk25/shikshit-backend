@@ -1412,6 +1412,15 @@ const (
 	ScopeAssignmentInputScopeTypeClassSection ScopeAssignmentInputScopeType = "class_section"
 )
 
+// Defines values for SearchType.
+const (
+	SearchTypeClass    SearchType = "class"
+	SearchTypeGuardian SearchType = "guardian"
+	SearchTypeScreen   SearchType = "screen"
+	SearchTypeStaff    SearchType = "staff"
+	SearchTypeStudent  SearchType = "student"
+)
+
 // Defines values for SectionStatus.
 const (
 	SectionStatusActive   SectionStatus = "active"
@@ -2421,10 +2430,10 @@ const (
 
 // Defines values for ListFeeTypesParamsApplicability.
 const (
-	All              ListFeeTypesParamsApplicability = "all"
-	ExistingStudents ListFeeTypesParamsApplicability = "existing_students"
-	NewStudents      ListFeeTypesParamsApplicability = "new_students"
-	Optional         ListFeeTypesParamsApplicability = "optional"
+	ListFeeTypesParamsApplicabilityAll              ListFeeTypesParamsApplicability = "all"
+	ListFeeTypesParamsApplicabilityExistingStudents ListFeeTypesParamsApplicability = "existing_students"
+	ListFeeTypesParamsApplicabilityNewStudents      ListFeeTypesParamsApplicability = "new_students"
+	ListFeeTypesParamsApplicabilityOptional         ListFeeTypesParamsApplicability = "optional"
 )
 
 // Defines values for ListFeeTypesParamsStatus.
@@ -8230,6 +8239,31 @@ type ScopeAssignmentInput struct {
 // ScopeAssignmentInputScopeType defines model for ScopeAssignmentInput.ScopeType.
 type ScopeAssignmentInputScopeType string
 
+// SearchGroup defines model for SearchGroup.
+type SearchGroup struct {
+	Items []SearchHit `json:"items"`
+	Type  SearchType  `json:"type"`
+}
+
+// SearchHit defines model for SearchHit.
+type SearchHit struct {
+	// Id A screen id for type screen, a record id (uuid) otherwise.
+	Id string `json:"id"`
+
+	// ScreenId The screen that opens this hit, when it is in the caller's own menu; otherwise null.
+	ScreenId *string `json:"screenId"`
+	Subtitle *string `json:"subtitle"`
+	Title    string  `json:"title"`
+}
+
+// SearchResults defines model for SearchResults.
+type SearchResults struct {
+	Groups []SearchGroup `json:"groups"`
+}
+
+// SearchType defines model for SearchType.
+type SearchType string
+
 // Section defines model for Section.
 type Section struct {
 	Code        string             `json:"code"`
@@ -11711,6 +11745,17 @@ type ListScopeAssignmentsParams struct {
 // ListScopeAssignmentsParamsScopeType defines parameters for ListScopeAssignments.
 type ListScopeAssignmentsParamsScopeType string
 
+// SearchParams defines parameters for Search.
+type SearchParams struct {
+	Q string `form:"q" json:"q"`
+
+	// Types Comma-separated types to search. Default is all.
+	Types *[]SearchType `form:"types,omitempty" json:"types,omitempty"`
+
+	// Limit Most results per type.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // ListSectionsParams defines parameters for ListSections.
 type ListSectionsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -13998,6 +14043,9 @@ type ServerInterface interface {
 	// Remove a scope assignment
 	// (DELETE /scope-assignments/{assignmentId})
 	DeleteScopeAssignment(ctx echo.Context, assignmentId openapi_types.UUID) error
+	// Search screens and records for the command palette
+	// (GET /search)
+	Search(ctx echo.Context, params SearchParams) error
 	// List sections
 	// (GET /sections)
 	ListSections(ctx echo.Context, params ListSectionsParams) error
@@ -22949,6 +22997,40 @@ func (w *ServerInterfaceWrapper) DeleteScopeAssignment(ctx echo.Context) error {
 	return err
 }
 
+// Search converts echo context to params.
+func (w *ServerInterfaceWrapper) Search(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SearchParams
+	// ------------- Required query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "types" -------------
+
+	err = runtime.BindQueryParameter("form", false, false, "types", ctx.QueryParams(), &params.Types)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter types: %s", err))
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "limit", ctx.QueryParams(), &params.Limit)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter limit: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.Search(ctx, params)
+	return err
+}
+
 // ListSections converts echo context to params.
 func (w *ServerInterfaceWrapper) ListSections(ctx echo.Context) error {
 	var err error
@@ -27249,6 +27331,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/scope-assignments", wrapper.ListScopeAssignments)
 	router.POST(baseURL+"/scope-assignments", wrapper.CreateScopeAssignment)
 	router.DELETE(baseURL+"/scope-assignments/:assignmentId", wrapper.DeleteScopeAssignment)
+	router.GET(baseURL+"/search", wrapper.Search)
 	router.GET(baseURL+"/sections", wrapper.ListSections)
 	router.POST(baseURL+"/sections", wrapper.CreateSection)
 	router.DELETE(baseURL+"/sections/:sectionId", wrapper.DeleteSection)
@@ -47248,6 +47331,56 @@ func (response DeleteScopeAssignment404ApplicationProblemPlusJSONResponse) Visit
 	return json.NewEncoder(w).Encode(response)
 }
 
+type SearchRequestObject struct {
+	Params SearchParams
+}
+
+type SearchResponseObject interface {
+	VisitSearchResponse(w http.ResponseWriter) error
+}
+
+type Search200JSONResponse SearchResults
+
+func (response Search200JSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type Search400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response Search400ApplicationProblemPlusJSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type Search401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response Search401ApplicationProblemPlusJSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type Search403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response Search403ApplicationProblemPlusJSONResponse) VisitSearchResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListSectionsRequestObject struct {
 	Params ListSectionsParams
 }
@@ -57613,6 +57746,9 @@ type StrictServerInterface interface {
 	// Remove a scope assignment
 	// (DELETE /scope-assignments/{assignmentId})
 	DeleteScopeAssignment(ctx context.Context, request DeleteScopeAssignmentRequestObject) (DeleteScopeAssignmentResponseObject, error)
+	// Search screens and records for the command palette
+	// (GET /search)
+	Search(ctx context.Context, request SearchRequestObject) (SearchResponseObject, error)
 	// List sections
 	// (GET /sections)
 	ListSections(ctx context.Context, request ListSectionsRequestObject) (ListSectionsResponseObject, error)
@@ -67659,6 +67795,31 @@ func (sh *strictHandler) DeleteScopeAssignment(ctx echo.Context, assignmentId op
 		return err
 	} else if validResponse, ok := response.(DeleteScopeAssignmentResponseObject); ok {
 		return validResponse.VisitDeleteScopeAssignmentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// Search operation middleware
+func (sh *strictHandler) Search(ctx echo.Context, params SearchParams) error {
+	var request SearchRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.Search(ctx.Request().Context(), request.(SearchRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "Search")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SearchResponseObject); ok {
+		return validResponse.VisitSearchResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

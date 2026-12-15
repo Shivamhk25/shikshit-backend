@@ -101,6 +101,7 @@ type Handler struct {
 	studentRegistrations   StudentRegistrationService
 	admissionInsights      AdmissionInsightsService
 	studentIdentity        StudentIdentityService
+	search                 SearchService
 	admissions             AdmissionService
 	promotions             PromotionService
 	studentTransfers       StudentTransferService

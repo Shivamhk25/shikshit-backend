@@ -586,6 +586,17 @@ func narrowToScope(ctx context.Context, p *scopePolicy, scopes []string, permiss
 	return scope.WithClassSections(ctx, ids), true
 }
 
+// scopedContext returns the context to serve a permission's operation with: narrowed to the caller's class sections or
+// own records for a personal-data resource (scopedResources), or false to refuse. A resource not in scopedResources is
+// served as is. Unified search uses it too, so every type is narrowed exactly as its own list endpoint is.
+func scopedContext(ctx context.Context, a authz.Access, permission string) (context.Context, bool) {
+	res := permissionResource(permission)
+	if scopedResources[res] == nil {
+		return ctx, true
+	}
+	return narrowToScope(ctx, scopedResources[res], a.Effective.Scopes[res], permission)
+}
+
 // permissionResource is the "module.resource" part of a permission code: "stu.students.view" gives "stu.students".
 func permissionResource(code string) string {
 	if i := strings.LastIndexByte(code, '.'); i > 0 {
@@ -686,13 +697,11 @@ func (h *Handler) authenticate(next gen.StrictHandlerFunc, operationID string) g
 			if !a.Effective.Can(need.Permission) {
 				return nil, problem.Write(c, http.StatusForbidden, "permission_denied", "You do not have permission to do this.")
 			}
-			if res := permissionResource(need.Permission); scopedResources[res] != nil {
-				narrowed, ok := narrowToScope(ctx, scopedResources[res], a.Effective.Scopes[res], need.Permission)
-				if !ok {
-					return nil, problem.Write(c, http.StatusForbidden, "permission_denied", "You do not have permission to do this.")
-				}
-				ctx = narrowed
+			narrowed, ok := scopedContext(ctx, a, need.Permission)
+			if !ok {
+				return nil, problem.Write(c, http.StatusForbidden, "permission_denied", "You do not have permission to do this.")
 			}
+			ctx = narrowed
 			ctx = context.WithValue(ctx, accessKey{}, a)
 			if p.Support != nil {
 				// every read during a visit goes into the school's audit trail, with the reason
