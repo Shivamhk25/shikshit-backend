@@ -1,0 +1,79 @@
+# IAM-10 sign-in methods and session policy of one institute. Written by hand.
+paths:
+  /institute/sign-in-policy:
+    get:
+      operationId: getSignInPolicy
+      summary: The institute's sign-in methods and session policy
+      description: Platform defaults when the institute has not chosen.
+      tags: [iam]
+      x-permission: iam.sign_in.view
+      x-module: iam
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The policy.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SignInPolicy' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    put:
+      operationId: setSignInPolicy
+      summary: Change the institute's sign-in methods and session policy
+      description: |
+        Replaces the whole policy and is audited. Applies on the next sign-in or token refresh. Password sign-in cannot be
+        turned off unless Google sign-in is on and available (400 `no_sign_in_method`); Google sign-in needs at least one
+        allowed email domain.
+      tags: [iam]
+      x-permission: iam.sign_in.manage
+      x-module: iam
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignInPolicy' }
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SignInPolicy' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    SignInPolicy:
+      type: object
+      required: [passwordLogin, googleLogin, googleDomains, mfaRequiredRoles, sessionDays, idleTimeoutMinutes, maxFailedLogins, lockMinutes]
+      properties:
+        passwordLogin: { type: boolean }
+        googleLogin: { type: boolean }
+        googleDomains:
+          type: array
+          maxItems: 20
+          items: { type: string, example: school.edu.in }
+        mfaRequiredRoles:
+          type: array
+          maxItems: 30
+          description: Role codes whose holders must use two-step sign-in.
+          items: { type: string, example: accountant }
+        sessionDays: { type: integer, minimum: 1, maximum: 90, description: Lifetime of each refresh token in days. }
+        idleTimeoutMinutes:
+          type: integer
+          nullable: true
+          minimum: 5
+          maximum: 43200
+          description: A session unused for this long must sign in again. Null means no limit.
+        maxFailedLogins: { type: integer, minimum: 3, maximum: 20 }
+        lockMinutes: { type: integer, minimum: 1, maximum: 1440 }

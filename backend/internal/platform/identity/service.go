@@ -104,7 +104,12 @@ func (s *Service) Login(ctx context.Context, username, password string, c Client
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
-		if !found || hash == "" {
+		eff, err := s.effective(ctx, tx)
+		if err != nil {
+			return err
+		}
+		// Password sign-in turned off for this institute: same answer as a wrong password, so nothing is revealed.
+		if !found || hash == "" || !eff.passwordLogin {
 			_, _ = VerifyPassword(password, s.dummyHash)
 			failure = ErrInvalidCredentials
 			return nil
@@ -117,8 +122,8 @@ func (s *Service) Login(ctx context.Context, username, password string, c Client
 		now := s.now()
 		if !match {
 			failed++
-			if failed >= s.policy.MaxFailedLogins {
-				until := now.Add(s.policy.LockDuration)
+			if failed >= eff.maxFailedLogins {
+				until := now.Add(eff.lockDuration)
 				if _, err := tx.Exec(ctx, `UPDATE users SET failed_login_count = 0, locked_until = $2 WHERE id = $1`, id, until); err != nil {
 					return err
 				}
@@ -177,15 +182,15 @@ func (s *Service) Refresh(ctx context.Context, refreshToken string, c Client) (T
 	err := tenancy.WithTenantTx(ctx, s.db, func(ctx context.Context, tx pgx.Tx) error {
 		var (
 			sid, userID, family string
-			expires             time.Time
+			expires, lastUsed   time.Time
 			revoked             *time.Time
 			status              string
 		)
 		err := tx.QueryRow(ctx, `
-			SELECT s.id::text, s.user_id::text, s.family_id::text, s.expires_at, s.revoked_at, u.status
+			SELECT s.id::text, s.user_id::text, s.family_id::text, s.expires_at, s.last_used_at, s.revoked_at, u.status
 			FROM sessions s JOIN users u ON u.tenant_id = s.tenant_id AND u.id = s.user_id
 			WHERE s.token_hash = $1 FOR UPDATE OF s`, hashToken(refreshToken)).
-			Scan(&sid, &userID, &family, &expires, &revoked, &status)
+			Scan(&sid, &userID, &family, &expires, &lastUsed, &revoked, &status)
 		if errors.Is(err, pgx.ErrNoRows) {
 			failure = ErrInvalidRefresh
 			return nil
@@ -202,7 +207,11 @@ func (s *Service) Refresh(ctx context.Context, refreshToken string, c Client) (T
 			failure = ErrRefreshReuse
 			return nil
 		}
-		if !expires.After(now) || status != "active" {
+		eff, err := s.effective(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if !expires.After(now) || status != "active" || (eff.idle > 0 && now.Sub(lastUsed) > eff.idle) {
 			failure = ErrInvalidRefresh
 			return nil
 		}
@@ -244,7 +253,11 @@ func (s *Service) openSession(ctx context.Context, tx pgx.Tx, tenantID, userID, 
 		return Tokens{}, err
 	}
 	sessionID := uuid.NewString()
-	expires := now.Add(s.policy.RefreshTTL)
+	eff, err := s.effective(ctx, tx)
+	if err != nil {
+		return Tokens{}, err
+	}
+	expires := now.Add(eff.sessionTTL)
 	_, err = tx.Exec(ctx, `
 		INSERT INTO sessions (id, tenant_id, user_id, family_id, token_hash, client, client_version, ip, user_agent, created_at, last_used_at, expires_at)
 		VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, NULLIF($9, ''), $10, $10, $11)`,

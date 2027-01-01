@@ -555,6 +555,8 @@ paths:
     $ref: './modules/iam-appearance.yaml#/paths/~1institute~1appearance'
   /me/preferences:
     $ref: './modules/iam-appearance.yaml#/paths/~1me~1preferences'
+  /institute/sign-in-policy:
+    $ref: './modules/iam-sign-in.yaml#/paths/~1institute~1sign-in-policy'
   /me/notifications:
     $ref: './modules/iam-notifications.yaml#/paths/~1me~1notifications'
   /me/notifications/read-all:

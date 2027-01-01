@@ -5813,6 +5813,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/institute/sign-in-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The institute's sign-in methods and session policy
+         * @description Platform defaults when the institute has not chosen.
+         */
+        get: operations["getSignInPolicy"];
+        /**
+         * Change the institute's sign-in methods and session policy
+         * @description Replaces the whole policy and is audited. Applies on the next sign-in or token refresh. Password sign-in cannot be
+         *     turned off unless Google sign-in is on and available (400 `no_sign_in_method`); Google sign-in needs at least one
+         *     allowed email domain.
+         */
+        put: operations["setSignInPolicy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -13264,6 +13290,19 @@ export interface components {
              * @enum {string}
              */
             themeMode: "light" | "dark" | "system";
+        };
+        SignInPolicy: {
+            passwordLogin: boolean;
+            googleLogin: boolean;
+            googleDomains: string[];
+            /** @description Role codes whose holders must use two-step sign-in. */
+            mfaRequiredRoles: string[];
+            /** @description Lifetime of each refresh token in days. */
+            sessionDays: number;
+            /** @description A session unused for this long must sign in again. Null means no limit. */
+            idleTimeoutMinutes: number | null;
+            maxFailedLogins: number;
+            lockMinutes: number;
         };
         Notification: {
             /** Format: uuid */
@@ -27014,6 +27053,57 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    getSignInPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The policy. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInPolicy"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setSignInPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInPolicy"];
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInPolicy"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listMyNotifications: {

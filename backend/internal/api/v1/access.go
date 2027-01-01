@@ -403,6 +403,8 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"SetParentChildAccess":               {"iam.parent_links.edit", "iam"},
 	"GetInstituteAppearance":             {"iam.appearance.view", "iam"},
 	"SetInstituteAppearance":             {"iam.appearance.manage", "iam"},
+	"GetSignInPolicy":                    {"iam.sign_in.view", "iam"},
+	"SetSignInPolicy":                    {"iam.sign_in.manage", "iam"},
 	// CRT-03 certificate templates and CRT-05 print templates: school data, institute-wide (not in scopedResources)
 	"ListCertificateTemplates":    {"crt.certificate_templates.view", "crt"},
 	"GetCertificateTemplate":      {"crt.certificate_templates.view", "crt"},
