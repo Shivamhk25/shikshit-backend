@@ -348,7 +348,12 @@ func (s Service) RotateKey(ctx context.Context, a audit.Actor, id string, r Righ
 			return err
 		}
 		// serialise with a concurrent rotation of the same device
-		if _, err := tx.Exec(ctx, `SELECT 1 FROM devices WHERE id::text = $1 FOR UPDATE`, id); err != nil {
+		// and lock the live row, so a concurrent Delete cannot leave a live key on a deleted device
+		var locked int
+		if err := tx.QueryRow(ctx, `SELECT 1 FROM devices WHERE id::text = $1 AND deleted_at IS NULL FOR UPDATE`, id).Scan(&locked); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrNotFound
+			}
 			return err
 		}
 		if key, err = issue(ctx, tx, t.ID, id); err != nil {

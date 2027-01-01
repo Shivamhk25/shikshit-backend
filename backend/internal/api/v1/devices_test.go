@@ -296,11 +296,23 @@ func TestDevicesAreNotFoundWhenTheModuleIsOff(t *testing.T) {
 
 func TestDefaultRolesGetTheDeviceGrantsFromTheModuleSpec(t *testing.T) {
 	s := newDeviceStack(t)
-	for role, pattern := range map[string]string{"transport_manager": "dev.*.*", "warden": "dev.*.*", "principal": "dev.*.view"} {
-		var n int
-		if err := s.adm.QueryRow(bg, `SELECT count(*) FROM role_permissions rp JOIN roles r ON r.id = rp.role_id AND r.tenant_id = rp.tenant_id
-			WHERE r.tenant_id = $1 AND r.template_code = $2 AND rp.permission_code = $3 AND rp.scope = 'tenant'`, s.tenant["alpha"], role, pattern).Scan(&n); err != nil || n != 1 {
-			t.Errorf("%s grant %s = %d (%v)", role, pattern, n, err)
+	// managers get the console wildcard and each class pair by name (no dev.*.*); the Principal views every class
+	manager := []string{"dev.device_management.*"}
+	for _, c := range devices.Classes {
+		manager = append(manager, "dev.devices_"+c+".view", "dev.devices_"+c+".manage")
+	}
+	grants := map[string][]string{"transport_manager": manager, "warden": manager, "principal": {"dev.*.view"}}
+	for role, codes := range grants {
+		for _, code := range codes {
+			var n int
+			if err := s.adm.QueryRow(bg, `SELECT count(*) FROM role_permissions rp JOIN roles r ON r.id = rp.role_id AND r.tenant_id = rp.tenant_id
+				WHERE r.tenant_id = $1 AND r.template_code = $2 AND rp.permission_code = $3 AND rp.scope = 'tenant'`, s.tenant["alpha"], role, code).Scan(&n); err != nil || n != 1 {
+				t.Errorf("%s grant %s = %d (%v)", role, code, n, err)
+			}
+		}
+		var total int
+		if err := s.adm.QueryRow(bg, `SELECT count(*) FROM role_template_permissions WHERE template_code = $1 AND permission_code LIKE 'dev.%'`, role).Scan(&total); err != nil || total != len(codes) {
+			t.Errorf("%s template has %d device grants, want exactly %d (%v)", role, total, len(codes), err)
 		}
 	}
 	var others int
@@ -375,6 +387,8 @@ func TestDeviceListBoundsSortAndIdentifiers(t *testing.T) {
 			t.Errorf("?%s: status = %d %s", q, rec.Code, rec.Body)
 		}
 	}
+	// the contract's PageSize is 1..200 (components/common.yaml): 200 is accepted, 201 is refused above
+	want(t, s.do(http.MethodGet, alphaHost, "/devices?pageSize=200", admin, ""), http.StatusOK, "")
 	got := decode[devicePageOut](t, s.do(http.MethodGet, alphaHost, "/devices?sort=-serial&pageSize=100", admin, ""))
 	if len(got.Items) != 2 || got.Items[0].Serial != "B-1" {
 		t.Errorf("descending by serial = %+v", got.Items)
@@ -419,5 +433,49 @@ func TestDeviceKeyRotatedWhileDisabledStaysInactiveUntilEnabled(t *testing.T) {
 	want(t, s.do(http.MethodPatch, alphaHost, "/devices/"+made.Device.ID, admin, `{"status":"enabled"}`), http.StatusOK, "")
 	if s.deviceKeyActive(t, "alpha", made.APIKey) || !s.deviceKeyActive(t, "alpha", fresh.APIKey) {
 		t.Error("after enabling, only the newest key must work")
+	}
+}
+
+// A rotation racing a delete must never leave a live key on a deleted device, and rotating a deleted device is 404.
+func TestDeviceRotateVersusDeleteLeavesNoLiveKey(t *testing.T) {
+	s := newDeviceStack(t)
+	admin := s.signIn(t, alphaHost, "admin", password)
+
+	gone := s.newDevice(t, alphaHost, admin, "pos_terminal", "RD-GONE")
+	want(t, s.do(http.MethodDelete, alphaHost, "/devices/"+gone.Device.ID, admin, ""), http.StatusNoContent, "")
+	want(t, s.do(http.MethodPost, alphaHost, "/devices/"+gone.Device.ID+"/rotate-key", admin, ""), http.StatusNotFound, "not_found")
+
+	// Deterministic race: a delete is in flight (row locked, not yet committed) when the rotation starts. The
+	// rotation must wait for the lock, then see the device is deleted and answer 404.
+	d := s.newDevice(t, alphaHost, admin, "pos_terminal", "RD-RACE")
+	ctx := context.Background()
+	tx, err := s.adm.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE devices SET deleted_at = now() WHERE id::text = $1`, d.Device.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE device_credentials SET revoked_at = now() WHERE device_id::text = $1 AND revoked_at IS NULL`, d.Device.ID); err != nil {
+		t.Fatal(err)
+	}
+	codes := make(chan int, 1)
+	go func() {
+		codes <- s.do(http.MethodPost, alphaHost, "/devices/"+d.Device.ID+"/rotate-key", admin, "").Code
+	}()
+	time.Sleep(500 * time.Millisecond)
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if code := <-codes; code != http.StatusNotFound {
+		t.Errorf("rotate racing a delete = %d, want 404", code)
+	}
+	var raced int
+	if err := s.adm.QueryRow(ctx, `SELECT count(*) FROM device_credentials WHERE device_id::text = $1 AND revoked_at IS NULL`, d.Device.ID).Scan(&raced); err != nil || raced != 0 {
+		t.Fatalf("deleted device has %d live credentials (%v)", raced, err)
+	}
+	var live int
+	if err := s.adm.QueryRow(context.Background(), `SELECT count(*) FROM device_credentials WHERE device_id::text = $1 AND revoked_at IS NULL`, gone.Device.ID).Scan(&live); err != nil || live != 0 {
+		t.Errorf("rotate on a deleted device left %d live credentials (%v)", live, err)
 	}
 }

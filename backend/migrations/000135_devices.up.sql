@@ -53,16 +53,31 @@ FROM unnest(ARRAY['devices_gps_tracker', 'devices_attendance_terminal', 'devices
                   'devices_pos_terminal', 'devices_tap_reader']) AS r, unnest(ARRAY['view', 'manage']) AS a
 ON CONFLICT DO NOTHING;
 
--- Module spec defaults: manage = Transport Manager and Warden (Admin holds *.*.*), view = Principal. Existing
--- institutes' unedited copies of those roles get the same grants. Holders' access versions move through the
--- role_permissions triggers (000004).
-INSERT INTO role_template_permissions (template_code, permission_code, scope) VALUES
-    ('transport_manager', 'dev.*.*', 'tenant'), ('warden', 'dev.*.*', 'tenant'), ('principal', 'dev.*.view', 'tenant')
+-- Module spec defaults: manage = Transport Manager and Warden (Admin holds *.*.*), view = Principal. The backfill
+-- covers every non-system copy of those roles in existing institutes, edited or not. A wildcard segment is either
+-- '*' or a whole name (000004), so "dev.devices_*.*" is not possible: the managers get dev.device_management.* and
+-- the twelve per-class codes listed out, which is no wider than dev.*.* but names what it grants. Holders' access
+-- versions move through the role_permissions triggers (000004).
+-- Note: serial is unique per institute across classes, so a 409 on a serial can reveal that it exists in a class
+-- the caller may not see (accepted, DEV-01 review Low-1).
+CREATE TEMP TABLE _dev_grants (template text, code text) ON COMMIT DROP;
+INSERT INTO _dev_grants
+SELECT t.template, c.code
+FROM (VALUES ('transport_manager'), ('warden')) AS t(template),
+     (SELECT 'dev.device_management.*' AS code
+      UNION ALL
+      SELECT 'dev.' || r || '.' || a
+      FROM unnest(ARRAY['devices_gps_tracker', 'devices_attendance_terminal', 'devices_card_reader', 'devices_locker_controller',
+                        'devices_pos_terminal', 'devices_tap_reader']) AS r, unnest(ARRAY['view', 'manage']) AS a) AS c;
+INSERT INTO _dev_grants VALUES ('principal', 'dev.*.view');
+
+INSERT INTO role_template_permissions (template_code, permission_code, scope)
+SELECT template, code, 'tenant' FROM _dev_grants
 ON CONFLICT DO NOTHING;
 
 INSERT INTO role_permissions (tenant_id, role_id, permission_code, scope)
 SELECT r.tenant_id, r.id, g.code, 'tenant'
 FROM roles r
-JOIN (VALUES ('transport_manager', 'dev.*.*'), ('warden', 'dev.*.*'), ('principal', 'dev.*.view')) AS g(template, code) ON g.template = r.template_code
+JOIN _dev_grants g ON g.template = r.template_code
 WHERE r.deleted_at IS NULL AND NOT r.is_system
 ON CONFLICT DO NOTHING;
