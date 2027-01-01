@@ -143,6 +143,7 @@ type Handler struct {
 	platform       PlatformAuthenticator
 	institutes     InstituteService
 	platformUsers  PlatformUserService
+	platformAudit  PlatformAuditService
 	files          PhotoService
 	platformCookie *CookieConfig
 }

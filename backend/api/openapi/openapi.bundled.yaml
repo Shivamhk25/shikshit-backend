@@ -16898,6 +16898,114 @@ paths:
           description: Password set; the user can sign in.
         '400':
           $ref: '#/components/responses/BadRequest'
+  /platform/audit/events:
+    get:
+      operationId: listPlatformAuditEvents
+      summary: Audit trail across institutes
+      description: |
+        Newest first, keyset-paged. `from` and `to` are required and at most 31 days apart (400 `range_too_wide`).
+        Rows carry who, what and when; the before/after snapshots, IP address and user agent are never returned.
+      tags:
+        - platform
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      parameters:
+        - $ref: '#/components/parameters/AuditFrom'
+        - $ref: '#/components/parameters/AuditTo'
+        - $ref: '#/components/parameters/AuditInstitute'
+        - $ref: '#/components/parameters/AuditResourceType'
+        - $ref: '#/components/parameters/AuditLimit'
+        - $ref: '#/components/parameters/AuditCursor'
+        - name: actorType
+          in: query
+          schema:
+            type: string
+            enum:
+              - user
+              - platform_user
+              - system
+              - device
+        - name: actorId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+          description: Exact action, for example platform_users.disable.
+      responses:
+        '200':
+          description: A page of events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlatformAuditEvent'
+                  nextCursor:
+                    type: string
+                    nullable: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /platform/audit/data-access:
+    get:
+      operationId: listPlatformDataAccess
+      summary: Sensitive reads across institutes
+      description: |
+        Rows of the sensitive-read log (who read which kind of record, which fields, for what purpose), newest first,
+        keyset-paged, same range rules as the audit trail. Each call is itself written to the audit trail.
+      tags:
+        - platform
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      parameters:
+        - $ref: '#/components/parameters/AuditFrom'
+        - $ref: '#/components/parameters/AuditTo'
+        - $ref: '#/components/parameters/AuditInstitute'
+        - $ref: '#/components/parameters/AuditResourceType'
+        - $ref: '#/components/parameters/AuditLimit'
+        - $ref: '#/components/parameters/AuditCursor'
+        - name: userId
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: The institute user who read.
+      responses:
+        '200':
+          description: A page of reads.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlatformDataAccess'
+                  nextCursor:
+                    type: string
+                    nullable: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /student-identity:
     get:
       operationId: searchStudentIdentity
@@ -32795,6 +32903,89 @@ components:
             emailQueued:
               type: boolean
               description: Present with a link. True when the link was also queued for email to the user.
+    PlatformAuditEvent:
+      type: object
+      required:
+        - id
+        - instituteId
+        - occurredAt
+        - actorType
+        - actorId
+        - source
+        - action
+        - resourceType
+        - resourceId
+        - requestId
+      properties:
+        id:
+          type: integer
+          format: int64
+        instituteId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null for platform-wide actions.
+        occurredAt:
+          type: string
+          format: date-time
+        actorType:
+          type: string
+        actorId:
+          type: string
+          format: uuid
+          nullable: true
+        source:
+          type: string
+        action:
+          type: string
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+          nullable: true
+        requestId:
+          type: string
+          nullable: true
+    PlatformDataAccess:
+      type: object
+      required:
+        - id
+        - instituteId
+        - occurredAt
+        - userId
+        - resourceType
+        - resourceId
+        - fields
+        - purpose
+        - requestId
+      properties:
+        id:
+          type: integer
+          format: int64
+        instituteId:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        userId:
+          type: string
+          format: uuid
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+          nullable: true
+        fields:
+          type: array
+          items:
+            type: string
+        purpose:
+          type: string
+          nullable: true
+        requestId:
+          type: string
+          nullable: true
     StudentIdentityMatch:
       type: object
       required:
@@ -33249,6 +33440,48 @@ components:
       schema:
         type: string
         format: uuid
+    AuditFrom:
+      name: from
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+    AuditTo:
+      name: to
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+      description: Exclusive; at most 31 days after `from`.
+    AuditInstitute:
+      name: instituteId
+      in: query
+      schema:
+        type: string
+        format: uuid
+    AuditResourceType:
+      name: resourceType
+      in: query
+      schema:
+        type: string
+        maxLength: 80
+    AuditLimit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    AuditCursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+        maxLength: 200
+      description: The `nextCursor` of the previous page.
     StudentIdPath:
       name: studentId
       in: path
