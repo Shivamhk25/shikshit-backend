@@ -1,0 +1,40 @@
+# Circulars (COM-06): the actions beyond plain CRUD. Written by hand; the CRUD half is generated (com-circulars.yaml).
+paths:
+  /circulars/channels:
+    get:
+      operationId: listCircularChannels
+      summary: How a circular can go
+      description: Every channel with whether this school can use it now. `email` is unavailable until the school has a mail server set up; a circular that uses it is refused with 400 on `channels`.
+      tags: [com]
+      x-permission: com.circulars.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The channels, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CircularChannelList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    CircularChannel:
+      type: object
+      required: [code, label, available]
+      properties:
+        code: { type: string, enum: [in_app, email] }
+        label: { type: string }
+        available: { type: boolean }
+    CircularChannelList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CircularChannel' }

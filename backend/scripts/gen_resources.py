@@ -1564,6 +1564,31 @@ RESOURCES += [
     ),
 ]
 
+BROADCAST_AUDIENCES = ["everyone", "roles", "class_sections"]
+BROADCAST_STATUSES = ["draft", "scheduled", "sent"]
+
+RESOURCES += [
+    dict(
+        stem="circulars", nouns="circulars", module="com", name="Circular", plural="Circulars", path="/circulars", idParam="circularId",
+        perm="com.circulars", pkg="circulars", domain="Item", field="circulars", noun="circular", in_use=False, conflicts=True, parity="Both",
+        sort="title, importance, sendAt, status, sentAt, createdAt",
+        filters=[dict(n="status", k="enum", enum=BROADCAST_STATUSES), dict(n="importance", k="enum", enum=["normal", "important", "urgent"])],
+        fields=[
+            dict(n="title", k="string", req=True, max=120),
+            dict(n="body", k="string", req=True, max=5000, desc="The notice."),
+            dict(n="summary", k="string?", max=200, desc="One line shown in lists and notifications; when empty the start of the notice is used."),
+            dict(n="importance", k="enum", enum=["normal", "important", "urgent"], default="normal", desc="How loud: normal, important or urgent."),
+            dict(n="sendAt", k="datetime?", desc="When it goes out once published. Empty or in the past means straight away; a later time schedules it."),
+            dict(n="channels", k="string[]", items=2, desc="How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one."),
+            dict(n="audienceKind", k="enum", enum=BROADCAST_AUDIENCES, req=True, desc="Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections."),
+            dict(n="audienceIds", k="uuid[]", items=200, desc="Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone."),
+            dict(n="status", k="enum", enum=BROADCAST_STATUSES, ro=True, desc="draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted."),
+            dict(n="sentAt", k="datetime?", ro=True),
+            dict(n="reachedCount", k="int", ro=True, desc="How many people it was delivered to; 0 until sent."),
+        ],
+    ),
+]
+
 
 def main():
     go_files = []

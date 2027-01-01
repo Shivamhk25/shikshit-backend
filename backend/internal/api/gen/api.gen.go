@@ -291,6 +291,47 @@ const (
 	CertificateTemplateInputStatusInactive CertificateTemplateInputStatus = "inactive"
 )
 
+// Defines values for CircularAudienceKind.
+const (
+	CircularAudienceKindClassSections CircularAudienceKind = "class_sections"
+	CircularAudienceKindEveryone      CircularAudienceKind = "everyone"
+	CircularAudienceKindRoles         CircularAudienceKind = "roles"
+)
+
+// Defines values for CircularImportance.
+const (
+	CircularImportanceImportant CircularImportance = "important"
+	CircularImportanceNormal    CircularImportance = "normal"
+	CircularImportanceUrgent    CircularImportance = "urgent"
+)
+
+// Defines values for CircularStatus.
+const (
+	CircularStatusDraft     CircularStatus = "draft"
+	CircularStatusScheduled CircularStatus = "scheduled"
+	CircularStatusSent      CircularStatus = "sent"
+)
+
+// Defines values for CircularChannelCode.
+const (
+	CircularChannelCodeEmail CircularChannelCode = "email"
+	CircularChannelCodeInApp CircularChannelCode = "in_app"
+)
+
+// Defines values for CircularInputAudienceKind.
+const (
+	CircularInputAudienceKindClassSections CircularInputAudienceKind = "class_sections"
+	CircularInputAudienceKindEveryone      CircularInputAudienceKind = "everyone"
+	CircularInputAudienceKindRoles         CircularInputAudienceKind = "roles"
+)
+
+// Defines values for CircularInputImportance.
+const (
+	CircularInputImportanceImportant CircularInputImportance = "important"
+	CircularInputImportanceNormal    CircularInputImportance = "normal"
+	CircularInputImportanceUrgent    CircularInputImportance = "urgent"
+)
+
 // Defines values for ConcessionTypeStatus.
 const (
 	ConcessionTypeStatusActive   ConcessionTypeStatus = "active"
@@ -1079,10 +1120,10 @@ const (
 
 // Defines values for MyTodayAttendanceTone.
 const (
-	MyTodayAttendanceToneDanger  MyTodayAttendanceTone = "danger"
-	MyTodayAttendanceToneNeutral MyTodayAttendanceTone = "neutral"
-	MyTodayAttendanceToneSuccess MyTodayAttendanceTone = "success"
-	MyTodayAttendanceToneWarning MyTodayAttendanceTone = "warning"
+	Danger  MyTodayAttendanceTone = "danger"
+	Neutral MyTodayAttendanceTone = "neutral"
+	Success MyTodayAttendanceTone = "success"
+	Warning MyTodayAttendanceTone = "warning"
 )
 
 // Defines values for MyTodayEventKind.
@@ -2256,6 +2297,20 @@ const (
 	ListCertificateTemplatesParamsStatusInactive ListCertificateTemplatesParamsStatus = "inactive"
 )
 
+// Defines values for ListCircularsParamsStatus.
+const (
+	ListCircularsParamsStatusDraft     ListCircularsParamsStatus = "draft"
+	ListCircularsParamsStatusScheduled ListCircularsParamsStatus = "scheduled"
+	ListCircularsParamsStatusSent      ListCircularsParamsStatus = "sent"
+)
+
+// Defines values for ListCircularsParamsImportance.
+const (
+	Important ListCircularsParamsImportance = "important"
+	Normal    ListCircularsParamsImportance = "normal"
+	Urgent    ListCircularsParamsImportance = "urgent"
+)
+
 // Defines values for ListSchoolClassesParamsStatus.
 const (
 	ListSchoolClassesParamsStatusActive   ListSchoolClassesParamsStatus = "active"
@@ -2421,10 +2476,10 @@ const (
 
 // Defines values for ListFeeTypesParamsApplicability.
 const (
-	All              ListFeeTypesParamsApplicability = "all"
-	ExistingStudents ListFeeTypesParamsApplicability = "existing_students"
-	NewStudents      ListFeeTypesParamsApplicability = "new_students"
-	Optional         ListFeeTypesParamsApplicability = "optional"
+	ListFeeTypesParamsApplicabilityAll              ListFeeTypesParamsApplicability = "all"
+	ListFeeTypesParamsApplicabilityExistingStudents ListFeeTypesParamsApplicability = "existing_students"
+	ListFeeTypesParamsApplicabilityNewStudents      ListFeeTypesParamsApplicability = "new_students"
+	ListFeeTypesParamsApplicabilityOptional         ListFeeTypesParamsApplicability = "optional"
 )
 
 // Defines values for ListFeeTypesParamsStatus.
@@ -2574,9 +2629,9 @@ const (
 
 // Defines values for ListPromotionsParamsStatus.
 const (
-	Committed ListPromotionsParamsStatus = "committed"
-	Draft     ListPromotionsParamsStatus = "draft"
-	Undone    ListPromotionsParamsStatus = "undone"
+	ListPromotionsParamsStatusCommitted ListPromotionsParamsStatus = "committed"
+	ListPromotionsParamsStatusDraft     ListPromotionsParamsStatus = "draft"
+	ListPromotionsParamsStatusUndone    ListPromotionsParamsStatus = "undone"
 )
 
 // Defines values for ListRegistrationPaymentsParamsMethod.
@@ -4098,6 +4153,104 @@ type CertificateTemplateInputStatus string
 // CertificateTemplatePage defines model for CertificateTemplatePage.
 type CertificateTemplatePage struct {
 	Items []CertificateTemplate `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// Circular defines model for Circular.
+type Circular struct {
+	// AudienceIds Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.
+	AudienceIds []openapi_types.UUID `json:"audienceIds"`
+
+	// AudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+	AudienceKind CircularAudienceKind `json:"audienceKind"`
+
+	// Body The notice.
+	Body string `json:"body"`
+
+	// Channels How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.
+	Channels  []string           `json:"channels"`
+	CreatedAt time.Time          `json:"createdAt"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// Importance How loud: normal, important or urgent.
+	Importance CircularImportance `json:"importance"`
+
+	// ReachedCount How many people it was delivered to; 0 until sent.
+	ReachedCount int `json:"reachedCount"`
+
+	// SendAt When it goes out once published. Empty or in the past means straight away; a later time schedules it.
+	SendAt *time.Time `json:"sendAt"`
+	SentAt *time.Time `json:"sentAt"`
+
+	// Status draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.
+	Status CircularStatus `json:"status"`
+
+	// Summary One line shown in lists and notifications; when empty the start of the notice is used.
+	Summary   *string   `json:"summary"`
+	Title     string    `json:"title"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// CircularAudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+type CircularAudienceKind string
+
+// CircularImportance How loud: normal, important or urgent.
+type CircularImportance string
+
+// CircularStatus draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.
+type CircularStatus string
+
+// CircularChannel defines model for CircularChannel.
+type CircularChannel struct {
+	Available bool                `json:"available"`
+	Code      CircularChannelCode `json:"code"`
+	Label     string              `json:"label"`
+}
+
+// CircularChannelCode defines model for CircularChannel.Code.
+type CircularChannelCode string
+
+// CircularChannelList defines model for CircularChannelList.
+type CircularChannelList struct {
+	Items []CircularChannel `json:"items"`
+}
+
+// CircularInput Every field is replaced on update. Blank optional text is stored as null.
+type CircularInput struct {
+	// AudienceIds Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.
+	AudienceIds *[]openapi_types.UUID `json:"audienceIds,omitempty"`
+
+	// AudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+	AudienceKind CircularInputAudienceKind `json:"audienceKind"`
+
+	// Body The notice.
+	Body string `json:"body"`
+
+	// Channels How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.
+	Channels *[]string `json:"channels,omitempty"`
+
+	// Importance How loud: normal, important or urgent.
+	Importance *CircularInputImportance `json:"importance,omitempty"`
+
+	// SendAt When it goes out once published. Empty or in the past means straight away; a later time schedules it.
+	SendAt *time.Time `json:"sendAt"`
+
+	// Summary One line shown in lists and notifications; when empty the start of the notice is used.
+	Summary *string `json:"summary"`
+	Title   string  `json:"title"`
+}
+
+// CircularInputAudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+type CircularInputAudienceKind string
+
+// CircularInputImportance How loud: normal, important or urgent.
+type CircularInputImportance string
+
+// CircularPage defines model for CircularPage.
+type CircularPage struct {
+	Items []Circular `json:"items"`
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
@@ -10809,6 +10962,24 @@ type ListCertificateTemplatesParams struct {
 // ListCertificateTemplatesParamsStatus defines parameters for ListCertificateTemplates.
 type ListCertificateTemplatesParamsStatus string
 
+// ListCircularsParams defines parameters for ListCirculars.
+type ListCircularsParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `title, importance, sendAt, status, sentAt, createdAt`.
+	Sort       *string                        `form:"sort,omitempty" json:"sort,omitempty"`
+	Q          *Search                        `form:"q,omitempty" json:"q,omitempty"`
+	Status     *ListCircularsParamsStatus     `form:"status,omitempty" json:"status,omitempty"`
+	Importance *ListCircularsParamsImportance `form:"importance,omitempty" json:"importance,omitempty"`
+}
+
+// ListCircularsParamsStatus defines parameters for ListCirculars.
+type ListCircularsParamsStatus string
+
+// ListCircularsParamsImportance defines parameters for ListCirculars.
+type ListCircularsParamsImportance string
+
 // ListClassSectionMappingsParams defines parameters for ListClassSectionMappings.
 type ListClassSectionMappingsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -12299,6 +12470,12 @@ type CreateCertificateTemplateJSONRequestBody = CertificateTemplateInput
 // UpdateCertificateTemplateJSONRequestBody defines body for UpdateCertificateTemplate for application/json ContentType.
 type UpdateCertificateTemplateJSONRequestBody = CertificateTemplateInput
 
+// CreateCircularJSONRequestBody defines body for CreateCircular for application/json ContentType.
+type CreateCircularJSONRequestBody = CircularInput
+
+// UpdateCircularJSONRequestBody defines body for UpdateCircular for application/json ContentType.
+type UpdateCircularJSONRequestBody = CircularInput
+
 // CreateClassSectionMappingJSONRequestBody defines body for CreateClassSectionMapping for application/json ContentType.
 type CreateClassSectionMappingJSONRequestBody = ClassSectionMappingInput
 
@@ -13164,6 +13341,24 @@ type ServerInterface interface {
 	// Replace a certificate template's fields
 	// (PUT /certificate-templates/{templateId})
 	UpdateCertificateTemplate(ctx echo.Context, templateId openapi_types.UUID) error
+	// List circulars
+	// (GET /circulars)
+	ListCirculars(ctx echo.Context, params ListCircularsParams) error
+	// Add a circular
+	// (POST /circulars)
+	CreateCircular(ctx echo.Context) error
+	// How a circular can go
+	// (GET /circulars/channels)
+	ListCircularChannels(ctx echo.Context) error
+	// Delete a circular (soft delete; its code can be reused)
+	// (DELETE /circulars/{circularId})
+	DeleteCircular(ctx echo.Context, circularId openapi_types.UUID) error
+	// Get a circular
+	// (GET /circulars/{circularId})
+	GetCircular(ctx echo.Context, circularId openapi_types.UUID) error
+	// Replace a circular's fields
+	// (PUT /circulars/{circularId})
+	UpdateCircular(ctx echo.Context, circularId openapi_types.UUID) error
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx echo.Context, params ListClassSectionMappingsParams) error
@@ -16554,6 +16749,137 @@ func (w *ServerInterfaceWrapper) UpdateCertificateTemplate(ctx echo.Context) err
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateCertificateTemplate(ctx, templateId)
+	return err
+}
+
+// ListCirculars converts echo context to params.
+func (w *ServerInterfaceWrapper) ListCirculars(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListCircularsParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// ------------- Optional query parameter "importance" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "importance", ctx.QueryParams(), &params.Importance)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter importance: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListCirculars(ctx, params)
+	return err
+}
+
+// CreateCircular converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateCircular(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateCircular(ctx)
+	return err
+}
+
+// ListCircularChannels converts echo context to params.
+func (w *ServerInterfaceWrapper) ListCircularChannels(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListCircularChannels(ctx)
+	return err
+}
+
+// DeleteCircular converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteCircular(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "circularId" -------------
+	var circularId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "circularId", ctx.Param("circularId"), &circularId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter circularId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteCircular(ctx, circularId)
+	return err
+}
+
+// GetCircular converts echo context to params.
+func (w *ServerInterfaceWrapper) GetCircular(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "circularId" -------------
+	var circularId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "circularId", ctx.Param("circularId"), &circularId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter circularId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetCircular(ctx, circularId)
+	return err
+}
+
+// UpdateCircular converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateCircular(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "circularId" -------------
+	var circularId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "circularId", ctx.Param("circularId"), &circularId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter circularId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateCircular(ctx, circularId)
 	return err
 }
 
@@ -26971,6 +27297,12 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/certificate-templates/:templateId", wrapper.DeleteCertificateTemplate)
 	router.GET(baseURL+"/certificate-templates/:templateId", wrapper.GetCertificateTemplate)
 	router.PUT(baseURL+"/certificate-templates/:templateId", wrapper.UpdateCertificateTemplate)
+	router.GET(baseURL+"/circulars", wrapper.ListCirculars)
+	router.POST(baseURL+"/circulars", wrapper.CreateCircular)
+	router.GET(baseURL+"/circulars/channels", wrapper.ListCircularChannels)
+	router.DELETE(baseURL+"/circulars/:circularId", wrapper.DeleteCircular)
+	router.GET(baseURL+"/circulars/:circularId", wrapper.GetCircular)
+	router.PUT(baseURL+"/circulars/:circularId", wrapper.UpdateCircular)
 	router.GET(baseURL+"/class-section-mappings", wrapper.ListClassSectionMappings)
 	router.POST(baseURL+"/class-section-mappings", wrapper.CreateClassSectionMapping)
 	router.DELETE(baseURL+"/class-section-mappings/:mappingId", wrapper.DeleteClassSectionMapping)
@@ -31707,6 +32039,360 @@ type UpdateCertificateTemplate404ApplicationProblemPlusJSONResponse struct {
 func (response UpdateCertificateTemplate404ApplicationProblemPlusJSONResponse) VisitUpdateCertificateTemplateResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCircularsRequestObject struct {
+	Params ListCircularsParams
+}
+
+type ListCircularsResponseObject interface {
+	VisitListCircularsResponse(w http.ResponseWriter) error
+}
+
+type ListCirculars200JSONResponse CircularPage
+
+func (response ListCirculars200JSONResponse) VisitListCircularsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCirculars400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListCirculars400ApplicationProblemPlusJSONResponse) VisitListCircularsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCirculars401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListCirculars401ApplicationProblemPlusJSONResponse) VisitListCircularsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCirculars403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListCirculars403ApplicationProblemPlusJSONResponse) VisitListCircularsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCirculars404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListCirculars404ApplicationProblemPlusJSONResponse) VisitListCircularsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCircularRequestObject struct {
+	Body *CreateCircularJSONRequestBody
+}
+
+type CreateCircularResponseObject interface {
+	VisitCreateCircularResponse(w http.ResponseWriter) error
+}
+
+type CreateCircular201JSONResponse Circular
+
+func (response CreateCircular201JSONResponse) VisitCreateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCircular400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCircular400ApplicationProblemPlusJSONResponse) VisitCreateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCircular401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCircular401ApplicationProblemPlusJSONResponse) VisitCreateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCircular403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCircular403ApplicationProblemPlusJSONResponse) VisitCreateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateCircular404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateCircular404ApplicationProblemPlusJSONResponse) VisitCreateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCircularChannelsRequestObject struct {
+}
+
+type ListCircularChannelsResponseObject interface {
+	VisitListCircularChannelsResponse(w http.ResponseWriter) error
+}
+
+type ListCircularChannels200JSONResponse CircularChannelList
+
+func (response ListCircularChannels200JSONResponse) VisitListCircularChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCircularChannels401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListCircularChannels401ApplicationProblemPlusJSONResponse) VisitListCircularChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCircularChannels403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListCircularChannels403ApplicationProblemPlusJSONResponse) VisitListCircularChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListCircularChannels404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListCircularChannels404ApplicationProblemPlusJSONResponse) VisitListCircularChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteCircularRequestObject struct {
+	CircularId openapi_types.UUID `json:"circularId"`
+}
+
+type DeleteCircularResponseObject interface {
+	VisitDeleteCircularResponse(w http.ResponseWriter) error
+}
+
+type DeleteCircular204Response struct {
+}
+
+func (response DeleteCircular204Response) VisitDeleteCircularResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteCircular401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteCircular401ApplicationProblemPlusJSONResponse) VisitDeleteCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteCircular403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteCircular403ApplicationProblemPlusJSONResponse) VisitDeleteCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteCircular404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteCircular404ApplicationProblemPlusJSONResponse) VisitDeleteCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteCircular409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteCircular409ApplicationProblemPlusJSONResponse) VisitDeleteCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCircularRequestObject struct {
+	CircularId openapi_types.UUID `json:"circularId"`
+}
+
+type GetCircularResponseObject interface {
+	VisitGetCircularResponse(w http.ResponseWriter) error
+}
+
+type GetCircular200JSONResponse Circular
+
+func (response GetCircular200JSONResponse) VisitGetCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCircular401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetCircular401ApplicationProblemPlusJSONResponse) VisitGetCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCircular403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetCircular403ApplicationProblemPlusJSONResponse) VisitGetCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetCircular404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetCircular404ApplicationProblemPlusJSONResponse) VisitGetCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCircularRequestObject struct {
+	CircularId openapi_types.UUID `json:"circularId"`
+	Body       *UpdateCircularJSONRequestBody
+}
+
+type UpdateCircularResponseObject interface {
+	VisitUpdateCircularResponse(w http.ResponseWriter) error
+}
+
+type UpdateCircular200JSONResponse Circular
+
+func (response UpdateCircular200JSONResponse) VisitUpdateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCircular400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCircular400ApplicationProblemPlusJSONResponse) VisitUpdateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCircular401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCircular401ApplicationProblemPlusJSONResponse) VisitUpdateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCircular403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCircular403ApplicationProblemPlusJSONResponse) VisitUpdateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCircular404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCircular404ApplicationProblemPlusJSONResponse) VisitUpdateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateCircular409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateCircular409ApplicationProblemPlusJSONResponse) VisitUpdateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -56779,6 +57465,24 @@ type StrictServerInterface interface {
 	// Replace a certificate template's fields
 	// (PUT /certificate-templates/{templateId})
 	UpdateCertificateTemplate(ctx context.Context, request UpdateCertificateTemplateRequestObject) (UpdateCertificateTemplateResponseObject, error)
+	// List circulars
+	// (GET /circulars)
+	ListCirculars(ctx context.Context, request ListCircularsRequestObject) (ListCircularsResponseObject, error)
+	// Add a circular
+	// (POST /circulars)
+	CreateCircular(ctx context.Context, request CreateCircularRequestObject) (CreateCircularResponseObject, error)
+	// How a circular can go
+	// (GET /circulars/channels)
+	ListCircularChannels(ctx context.Context, request ListCircularChannelsRequestObject) (ListCircularChannelsResponseObject, error)
+	// Delete a circular (soft delete; its code can be reused)
+	// (DELETE /circulars/{circularId})
+	DeleteCircular(ctx context.Context, request DeleteCircularRequestObject) (DeleteCircularResponseObject, error)
+	// Get a circular
+	// (GET /circulars/{circularId})
+	GetCircular(ctx context.Context, request GetCircularRequestObject) (GetCircularResponseObject, error)
+	// Replace a circular's fields
+	// (PUT /circulars/{circularId})
+	UpdateCircular(ctx context.Context, request UpdateCircularRequestObject) (UpdateCircularResponseObject, error)
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx context.Context, request ListClassSectionMappingsRequestObject) (ListClassSectionMappingsResponseObject, error)
@@ -60244,6 +60948,164 @@ func (sh *strictHandler) UpdateCertificateTemplate(ctx echo.Context, templateId 
 		return err
 	} else if validResponse, ok := response.(UpdateCertificateTemplateResponseObject); ok {
 		return validResponse.VisitUpdateCertificateTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListCirculars operation middleware
+func (sh *strictHandler) ListCirculars(ctx echo.Context, params ListCircularsParams) error {
+	var request ListCircularsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListCirculars(ctx.Request().Context(), request.(ListCircularsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCirculars")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListCircularsResponseObject); ok {
+		return validResponse.VisitListCircularsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateCircular operation middleware
+func (sh *strictHandler) CreateCircular(ctx echo.Context) error {
+	var request CreateCircularRequestObject
+
+	var body CreateCircularJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateCircular(ctx.Request().Context(), request.(CreateCircularRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateCircular")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateCircularResponseObject); ok {
+		return validResponse.VisitCreateCircularResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListCircularChannels operation middleware
+func (sh *strictHandler) ListCircularChannels(ctx echo.Context) error {
+	var request ListCircularChannelsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListCircularChannels(ctx.Request().Context(), request.(ListCircularChannelsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListCircularChannels")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListCircularChannelsResponseObject); ok {
+		return validResponse.VisitListCircularChannelsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteCircular operation middleware
+func (sh *strictHandler) DeleteCircular(ctx echo.Context, circularId openapi_types.UUID) error {
+	var request DeleteCircularRequestObject
+
+	request.CircularId = circularId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteCircular(ctx.Request().Context(), request.(DeleteCircularRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteCircular")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteCircularResponseObject); ok {
+		return validResponse.VisitDeleteCircularResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetCircular operation middleware
+func (sh *strictHandler) GetCircular(ctx echo.Context, circularId openapi_types.UUID) error {
+	var request GetCircularRequestObject
+
+	request.CircularId = circularId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetCircular(ctx.Request().Context(), request.(GetCircularRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetCircular")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetCircularResponseObject); ok {
+		return validResponse.VisitGetCircularResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateCircular operation middleware
+func (sh *strictHandler) UpdateCircular(ctx echo.Context, circularId openapi_types.UUID) error {
+	var request UpdateCircularRequestObject
+
+	request.CircularId = circularId
+
+	var body UpdateCircularJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateCircular(ctx.Request().Context(), request.(UpdateCircularRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateCircular")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateCircularResponseObject); ok {
+		return validResponse.VisitUpdateCircularResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

@@ -7132,6 +7132,249 @@ export const DeleteTextbookChapterResponse = zod.void()
 
 
 /**
+ * @summary List circulars
+ */
+export const listCircularsQueryPageDefault = 1;
+export const listCircularsQueryPageMin = 1;
+
+export const listCircularsQueryPageSizeDefault = 50;
+export const listCircularsQueryPageSizeMin = 1;
+export const listCircularsQueryPageSizeMax = 200;
+
+
+
+export const ListCircularsQueryParams = zod.object({
+  "page": zod.number().int().min(listCircularsQueryPageMin).default(listCircularsQueryPageDefault),
+  "pageSize": zod.number().int().min(listCircularsQueryPageSizeMin).max(listCircularsQueryPageSizeMax).default(listCircularsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `title, importance, sendAt, status, sentAt, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).optional(),
+  "importance": zod.enum(['normal', 'important', 'urgent']).optional()
+})
+
+export const listCircularsResponseItemsItemTitleMax = 120;
+
+export const listCircularsResponseItemsItemBodyMax = 5000;
+
+export const listCircularsResponseItemsItemSummaryMax = 200;
+
+export const listCircularsResponseItemsItemChannelsMax = 2;
+
+export const listCircularsResponseItemsItemAudienceIdsMax = 200;
+
+export const listCircularsResponsePageNumberMin = 1;
+
+export const listCircularsResponsePageSizeMin = 1;
+export const listCircularsResponsePageSizeMax = 200;
+
+export const listCircularsResponsePageTotalMin = 0;
+
+
+
+export const ListCircularsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(listCircularsResponseItemsItemTitleMax),
+  "body": zod.string().max(listCircularsResponseItemsItemBodyMax).describe('The notice.'),
+  "summary": zod.string().max(listCircularsResponseItemsItemSummaryMax).nullable().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(listCircularsResponseItemsItemChannelsMax).describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(listCircularsResponseItemsItemAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listCircularsResponsePageNumberMin),
+  "size": zod.number().int().min(listCircularsResponsePageSizeMin).max(listCircularsResponsePageSizeMax),
+  "total": zod.number().int().min(listCircularsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a circular
+ */
+export const createCircularBodyTitleMax = 120;
+
+export const createCircularBodyBodyMax = 5000;
+
+export const createCircularBodySummaryMax = 200;
+
+export const createCircularBodyImportanceDefault = `normal`;
+export const createCircularBodyChannelsMax = 2;
+
+export const createCircularBodyAudienceIdsMax = 200;
+
+
+
+export const CreateCircularBody = zod.object({
+  "title": zod.string().max(createCircularBodyTitleMax),
+  "body": zod.string().max(createCircularBodyBodyMax).describe('The notice.'),
+  "summary": zod.string().max(createCircularBodySummaryMax).nullish().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).default(createCircularBodyImportanceDefault).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullish().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(createCircularBodyChannelsMax).optional().describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(createCircularBodyAudienceIdsMax).optional().describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createCircularResponseTitleMax = 120;
+
+export const createCircularResponseBodyMax = 5000;
+
+export const createCircularResponseSummaryMax = 200;
+
+export const createCircularResponseChannelsMax = 2;
+
+export const createCircularResponseAudienceIdsMax = 200;
+
+
+
+export const CreateCircularResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(createCircularResponseTitleMax),
+  "body": zod.string().max(createCircularResponseBodyMax).describe('The notice.'),
+  "summary": zod.string().max(createCircularResponseSummaryMax).nullable().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(createCircularResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(createCircularResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * Every channel with whether this school can use it now. `email` is unavailable until the school has a mail server set up; a circular that uses it is refused with 400 on `channels`.
+ * @summary How a circular can go
+ */
+export const ListCircularChannelsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "code": zod.enum(['in_app', 'email']),
+  "label": zod.string(),
+  "available": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Get a circular
+ */
+export const GetCircularParams = zod.object({
+  "circularId": zod.string().uuid()
+})
+
+export const getCircularResponseTitleMax = 120;
+
+export const getCircularResponseBodyMax = 5000;
+
+export const getCircularResponseSummaryMax = 200;
+
+export const getCircularResponseChannelsMax = 2;
+
+export const getCircularResponseAudienceIdsMax = 200;
+
+
+
+export const GetCircularResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(getCircularResponseTitleMax),
+  "body": zod.string().max(getCircularResponseBodyMax).describe('The notice.'),
+  "summary": zod.string().max(getCircularResponseSummaryMax).nullable().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(getCircularResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(getCircularResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a circular's fields
+ */
+export const UpdateCircularParams = zod.object({
+  "circularId": zod.string().uuid()
+})
+
+export const updateCircularBodyTitleMax = 120;
+
+export const updateCircularBodyBodyMax = 5000;
+
+export const updateCircularBodySummaryMax = 200;
+
+export const updateCircularBodyImportanceDefault = `normal`;
+export const updateCircularBodyChannelsMax = 2;
+
+export const updateCircularBodyAudienceIdsMax = 200;
+
+
+
+export const UpdateCircularBody = zod.object({
+  "title": zod.string().max(updateCircularBodyTitleMax),
+  "body": zod.string().max(updateCircularBodyBodyMax).describe('The notice.'),
+  "summary": zod.string().max(updateCircularBodySummaryMax).nullish().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).default(updateCircularBodyImportanceDefault).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullish().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(updateCircularBodyChannelsMax).optional().describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(updateCircularBodyAudienceIdsMax).optional().describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateCircularResponseTitleMax = 120;
+
+export const updateCircularResponseBodyMax = 5000;
+
+export const updateCircularResponseSummaryMax = 200;
+
+export const updateCircularResponseChannelsMax = 2;
+
+export const updateCircularResponseAudienceIdsMax = 200;
+
+
+
+export const UpdateCircularResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(updateCircularResponseTitleMax),
+  "body": zod.string().max(updateCircularResponseBodyMax).describe('The notice.'),
+  "summary": zod.string().max(updateCircularResponseSummaryMax).nullable().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(updateCircularResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(updateCircularResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a circular (soft delete; its code can be reused)
+ */
+export const DeleteCircularParams = zod.object({
+  "circularId": zod.string().uuid()
+})
+
+export const DeleteCircularResponse = zod.void()
+
+
+/**
  * @summary List daily diary entries
  */
 export const listDailyDiaryEntriesQueryPageDefault = 1;
