@@ -193,6 +193,12 @@ paths:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters'
   /textbook-chapters/{chapterId}:
     $ref: './modules/aca-chapters.yaml#/paths/~1textbook-chapters~1{chapterId}'
+  /circulars:
+    $ref: './modules/com-circulars.yaml#/paths/~1circulars'
+  /circulars/channels:
+    $ref: './modules/com-circulars-actions.yaml#/paths/~1circulars~1channels'
+  /circulars/{circularId}:
+    $ref: './modules/com-circulars.yaml#/paths/~1circulars~1{circularId}'
   /daily-diary-entries:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
   /daily-diary-entries/{entryId}:

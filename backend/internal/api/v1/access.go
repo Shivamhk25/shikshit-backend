@@ -251,6 +251,13 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"UpdateDutyAssignment":      {"aca.duty_assignments.edit", "aca"},
 	"DeleteDutyAssignment":      {"aca.duty_assignments.delete", "aca"},
 	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
+	// COM-06 circulars: a teacher (class-section scope) sees and sends only to their own class sections; the service applies it
+	"ListCirculars":            {"com.circulars.view", "com"},
+	"GetCircular":              {"com.circulars.view", "com"},
+	"ListCircularChannels":     {"com.circulars.view", "com"},
+	"CreateCircular":           {"com.circulars.create", "com"},
+	"UpdateCircular":           {"com.circulars.edit", "com"},
+	"DeleteCircular":           {"com.circulars.delete", "com"},
 	"ListDailyDiaryEntries":    {"aca.daily_diary.view", "aca"},
 	"GetDailyDiaryEntry":       {"aca.daily_diary.view", "aca"},
 	"CreateDailyDiaryEntry":    {"aca.daily_diary.create", "aca"},
@@ -517,6 +524,9 @@ var scopedResources = map[string]*scopePolicy{
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},
+	// a parent or student holds com.*.view for their children or themselves, a scope this service cannot apply: they see no
+	// circulars here (a parent gets an empty list, a student 403) and write nothing. They read what was sent to them in the notification inbox.
+	"com.circulars": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	// duty assignments name a staff member: a teacher (class-section grant) reads only their own, never anyone else's

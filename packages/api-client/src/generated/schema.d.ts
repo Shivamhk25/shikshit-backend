@@ -1752,6 +1752,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/circulars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List circulars */
+        get: operations["listCirculars"];
+        put?: never;
+        /** Add a circular */
+        post: operations["createCircular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/circulars/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How a circular can go
+         * @description Every channel with whether this school can use it now. `email` is unavailable until the school has a mail server set up; a circular that uses it is refused with 400 on `channels`.
+         */
+        get: operations["listCircularChannels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/circulars/{circularId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a circular */
+        get: operations["getCircular"];
+        /** Replace a circular's fields */
+        put: operations["updateCircular"];
+        post?: never;
+        /** Delete a circular (soft delete; its code can be reused) */
+        delete: operations["deleteCircular"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/daily-diary-entries": {
         parameters: {
             query?: never;
@@ -8781,6 +8840,88 @@ export interface components {
              */
             isOptional: boolean;
             summary?: string | null;
+        };
+        Circular: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @description The notice. */
+            body: string;
+            /** @description One line shown in lists and notifications; when empty the start of the notice is used. */
+            summary: string | null;
+            /**
+             * @description How loud: normal, important or urgent.
+             * @enum {string}
+             */
+            importance: "normal" | "important" | "urgent";
+            /**
+             * Format: date-time
+             * @description When it goes out once published. Empty or in the past means straight away; a later time schedules it.
+             */
+            sendAt: string | null;
+            /** @description How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one. */
+            channels: string[];
+            /**
+             * @description Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+             * @enum {string}
+             */
+            audienceKind: "everyone" | "roles" | "class_sections";
+            /** @description Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone. */
+            audienceIds: string[];
+            /**
+             * @description draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.
+             * @enum {string}
+             */
+            status: "draft" | "scheduled" | "sent";
+            /** Format: date-time */
+            sentAt: string | null;
+            /** @description How many people it was delivered to; 0 until sent. */
+            reachedCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CircularPage: {
+            items: components["schemas"]["Circular"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        CircularInput: {
+            title: string;
+            /** @description The notice. */
+            body: string;
+            /** @description One line shown in lists and notifications; when empty the start of the notice is used. */
+            summary?: string | null;
+            /**
+             * @description How loud: normal, important or urgent.
+             * @default normal
+             * @enum {string}
+             */
+            importance: "normal" | "important" | "urgent";
+            /**
+             * Format: date-time
+             * @description When it goes out once published. Empty or in the past means straight away; a later time schedules it.
+             */
+            sendAt?: string | null;
+            /** @description How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one. */
+            channels?: string[];
+            /**
+             * @description Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+             * @enum {string}
+             */
+            audienceKind: "everyone" | "roles" | "class_sections";
+            /** @description Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone. */
+            audienceIds?: string[];
+        };
+        CircularChannel: {
+            /** @enum {string} */
+            code: "in_app" | "email";
+            label: string;
+            available: boolean;
+        };
+        CircularChannelList: {
+            items: components["schemas"]["CircularChannel"][];
         };
         DailyDiaryEntry: {
             /** Format: uuid */
@@ -18271,6 +18412,169 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listCirculars: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `title, importance, sendAt, status, sentAt, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "draft" | "scheduled" | "sent";
+                importance?: "normal" | "important" | "urgent";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircularPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CircularInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Circular"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listCircularChannels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The channels, in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CircularChannelList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The circular. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Circular"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CircularInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Circular"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listDailyDiaryEntries: {

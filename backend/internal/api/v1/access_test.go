@@ -47,6 +47,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attinsights"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/capture"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/studentabsences"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/com/circulars"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/certificatetemplates"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/printtemplates"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/reportcardtemplates"
@@ -96,6 +97,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/identity"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/importer"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/jobs"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/messaging"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/notify"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/payments"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
@@ -109,7 +111,8 @@ type accessStack struct {
 	adm       *pgx.Conn
 	tenantID  string
 	worker    *jobs.Worker
-	store     *fakeStore // object storage stand-in (files)
+	mail      *messaging.Outbox // the email queue (circulars use it); nothing is sent unless a test runs the worker
+	store     *fakeStore        // object storage stand-in (files)
 	today     *today.Service
 	workspace *workspace.Service
 	pool      *pgxpool.Pool // runtime-role pool (row-level security applies)
@@ -214,6 +217,10 @@ func newAccessStack(t *testing.T) accessStack {
 	if err := feedeclarations.Register(feeApprovals, feecollection.Service{DB: pool}); err != nil {
 		t.Fatal(err)
 	}
+	mail, err := messaging.NewOutbox([]byte(strings.Repeat("m", 32)), messaging.Links{DevOrigin: "http://localhost:5173"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	apprSvc := approvals.Service{DB: pool, Reg: feeApprovals, Access: authz.Service{DB: pool}}
 	store := newFakeStore()
 	ws := &workspace.Service{DB: pool}
@@ -230,10 +237,10 @@ func newAccessStack(t *testing.T) accessStack {
 		apiv1.WithEntranceExams(entranceexams.Service{DB: pool}), apiv1.WithEntranceExamMappings(entranceexammappings.Service{DB: pool}), apiv1.WithEntranceRegistrations(entranceregistrations.Service{DB: pool}),
 
 		apiv1.WithCertificateTemplates(certificatetemplates.Service{DB: pool}), apiv1.WithPrintTemplates(printtemplates.Service{DB: pool}), apiv1.WithReportCardTemplates(reportcardtemplates.Service{DB: pool}),
-		apiv1.WithClassSectionMappings(classsections.Service{DB: pool}), apiv1.WithAdmissions(admissions.Service{DB: pool}), apiv1.WithPromotions(promotions.Service{DB: pool}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithTextbooks(textbooks.Service{DB: pool}), apiv1.WithTextbookChapters(chapters.Service{DB: pool}), apiv1.WithDutyTypes(dutytypes.Service{DB: pool}), apiv1.WithDutyRosters(dutyrosters.Service{DB: pool, Now: dutyClock}), apiv1.WithDutyAssignments(dutyassignments.Service{DB: pool}), apiv1.WithDailyDiaryEntries(dailydiary.Service{DB: pool}), apiv1.WithMyDiary(selfservice.Service{DB: pool}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentEnrollments(enrollments.Service{DB: pool}), apiv1.WithGuardians(guardians.Service{DB: pool}), apiv1.WithStudentGuardians(links.Service{DB: pool}), apiv1.WithStudentAddresses(addresses.Service{DB: pool}), apiv1.WithEnquiries(enquiries.Service{DB: pool}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: pool}), apiv1.WithScopeAssignments(scopes.Service{DB: pool}), apiv1.WithStudentRegistrations(registrations.Service{DB: pool}), apiv1.WithAdmissionInsights(insights.Service{DB: pool}),
+		apiv1.WithClassSectionMappings(classsections.Service{DB: pool}), apiv1.WithAdmissions(admissions.Service{DB: pool}), apiv1.WithPromotions(promotions.Service{DB: pool}), apiv1.WithSubjectClassMappings(subjectclasses.Service{DB: pool}), apiv1.WithTextbooks(textbooks.Service{DB: pool}), apiv1.WithTextbookChapters(chapters.Service{DB: pool}), apiv1.WithDutyTypes(dutytypes.Service{DB: pool}), apiv1.WithDutyRosters(dutyrosters.Service{DB: pool, Now: dutyClock}), apiv1.WithDutyAssignments(dutyassignments.Service{DB: pool}), apiv1.WithDailyDiaryEntries(dailydiary.Service{DB: pool}), apiv1.WithCirculars(circulars.Service{DB: pool, Mail: mail}), apiv1.WithMyDiary(selfservice.Service{DB: pool}), apiv1.WithStudents(students.Service{DB: pool}), apiv1.WithStudentEnrollments(enrollments.Service{DB: pool}), apiv1.WithGuardians(guardians.Service{DB: pool}), apiv1.WithStudentGuardians(links.Service{DB: pool}), apiv1.WithStudentAddresses(addresses.Service{DB: pool}), apiv1.WithEnquiries(enquiries.Service{DB: pool}), apiv1.WithEnquiryDiscussions(enquirydiscussions.Service{DB: pool}), apiv1.WithScopeAssignments(scopes.Service{DB: pool}), apiv1.WithStudentRegistrations(registrations.Service{DB: pool}), apiv1.WithAdmissionInsights(insights.Service{DB: pool}),
 		apiv1.WithImports(importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}, importreg.Registry(pool))))
 	worker := &jobs.Worker{DB: pool, Handlers: importer.Service{DB: pool, Reg: importreg.Registry(pool), Packs: importreg.Packs()}.Handlers()}
-	return accessStack{stack: stack{e: e, signer: signer}, adm: adm, tenantID: res.TenantID, worker: worker, store: store, today: todaySvc, workspace: ws, pool: pool}
+	return accessStack{stack: stack{e: e, signer: signer}, adm: adm, tenantID: res.TenantID, worker: worker, mail: mail, store: store, today: todaySvc, workspace: ws, pool: pool}
 }
 
 func (s accessStack) signIn(t *testing.T, user string) tokenBody {
@@ -292,7 +299,7 @@ func TestAdminSeesEverythingInTheEnabledModules(t *testing.T) {
 	for _, n := range got.Workspace.Navigation {
 		ids = append(ids, n.ScreenID)
 	}
-	if strings.Join(ids, ",") != "home,onboarding,control_tower,go_live,rooms,academic_years,academic_terms,year_rollover,entity_configs,classes,sections,subjects,school_divisions,campuses,holidays,calendar_events,elective_groups,class_section_mappings,subject_class_mappings,textbooks,textbook_chapters,duty_types,duty_rosters,duty_assignments,daily_diary,enquiries,enquiry_discussions,registrations,admissions,admission_insights,students,student_enrollments,guardians,student_guardians,student_identity,student_addresses,student_conduct,student_electives,elective_changes,promotions,transfers,student_pauses,alumni,fee_categories,fee_types,concession_types,fee_schedules,late_fee_rules,fee_structures,student_concessions,fee_collection,student_fee_elections,payments,payment_refunds,student_fee_collection_registers,registration_payments,payment_declarations,payment_gateway_status,transport_fees,fee_insights,capture_attendance,attendance_insights,attendance_registers,attendance_statuses,student_absences,examination_types,grade_scales,examinations,entrance_exams,entrance_exam_mapping,entrance_exam_registrations,assignments,assignment_submissions,assignment_insights,certificate_templates,print_templates,report_card_templates,scope_assignments,users,roles,parent_links,appearance,transport_stops,transport_routes,transport_vehicles,transport_route_stop_mappings,transport_route_vehicle_mappings,approvals,profile" || strings.Join(got.Mobile.Tabs, ",") != "home,profile" {
+	if strings.Join(ids, ",") != "home,onboarding,control_tower,go_live,rooms,academic_years,academic_terms,year_rollover,entity_configs,classes,sections,subjects,school_divisions,campuses,holidays,calendar_events,elective_groups,class_section_mappings,subject_class_mappings,textbooks,textbook_chapters,duty_types,duty_rosters,duty_assignments,daily_diary,enquiries,enquiry_discussions,registrations,admissions,admission_insights,students,student_enrollments,guardians,student_guardians,student_identity,student_addresses,student_conduct,student_electives,elective_changes,promotions,transfers,student_pauses,alumni,fee_categories,fee_types,concession_types,fee_schedules,late_fee_rules,fee_structures,student_concessions,fee_collection,student_fee_elections,payments,payment_refunds,student_fee_collection_registers,registration_payments,payment_declarations,payment_gateway_status,transport_fees,fee_insights,capture_attendance,attendance_insights,attendance_registers,attendance_statuses,student_absences,examination_types,grade_scales,examinations,entrance_exams,entrance_exam_mapping,entrance_exam_registrations,assignments,assignment_submissions,assignment_insights,certificate_templates,print_templates,report_card_templates,scope_assignments,users,roles,parent_links,appearance,transport_stops,transport_routes,transport_vehicles,transport_route_stop_mappings,transport_route_vehicle_mappings,circulars,approvals,profile" || strings.Join(got.Mobile.Tabs, ",") != "home,profile" {
 		t.Errorf("navigation %v tabs %v", ids, got.Mobile.Tabs)
 	}
 	if got.Version < 1 || rec.Header().Get("X-Access-Version") == "" {
