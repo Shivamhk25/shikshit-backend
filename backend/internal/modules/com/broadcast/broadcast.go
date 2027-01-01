@@ -38,6 +38,15 @@ type Kind struct {
 	Action, ResourceType  string // audit names: "circulars" gives circulars.create
 	NotifyKind            string // kind of the in-app notification, "com.circular"
 	Job                   string // job kind of a scheduled delivery
+	Path                  string // URL segment of the notice, "instant-messages"; the table name when empty
+}
+
+// path is the URL segment used in notification links.
+func (k Kind) path() string {
+	if k.Path != "" {
+		return k.Path
+	}
+	return k.Table
 }
 
 // Channel codes. The list is closed; GET .../channels says which ones the school can use.

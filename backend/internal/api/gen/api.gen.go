@@ -1102,6 +1102,13 @@ const (
 	MyChildProfileStatusTransferred MyChildProfileStatus = "transferred"
 )
 
+// Defines values for MyCircularImportance.
+const (
+	MyCircularImportanceImportant MyCircularImportance = "important"
+	MyCircularImportanceNormal    MyCircularImportance = "normal"
+	MyCircularImportanceUrgent    MyCircularImportance = "urgent"
+)
+
 // Defines values for MySubmissionStatus.
 const (
 	MySubmissionStatusReturned  MySubmissionStatus = "returned"
@@ -2306,9 +2313,9 @@ const (
 
 // Defines values for ListCircularsParamsImportance.
 const (
-	Important ListCircularsParamsImportance = "important"
-	Normal    ListCircularsParamsImportance = "normal"
-	Urgent    ListCircularsParamsImportance = "urgent"
+	ListCircularsParamsImportanceImportant ListCircularsParamsImportance = "important"
+	ListCircularsParamsImportanceNormal    ListCircularsParamsImportance = "normal"
+	ListCircularsParamsImportanceUrgent    ListCircularsParamsImportance = "urgent"
 )
 
 // Defines values for ListSchoolClassesParamsStatus.
@@ -7034,6 +7041,20 @@ type MyChildProfileRelation string
 
 // MyChildProfileStatus defines model for MyChildProfile.Status.
 type MyChildProfileStatus string
+
+// MyCircular defines model for MyCircular.
+type MyCircular struct {
+	Body       string               `json:"body"`
+	Id         openapi_types.UUID   `json:"id"`
+	Importance MyCircularImportance `json:"importance"`
+	ReadAt     *time.Time           `json:"readAt"`
+	SentAt     time.Time            `json:"sentAt"`
+	Summary    *string              `json:"summary"`
+	Title      string               `json:"title"`
+}
+
+// MyCircularImportance defines model for MyCircular.Importance.
+type MyCircularImportance string
 
 // MyDiaryDay defines model for MyDiaryDay.
 type MyDiaryDay struct {
@@ -13797,6 +13818,9 @@ type ServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx echo.Context, studentId string) error
+	// Read a circular that was sent to the signed-in person
+	// (GET /me/circulars/{circularId})
+	GetMyCircular(ctx echo.Context, circularId string) error
 	// One week of a child's class diary, for the signed-in parent or student
 	// (GET /me/diary)
 	GetMyDiary(ctx echo.Context, params GetMyDiaryParams) error
@@ -20525,6 +20549,24 @@ func (w *ServerInterfaceWrapper) GetMyChildProfile(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetMyChildProfile(ctx, studentId)
+	return err
+}
+
+// GetMyCircular converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyCircular(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "circularId" -------------
+	var circularId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "circularId", ctx.Param("circularId"), &circularId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter circularId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyCircular(ctx, circularId)
 	return err
 }
 
@@ -27470,6 +27512,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
 	router.GET(baseURL+"/me/children/:studentId/photo", wrapper.GetMyChildPhoto)
 	router.GET(baseURL+"/me/children/:studentId/profile", wrapper.GetMyChildProfile)
+	router.GET(baseURL+"/me/circulars/:circularId", wrapper.GetMyCircular)
 	router.GET(baseURL+"/me/diary", wrapper.GetMyDiary)
 	router.GET(baseURL+"/me/documents", wrapper.ListMyStaffDocuments)
 	router.POST(baseURL+"/me/documents", wrapper.AddMyStaffDocument)
@@ -40820,6 +40863,56 @@ type GetMyChildProfile404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response GetMyChildProfile404ApplicationProblemPlusJSONResponse) VisitGetMyChildProfileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyCircularRequestObject struct {
+	CircularId string `json:"circularId"`
+}
+
+type GetMyCircularResponseObject interface {
+	VisitGetMyCircularResponse(w http.ResponseWriter) error
+}
+
+type GetMyCircular200JSONResponse MyCircular
+
+func (response GetMyCircular200JSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyCircular401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyCircular401ApplicationProblemPlusJSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyCircular403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyCircular403ApplicationProblemPlusJSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyCircular404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyCircular404ApplicationProblemPlusJSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -58004,6 +58097,9 @@ type StrictServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx context.Context, request GetMyChildProfileRequestObject) (GetMyChildProfileResponseObject, error)
+	// Read a circular that was sent to the signed-in person
+	// (GET /me/circulars/{circularId})
+	GetMyCircular(ctx context.Context, request GetMyCircularRequestObject) (GetMyCircularResponseObject, error)
 	// One week of a child's class diary, for the signed-in parent or student
 	// (GET /me/diary)
 	GetMyDiary(ctx context.Context, request GetMyDiaryRequestObject) (GetMyDiaryResponseObject, error)
@@ -65099,6 +65195,31 @@ func (sh *strictHandler) GetMyChildProfile(ctx echo.Context, studentId string) e
 		return err
 	} else if validResponse, ok := response.(GetMyChildProfileResponseObject); ok {
 		return validResponse.VisitGetMyChildProfileResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyCircular operation middleware
+func (sh *strictHandler) GetMyCircular(ctx echo.Context, circularId string) error {
+	var request GetMyCircularRequestObject
+
+	request.CircularId = circularId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyCircular(ctx.Request().Context(), request.(GetMyCircularRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyCircular")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyCircularResponseObject); ok {
+		return validResponse.VisitGetMyCircularResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

@@ -7413,6 +7413,31 @@ export const PublishCircularResponse = zod.object({
 
 
 /**
+ * The full text of a sent circular, for a parent, a student or any other person it was delivered to. Access is the
+ * delivery record, not a class section: the circular must be `sent`, not deleted, and the caller must be one of
+ * the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+ * malformed id and a circular of another school answer 404, never 403. The first read sets `readAt`. Needs
+ * `slf.today_view.view` (403 otherwise) and the Communication module (404 while it is off). The read is audited
+ * without the text. Unlike the school's `GET /circulars/{circularId}` this never shows the audience, the channels
+ * or how many people were reached.
+ * @summary Read a circular that was sent to the signed-in person
+ */
+export const GetMyCircularParams = zod.object({
+  "circularId": zod.string()
+})
+
+export const GetMyCircularResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "summary": zod.string().nullable(),
+  "importance": zod.enum(['normal', 'important', 'urgent']),
+  "sentAt": zod.string().datetime({"offset":true}),
+  "readAt": zod.string().datetime({"offset":true}).nullable()
+})
+
+
+/**
  * @summary List daily diary entries
  */
 export const listDailyDiaryEntriesQueryPageDefault = 1;
