@@ -652,6 +652,40 @@ RESOURCES += [
 ]
 
 
+RESOURCES += [
+    dict(
+        stem="albums", nouns="albums", module="com", name="Album", plural="Albums", path="/albums", idParam="albumId",
+        perm="com.albums", pkg="albums", domain="Album", field="albums", noun="album", in_use=False, audit_read=True, parity="Both",
+        sort="code, title, eventDate, createdAt",
+        filters=[
+            dict(n="state", k="enum", enum=["draft", "published"]),
+            dict(n="audience", k="enum", enum=["staff", "classes", "institute"]),
+            dict(n="category", k="string"),
+            dict(n="classId", k="uuid", desc="Albums about this class."),
+            dict(n="from", k="date", desc="Event date on or after."),
+            dict(n="to", k="date", desc="Event date on or before."),
+        ],
+        fields=[
+            dict(n="code", k="string", ro=True, desc="Given automatically, per institute (ALB-000045); never changes and is not reused."),
+            dict(n="title", k="string", req=True, max=150),
+            dict(n="category", k="string?", max=60, desc="Free text, for example Sports day."),
+            dict(n="description", k="string?", max=1000),
+            dict(n="eventName", k="string?", max=150),
+            dict(n="eventDate", k="date", req=True),
+            dict(n="endsOn", k="date?", desc="Last day of a multi-day event; not before the event date."),
+            dict(n="venue", k="string?", max=150),
+            dict(n="audience", k="enum", enum=["staff", "classes", "institute"], default="staff", desc="Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school."),
+            dict(n="tags", k="string[]", items=10, desc="Short labels, each up to 40 characters."),
+            dict(n="classIds", k="uuid[]", items=40, desc="The classes the album is about. Required when the audience is classes, and empty otherwise."),
+            dict(n="classNames", k="string[]", ro=True, desc="Names of classIds, in the same order."),
+            dict(n="state", k="enum", enum=["draft", "published"], default="draft", desc="A draft is seen only by staff who may manage albums; publishing makes it visible to its audience."),
+            dict(n="liveOn", k="datetime?", ro=True, desc="When it was first published; empty for a draft."),
+            dict(n="createdByName", k="string?", ro=True),
+        ],
+    ),
+]
+
+
 FREQUENCIES = ["once", "monthly", "quarterly", "half_yearly", "annually"]
 APPLICABILITY = ["all", "new_students", "existing_students", "optional"]
 STATUS_FILTER = dict(n="status", k="enum", enum=["active", "inactive"])

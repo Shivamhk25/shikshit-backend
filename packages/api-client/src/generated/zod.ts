@@ -22232,3 +22232,283 @@ export const DeleteStudentDocumentParams = zod.object({
 })
 
 export const DeleteStudentDocumentResponse = zod.void()
+
+
+/**
+ * @summary List albums
+ */
+export const listAlbumsQueryPageDefault = 1;
+export const listAlbumsQueryPageMin = 1;
+
+export const listAlbumsQueryPageSizeDefault = 50;
+export const listAlbumsQueryPageSizeMin = 1;
+export const listAlbumsQueryPageSizeMax = 200;
+
+
+
+export const ListAlbumsQueryParams = zod.object({
+  "page": zod.number().int().min(listAlbumsQueryPageMin).default(listAlbumsQueryPageDefault),
+  "pageSize": zod.number().int().min(listAlbumsQueryPageSizeMin).max(listAlbumsQueryPageSizeMax).default(listAlbumsQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `code, title, eventDate, createdAt`.'),
+  "q": zod.string().optional(),
+  "state": zod.enum(['draft', 'published']).optional(),
+  "audience": zod.enum(['staff', 'classes', 'institute']).optional(),
+  "category": zod.string().optional(),
+  "classId": zod.string().uuid().optional(),
+  "from": zod.string().date().optional(),
+  "to": zod.string().date().optional()
+})
+
+export const listAlbumsResponseItemsItemTitleMax = 150;
+
+export const listAlbumsResponseItemsItemCategoryMax = 60;
+
+export const listAlbumsResponseItemsItemDescriptionMax = 1000;
+
+export const listAlbumsResponseItemsItemEventNameMax = 150;
+
+export const listAlbumsResponseItemsItemVenueMax = 150;
+
+export const listAlbumsResponseItemsItemTagsMax = 10;
+
+export const listAlbumsResponseItemsItemClassIdsMax = 40;
+
+export const listAlbumsResponsePageNumberMin = 1;
+
+export const listAlbumsResponsePageSizeMin = 1;
+export const listAlbumsResponsePageSizeMax = 200;
+
+export const listAlbumsResponsePageTotalMin = 0;
+
+
+
+export const ListAlbumsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ALB-000045); never changes and is not reused.'),
+  "title": zod.string().max(listAlbumsResponseItemsItemTitleMax),
+  "category": zod.string().max(listAlbumsResponseItemsItemCategoryMax).nullable().describe('Free text, for example Sports day.'),
+  "description": zod.string().max(listAlbumsResponseItemsItemDescriptionMax).nullable(),
+  "eventName": zod.string().max(listAlbumsResponseItemsItemEventNameMax).nullable(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullable().describe('Last day of a multi-day event; not before the event date.'),
+  "venue": zod.string().max(listAlbumsResponseItemsItemVenueMax).nullable(),
+  "audience": zod.enum(['staff', 'classes', 'institute']).describe('Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.'),
+  "tags": zod.array(zod.string()).max(listAlbumsResponseItemsItemTagsMax).describe('Short labels, each up to 40 characters.'),
+  "classIds": zod.array(zod.string().uuid()).max(listAlbumsResponseItemsItemClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
+  "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
+  "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
+  "createdByName": zod.string().nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listAlbumsResponsePageNumberMin),
+  "size": zod.number().int().min(listAlbumsResponsePageSizeMin).max(listAlbumsResponsePageSizeMax),
+  "total": zod.number().int().min(listAlbumsResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a album
+ */
+export const createAlbumBodyTitleMax = 150;
+
+export const createAlbumBodyCategoryMax = 60;
+
+export const createAlbumBodyDescriptionMax = 1000;
+
+export const createAlbumBodyEventNameMax = 150;
+
+export const createAlbumBodyVenueMax = 150;
+
+export const createAlbumBodyAudienceDefault = `staff`;
+export const createAlbumBodyTagsMax = 10;
+
+export const createAlbumBodyClassIdsMax = 40;
+
+export const createAlbumBodyStateDefault = `draft`;
+
+export const CreateAlbumBody = zod.object({
+  "title": zod.string().max(createAlbumBodyTitleMax),
+  "category": zod.string().max(createAlbumBodyCategoryMax).nullish().describe('Free text, for example Sports day.'),
+  "description": zod.string().max(createAlbumBodyDescriptionMax).nullish(),
+  "eventName": zod.string().max(createAlbumBodyEventNameMax).nullish(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullish().describe('Last day of a multi-day event; not before the event date.'),
+  "venue": zod.string().max(createAlbumBodyVenueMax).nullish(),
+  "audience": zod.enum(['staff', 'classes', 'institute']).default(createAlbumBodyAudienceDefault).describe('Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.'),
+  "tags": zod.array(zod.string()).max(createAlbumBodyTagsMax).optional().describe('Short labels, each up to 40 characters.'),
+  "classIds": zod.array(zod.string().uuid()).max(createAlbumBodyClassIdsMax).optional().describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
+  "state": zod.enum(['draft', 'published']).default(createAlbumBodyStateDefault).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createAlbumResponseTitleMax = 150;
+
+export const createAlbumResponseCategoryMax = 60;
+
+export const createAlbumResponseDescriptionMax = 1000;
+
+export const createAlbumResponseEventNameMax = 150;
+
+export const createAlbumResponseVenueMax = 150;
+
+export const createAlbumResponseTagsMax = 10;
+
+export const createAlbumResponseClassIdsMax = 40;
+
+
+
+export const CreateAlbumResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ALB-000045); never changes and is not reused.'),
+  "title": zod.string().max(createAlbumResponseTitleMax),
+  "category": zod.string().max(createAlbumResponseCategoryMax).nullable().describe('Free text, for example Sports day.'),
+  "description": zod.string().max(createAlbumResponseDescriptionMax).nullable(),
+  "eventName": zod.string().max(createAlbumResponseEventNameMax).nullable(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullable().describe('Last day of a multi-day event; not before the event date.'),
+  "venue": zod.string().max(createAlbumResponseVenueMax).nullable(),
+  "audience": zod.enum(['staff', 'classes', 'institute']).describe('Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.'),
+  "tags": zod.array(zod.string()).max(createAlbumResponseTagsMax).describe('Short labels, each up to 40 characters.'),
+  "classIds": zod.array(zod.string().uuid()).max(createAlbumResponseClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
+  "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
+  "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
+  "createdByName": zod.string().nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Get a album
+ */
+export const GetAlbumParams = zod.object({
+  "albumId": zod.string().uuid()
+})
+
+export const getAlbumResponseTitleMax = 150;
+
+export const getAlbumResponseCategoryMax = 60;
+
+export const getAlbumResponseDescriptionMax = 1000;
+
+export const getAlbumResponseEventNameMax = 150;
+
+export const getAlbumResponseVenueMax = 150;
+
+export const getAlbumResponseTagsMax = 10;
+
+export const getAlbumResponseClassIdsMax = 40;
+
+
+
+export const GetAlbumResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ALB-000045); never changes and is not reused.'),
+  "title": zod.string().max(getAlbumResponseTitleMax),
+  "category": zod.string().max(getAlbumResponseCategoryMax).nullable().describe('Free text, for example Sports day.'),
+  "description": zod.string().max(getAlbumResponseDescriptionMax).nullable(),
+  "eventName": zod.string().max(getAlbumResponseEventNameMax).nullable(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullable().describe('Last day of a multi-day event; not before the event date.'),
+  "venue": zod.string().max(getAlbumResponseVenueMax).nullable(),
+  "audience": zod.enum(['staff', 'classes', 'institute']).describe('Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.'),
+  "tags": zod.array(zod.string()).max(getAlbumResponseTagsMax).describe('Short labels, each up to 40 characters.'),
+  "classIds": zod.array(zod.string().uuid()).max(getAlbumResponseClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
+  "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
+  "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
+  "createdByName": zod.string().nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a album's fields
+ */
+export const UpdateAlbumParams = zod.object({
+  "albumId": zod.string().uuid()
+})
+
+export const updateAlbumBodyTitleMax = 150;
+
+export const updateAlbumBodyCategoryMax = 60;
+
+export const updateAlbumBodyDescriptionMax = 1000;
+
+export const updateAlbumBodyEventNameMax = 150;
+
+export const updateAlbumBodyVenueMax = 150;
+
+export const updateAlbumBodyAudienceDefault = `staff`;
+export const updateAlbumBodyTagsMax = 10;
+
+export const updateAlbumBodyClassIdsMax = 40;
+
+export const updateAlbumBodyStateDefault = `draft`;
+
+export const UpdateAlbumBody = zod.object({
+  "title": zod.string().max(updateAlbumBodyTitleMax),
+  "category": zod.string().max(updateAlbumBodyCategoryMax).nullish().describe('Free text, for example Sports day.'),
+  "description": zod.string().max(updateAlbumBodyDescriptionMax).nullish(),
+  "eventName": zod.string().max(updateAlbumBodyEventNameMax).nullish(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullish().describe('Last day of a multi-day event; not before the event date.'),
+  "venue": zod.string().max(updateAlbumBodyVenueMax).nullish(),
+  "audience": zod.enum(['staff', 'classes', 'institute']).default(updateAlbumBodyAudienceDefault).describe('Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.'),
+  "tags": zod.array(zod.string()).max(updateAlbumBodyTagsMax).optional().describe('Short labels, each up to 40 characters.'),
+  "classIds": zod.array(zod.string().uuid()).max(updateAlbumBodyClassIdsMax).optional().describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
+  "state": zod.enum(['draft', 'published']).default(updateAlbumBodyStateDefault).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateAlbumResponseTitleMax = 150;
+
+export const updateAlbumResponseCategoryMax = 60;
+
+export const updateAlbumResponseDescriptionMax = 1000;
+
+export const updateAlbumResponseEventNameMax = 150;
+
+export const updateAlbumResponseVenueMax = 150;
+
+export const updateAlbumResponseTagsMax = 10;
+
+export const updateAlbumResponseClassIdsMax = 40;
+
+
+
+export const UpdateAlbumResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string().describe('Given automatically, per institute (ALB-000045); never changes and is not reused.'),
+  "title": zod.string().max(updateAlbumResponseTitleMax),
+  "category": zod.string().max(updateAlbumResponseCategoryMax).nullable().describe('Free text, for example Sports day.'),
+  "description": zod.string().max(updateAlbumResponseDescriptionMax).nullable(),
+  "eventName": zod.string().max(updateAlbumResponseEventNameMax).nullable(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullable().describe('Last day of a multi-day event; not before the event date.'),
+  "venue": zod.string().max(updateAlbumResponseVenueMax).nullable(),
+  "audience": zod.enum(['staff', 'classes', 'institute']).describe('Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.'),
+  "tags": zod.array(zod.string()).max(updateAlbumResponseTagsMax).describe('Short labels, each up to 40 characters.'),
+  "classIds": zod.array(zod.string().uuid()).max(updateAlbumResponseClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
+  "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
+  "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
+  "createdByName": zod.string().nullable(),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a album (soft delete; its code can be reused)
+ */
+export const DeleteAlbumParams = zod.object({
+  "albumId": zod.string().uuid()
+})
+
+export const DeleteAlbumResponse = zod.void()

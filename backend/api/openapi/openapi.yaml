@@ -635,6 +635,10 @@ paths:
     $ref: './modules/stu-documents.yaml#/paths/~1students~1{studentId}~1documents~1{documentId}~1verify'
   /students/{studentId}/documents/{documentId}:
     $ref: './modules/stu-documents.yaml#/paths/~1students~1{studentId}~1documents~1{documentId}'
+  /albums:
+    $ref: './modules/com-albums.yaml#/paths/~1albums'
+  /albums/{albumId}:
+    $ref: './modules/com-albums.yaml#/paths/~1albums~1{albumId}'
 components:
   securitySchemes:
     bearerAuth:

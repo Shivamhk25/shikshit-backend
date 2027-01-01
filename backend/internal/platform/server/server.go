@@ -41,6 +41,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/attinsights"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/capture"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/studentabsences"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/com/albums"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/certificatetemplates"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/printtemplates"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/reportcardtemplates"
@@ -311,7 +312,8 @@ func New(cfg Config, db DB) (*echo.Echo, error) {
 		apiv1.WithStudentTransfers(transfers.Service{DB: db, Approvals: approvalSvc}),
 		apiv1.WithStudentPauses(pauses.Service{DB: db}),
 		apiv1.WithExaminationTypes(examinationtypes.Service{DB: db}), apiv1.WithGradeScales(gradescales.Service{DB: db}), apiv1.WithGradeScaleBands(gradebands.Service{DB: db}), apiv1.WithExaminations(examinations.Service{DB: db}), apiv1.WithEntranceExams(entranceexams.Service{DB: db}), apiv1.WithEntranceExamMappings(entranceexammappings.Service{DB: db}), apiv1.WithEntranceRegistrations(entranceregistrations.Service{DB: db}), apiv1.WithAlumni(alumni.Service{DB: db}), apiv1.WithStudentAbsences(studentabsences.Service{DB: db}), apiv1.WithAssignments(assignments.Service{DB: db}), apiv1.WithAssignmentSubmissions(submissions.Service{DB: db}), apiv1.WithAssignmentInsights(asginsights.Service{DB: db}),
-		apiv1.WithStudentElectives(studentelectives.Service{DB: db}), apiv1.WithStudentElectiveChanges(electivechanges.Service{DB: db, Approvals: approvalSvc}))
+		apiv1.WithStudentElectives(studentelectives.Service{DB: db}), apiv1.WithStudentElectiveChanges(electivechanges.Service{DB: db, Approvals: approvalSvc}),
+		apiv1.WithAlbums(albums.Service{DB: db}))
 	for _, o := range fileOpts {
 		o(h)
 	}
