@@ -214,7 +214,9 @@ func (s Service) visible(ctx context.Context, tx pgx.Tx, id, actorID string) (st
 
 // check runs inside the write transaction after Normalise.
 func (s Service) check(actorID string) func(context.Context, pgx.Tx, string, Input) error {
-	return func(ctx context.Context, tx pgx.Tx, id string, in Input) error { return s.checkAs(ctx, tx, id, in, actorID) }
+	return func(ctx context.Context, tx pgx.Tx, id string, in Input) error {
+		return s.checkAs(ctx, tx, id, in, actorID)
+	}
 }
 
 func (s Service) checkAs(ctx context.Context, tx pgx.Tx, id string, in Input, actorID string) error {
