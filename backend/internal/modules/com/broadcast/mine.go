@@ -40,6 +40,9 @@ func (s Service) GetMine(ctx context.Context, a audit.Actor, id string) (Mine, e
 		if err != nil {
 			return err
 		}
+		if out.Title == "" {
+			out.Title = s.Kind.FallbackTitle
+		}
 		first := out.ReadAt == nil
 		if first {
 			now := s.now()

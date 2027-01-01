@@ -38,7 +38,7 @@ const JobSend = "com.circular.send"
 
 var kind = broadcast.Kind{
 	Table: "circulars", RecipientTable: "circular_recipients",
-	Action: "circulars", ResourceType: "circular", NotifyKind: "com.circular", Job: JobSend,
+	Action: "circulars", ResourceType: "circular", NotifyKind: "com.circular", Job: JobSend, Path: "/circulars",
 }
 
 // Service is the circulars service. Mail is nil when no mail server is configured (the email channel is then refused).

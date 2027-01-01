@@ -1,0 +1,115 @@
+# Instant messages (COM-04): the actions beyond plain CRUD. Written by hand; the CRUD half is generated (com-instantmessages.yaml).
+paths:
+  /instant-messages/channels:
+    get:
+      operationId: listInstantMessageChannels
+      summary: How an instant message can go
+      description: Every channel with whether this school can use it now. `email` is unavailable until the school has a mail server set up; a message that uses it is refused with 400 on `channels`.
+      tags: [com]
+      x-permission: com.instant_messages.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The channels, in display order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstantMessageChannelList'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /instant-messages/{messageId}/publish:
+    parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: publishInstantMessage
+      summary: Send a draft instant message
+      description: >
+        Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app
+        notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`).
+        Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+      tags: [com]
+      x-permission: com.instant_messages.edit
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The message, now `sent` or `scheduled`.
+          content:
+            application/json:
+              schema:
+                $ref: './com-instantmessages.yaml#/components/schemas/InstantMessage'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /me/instant-messages/{messageId}:
+    parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getMyInstantMessage
+      summary: Read an instant message that was sent to the signed-in person
+      description: |
+        The full text of a sent instant message, for a parent, a student or any other person it was delivered to. Access
+        is the delivery record, not a class section: the message must be `sent`, not deleted, and the caller must be one
+        of the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+        malformed id and a message of another school answer 404, never 403. The first read sets `readAt`. An empty
+        headline comes back as "New message". Needs `slf.today_view.view` (403 otherwise) and the Communication module
+        (404 while it is off). The read is audited without the text. Unlike the school's `GET /instant-messages/{messageId}`
+        this never shows the audience, the channels or how many people were reached.
+      tags: [slf]
+      x-permission: slf.today_view.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyInstantMessage'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    MyInstantMessage:
+      type: object
+      required: [id, title, body, sentAt, readAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        body: { type: string }
+        sentAt: { type: string, format: date-time }
+        readAt: { type: string, format: date-time, nullable: true }
+    InstantMessageChannel:
+      type: object
+      required: [code, label, available]
+      properties:
+        code: { type: string, enum: [in_app, email] }
+        label: { type: string }
+        available: { type: boolean }
+    InstantMessageChannelList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/InstantMessageChannel' }

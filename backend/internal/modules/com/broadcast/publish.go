@@ -165,11 +165,11 @@ func (s Service) deliver(ctx context.Context, tx pgx.Tx, a audit.Actor, n Item) 
 		for _, g := range []struct {
 			ids  []string
 			link string
-		}{{staff, "/" + s.Kind.path() + "/" + n.ID}, {family, "/me/" + s.Kind.path() + "/" + n.ID}} {
+		}{{staff, s.Kind.Path + "/" + n.ID}, {family, "/me" + s.Kind.Path + "/" + n.ID}} {
 			if len(g.ids) == 0 {
 				continue
 			}
-			if err := notify.Notify(ctx, tx, g.ids, notify.Notification{Kind: s.Kind.NotifyKind, Title: n.Title, Body: excerpt(n), Link: g.link}); err != nil {
+			if err := notify.Notify(ctx, tx, g.ids, notify.Notification{Kind: s.Kind.NotifyKind, Title: s.title(n), Body: excerpt(n), Link: g.link}); err != nil {
 				return err
 			}
 		}
@@ -179,7 +179,7 @@ func (s Service) deliver(ctx context.Context, tx pgx.Tx, a audit.Actor, n Item) 
 			if p.email == "" {
 				continue
 			}
-			_, err := s.Mail.Queue(ctx, tx, messaging.Email{To: p.email, ToName: strings.ReplaceAll(p.name, "\n", " "), Subject: oneLine(n.Title), Text: n.Body})
+			_, err := s.Mail.Queue(ctx, tx, messaging.Email{To: p.email, ToName: strings.ReplaceAll(p.name, "\n", " "), Subject: oneLine(s.title(n)), Text: n.Body})
 			if err != nil && !errors.Is(err, messaging.ErrInvalidEmail) {
 				return err
 			}
@@ -190,6 +190,14 @@ func (s Service) deliver(ctx context.Context, tx pgx.Tx, a audit.Actor, n Item) 
 	}
 	return audit.Record(ctx, tx, a, audit.Entry{Action: s.Kind.Action + ".send", ResourceType: s.Kind.ResourceType, ResourceID: n.ID,
 		After: map[string]any{"reached": len(ids), "channels": n.Channels}})
+}
+
+// title is what the notification and the email show: the notice's title, or the kind's fallback when it has none.
+func (s Service) title(n Item) string {
+	if n.Title == "" {
+		return s.Kind.FallbackTitle
+	}
+	return n.Title
 }
 
 func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }

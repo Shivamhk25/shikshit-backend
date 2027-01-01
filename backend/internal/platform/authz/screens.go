@@ -122,6 +122,7 @@ var Screens = []Screen{
 	{ID: "transport_route_vehicle_mappings", Label: "Route vehicles", Icon: "bus-front", Order: 69, Permission: "trn.transport_route_vehicle_mappings.view", Module: "trn", TenantWide: true},
 	// Circulars (COM-06): a teacher is offered it for their class sections; parents and students read circulars in their inbox.
 	{ID: "circulars", Label: "Circulars", Icon: "megaphone", Order: 72, Permission: "com.circulars.view", Module: "com", TenantWide: true, NarrowScope: "class_section"},
+	{ID: "instant_messages", Label: "Instant messages", Icon: "message-square", Order: 73, Permission: "com.instant_messages.view", Module: "com", TenantWide: true, NarrowScope: "class_section"},
 	// Approvals: anyone may open it; the inbox shows only what the user may decide, and their own requests.
 	{ID: "approvals", Label: "Approvals", Icon: "clipboard-check", Order: 70, Module: "wfl"},
 	{ID: "profile", Label: "Profile", Icon: "user", Order: 90, MobileTab: true},

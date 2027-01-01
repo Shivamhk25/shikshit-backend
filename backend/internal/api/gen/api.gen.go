@@ -990,6 +990,33 @@ const (
 	ImportRowStatusWarning      ImportRowStatus = "warning"
 )
 
+// Defines values for InstantMessageAudienceKind.
+const (
+	InstantMessageAudienceKindClassSections InstantMessageAudienceKind = "class_sections"
+	InstantMessageAudienceKindEveryone      InstantMessageAudienceKind = "everyone"
+	InstantMessageAudienceKindRoles         InstantMessageAudienceKind = "roles"
+)
+
+// Defines values for InstantMessageStatus.
+const (
+	InstantMessageStatusDraft     InstantMessageStatus = "draft"
+	InstantMessageStatusScheduled InstantMessageStatus = "scheduled"
+	InstantMessageStatusSent      InstantMessageStatus = "sent"
+)
+
+// Defines values for InstantMessageChannelCode.
+const (
+	InstantMessageChannelCodeEmail InstantMessageChannelCode = "email"
+	InstantMessageChannelCodeInApp InstantMessageChannelCode = "in_app"
+)
+
+// Defines values for InstantMessageInputAudienceKind.
+const (
+	InstantMessageInputAudienceKindClassSections InstantMessageInputAudienceKind = "class_sections"
+	InstantMessageInputAudienceKindEveryone      InstantMessageInputAudienceKind = "everyone"
+	InstantMessageInputAudienceKindRoles         InstantMessageInputAudienceKind = "roles"
+)
+
 // Defines values for InstituteStatus.
 const (
 	InstituteStatusArchived   InstituteStatus = "archived"
@@ -2516,6 +2543,13 @@ const (
 	ListHolidaysParamsStatusInactive ListHolidaysParamsStatus = "inactive"
 )
 
+// Defines values for ListInstantMessagesParamsStatus.
+const (
+	ListInstantMessagesParamsStatusDraft     ListInstantMessagesParamsStatus = "draft"
+	ListInstantMessagesParamsStatusScheduled ListInstantMessagesParamsStatus = "scheduled"
+	ListInstantMessagesParamsStatusSent      ListInstantMessagesParamsStatus = "sent"
+)
+
 // Defines values for ListLateFeeRulesParamsValueType.
 const (
 	ListLateFeeRulesParamsValueTypeFixed      ListLateFeeRulesParamsValueType = "fixed"
@@ -2840,12 +2874,12 @@ const (
 
 // Defines values for ListTransportVehiclesParamsVehicleType.
 const (
-	ListTransportVehiclesParamsVehicleTypeAuto    ListTransportVehiclesParamsVehicleType = "auto"
-	ListTransportVehiclesParamsVehicleTypeBus     ListTransportVehiclesParamsVehicleType = "bus"
-	ListTransportVehiclesParamsVehicleTypeCar     ListTransportVehiclesParamsVehicleType = "car"
-	ListTransportVehiclesParamsVehicleTypeMiniBus ListTransportVehiclesParamsVehicleType = "mini_bus"
-	ListTransportVehiclesParamsVehicleTypeOther   ListTransportVehiclesParamsVehicleType = "other"
-	ListTransportVehiclesParamsVehicleTypeVan     ListTransportVehiclesParamsVehicleType = "van"
+	Auto    ListTransportVehiclesParamsVehicleType = "auto"
+	Bus     ListTransportVehiclesParamsVehicleType = "bus"
+	Car     ListTransportVehiclesParamsVehicleType = "car"
+	MiniBus ListTransportVehiclesParamsVehicleType = "mini_bus"
+	Other   ListTransportVehiclesParamsVehicleType = "other"
+	Van     ListTransportVehiclesParamsVehicleType = "van"
 )
 
 // Defines values for ListTransportVehiclesParamsFuelType.
@@ -6678,6 +6712,90 @@ type InsightsRegistrations struct {
 	Total int `json:"total"`
 }
 
+// InstantMessage defines model for InstantMessage.
+type InstantMessage struct {
+	// AudienceIds Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.
+	AudienceIds []openapi_types.UUID `json:"audienceIds"`
+
+	// AudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+	AudienceKind InstantMessageAudienceKind `json:"audienceKind"`
+
+	// Body The message.
+	Body string `json:"body"`
+
+	// Channels How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.
+	Channels  []string           `json:"channels"`
+	CreatedAt time.Time          `json:"createdAt"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// ReachedCount How many people it was delivered to; 0 until sent.
+	ReachedCount int `json:"reachedCount"`
+
+	// SendAt Send it later: when it goes out once published. Empty or in the past means straight away.
+	SendAt *time.Time `json:"sendAt"`
+	SentAt *time.Time `json:"sentAt"`
+
+	// Status draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.
+	Status InstantMessageStatus `json:"status"`
+
+	// Title The headline; optional. The notification and email say 'New message' when it is empty.
+	Title     string    `json:"title"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// InstantMessageAudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+type InstantMessageAudienceKind string
+
+// InstantMessageStatus draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.
+type InstantMessageStatus string
+
+// InstantMessageChannel defines model for InstantMessageChannel.
+type InstantMessageChannel struct {
+	Available bool                      `json:"available"`
+	Code      InstantMessageChannelCode `json:"code"`
+	Label     string                    `json:"label"`
+}
+
+// InstantMessageChannelCode defines model for InstantMessageChannel.Code.
+type InstantMessageChannelCode string
+
+// InstantMessageChannelList defines model for InstantMessageChannelList.
+type InstantMessageChannelList struct {
+	Items []InstantMessageChannel `json:"items"`
+}
+
+// InstantMessageInput Every field is replaced on update. Blank optional text is stored as null.
+type InstantMessageInput struct {
+	// AudienceIds Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.
+	AudienceIds *[]openapi_types.UUID `json:"audienceIds,omitempty"`
+
+	// AudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+	AudienceKind InstantMessageInputAudienceKind `json:"audienceKind"`
+
+	// Body The message.
+	Body string `json:"body"`
+
+	// Channels How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.
+	Channels *[]string `json:"channels,omitempty"`
+
+	// SendAt Send it later: when it goes out once published. Empty or in the past means straight away.
+	SendAt *time.Time `json:"sendAt"`
+
+	// Title The headline; optional. The notification and email say 'New message' when it is empty.
+	Title *string `json:"title,omitempty"`
+}
+
+// InstantMessageInputAudienceKind Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+type InstantMessageInputAudienceKind string
+
+// InstantMessagePage defines model for InstantMessagePage.
+type InstantMessagePage struct {
+	Items []InstantMessage `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
 // Institute defines model for Institute.
 type Institute struct {
 	// Code The institute's address is https://<code>.<domain>.
@@ -7100,6 +7218,15 @@ type MyFeeDue struct {
 type MyFeeDues struct {
 	Currency string     `json:"currency"`
 	Items    []MyFeeDue `json:"items"`
+}
+
+// MyInstantMessage defines model for MyInstantMessage.
+type MyInstantMessage struct {
+	Body   string             `json:"body"`
+	Id     openapi_types.UUID `json:"id"`
+	ReadAt *time.Time         `json:"readAt"`
+	SentAt time.Time          `json:"sentAt"`
+	Title  string             `json:"title"`
 }
 
 // MySubmission defines model for MySubmission.
@@ -11449,6 +11576,20 @@ type ListHolidaysParamsHolidayType string
 // ListHolidaysParamsStatus defines parameters for ListHolidays.
 type ListHolidaysParamsStatus string
 
+// ListInstantMessagesParams defines parameters for ListInstantMessages.
+type ListInstantMessagesParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Sort Comma-separated keys, `-` prefix for descending. Allowed `title, sendAt, status, sentAt, createdAt`.
+	Sort   *string                          `form:"sort,omitempty" json:"sort,omitempty"`
+	Q      *Search                          `form:"q,omitempty" json:"q,omitempty"`
+	Status *ListInstantMessagesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// ListInstantMessagesParamsStatus defines parameters for ListInstantMessages.
+type ListInstantMessagesParamsStatus string
+
 // ListLateFeeRulesParams defines parameters for ListLateFeeRules.
 type ListLateFeeRulesParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -12644,6 +12785,12 @@ type CreateHolidayJSONRequestBody = HolidayInput
 // UpdateHolidayJSONRequestBody defines body for UpdateHoliday for application/json ContentType.
 type UpdateHolidayJSONRequestBody = HolidayInput
 
+// CreateInstantMessageJSONRequestBody defines body for CreateInstantMessage for application/json ContentType.
+type CreateInstantMessageJSONRequestBody = InstantMessageInput
+
+// UpdateInstantMessageJSONRequestBody defines body for UpdateInstantMessage for application/json ContentType.
+type UpdateInstantMessageJSONRequestBody = InstantMessageInput
+
 // SetInstituteAppearanceJSONRequestBody defines body for SetInstituteAppearance for application/json ContentType.
 type SetInstituteAppearanceJSONRequestBody = Appearance
 
@@ -13773,6 +13920,27 @@ type ServerInterface interface {
 	// Replace a holiday's fields
 	// (PUT /holidays/{holidayId})
 	UpdateHoliday(ctx echo.Context, holidayId openapi_types.UUID) error
+	// List instant messages
+	// (GET /instant-messages)
+	ListInstantMessages(ctx echo.Context, params ListInstantMessagesParams) error
+	// Add a instant message
+	// (POST /instant-messages)
+	CreateInstantMessage(ctx echo.Context) error
+	// How an instant message can go
+	// (GET /instant-messages/channels)
+	ListInstantMessageChannels(ctx echo.Context) error
+	// Delete a instant message (soft delete; its code can be reused)
+	// (DELETE /instant-messages/{messageId})
+	DeleteInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error
+	// Get a instant message
+	// (GET /instant-messages/{messageId})
+	GetInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error
+	// Replace a instant message's fields
+	// (PUT /instant-messages/{messageId})
+	UpdateInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error
+	// Send a draft instant message
+	// (POST /instant-messages/{messageId}/publish)
+	PublishInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error
 	// The institute's accent colour and design preset
 	// (GET /institute/appearance)
 	GetInstituteAppearance(ctx echo.Context) error
@@ -13860,6 +14028,9 @@ type ServerInterface interface {
 	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
 	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
 	GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_types.UUID) error
+	// Read an instant message that was sent to the signed-in person
+	// (GET /me/instant-messages/{messageId})
+	GetMyInstantMessage(ctx echo.Context, messageId string) error
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx echo.Context, params ListMyLeaveRequestsParams) error
@@ -20211,6 +20382,148 @@ func (w *ServerInterfaceWrapper) UpdateHoliday(ctx echo.Context) error {
 	return err
 }
 
+// ListInstantMessages converts echo context to params.
+func (w *ServerInterfaceWrapper) ListInstantMessages(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListInstantMessagesParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "sort", ctx.QueryParams(), &params.Sort)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter sort: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", ctx.QueryParams(), &params.Status)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter status: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListInstantMessages(ctx, params)
+	return err
+}
+
+// CreateInstantMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateInstantMessage(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateInstantMessage(ctx)
+	return err
+}
+
+// ListInstantMessageChannels converts echo context to params.
+func (w *ServerInterfaceWrapper) ListInstantMessageChannels(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListInstantMessageChannels(ctx)
+	return err
+}
+
+// DeleteInstantMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteInstantMessage(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "messageId" -------------
+	var messageId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "messageId", ctx.Param("messageId"), &messageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter messageId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteInstantMessage(ctx, messageId)
+	return err
+}
+
+// GetInstantMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) GetInstantMessage(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "messageId" -------------
+	var messageId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "messageId", ctx.Param("messageId"), &messageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter messageId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetInstantMessage(ctx, messageId)
+	return err
+}
+
+// UpdateInstantMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateInstantMessage(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "messageId" -------------
+	var messageId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "messageId", ctx.Param("messageId"), &messageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter messageId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateInstantMessage(ctx, messageId)
+	return err
+}
+
+// PublishInstantMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) PublishInstantMessage(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "messageId" -------------
+	var messageId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "messageId", ctx.Param("messageId"), &messageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter messageId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.PublishInstantMessage(ctx, messageId)
+	return err
+}
+
 // GetInstituteAppearance converts echo context to params.
 func (w *ServerInterfaceWrapper) GetInstituteAppearance(ctx echo.Context) error {
 	var err error
@@ -20785,6 +21098,24 @@ func (w *ServerInterfaceWrapper) GetMyFeeReceiptPdf(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetMyFeeReceiptPdf(ctx, receiptId)
+	return err
+}
+
+// GetMyInstantMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyInstantMessage(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "messageId" -------------
+	var messageId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "messageId", ctx.Param("messageId"), &messageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter messageId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyInstantMessage(ctx, messageId)
 	return err
 }
 
@@ -27497,6 +27828,13 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/holidays/:holidayId", wrapper.DeleteHoliday)
 	router.GET(baseURL+"/holidays/:holidayId", wrapper.GetHoliday)
 	router.PUT(baseURL+"/holidays/:holidayId", wrapper.UpdateHoliday)
+	router.GET(baseURL+"/instant-messages", wrapper.ListInstantMessages)
+	router.POST(baseURL+"/instant-messages", wrapper.CreateInstantMessage)
+	router.GET(baseURL+"/instant-messages/channels", wrapper.ListInstantMessageChannels)
+	router.DELETE(baseURL+"/instant-messages/:messageId", wrapper.DeleteInstantMessage)
+	router.GET(baseURL+"/instant-messages/:messageId", wrapper.GetInstantMessage)
+	router.PUT(baseURL+"/instant-messages/:messageId", wrapper.UpdateInstantMessage)
+	router.POST(baseURL+"/instant-messages/:messageId/publish", wrapper.PublishInstantMessage)
 	router.GET(baseURL+"/institute/appearance", wrapper.GetInstituteAppearance)
 	router.PUT(baseURL+"/institute/appearance", wrapper.SetInstituteAppearance)
 	router.GET(baseURL+"/late-fee-rules", wrapper.ListLateFeeRules)
@@ -27526,6 +27864,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/me/fee-payments", wrapper.StartFeePayment)
 	router.GET(baseURL+"/me/fee-receipts/:receiptId/link", wrapper.GetMyFeeReceiptLink)
 	router.GET(baseURL+"/me/fee-receipts/:receiptId/receipt.pdf", wrapper.GetMyFeeReceiptPdf)
+	router.GET(baseURL+"/me/instant-messages/:messageId", wrapper.GetMyInstantMessage)
 	router.GET(baseURL+"/me/leave-requests", wrapper.ListMyLeaveRequests)
 	router.POST(baseURL+"/me/leave-requests", wrapper.CreateMyLeaveRequest)
 	router.POST(baseURL+"/me/leave-requests/:id/withdraw", wrapper.WithdrawMyLeaveRequest)
@@ -40043,6 +40382,421 @@ func (response UpdateHoliday404ApplicationProblemPlusJSONResponse) VisitUpdateHo
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListInstantMessagesRequestObject struct {
+	Params ListInstantMessagesParams
+}
+
+type ListInstantMessagesResponseObject interface {
+	VisitListInstantMessagesResponse(w http.ResponseWriter) error
+}
+
+type ListInstantMessages200JSONResponse InstantMessagePage
+
+func (response ListInstantMessages200JSONResponse) VisitListInstantMessagesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessages400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListInstantMessages400ApplicationProblemPlusJSONResponse) VisitListInstantMessagesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessages401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListInstantMessages401ApplicationProblemPlusJSONResponse) VisitListInstantMessagesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessages403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListInstantMessages403ApplicationProblemPlusJSONResponse) VisitListInstantMessagesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessages404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListInstantMessages404ApplicationProblemPlusJSONResponse) VisitListInstantMessagesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateInstantMessageRequestObject struct {
+	Body *CreateInstantMessageJSONRequestBody
+}
+
+type CreateInstantMessageResponseObject interface {
+	VisitCreateInstantMessageResponse(w http.ResponseWriter) error
+}
+
+type CreateInstantMessage201JSONResponse InstantMessage
+
+func (response CreateInstantMessage201JSONResponse) VisitCreateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateInstantMessage400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInstantMessage400ApplicationProblemPlusJSONResponse) VisitCreateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateInstantMessage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInstantMessage401ApplicationProblemPlusJSONResponse) VisitCreateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateInstantMessage403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInstantMessage403ApplicationProblemPlusJSONResponse) VisitCreateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateInstantMessage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response CreateInstantMessage404ApplicationProblemPlusJSONResponse) VisitCreateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessageChannelsRequestObject struct {
+}
+
+type ListInstantMessageChannelsResponseObject interface {
+	VisitListInstantMessageChannelsResponse(w http.ResponseWriter) error
+}
+
+type ListInstantMessageChannels200JSONResponse InstantMessageChannelList
+
+func (response ListInstantMessageChannels200JSONResponse) VisitListInstantMessageChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessageChannels401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListInstantMessageChannels401ApplicationProblemPlusJSONResponse) VisitListInstantMessageChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessageChannels403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListInstantMessageChannels403ApplicationProblemPlusJSONResponse) VisitListInstantMessageChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListInstantMessageChannels404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListInstantMessageChannels404ApplicationProblemPlusJSONResponse) VisitListInstantMessageChannelsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteInstantMessageRequestObject struct {
+	MessageId openapi_types.UUID `json:"messageId"`
+}
+
+type DeleteInstantMessageResponseObject interface {
+	VisitDeleteInstantMessageResponse(w http.ResponseWriter) error
+}
+
+type DeleteInstantMessage204Response struct {
+}
+
+func (response DeleteInstantMessage204Response) VisitDeleteInstantMessageResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteInstantMessage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInstantMessage401ApplicationProblemPlusJSONResponse) VisitDeleteInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteInstantMessage403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInstantMessage403ApplicationProblemPlusJSONResponse) VisitDeleteInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteInstantMessage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInstantMessage404ApplicationProblemPlusJSONResponse) VisitDeleteInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteInstantMessage409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteInstantMessage409ApplicationProblemPlusJSONResponse) VisitDeleteInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetInstantMessageRequestObject struct {
+	MessageId openapi_types.UUID `json:"messageId"`
+}
+
+type GetInstantMessageResponseObject interface {
+	VisitGetInstantMessageResponse(w http.ResponseWriter) error
+}
+
+type GetInstantMessage200JSONResponse InstantMessage
+
+func (response GetInstantMessage200JSONResponse) VisitGetInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetInstantMessage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetInstantMessage401ApplicationProblemPlusJSONResponse) VisitGetInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetInstantMessage403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetInstantMessage403ApplicationProblemPlusJSONResponse) VisitGetInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetInstantMessage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetInstantMessage404ApplicationProblemPlusJSONResponse) VisitGetInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateInstantMessageRequestObject struct {
+	MessageId openapi_types.UUID `json:"messageId"`
+	Body      *UpdateInstantMessageJSONRequestBody
+}
+
+type UpdateInstantMessageResponseObject interface {
+	VisitUpdateInstantMessageResponse(w http.ResponseWriter) error
+}
+
+type UpdateInstantMessage200JSONResponse InstantMessage
+
+func (response UpdateInstantMessage200JSONResponse) VisitUpdateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateInstantMessage400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInstantMessage400ApplicationProblemPlusJSONResponse) VisitUpdateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateInstantMessage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInstantMessage401ApplicationProblemPlusJSONResponse) VisitUpdateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateInstantMessage403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInstantMessage403ApplicationProblemPlusJSONResponse) VisitUpdateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateInstantMessage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInstantMessage404ApplicationProblemPlusJSONResponse) VisitUpdateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type UpdateInstantMessage409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateInstantMessage409ApplicationProblemPlusJSONResponse) VisitUpdateInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishInstantMessageRequestObject struct {
+	MessageId openapi_types.UUID `json:"messageId"`
+}
+
+type PublishInstantMessageResponseObject interface {
+	VisitPublishInstantMessageResponse(w http.ResponseWriter) error
+}
+
+type PublishInstantMessage200JSONResponse InstantMessage
+
+func (response PublishInstantMessage200JSONResponse) VisitPublishInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishInstantMessage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response PublishInstantMessage401ApplicationProblemPlusJSONResponse) VisitPublishInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishInstantMessage403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response PublishInstantMessage403ApplicationProblemPlusJSONResponse) VisitPublishInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishInstantMessage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response PublishInstantMessage404ApplicationProblemPlusJSONResponse) VisitPublishInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishInstantMessage409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response PublishInstantMessage409ApplicationProblemPlusJSONResponse) VisitPublishInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetInstituteAppearanceRequestObject struct {
 }
 
@@ -41636,6 +42390,56 @@ type GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse Problem
 func (response GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessageRequestObject struct {
+	MessageId string `json:"messageId"`
+}
+
+type GetMyInstantMessageResponseObject interface {
+	VisitGetMyInstantMessageResponse(w http.ResponseWriter) error
+}
+
+type GetMyInstantMessage200JSONResponse MyInstantMessage
+
+func (response GetMyInstantMessage200JSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyInstantMessage401ApplicationProblemPlusJSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessage403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyInstantMessage403ApplicationProblemPlusJSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyInstantMessage404ApplicationProblemPlusJSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -58052,6 +58856,27 @@ type StrictServerInterface interface {
 	// Replace a holiday's fields
 	// (PUT /holidays/{holidayId})
 	UpdateHoliday(ctx context.Context, request UpdateHolidayRequestObject) (UpdateHolidayResponseObject, error)
+	// List instant messages
+	// (GET /instant-messages)
+	ListInstantMessages(ctx context.Context, request ListInstantMessagesRequestObject) (ListInstantMessagesResponseObject, error)
+	// Add a instant message
+	// (POST /instant-messages)
+	CreateInstantMessage(ctx context.Context, request CreateInstantMessageRequestObject) (CreateInstantMessageResponseObject, error)
+	// How an instant message can go
+	// (GET /instant-messages/channels)
+	ListInstantMessageChannels(ctx context.Context, request ListInstantMessageChannelsRequestObject) (ListInstantMessageChannelsResponseObject, error)
+	// Delete a instant message (soft delete; its code can be reused)
+	// (DELETE /instant-messages/{messageId})
+	DeleteInstantMessage(ctx context.Context, request DeleteInstantMessageRequestObject) (DeleteInstantMessageResponseObject, error)
+	// Get a instant message
+	// (GET /instant-messages/{messageId})
+	GetInstantMessage(ctx context.Context, request GetInstantMessageRequestObject) (GetInstantMessageResponseObject, error)
+	// Replace a instant message's fields
+	// (PUT /instant-messages/{messageId})
+	UpdateInstantMessage(ctx context.Context, request UpdateInstantMessageRequestObject) (UpdateInstantMessageResponseObject, error)
+	// Send a draft instant message
+	// (POST /instant-messages/{messageId}/publish)
+	PublishInstantMessage(ctx context.Context, request PublishInstantMessageRequestObject) (PublishInstantMessageResponseObject, error)
 	// The institute's accent colour and design preset
 	// (GET /institute/appearance)
 	GetInstituteAppearance(ctx context.Context, request GetInstituteAppearanceRequestObject) (GetInstituteAppearanceResponseObject, error)
@@ -58139,6 +58964,9 @@ type StrictServerInterface interface {
 	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
 	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
 	GetMyFeeReceiptPdf(ctx context.Context, request GetMyFeeReceiptPdfRequestObject) (GetMyFeeReceiptPdfResponseObject, error)
+	// Read an instant message that was sent to the signed-in person
+	// (GET /me/instant-messages/{messageId})
+	GetMyInstantMessage(ctx context.Context, request GetMyInstantMessageRequestObject) (GetMyInstantMessageResponseObject, error)
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx context.Context, request ListMyLeaveRequestsRequestObject) (ListMyLeaveRequestsResponseObject, error)
@@ -64809,6 +65637,189 @@ func (sh *strictHandler) UpdateHoliday(ctx echo.Context, holidayId openapi_types
 	return nil
 }
 
+// ListInstantMessages operation middleware
+func (sh *strictHandler) ListInstantMessages(ctx echo.Context, params ListInstantMessagesParams) error {
+	var request ListInstantMessagesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListInstantMessages(ctx.Request().Context(), request.(ListInstantMessagesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListInstantMessages")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListInstantMessagesResponseObject); ok {
+		return validResponse.VisitListInstantMessagesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateInstantMessage operation middleware
+func (sh *strictHandler) CreateInstantMessage(ctx echo.Context) error {
+	var request CreateInstantMessageRequestObject
+
+	var body CreateInstantMessageJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateInstantMessage(ctx.Request().Context(), request.(CreateInstantMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateInstantMessage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateInstantMessageResponseObject); ok {
+		return validResponse.VisitCreateInstantMessageResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListInstantMessageChannels operation middleware
+func (sh *strictHandler) ListInstantMessageChannels(ctx echo.Context) error {
+	var request ListInstantMessageChannelsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListInstantMessageChannels(ctx.Request().Context(), request.(ListInstantMessageChannelsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListInstantMessageChannels")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListInstantMessageChannelsResponseObject); ok {
+		return validResponse.VisitListInstantMessageChannelsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteInstantMessage operation middleware
+func (sh *strictHandler) DeleteInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error {
+	var request DeleteInstantMessageRequestObject
+
+	request.MessageId = messageId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteInstantMessage(ctx.Request().Context(), request.(DeleteInstantMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteInstantMessage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteInstantMessageResponseObject); ok {
+		return validResponse.VisitDeleteInstantMessageResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetInstantMessage operation middleware
+func (sh *strictHandler) GetInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error {
+	var request GetInstantMessageRequestObject
+
+	request.MessageId = messageId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetInstantMessage(ctx.Request().Context(), request.(GetInstantMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetInstantMessage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetInstantMessageResponseObject); ok {
+		return validResponse.VisitGetInstantMessageResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateInstantMessage operation middleware
+func (sh *strictHandler) UpdateInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error {
+	var request UpdateInstantMessageRequestObject
+
+	request.MessageId = messageId
+
+	var body UpdateInstantMessageJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateInstantMessage(ctx.Request().Context(), request.(UpdateInstantMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateInstantMessage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateInstantMessageResponseObject); ok {
+		return validResponse.VisitUpdateInstantMessageResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// PublishInstantMessage operation middleware
+func (sh *strictHandler) PublishInstantMessage(ctx echo.Context, messageId openapi_types.UUID) error {
+	var request PublishInstantMessageRequestObject
+
+	request.MessageId = messageId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.PublishInstantMessage(ctx.Request().Context(), request.(PublishInstantMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PublishInstantMessage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(PublishInstantMessageResponseObject); ok {
+		return validResponse.VisitPublishInstantMessageResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // GetInstituteAppearance operation middleware
 func (sh *strictHandler) GetInstituteAppearance(ctx echo.Context) error {
 	var request GetInstituteAppearanceRequestObject
@@ -65557,6 +66568,31 @@ func (sh *strictHandler) GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_
 		return err
 	} else if validResponse, ok := response.(GetMyFeeReceiptPdfResponseObject); ok {
 		return validResponse.VisitGetMyFeeReceiptPdfResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyInstantMessage operation middleware
+func (sh *strictHandler) GetMyInstantMessage(ctx echo.Context, messageId string) error {
+	var request GetMyInstantMessageRequestObject
+
+	request.MessageId = messageId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyInstantMessage(ctx.Request().Context(), request.(GetMyInstantMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyInstantMessage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyInstantMessageResponseObject); ok {
+		return validResponse.VisitGetMyInstantMessageResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
