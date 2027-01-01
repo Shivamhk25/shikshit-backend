@@ -106,6 +106,9 @@ func (s Service) Resolve(ctx context.Context, userID string) (Access, error) {
 		}, userID); err != nil {
 			return err
 		}
+		if err := loadRoleMasks(ctx, tx, userID, &in); err != nil {
+			return err
+		}
 		if err := collect(ctx, tx, `
 			SELECT permission_code, effect, scope FROM user_permission_overrides
 			WHERE user_id = $1 AND (expires_at IS NULL OR expires_at > now())`, func(r pgx.Rows) error {
@@ -155,4 +158,40 @@ func collect(ctx context.Context, tx pgx.Tx, sql string, each func(pgx.Rows) err
 		}
 	}
 	return rows.Err()
+}
+
+// loadRoleMasks reads the field overrides of each of the user's active roles. A role without overrides still counts
+// (it takes the defaults), so every active role gets an entry.
+func loadRoleMasks(ctx context.Context, tx pgx.Tx, userID string, in *Inputs) error {
+	byRole := map[string]RoleMasks{}
+	if err := collect(ctx, tx, `
+		SELECT r.id::text FROM user_roles ur
+		JOIN roles r ON r.tenant_id = ur.tenant_id AND r.id = ur.role_id AND r.deleted_at IS NULL
+		WHERE ur.user_id = $1 AND ur.starts_at <= now() AND (ur.ends_at IS NULL OR ur.ends_at > now())`, func(r pgx.Rows) error {
+		var id string
+		if err := r.Scan(&id); err != nil {
+			return err
+		}
+		byRole[id] = RoleMasks{}
+		return nil
+	}, userID); err != nil {
+		return err
+	}
+	if err := collect(ctx, tx, `SELECT role_id::text, resource, field, visible FROM role_field_masks`, func(r pgx.Rows) error {
+		var id, res, field string
+		var visible bool
+		if err := r.Scan(&id, &res, &field, &visible); err != nil {
+			return err
+		}
+		if m, ok := byRole[id]; ok {
+			m[FieldKey(res, field)] = visible
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	for _, m := range byRole {
+		in.RoleMasks = append(in.RoleMasks, m)
+	}
+	return nil
 }

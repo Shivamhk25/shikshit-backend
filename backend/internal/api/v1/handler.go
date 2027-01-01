@@ -89,6 +89,7 @@ type Handler struct {
 	scopeAssignments       ScopeAssignmentService
 	users                  UserService
 	roles                  RoleService
+	fieldMasks             FieldMaskService
 	parentLinks            ParentLinkService
 	appearance             AppearanceService
 	notifications          NotificationService
@@ -182,6 +183,9 @@ func New(version string, opts ...Option) *Handler {
 	h := &Handler{version: version, now: time.Now}
 	for _, o := range opts {
 		o(h)
+	}
+	if h.studentAddresses != nil {
+		h.studentAddresses = maskedAddresses{h.studentAddresses} // field masks (IAM-07): wired here so no caller can skip them
 	}
 	return h
 }

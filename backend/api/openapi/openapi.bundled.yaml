@@ -14731,6 +14731,91 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /roles/{roleId}/field-masks:
+    parameters:
+      - name: roleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: listRoleFieldMasks
+      summary: Sensitive fields and whether the role sees them
+      description: Every maskable field with the role's setting, the default, and whether the role overrides it.
+      tags:
+        - iam
+      x-permission: iam.field_masks.view
+      x-module: iam
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FieldMaskSetting'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replaceRoleFieldMasks
+      summary: Set which sensitive fields the role sees
+      description: |
+        Replaces the role's settings with exactly those sent; fields not sent use their default. Holders of the role
+        get the change on their next request. Built-in roles can be changed here because this changes visibility, not
+        grants. Only holders of iam.field_masks.manage (Admin by default) may do this; every change is audited.
+      tags:
+        - iam
+      x-permission: iam.field_masks.manage
+      x-module: iam
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - items
+              properties:
+                items:
+                  type: array
+                  maxItems: 50
+                  items:
+                    $ref: '#/components/schemas/FieldMaskChange'
+      responses:
+        '200':
+          description: The role's settings after the change.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FieldMaskSetting'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /users/{userId}/roles:
     parameters:
       - name: userId
@@ -31227,6 +31312,47 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/RoleGrant'
+    FieldMaskSetting:
+      type: object
+      required:
+        - resource
+        - field
+        - label
+        - defaultVisible
+        - visible
+        - overridden
+      properties:
+        resource:
+          type: string
+          example: stu.student_addresses
+        field:
+          type: string
+          example: street_address
+        label:
+          type: string
+        defaultVisible:
+          type: boolean
+          description: What a role without an override gets. Restrictive fields are false.
+        visible:
+          type: boolean
+        overridden:
+          type: boolean
+          description: True when the role has its own setting.
+    FieldMaskChange:
+      type: object
+      required:
+        - resource
+        - field
+        - visible
+      properties:
+        resource:
+          type: string
+          maxLength: 100
+        field:
+          type: string
+          maxLength: 100
+        visible:
+          type: boolean
     ParentChild:
       type: object
       required:

@@ -5218,6 +5218,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/roles/{roleId}/field-masks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Sensitive fields and whether the role sees them
+         * @description Every maskable field with the role's setting, the default, and whether the role overrides it.
+         */
+        get: operations["listRoleFieldMasks"];
+        /**
+         * Set which sensitive fields the role sees
+         * @description Replaces the role's settings with exactly those sent; fields not sent use their default. Holders of the role
+         *     get the change on their next request. Built-in roles can be changed here because this changes visibility, not
+         *     grants. Only holders of iam.field_masks.manage (Admin by default) may do this; every change is audited.
+         */
+        put: operations["replaceRoleFieldMasks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{userId}/roles": {
         parameters: {
             query?: never;
@@ -12858,6 +12886,23 @@ export interface components {
         };
         RoleDetail: components["schemas"]["Role"] & {
             grants: components["schemas"]["RoleGrant"][];
+        };
+        FieldMaskSetting: {
+            /** @example stu.student_addresses */
+            resource: string;
+            /** @example street_address */
+            field: string;
+            label: string;
+            /** @description What a role without an override gets. Restrictive fields are false. */
+            defaultVisible: boolean;
+            visible: boolean;
+            /** @description True when the role has its own setting. */
+            overridden: boolean;
+        };
+        FieldMaskChange: {
+            resource: string;
+            field: string;
+            visible: boolean;
         };
         ParentChild: {
             /** Format: uuid */
@@ -26148,6 +26193,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listRoleFieldMasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The fields. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["FieldMaskSetting"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    replaceRoleFieldMasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: components["schemas"]["FieldMaskChange"][];
+                };
+            };
+        };
+        responses: {
+            /** @description The role's settings after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["FieldMaskSetting"][];
+                    };
                 };
             };
             400: components["responses"]["BadRequest"];
