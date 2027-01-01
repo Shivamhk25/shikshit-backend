@@ -250,7 +250,7 @@ func New(cfg Config, db DB) (*echo.Echo, error) {
 		if err != nil {
 			return nil, err
 		}
-		fileOpts = append(fileOpts, apiv1.WithFiles(files.Service{DB: db, Store: store}), apiv1.WithGallery(gallery.Service{DB: db, Store: store}))
+		fileOpts = append(fileOpts, apiv1.WithFiles(files.Service{DB: db, Store: store}), apiv1.WithGallery(gallery.Service{DB: db, Store: store}), apiv1.WithAlbums(albums.Service{DB: db, Store: store}))
 	}
 
 	e := echo.New()

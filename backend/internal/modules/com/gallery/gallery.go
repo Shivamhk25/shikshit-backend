@@ -3,11 +3,17 @@
 //   - what a caller sees depends on who they are (Viewer): school-wide roles see every album; a teacher the albums
 //     albums.TeacherCond allows; a parent or student the published albums for everyone or for the class their child
 //     (or they) are enrolled in; any other caller nothing. An album outside the view answers ErrNotFound;
-//   - photos are never served by the API. A link lasts 5 minutes, pins the content type, and every link and every album
-//     opened is audited;
-//   - photos are added with the signed-link flow of FND-17: the real bytes (type, size) are checked on confirm, and a
-//     file that fails is removed. JPEG, PNG and WebP, at most 10 MB, at most 200 photos an album. There is no virus
-//     scan and no removal of location data yet (A-66);
+//   - photos are never served by the API. A link lasts 5 minutes, pins the content type, may not be cached (private,
+//     no-store) and is shown inline. Every album opened is audited with its photo count; the links taken from it are
+//     audited once for each person and album in a 5-minute window;
+//   - photos are added with the signed-link flow of FND-17, but the uploaded file is never kept: on confirm the server
+//     reads it, decodes it, and writes a clean copy (pixels only, so no EXIF location or camera data) and a thumbnail
+//     to new object keys, then removes the original. A file that does not decode is rejected and removed. JPEG and
+//     PNG only (WebP cannot be decoded with the libraries we have), at most 10 MB, at most 200 photos an album. There
+//     is still no virus scan (A-66);
+//   - photos are off until the school turns them on (tenants.settings.galleryPhotosEnabled, migration 000152): while
+//     off, viewing the gallery and adding photos answer 403 gallery_disabled, for every role, whether or not the
+//     Communication module is on. Removing photos stays possible;
 //   - adding and removing photos follows who may change the album: a teacher only their own albums.
 package gallery
 
@@ -41,16 +47,20 @@ const (
 	maxCaptionRune = 200
 )
 
-// PhotoTypes are the types a photo may have.
-var PhotoTypes = []string{"image/jpeg", "image/png", "image/webp"}
+// PhotoTypes are the types a photo may have. WebP is not here: it cannot be decoded, so it cannot be re-encoded clean.
+var PhotoTypes = []string{"image/jpeg", "image/png"}
 
 var (
 	// ErrNotFound is returned for an album or photo the caller may not see, or that does not exist.
 	ErrNotFound = resource.ErrNotFound
 	// ErrNotAllowed is returned for a type or size photos do not accept; shown to the user.
-	ErrNotAllowed = errors.New("Upload a JPEG, PNG or WebP photo of at most 10 MB.")
+	ErrNotAllowed = errors.New("Upload a JPEG or PNG photo of at most 10 MB.")
 	// ErrBadUpload is returned when the uploaded bytes are not what was asked for, or nothing was uploaded.
-	ErrBadUpload = errors.New("The upload did not arrive, or it is not a JPEG, PNG or WebP photo of at most 10 MB. Try again.")
+	ErrBadUpload = errors.New("The upload did not arrive, or it is not a JPEG or PNG photo of at most 10 MB that can be opened. Try again.")
+	// ErrDisabled is returned while the school has not turned photos on.
+	ErrDisabled = errors.New("Photo albums are switched off for this school.")
+	// ErrUnsupportedStore is returned when the configured storage cannot read objects or sign private links (a wiring bug).
+	ErrUnsupportedStore = errors.New("gallery: the storage does not support photos")
 	// ErrAlbumFull is returned when an album already holds MaxPhotos.
 	ErrAlbumFull = resource.ConflictError{Code: "album_full", Message: "An album holds at most 200 photos."}
 )
@@ -114,6 +124,57 @@ type Service struct {
 	Now   func() time.Time
 }
 
+// Settings is the school's photo switch.
+type Settings struct{ PhotosEnabled bool }
+
+func enabledIn(ctx context.Context, tx pgx.Tx) (bool, error) {
+	var on bool
+	err := tx.QueryRow(ctx, `SELECT COALESCE((settings->>'galleryPhotosEnabled')::boolean, false) FROM tenants WHERE id = app_current_tenant()`).Scan(&on)
+	return on, err
+}
+
+// requireEnabled returns ErrDisabled while the school has not turned photos on. Must run inside the transaction.
+func requireEnabled(ctx context.Context, tx pgx.Tx) error {
+	on, err := enabledIn(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if !on {
+		return ErrDisabled
+	}
+	return nil
+}
+
+// Settings returns the school's photo switch.
+func (s Service) Settings(ctx context.Context) (Settings, error) {
+	var st Settings
+	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		var err error
+		st.PhotosEnabled, err = enabledIn(ctx, tx)
+		return err
+	})
+	return st, err
+}
+
+// SetPhotosEnabled turns photos on or off for the school. Who may call it is decided by the API.
+func (s Service) SetPhotosEnabled(ctx context.Context, a audit.Actor, on bool) (Settings, error) {
+	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		before, err := enabledIn(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `SELECT set_gallery_photos_enabled($1)`, on); err != nil {
+			return err
+		}
+		if before == on {
+			return nil
+		}
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "gallery_settings.photos_enabled", ResourceType: "institute",
+			Before: map[string]any{"photosEnabled": before}, After: map[string]any{"photosEnabled": on}})
+	})
+	return Settings{PhotosEnabled: on}, err
+}
+
 func (s Service) now() time.Time {
 	if s.Now != nil {
 		return s.Now()
@@ -121,10 +182,16 @@ func (s Service) now() time.Time {
 	return time.Now()
 }
 
-// family is the classes of the students the account may see: its own record, or a child a linked guardian may see.
+// family is what a parent or student account may see: published albums for everyone, and published albums for classes
+// where the account's own record, or a child a linked guardian may see, is enrolled in that class in the academic year
+// the event took place in (albums.event_date inside the year's dates). Enrolment in a later year does not show earlier
+// years' photos to a new family, and a student promoted on no longer sees the old class's album. An event that falls in
+// no academic year is seen by staff only.
 const family = `(state = 'published' AND (audience = 'institute' OR (audience = 'classes' AND EXISTS (
 	SELECT 1 FROM album_classes ac WHERE ac.tenant_id = albums.tenant_id AND ac.album_id = albums.id AND ac.class_id IN (
 		SELECT se.class_id FROM student_enrollments se WHERE se.tenant_id = albums.tenant_id AND se.status = 'enrolled' AND se.deleted_at IS NULL
+		AND EXISTS (SELECT 1 FROM academic_years y WHERE y.tenant_id = se.tenant_id AND y.id = se.year_id AND y.deleted_at IS NULL
+			AND albums.event_date BETWEEN y.start_date AND y.end_date)
 		AND ` + `%s` + `)))))`
 
 // cond is the SQL a viewer's albums must satisfy, with "?" placeholders.
@@ -168,6 +235,9 @@ func scanAlbum(r pgx.Row, extra ...any) (Album, error) {
 func (s Service) List(ctx context.Context, a audit.Actor, v Viewer, q crud.ListQuery, category string) (crud.Page[Album], error) {
 	page := crud.Page[Album]{Items: []Album{}, Page: q.Page, Size: q.Size}
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		if err := requireEnabled(ctx, tx); err != nil {
+			return err
+		}
 		vis := v.cond()
 		args := append([]any{}, vis.Args...)
 		visSQL, next := bind(vis, 1)
@@ -237,6 +307,9 @@ func scanPhoto(r pgx.Row) (Photo, error) {
 func (s Service) Get(ctx context.Context, a audit.Actor, v Viewer, albumID string) (Detail, error) {
 	var out Detail
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		if err := requireEnabled(ctx, tx); err != nil {
+			return err
+		}
 		al, err := visibleAlbum(ctx, tx, v, albumID)
 		if err != nil {
 			return err
@@ -258,18 +331,31 @@ func (s Service) Get(ctx context.Context, a audit.Actor, v Viewer, albumID strin
 			return err
 		}
 		rows.Close()
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "gallery.view", ResourceType: "album", ResourceID: albumID})
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "gallery.view", ResourceType: "album", ResourceID: albumID,
+			After: map[string]any{"photos": len(out.Photos)}})
 	})
 	return out, err
 }
 
-// PhotoLink returns a 5-minute link to one photo of an album the viewer may see, and records it.
-func (s Service) PhotoLink(ctx context.Context, a audit.Actor, v Viewer, albumID, photoID string) (Link, error) {
+// ThumbSuffix is added to a photo's object key for its thumbnail.
+const ThumbSuffix = albums.ThumbSuffix
+
+// PhotoLink returns a 5-minute link to one photo of an album the viewer may see (or to its thumbnail). Links may not be
+// cached. Audit: the first link a person takes from an album in a 5-minute window is recorded; the album opening
+// records how many photos it showed, so a gallery page is one row and not one row for each picture.
+func (s Service) PhotoLink(ctx context.Context, a audit.Actor, v Viewer, albumID, photoID string, thumbnail bool) (Link, error) {
 	if _, err := uuid.Parse(photoID); err != nil {
 		return Link{}, ErrNotFound
 	}
+	priv, ok := s.Store.(storage.PrivateStore)
+	if !ok {
+		return Link{}, ErrUnsupportedStore
+	}
 	var key, contentType string
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		if err := requireEnabled(ctx, tx); err != nil {
+			return err
+		}
 		if _, err := visibleAlbum(ctx, tx, v, albumID); err != nil {
 			return err
 		}
@@ -281,12 +367,25 @@ func (s Service) PhotoLink(ctx context.Context, a audit.Actor, v Viewer, albumID
 		if err != nil {
 			return err
 		}
-		return audit.Record(ctx, tx, a, audit.Entry{Action: "gallery.photo_link", ResourceType: "album_photo", ResourceID: photoID, After: map[string]string{"albumId": albumID}})
+		var recent bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM audit_log WHERE tenant_id = app_current_tenant() AND resource_type = 'album'
+			AND resource_id = $1 AND action = 'gallery.photo_link' AND actor_id = NULLIF($2, '')::uuid AND occurred_at > now() - make_interval(secs => $3))`,
+			albumID, a.UserID, files.DownloadTTL.Seconds()).Scan(&recent); err != nil {
+			return err
+		}
+		if recent {
+			return nil
+		}
+		return audit.Record(ctx, tx, a, audit.Entry{Action: "gallery.photo_link", ResourceType: "album", ResourceID: albumID,
+			After: map[string]any{"photoId": photoID, "windowSeconds": int(files.DownloadTTL.Seconds())}})
 	})
 	if err != nil {
 		return Link{}, err
 	}
-	u, err := s.Store.PresignGet(ctx, key, contentType, files.DownloadTTL)
+	if thumbnail {
+		key, contentType = key+ThumbSuffix, "image/jpeg"
+	}
+	u, err := priv.PresignGetPrivate(ctx, key, contentType, files.DownloadTTL)
 	if err != nil {
 		return Link{}, err
 	}
@@ -309,11 +408,8 @@ func allows(contentType string, size int64) bool {
 	return false
 }
 
-// sniff returns the image type the first bytes show, or "" for anything else (HTML, SVG, GIF, scripts, archives).
+// sniff returns the image type the first bytes show, or "" for anything else (HTML, SVG, GIF, WebP, scripts, archives).
 func sniff(head []byte) string {
-	if len(head) >= 12 && string(head[0:4]) == "RIFF" && string(head[8:12]) == "WEBP" {
-		return "image/webp"
-	}
 	if t := http.DetectContentType(head); t == "image/jpeg" || t == "image/png" {
 		return t
 	}
@@ -348,6 +444,9 @@ func (s Service) BeginUpload(ctx context.Context, a audit.Actor, albumID, conten
 	}
 	id := uuid.NewString()
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		if err := requireEnabled(ctx, tx); err != nil {
+			return err
+		}
 		if _, err := editable(ctx, tx, a, albumID); err != nil {
 			return err
 		}
@@ -366,8 +465,10 @@ func (s Service) BeginUpload(ctx context.Context, a audit.Actor, albumID, conten
 	return Upload{FileID: id, URL: u, Headers: headers, ExpiresAt: s.now().Add(files.UploadTTL)}, nil
 }
 
-// AddPhoto checks the uploaded bytes and, if they pass, adds the file to the album. Only the account that started the
-// upload may confirm it, for the same album, within the upload window. A file that fails the byte checks is marked
+// AddPhoto reads the uploaded file back, and if it is a JPEG or PNG that decodes, stores a clean copy of it (and a
+// thumbnail) under new object keys and adds that to the album. The uploaded original is removed, so what the signed
+// upload link wrote is never what is served, and the link cannot be used again to swap the photo. Only the account that
+// started the upload may confirm it, for the same album, within the upload window. A file that fails is marked
 // rejected and removed from storage.
 func (s Service) AddPhoto(ctx context.Context, a audit.Actor, albumID, fileID string, caption *string) (Photo, error) {
 	caption = crud.TrimPtr(caption)
@@ -377,12 +478,26 @@ func (s Service) AddPhoto(ctx context.Context, a audit.Actor, albumID, fileID st
 	if _, err := uuid.Parse(fileID); err != nil {
 		return Photo{}, ErrNotFound
 	}
+	t, ok := tenancy.FromContext(ctx)
+	if !ok {
+		return Photo{}, tenancy.ErrNoTenant
+	}
+	reader, okR := s.Store.(storage.ObjectReader)
+	writer, okW := s.Store.(storage.ObjectWriter)
+	if !okR || !okW {
+		return Photo{}, ErrUnsupportedStore
+	}
 	var (
 		key, declared string
 		rejected      bool
+		written       []string // the clean copy and thumbnail, removed again if the transaction fails
 		out           Photo
 	)
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
+		written, rejected = nil, false
+		if err := requireEnabled(ctx, tx); err != nil {
+			return err
+		}
 		if _, err := editable(ctx, tx, a, albumID); err != nil {
 			return err
 		}
@@ -405,16 +520,41 @@ func (s Service) AddPhoto(ctx context.Context, a audit.Actor, albumID, fileID st
 		if n >= MaxPhotos {
 			return ErrAlbumFull
 		}
-		size, head, herr := s.Store.Head(ctx, key, 512)
-		if herr != nil && !errors.Is(herr, storage.ErrNotFound) {
-			return herr
-		}
-		if herr != nil || sniff(head) != declared || !allows(declared, size) {
+		reject := func() error {
 			rejected = true
 			_, err := tx.Exec(ctx, `UPDATE files SET status = 'rejected' WHERE id = $1::uuid`, fileID)
 			return err
 		}
-		if _, err := tx.Exec(ctx, `UPDATE files SET status = 'ready', size_bytes = $2, ready_at = now() WHERE id = $1::uuid`, fileID, size); err != nil {
+		data, gerr := reader.Get(ctx, key, MaxPhotoSize)
+		if errors.Is(gerr, storage.ErrNotFound) || errors.Is(gerr, storage.ErrTooLarge) {
+			return reject()
+		}
+		if gerr != nil {
+			return gerr
+		}
+		head := data
+		if len(head) > 512 {
+			head = head[:512]
+		}
+		var c cleaned
+		if sniff(head) != declared || !allows(declared, int64(len(data))) {
+			return reject()
+		}
+		if c, err = clean(data); err != nil {
+			return reject()
+		}
+		newKey := photoKey(t.ID, albumID, uuid.NewString())
+		for _, o := range []struct {
+			key, contentType string
+			body             []byte
+		}{{newKey, c.ContentType, c.Data}, {newKey + ThumbSuffix, "image/jpeg", c.Thumb}} {
+			written = append(written, o.key)
+			if err := writer.Put(ctx, o.key, o.contentType, o.body); err != nil {
+				return err
+			}
+		}
+		if _, err := tx.Exec(ctx, `UPDATE files SET status = 'ready', object_key = $2, content_type = $3, size_bytes = $4, ready_at = now() WHERE id = $1::uuid`,
+			fileID, newKey, c.ContentType, len(c.Data)); err != nil {
 			return err
 		}
 		var id string
@@ -428,16 +568,19 @@ func (s Service) AddPhoto(ctx context.Context, a audit.Actor, albumID, fileID st
 		return audit.Record(ctx, tx, a, audit.Entry{Action: "album_photos.add", ResourceType: "album_photo", ResourceID: id, After: map[string]string{"albumId": albumID, "fileId": fileID}})
 	})
 	if err != nil {
+		for _, k := range written { // the transaction did not commit, so nothing points at the copies
+			_ = s.Store.Remove(ctx, k)
+		}
 		return Photo{}, err
 	}
+	_ = s.Store.Remove(ctx, key) // the original: rejected, or replaced by the clean copy
 	if rejected {
-		_ = s.Store.Remove(ctx, key)
 		return Photo{}, ErrBadUpload
 	}
 	return out, nil
 }
 
-// DeletePhoto removes a photo: the row is kept as history (soft delete) and the file is removed from storage.
+// DeletePhoto removes a photo: the row is kept as history (soft delete) and the files are removed from storage.
 func (s Service) DeletePhoto(ctx context.Context, a audit.Actor, albumID, photoID string) error {
 	if _, err := uuid.Parse(photoID); err != nil {
 		return ErrNotFound
@@ -467,6 +610,8 @@ func (s Service) DeletePhoto(ctx context.Context, a audit.Actor, albumID, photoI
 	if err != nil {
 		return err
 	}
-	_ = s.Store.Remove(ctx, key) // the row is already retired; a leftover object is private and its name unguessable
+	// the row is already retired; a leftover object is private and its name unguessable
+	_ = s.Store.Remove(ctx, key)
+	_ = s.Store.Remove(ctx, key+ThumbSuffix)
 	return nil
 }

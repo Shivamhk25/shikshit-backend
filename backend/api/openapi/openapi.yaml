@@ -645,6 +645,8 @@ paths:
     $ref: './modules/com-gallery.yaml#/paths/~1albums~1{albumId}~1photos'
   /albums/{albumId}/photos/{photoId}:
     $ref: './modules/com-gallery.yaml#/paths/~1albums~1{albumId}~1photos~1{photoId}'
+  /gallery-settings:
+    $ref: './modules/com-gallery.yaml#/paths/~1gallery-settings'
   /gallery:
     $ref: './modules/com-gallery.yaml#/paths/~1gallery'
   /gallery/{albumId}:

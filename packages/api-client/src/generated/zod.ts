@@ -22519,8 +22519,9 @@ export const DeleteAlbumResponse = zod.void()
 
 
 /**
- * JPEG, PNG or WebP, at most 10 MB. PUT the bytes to `uploadUrl` with exactly `headers` within 10 minutes, then
- * confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an album they created.
+ * JPEG or PNG, at most 10 MB (WebP is not accepted: it cannot be re-encoded clean). PUT the bytes to `uploadUrl` with
+ * exactly `headers` within 10 minutes, then confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an
+ * album they created. 403 `gallery_disabled` while the school has photos switched off.
  * @summary Get a signed link to upload a photo to an album
  */
 export const BeginAlbumPhotoUploadParams = zod.object({
@@ -22533,7 +22534,7 @@ export const beginAlbumPhotoUploadBodySizeBytesMax = 10485760;
 
 
 export const BeginAlbumPhotoUploadBody = zod.object({
-  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "contentType": zod.enum(['image/jpeg', 'image/png']),
   "sizeBytes": zod.number().int().min(beginAlbumPhotoUploadBodySizeBytesMin).max(beginAlbumPhotoUploadBodySizeBytesMax)
 })
 
@@ -22546,9 +22547,11 @@ export const BeginAlbumPhotoUploadResponse = zod.object({
 
 
 /**
- * The server reads the uploaded object back: its real type (by its first bytes) and size must be allowed, or it is
- * removed and the answer is 400 `bad_upload`. Only the account that started the upload may confirm it. At most
- * 200 photos an album (409 `album_full`).
+ * The server reads the uploaded object back and must be able to decode it as a JPEG or PNG, or it is removed and the
+ * answer is 400 `bad_upload`. It then stores a clean copy (pixels only, no EXIF or location data) and a thumbnail
+ * under new keys and removes the uploaded original: the upload link cannot be used to swap the photo afterwards, and
+ * `sizeBytes` is the size of the clean copy. Only the account that started the upload may confirm it. At most 200
+ * photos an album (409 `album_full`). 403 `gallery_disabled` while the school has photos switched off.
  * @summary Confirm an uploaded file and add it to the album
  */
 export const AddAlbumPhotoParams = zod.object({
@@ -22568,7 +22571,7 @@ export const AddAlbumPhotoResponse = zod.object({
   "id": zod.string().uuid(),
   "albumId": zod.string().uuid(),
   "caption": zod.string().nullable(),
-  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "contentType": zod.enum(['image/jpeg', 'image/png']),
   "sizeBytes": zod.number().int(),
   "addedAt": zod.string().datetime({"offset":true}),
   "addedByName": zod.string().nullable()
@@ -22576,7 +22579,7 @@ export const AddAlbumPhotoResponse = zod.object({
 
 
 /**
- * The row is kept as history and the file is removed from storage.
+ * The row is kept as history and the file and its thumbnail are removed from storage. Works while photos are switched off.
  * @summary Remove a photo from an album
  */
 export const DeleteAlbumPhotoParams = zod.object({
@@ -22588,7 +22591,29 @@ export const DeleteAlbumPhotoResponse = zod.void()
 
 
 /**
- * Published albums the caller may see, latest event first.
+ * Photos are off until the school turns them on. Independent of the Communication module.
+ * @summary Whether the school has photos switched on
+ */
+export const GetGallerySettingsResponse = zod.object({
+  "photosEnabled": zod.boolean().describe('False by default. While false the gallery and photo upload answer 403 gallery_disabled.')
+})
+
+
+/**
+ * Admin and Principal (`iam.institute_settings.manage`). Turning it off hides the gallery and stops new photos at once; existing photos are kept.
+ * @summary Turn photos on or off for the school
+ */
+export const SetGallerySettingsBody = zod.object({
+  "photosEnabled": zod.boolean().describe('False by default. While false the gallery and photo upload answer 403 gallery_disabled.')
+})
+
+export const SetGallerySettingsResponse = zod.object({
+  "photosEnabled": zod.boolean().describe('False by default. While false the gallery and photo upload answer 403 gallery_disabled.')
+})
+
+
+/**
+ * Published albums the caller may see, latest event first. 403 `gallery_disabled` while the school has photos switched off.
  * @summary The album grid
  */
 export const listGalleryQueryPageDefault = 1;
@@ -22643,7 +22668,7 @@ export const ListGalleryResponse = zod.object({
 
 
 /**
- * Opening an album is audited. An album the caller may not see answers 404.
+ * Opening an album is audited, with its photo count. An album the caller may not see answers 404. 403 `gallery_disabled` while the school has photos switched off.
  * @summary One album with its photos
  */
 export const GetGalleryAlbumParams = zod.object({
@@ -22669,7 +22694,7 @@ export const GetGalleryAlbumResponse = zod.object({
   "id": zod.string().uuid(),
   "albumId": zod.string().uuid(),
   "caption": zod.string().nullable(),
-  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "contentType": zod.enum(['image/jpeg', 'image/png']),
   "sizeBytes": zod.number().int(),
   "addedAt": zod.string().datetime({"offset":true}),
   "addedByName": zod.string().nullable()
@@ -22678,12 +22703,20 @@ export const GetGalleryAlbumResponse = zod.object({
 
 
 /**
- * Every link is audited. The link pins the content type; the photo is never public.
- * @summary A 5-minute link to one photo
+ * The link pins the content type, may not be cached (`Cache-Control: private, no-store`) and is shown inline; the
+ * photo is never public. The first link a person takes from an album in a 5-minute window is audited. `variant=thumbnail`
+ * gives a JPEG of at most 480 pixels on its long edge. 403 `gallery_disabled` while the school has photos switched off.
+ * @summary A 5-minute link to one photo or its thumbnail
  */
 export const GetGalleryPhotoLinkParams = zod.object({
   "albumId": zod.string().uuid(),
   "photoId": zod.string().uuid()
+})
+
+export const getGalleryPhotoLinkQueryVariantDefault = `full`;
+
+export const GetGalleryPhotoLinkQueryParams = zod.object({
+  "variant": zod.enum(['full', 'thumbnail']).default(getGalleryPhotoLinkQueryVariantDefault)
 })
 
 export const GetGalleryPhotoLinkResponse = zod.object({

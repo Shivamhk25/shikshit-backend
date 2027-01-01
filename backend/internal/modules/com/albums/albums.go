@@ -6,6 +6,8 @@
 //   - a caller limited to class sections (a teacher) and assigned to at least one sees published albums meant for staff, everyone, or one of their own
 //     classes, and their own albums including drafts; with no class section assigned they see nothing; they create albums only for their own classes (audience classes),
 //     and change or delete only their own albums. Anything else answers as if it did not exist (404);
+//   - deleting an album also removes its photos: their rows are retired, their files marked deleted and, after the
+//     transaction commits, their objects (and thumbnails) removed from storage;
 //   - families read albums through the gallery (COM-01), not here: the API refuses a parent or student scope on this resource.
 package albums
 
@@ -24,8 +26,12 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/scope"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/storage"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
 )
+
+// ThumbSuffix is added to a photo's object key for its thumbnail (COM-01).
+const ThumbSuffix = ".thumb"
 
 // ErrNotFound is returned when the album does not exist in this institute or is outside the caller's view.
 var ErrNotFound = resource.ErrNotFound
@@ -284,15 +290,64 @@ var spec = resource.Spec[Album, Input]{
 	Normalise:    Normalise,
 	Check:        check,
 	AfterWrite:   afterWrite,
-	BeforeDelete: OwnerOnly,
+	BeforeDelete: beforeDelete,
 	Restrict:     visible,
 	Constraints: map[string]crud.FieldError{
 		"albums_dates_ck": {Field: "endsOn", Code: "before_start", Message: "The event cannot end before it starts."},
 	},
 }
 
-// Service reads and writes albums.
-type Service struct{ DB tenancy.Beginner }
+type purgeKey struct{}
+
+// purged collects the object keys of the photos an album delete retired, to remove them once the transaction commits.
+type purged struct {
+	actor audit.Actor
+	keys  []string
+}
+
+// beforeDelete refuses an album the caller may not change, then retires its photos inside the delete transaction.
+func beforeDelete(ctx context.Context, tx pgx.Tx, id string) error {
+	if err := OwnerOnly(ctx, tx, id); err != nil {
+		return err
+	}
+	rows, err := tx.Query(ctx, `UPDATE album_photos p SET deleted_at = now(), deleted_by = NULLIF($2, '')::uuid
+		FROM files f WHERE p.album_id = $1::uuid AND p.deleted_at IS NULL AND f.tenant_id = p.tenant_id AND f.id = p.file_id
+		RETURNING f.id::text, f.object_key`, id, actorID(ctx))
+	if err != nil {
+		return err
+	}
+	var fileIDs, keys []string
+	for rows.Next() {
+		var fid, key string
+		if err := rows.Scan(&fid, &key); err != nil {
+			rows.Close()
+			return err
+		}
+		fileIDs, keys = append(fileIDs, fid), append(keys, key)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if len(fileIDs) == 0 {
+		return nil
+	}
+	if _, err := tx.Exec(ctx, `UPDATE files SET status = 'deleted', deleted_at = now() WHERE id::text = ANY($1)`, fileIDs); err != nil {
+		return err
+	}
+	p, ok := ctx.Value(purgeKey{}).(*purged)
+	if !ok {
+		return nil
+	}
+	p.keys = append(p.keys, keys...)
+	return audit.Record(ctx, tx, p.actor, audit.Entry{Action: "albums.photos_removed", ResourceType: "album", ResourceID: id, After: map[string]any{"photos": len(fileIDs)}})
+}
+
+// Service reads and writes albums. Store, when set, is where deleted albums' photo objects are removed from.
+type Service struct {
+	DB    tenancy.Beginner
+	Store storage.Store
+}
 
 func (s Service) store() resource.Store[Album, Input] {
 	return resource.Store[Album, Input]{DB: s.DB, Spec: spec}
@@ -341,7 +396,18 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 	return s.store().Get(ctx, id)
 }
 
-// Delete soft-deletes an album.
+// Delete soft-deletes an album and its photos, then removes the photos' objects from storage. The rows are already
+// retired when the objects go, so a failed removal leaves only a private object with an unguessable name.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
-	return s.store().Delete(WithActor(ctx, a), a, id)
+	p := &purged{actor: a}
+	if err := s.store().Delete(context.WithValue(WithActor(ctx, a), purgeKey{}, p), a, id); err != nil {
+		return err
+	}
+	if s.Store != nil {
+		for _, k := range p.keys {
+			_ = s.Store.Remove(ctx, k)
+			_ = s.Store.Remove(ctx, k+ThumbSuffix)
+		}
+	}
+	return nil
 }

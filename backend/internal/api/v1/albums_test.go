@@ -18,11 +18,16 @@ type albumBody struct {
 type albumPage struct{ Items []albumBody }
 
 func albumJSON(title, audience, state string, classIDs ...string) string {
+	return albumJSONOn("2026-11-14", title, audience, state, classIDs...)
+}
+
+// albumJSONOn is albumJSON for an event on the given date.
+func albumJSONOn(date, title, audience, state string, classIDs ...string) string {
 	ids := `[]`
 	if len(classIDs) > 0 {
 		ids = `["` + strings.Join(classIDs, `","`) + `"]`
 	}
-	return fmt.Sprintf(`{"title":%q,"eventDate":"2026-11-14","audience":%q,"state":%q,"classIds":%s}`, title, audience, state, ids)
+	return fmt.Sprintf(`{"title":%q,"eventDate":%q,"audience":%q,"state":%q,"classIds":%s}`, title, date, audience, state, ids)
 }
 
 // TestAlbumsFollowPermissionsAudienceAndTeacherScope covers the COM-02 rules: the permission matrix (no role, an

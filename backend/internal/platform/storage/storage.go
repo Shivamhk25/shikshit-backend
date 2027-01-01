@@ -43,6 +43,23 @@ type ObjectWriter interface {
 	Put(ctx context.Context, key, contentType string, body []byte) error
 }
 
+// ErrTooLarge is returned by ObjectReader.Get for an object larger than the limit asked for.
+var ErrTooLarge = errors.New("storage: object too large")
+
+// ObjectReader is implemented by stores the server can read whole objects from, to re-encode an upload (photos).
+// It is separate from Store so that a store without it keeps working; the callers that need it refuse such a store.
+type ObjectReader interface {
+	// Get returns the whole object, or ErrNotFound, or ErrTooLarge when it is bigger than max bytes.
+	Get(ctx context.Context, key string, max int64) ([]byte, error)
+}
+
+// PrivateStore is implemented by stores that can sign a download link whose response may not be cached by the browser
+// or a proxy and is shown inline (children's photos). It is separate from Store so that other stores keep working.
+type PrivateStore interface {
+	// PresignGetPrivate is PresignGet with response Cache-Control "private, no-store" and Content-Disposition "inline" signed too.
+	PresignGetPrivate(ctx context.Context, key, contentType string, ttl time.Duration) (string, error)
+}
+
 // Config describes the bucket. Region must be set so signing needs no network round trip.
 type Config struct {
 	Endpoint  string // host[:port], no scheme
@@ -101,6 +118,37 @@ func (m *MinIO) PresignGetAs(ctx context.Context, key, contentType, disposition 
 		return "", err
 	}
 	return u.String(), nil
+}
+
+// PresignGetPrivate implements PrivateStore. The cache control and disposition are signed with the content type, so the
+// holder of the link cannot change them.
+func (m *MinIO) PresignGetPrivate(ctx context.Context, key, contentType string, ttl time.Duration) (string, error) {
+	u, err := m.client.PresignedGetObject(ctx, m.bucket, key, ttl, url.Values{
+		"response-content-type": {contentType}, "response-cache-control": {"private, no-store"}, "response-content-disposition": {"inline"}})
+	if err != nil {
+		return "", err
+	}
+	return u.String(), nil
+}
+
+// Get implements ObjectReader.
+func (m *MinIO) Get(ctx context.Context, key string, max int64) ([]byte, error) {
+	obj, err := m.client.GetObject(ctx, m.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, err
+	}
+	defer obj.Close()
+	b, err := io.ReadAll(io.LimitReader(obj, max+1))
+	if err != nil {
+		if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+			return nil, ErrNotFound
+		}
+		return nil, fmt.Errorf("storage: read object: %w", err)
+	}
+	if int64(len(b)) > max {
+		return nil, ErrTooLarge
+	}
+	return b, nil
 }
 
 // Head implements Store.

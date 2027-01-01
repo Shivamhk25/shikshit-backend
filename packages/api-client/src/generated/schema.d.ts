@@ -6751,8 +6751,9 @@ export interface paths {
         put?: never;
         /**
          * Get a signed link to upload a photo to an album
-         * @description JPEG, PNG or WebP, at most 10 MB. PUT the bytes to `uploadUrl` with exactly `headers` within 10 minutes, then
-         *     confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an album they created.
+         * @description JPEG or PNG, at most 10 MB (WebP is not accepted: it cannot be re-encoded clean). PUT the bytes to `uploadUrl` with
+         *     exactly `headers` within 10 minutes, then confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an
+         *     album they created. 403 `gallery_disabled` while the school has photos switched off.
          */
         post: operations["beginAlbumPhotoUpload"];
         delete?: never;
@@ -6774,9 +6775,11 @@ export interface paths {
         put?: never;
         /**
          * Confirm an uploaded file and add it to the album
-         * @description The server reads the uploaded object back: its real type (by its first bytes) and size must be allowed, or it is
-         *     removed and the answer is 400 `bad_upload`. Only the account that started the upload may confirm it. At most
-         *     200 photos an album (409 `album_full`).
+         * @description The server reads the uploaded object back and must be able to decode it as a JPEG or PNG, or it is removed and the
+         *     answer is 400 `bad_upload`. It then stores a clean copy (pixels only, no EXIF or location data) and a thumbnail
+         *     under new keys and removes the uploaded original: the upload link cannot be used to swap the photo afterwards, and
+         *     `sizeBytes` is the size of the clean copy. Only the account that started the upload may confirm it. At most 200
+         *     photos an album (409 `album_full`). 403 `gallery_disabled` while the school has photos switched off.
          */
         post: operations["addAlbumPhoto"];
         delete?: never;
@@ -6800,9 +6803,33 @@ export interface paths {
         post?: never;
         /**
          * Remove a photo from an album
-         * @description The row is kept as history and the file is removed from storage.
+         * @description The row is kept as history and the file and its thumbnail are removed from storage. Works while photos are switched off.
          */
         delete: operations["deleteAlbumPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gallery-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the school has photos switched on
+         * @description Photos are off until the school turns them on. Independent of the Communication module.
+         */
+        get: operations["getGallerySettings"];
+        /**
+         * Turn photos on or off for the school
+         * @description Admin and Principal (`iam.institute_settings.manage`). Turning it off hides the gallery and stops new photos at once; existing photos are kept.
+         */
+        put: operations["setGallerySettings"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6817,7 +6844,7 @@ export interface paths {
         };
         /**
          * The album grid
-         * @description Published albums the caller may see, latest event first.
+         * @description Published albums the caller may see, latest event first. 403 `gallery_disabled` while the school has photos switched off.
          */
         get: operations["listGallery"];
         put?: never;
@@ -6839,7 +6866,7 @@ export interface paths {
         };
         /**
          * One album with its photos
-         * @description Opening an album is audited. An album the caller may not see answers 404.
+         * @description Opening an album is audited, with its photo count. An album the caller may not see answers 404. 403 `gallery_disabled` while the school has photos switched off.
          */
         get: operations["getGalleryAlbum"];
         put?: never;
@@ -6861,8 +6888,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A 5-minute link to one photo
-         * @description Every link is audited. The link pins the content type; the photo is never public.
+         * A 5-minute link to one photo or its thumbnail
+         * @description The link pins the content type, may not be cached (`Cache-Control: private, no-store`) and is shown inline; the
+         *     photo is never public. The first link a person takes from an album in a 5-minute window is audited. `variant=thumbnail`
+         *     gives a JPEG of at most 480 pixels on its long edge. 403 `gallery_disabled` while the school has photos switched off.
          */
         get: operations["getGalleryPhotoLink"];
         put?: never;
@@ -13872,12 +13901,16 @@ export interface components {
             albumId: string;
             caption: string | null;
             /** @enum {string} */
-            contentType: "image/jpeg" | "image/png" | "image/webp";
+            contentType: "image/jpeg" | "image/png";
             /** Format: int64 */
             sizeBytes: number;
             /** Format: date-time */
             addedAt: string;
             addedByName: string | null;
+        };
+        GallerySettings: {
+            /** @description False by default. While false the gallery and photo upload answer 403 gallery_disabled. */
+            photosEnabled: boolean;
         };
         GalleryAlbum: {
             /** Format: uuid */
@@ -28784,7 +28817,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    contentType: "image/jpeg" | "image/png";
                     /** Format: int64 */
                     sizeBytes: number;
                 };
@@ -28865,6 +28898,55 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    getGallerySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The switch. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GallerySettings"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    setGallerySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GallerySettings"];
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GallerySettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     listGallery: {
         parameters: {
             query?: {
@@ -28922,7 +29004,9 @@ export interface operations {
     };
     getGalleryPhotoLink: {
         parameters: {
-            query?: never;
+            query?: {
+                variant?: "full" | "thumbnail";
+            };
             header?: never;
             path: {
                 albumId: components["parameters"]["AlbumIdPath"];
@@ -28941,6 +29025,7 @@ export interface operations {
                     "application/json": components["schemas"]["AlbumPhotoLink"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

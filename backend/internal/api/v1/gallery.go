@@ -2,6 +2,7 @@ package apiv1
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -18,10 +19,63 @@ import (
 type GalleryService interface {
 	List(ctx context.Context, a audit.Actor, v gallery.Viewer, q crud.ListQuery, category string) (crud.Page[gallery.Album], error)
 	Get(ctx context.Context, a audit.Actor, v gallery.Viewer, albumID string) (gallery.Detail, error)
-	PhotoLink(ctx context.Context, a audit.Actor, v gallery.Viewer, albumID, photoID string) (gallery.Link, error)
+	PhotoLink(ctx context.Context, a audit.Actor, v gallery.Viewer, albumID, photoID string, thumbnail bool) (gallery.Link, error)
 	BeginUpload(ctx context.Context, a audit.Actor, albumID, contentType string, size int64) (gallery.Upload, error)
 	AddPhoto(ctx context.Context, a audit.Actor, albumID, fileID string, caption *string) (gallery.Photo, error)
 	DeletePhoto(ctx context.Context, a audit.Actor, albumID, photoID string) error
+	Settings(ctx context.Context) (gallery.Settings, error)
+	SetPhotosEnabled(ctx context.Context, a audit.Actor, on bool) (gallery.Settings, error)
+}
+
+// galleryFail answers a gallery operation with a problem the generated responses do not list: 403 gallery_disabled while
+// the school has photos switched off.
+type galleryFail gen.Problem
+
+func (f galleryFail) write(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(f.Status)
+	return json.NewEncoder(w).Encode(f)
+}
+func (f galleryFail) VisitListGalleryResponse(w http.ResponseWriter) error         { return f.write(w) }
+func (f galleryFail) VisitGetGalleryAlbumResponse(w http.ResponseWriter) error     { return f.write(w) }
+func (f galleryFail) VisitGetGalleryPhotoLinkResponse(w http.ResponseWriter) error { return f.write(w) }
+func (f galleryFail) VisitBeginAlbumPhotoUploadResponse(w http.ResponseWriter) error {
+	return f.write(w)
+}
+func (f galleryFail) VisitAddAlbumPhotoResponse(w http.ResponseWriter) error { return f.write(w) }
+
+func galleryDisabled(err error) (galleryFail, bool) {
+	if errors.Is(err, gallery.ErrDisabled) {
+		return galleryFail(problemBody(http.StatusForbidden, "gallery_disabled", err.Error())), true
+	}
+	return galleryFail{}, false
+}
+
+// GetGallerySettings implements GET /gallery-settings.
+func (h *Handler) GetGallerySettings(ctx context.Context, _ gen.GetGallerySettingsRequestObject) (gen.GetGallerySettingsResponseObject, error) {
+	if h.gallery == nil {
+		return nil, errStorageNotConfigured
+	}
+	st, err := h.gallery.Settings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return gen.GetGallerySettings200JSONResponse{PhotosEnabled: st.PhotosEnabled}, nil
+}
+
+// SetGallerySettings implements PUT /gallery-settings.
+func (h *Handler) SetGallerySettings(ctx context.Context, req gen.SetGallerySettingsRequestObject) (gen.SetGallerySettingsResponseObject, error) {
+	if h.gallery == nil {
+		return nil, errStorageNotConfigured
+	}
+	if req.Body == nil {
+		return gen.SetGallerySettings400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: mfaBadRequest("validation_failed", "photosEnabled is required")}, nil
+	}
+	st, err := h.gallery.SetPhotosEnabled(ctx, actorFrom(ctx), req.Body.PhotosEnabled)
+	if err != nil {
+		return nil, err
+	}
+	return gen.SetGallerySettings200JSONResponse{PhotosEnabled: st.PhotosEnabled}, nil
 }
 
 // WithGallery enables the gallery and album photo operations (COM-01). Without it they answer 503.
@@ -82,6 +136,9 @@ func (h *Handler) ListGallery(ctx context.Context, req gen.ListGalleryRequestObj
 		category = strings.TrimSpace(*req.Params.Category)
 	}
 	p, err := h.gallery.List(ctx, actorFrom(ctx), galleryViewer(ctx), q, category)
+	if f, ok := galleryDisabled(err); ok {
+		return f, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -98,6 +155,9 @@ func (h *Handler) GetGalleryAlbum(ctx context.Context, req gen.GetGalleryAlbumRe
 		return nil, errStorageNotConfigured
 	}
 	d, err := h.gallery.Get(ctx, actorFrom(ctx), galleryViewer(ctx), req.AlbumId.String())
+	if f, ok := galleryDisabled(err); ok {
+		return f, nil
+	}
 	if errors.Is(err, resource.ErrNotFound) {
 		return gen.GetGalleryAlbum404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: slfNotFound()}, nil
 	}
@@ -119,7 +179,14 @@ func (h *Handler) GetGalleryPhotoLink(ctx context.Context, req gen.GetGalleryPho
 	if h.gallery == nil {
 		return nil, errStorageNotConfigured
 	}
-	l, err := h.gallery.PhotoLink(ctx, actorFrom(ctx), galleryViewer(ctx), req.AlbumId.String(), req.PhotoId.String())
+	if v := req.Params.Variant; v != nil && *v != "full" && *v != "thumbnail" {
+		return gen.GetGalleryPhotoLink400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: mfaBadRequest("validation_failed", "variant must be full or thumbnail")}, nil
+	}
+	thumb := req.Params.Variant != nil && string(*req.Params.Variant) == "thumbnail"
+	l, err := h.gallery.PhotoLink(ctx, actorFrom(ctx), galleryViewer(ctx), req.AlbumId.String(), req.PhotoId.String(), thumb)
+	if f, ok := galleryDisabled(err); ok {
+		return f, nil
+	}
 	if errors.Is(err, resource.ErrNotFound) {
 		return gen.GetGalleryPhotoLink404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: slfNotFound()}, nil
 	}
@@ -138,6 +205,9 @@ func (h *Handler) BeginAlbumPhotoUpload(ctx context.Context, req gen.BeginAlbumP
 		return gen.BeginAlbumPhotoUpload400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: mfaBadRequest("validation_failed", "contentType and sizeBytes are required")}, nil
 	}
 	u, err := h.gallery.BeginUpload(ctx, actorFrom(ctx), req.AlbumId.String(), string(req.Body.ContentType), req.Body.SizeBytes)
+	if f, ok := galleryDisabled(err); ok {
+		return f, nil
+	}
 	switch {
 	case errors.Is(err, gallery.ErrNotAllowed):
 		return gen.BeginAlbumPhotoUpload400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: mfaBadRequest("not_allowed", err.Error())}, nil
@@ -158,6 +228,9 @@ func (h *Handler) AddAlbumPhoto(ctx context.Context, req gen.AddAlbumPhotoReques
 		return gen.AddAlbumPhoto400ApplicationProblemPlusJSONResponse{BadRequestApplicationProblemPlusJSONResponse: mfaBadRequest("validation_failed", "fileId is required")}, nil
 	}
 	p, err := h.gallery.AddPhoto(ctx, actorFrom(ctx), req.AlbumId.String(), req.Body.FileId.String(), req.Body.Caption)
+	if f, ok := galleryDisabled(err); ok {
+		return f, nil
+	}
 	var fe crud.FieldErrors
 	var conflict resource.ConflictError
 	switch {

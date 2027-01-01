@@ -268,6 +268,8 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"BeginAlbumPhotoUpload":    {"com.albums.edit", "com"},
 	"AddAlbumPhoto":            {"com.albums.edit", "com"},
 	"DeleteAlbumPhoto":         {"com.albums.edit", "com"},
+	"GetGallerySettings":       {"iam.institute_settings.view", "iam"},
+	"SetGallerySettings":       {"iam.institute_settings.manage", "iam"},
 	"ListGallery":              {"com.gallery.view", "com"},
 	"GetGalleryAlbum":          {"com.gallery.view", "com"},
 	"GetGalleryPhotoLink":      {"com.gallery.view", "com"},

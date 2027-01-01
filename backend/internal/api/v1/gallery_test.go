@@ -81,7 +81,7 @@ func TestGalleryShowsEachViewerTheirAlbumsAndPhotos(t *testing.T) {
 
 	album := func(tok, title, audience, state string, classIDs ...string) string {
 		t.Helper()
-		r := s.call("POST", "/albums", tok, albumJSON(title, audience, state, classIDs...))
+		r := s.call("POST", "/albums", tok, albumJSONOn(x.d(-30), title, audience, state, classIDs...))
 		if r.Code != http.StatusCreated {
 			t.Fatalf("album %s = %d %s", title, r.Code, r.Body)
 		}
@@ -108,11 +108,37 @@ func TestGalleryShowsEachViewerTheirAlbumsAndPhotos(t *testing.T) {
 	}
 	add := func(tok, albumID, caption string) galleryPhoto {
 		t.Helper()
-		code, p, info := upload(tok, albumID, jpeg, "image/jpeg", caption)
+		code, p, info := upload(tok, albumID, photoJPEG, "image/jpeg", caption)
 		if code != http.StatusCreated {
 			t.Fatalf("add photo = %d %s", code, info)
 		}
 		return p
+	}
+
+	// photos are off until the school turns them on (A-66): nothing is served or uploaded, for any role, and the
+	// switch is itself protected by the institute-settings permission
+	bootstrap := decode[albumBody](t, s.call("POST", "/albums", boss, albumJSONOn(x.d(-30), "Bootstrap", "institute", "published"))).ID
+	if r := s.call("GET", "/gallery-settings", boss, ""); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), `"photosEnabled":false`) {
+		t.Errorf("default switch = %d %s, want off", r.Code, r.Body)
+	}
+	for name, tok := range map[string]string{"admin": boss, "parent": mum} {
+		if r := s.call("GET", "/gallery", tok, ""); r.Code != http.StatusForbidden || !strings.Contains(r.Body.String(), "gallery_disabled") {
+			t.Errorf("%s opens the gallery while off = %d %s, want 403 gallery_disabled", name, r.Code, r.Body)
+		}
+	}
+	if r := s.call("POST", "/albums/"+bootstrap+"/photos/upload", boss, `{"contentType":"image/jpeg","sizeBytes":100}`); r.Code != http.StatusForbidden || !strings.Contains(r.Body.String(), "gallery_disabled") {
+		t.Errorf("upload while off = %d %s, want 403 gallery_disabled", r.Code, r.Body)
+	}
+	for name, tok := range map[string]string{"accountant": acct, "parent": mum, "teacher": tina} {
+		if r := s.call("PUT", "/gallery-settings", tok, `{"photosEnabled":true}`); r.Code != http.StatusForbidden {
+			t.Errorf("%s turns photos on = %d, want 403", name, r.Code)
+		}
+	}
+	if r := s.call("PUT", "/gallery-settings", boss, `{"photosEnabled":true}`); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), `"photosEnabled":true`) {
+		t.Fatalf("turn on = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("DELETE", "/albums/"+bootstrap, boss, ""); r.Code != http.StatusNoContent {
+		t.Fatalf("remove bootstrap album = %d", r.Code)
 	}
 
 	inst := album(boss, "Annual day", "institute", "published")
@@ -231,6 +257,10 @@ func TestGalleryShowsEachViewerTheirAlbumsAndPhotos(t *testing.T) {
 	if code != http.StatusOK || !strings.Contains(l.URL, "t/"+s.tenantID+"/album_photo/"+c5+"/") || !strings.Contains(l.URL, "ttl=5m0s") || !strings.Contains(l.URL, "ct=image%2Fjpeg") {
 		t.Errorf("link = %d %+v", code, l)
 	}
+	// links may not be cached and are shown inline (signed into the link)
+	if !strings.Contains(l.URL, "cc=private%2C+no-store") && !strings.Contains(l.URL, "cc=private%2C%20no-store") || !strings.Contains(l.URL, "cd=inline") {
+		t.Errorf("link must pin private, no-store and inline: %s", l.URL)
+	}
 	for name, c := range map[string]struct{ tok, album, photo string }{
 		"mother, another class's photo": {mum, c6, pC6.ID}, "mother, photo of another album via her album": {mum, c5, pC6.ID},
 		"mother, staff photo": {mum, staff, pStaff.ID}, "mother, draft photo": {mum, draft5, pDraft.ID}, "student, class 6 photo": {student, c6, pC6.ID},
@@ -243,8 +273,21 @@ func TestGalleryShowsEachViewerTheirAlbumsAndPhotos(t *testing.T) {
 	if code, _ := link(tina, staff, pStaff.ID); code != http.StatusOK {
 		t.Errorf("teacher link to a staff album = %d", code)
 	}
+	// more links from the same album in the window (another photo, the thumbnail) are not audited again
+	if code, _ := link(mum, c5, pC5b.ID); code != http.StatusOK {
+		t.Errorf("mother's second link = %d", code)
+	}
+	if r := s.call("GET", "/gallery/"+c5+"/photos/"+pC5a.ID+"/link?variant=thumbnail", mum, ""); r.Code != http.StatusOK || !strings.Contains(r.Body.String(), ".thumb") || !strings.Contains(r.Body.String(), `"contentType":"image/jpeg"`) {
+		t.Errorf("thumbnail link = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("GET", "/gallery/"+c5+"/photos/"+pC6.ID+"/link?variant=thumbnail", mum, ""); r.Code != http.StatusNotFound {
+		t.Errorf("thumbnail of another class's photo = %d, want 404", r.Code)
+	}
+	if r := s.call("GET", "/gallery/"+c5+"/photos/"+pC5a.ID+"/link?variant=huge", mum, ""); r.Code != http.StatusBadRequest {
+		t.Errorf("unknown variant = %d, want 400", r.Code)
+	}
 
-	// every album opened and every link is audited, never the search text
+	// every album opened is audited with its photo count, and a person's links from one album in a window once; never the search text
 	var opened, links, listed int
 	if err := s.adm.QueryRow(bg, `SELECT count(*) FILTER (WHERE action = 'gallery.view'), count(*) FILTER (WHERE action = 'gallery.photo_link'),
 		count(*) FILTER (WHERE action = 'gallery.list') FROM audit_log WHERE tenant_id = $1`, s.tenantID).Scan(&opened, &links, &listed); err != nil {
@@ -253,24 +296,28 @@ func TestGalleryShowsEachViewerTheirAlbumsAndPhotos(t *testing.T) {
 	if opened != 2 || links != 2 || listed < 9 {
 		t.Errorf("audit: opened=%d links=%d lists=%d, want 2, 2 and at least 9", opened, links, listed)
 	}
+	var shown int
+	if err := s.adm.QueryRow(bg, `SELECT (after->>'photos')::int FROM audit_log WHERE tenant_id = $1 AND action = 'gallery.view' AND resource_id = $2 ORDER BY id LIMIT 1`, s.tenantID, c5).Scan(&shown); err != nil || shown != 2 {
+		t.Errorf("album opening audited %d photos (%v), want 2", shown, err)
+	}
 	if err := s.adm.QueryRow(bg, `SELECT count(*) FROM audit_log WHERE tenant_id = $1 AND action = 'gallery.list' AND after::text ILIKE '%quiz%'`, s.tenantID).Scan(&listed); err != nil || listed != 0 {
 		t.Errorf("search text reached the audit trail (%d, %v)", listed, err)
 	}
 
 	// who may add photos: the permission, then the album (a teacher only their own)
 	for name, tok := range map[string]string{"mother": mum, "student": student, "accountant": acct} {
-		if code, _, info := upload(tok, c5, jpeg, "image/jpeg", ""); code != http.StatusForbidden && code != http.StatusNotFound {
+		if code, _, info := upload(tok, c5, photoJPEG, "image/jpeg", ""); code != http.StatusForbidden && code != http.StatusNotFound {
 			t.Errorf("%s uploads = %d %s, want refused", name, code, info)
 		}
 	}
-	if code, _, _ := upload(mum, c5, jpeg, "image/jpeg", ""); code != http.StatusForbidden {
+	if code, _, _ := upload(mum, c5, photoJPEG, "image/jpeg", ""); code != http.StatusForbidden {
 		t.Errorf("mother uploads = %d, want 403", code)
 	}
-	if code, _, _ := upload(tina, c5, jpeg, "image/jpeg", ""); code != http.StatusNotFound {
+	if code, _, _ := upload(tina, c5, photoJPEG, "image/jpeg", ""); code != http.StatusNotFound {
 		t.Errorf("teacher adds to another's album = %d, want 404", code)
 	}
-	mine := decode[albumBody](t, s.call("POST", "/albums", tina, albumJSON("Craft day", "classes", "published", x.class))).ID
-	if code, _, info := upload(tina, mine, jpeg, "image/jpeg", "Paper boats"); code != http.StatusCreated {
+	mine := decode[albumBody](t, s.call("POST", "/albums", tina, albumJSONOn(x.d(-30), "Craft day", "classes", "published", x.class))).ID
+	if code, _, info := upload(tina, mine, photoJPEG, "image/jpeg", "Paper boats"); code != http.StatusCreated {
 		t.Errorf("teacher adds to own album = %d %s", code, info)
 	}
 	if r := s.call("DELETE", "/albums/"+c5+"/photos/"+pC5a.ID, tina, ""); r.Code != http.StatusNotFound {
@@ -290,9 +337,9 @@ func TestGalleryShowsEachViewerTheirAlbumsAndPhotos(t *testing.T) {
 	if len(s.store.removed) == 0 {
 		t.Error("a rejected upload must be removed from storage")
 	}
-	r := s.call("POST", "/albums/"+c5+"/photos/upload", boss, fmt.Sprintf(`{"contentType":"image/jpeg","sizeBytes":%d}`, len(jpeg)))
+	r := s.call("POST", "/albums/"+c5+"/photos/upload", boss, fmt.Sprintf(`{"contentType":"image/jpeg","sizeBytes":%d}`, len(photoJPEG)))
 	up := decode[uploadOut](t, r)
-	s.store.put(t, up.UploadURL, jpeg)
+	s.store.put(t, up.UploadURL, photoJPEG)
 	if r := s.call("POST", "/albums/"+c5+"/photos", clerk, fmt.Sprintf(`{"fileId":%q}`, up.FileID)); r.Code != http.StatusNotFound {
 		t.Errorf("confirmed by someone else = %d, want 404", r.Code)
 	}
@@ -316,10 +363,10 @@ func TestGalleryShowsEachViewerTheirAlbumsAndPhotos(t *testing.T) {
 		INSERT INTO album_photos (tenant_id, album_id, file_id) SELECT $1, $2::uuid, id FROM f`, s.tenantID, c5); err != nil {
 		t.Fatal(err)
 	}
-	if code, _, info := upload(boss, c5, jpeg, "image/jpeg", ""); code != http.StatusCreated {
+	if code, _, info := upload(boss, c5, photoJPEG, "image/jpeg", ""); code != http.StatusCreated {
 		t.Errorf("the 200th photo = %d %s", code, info)
 	}
-	if code, _, info := upload(boss, c5, jpeg, "image/jpeg", ""); code != http.StatusConflict || !strings.Contains(info, "album_full") {
+	if code, _, info := upload(boss, c5, photoJPEG, "image/jpeg", ""); code != http.StatusConflict || !strings.Contains(info, "album_full") {
 		t.Errorf("the 201st photo = %d %s, want 409 album_full", code, info)
 	}
 
