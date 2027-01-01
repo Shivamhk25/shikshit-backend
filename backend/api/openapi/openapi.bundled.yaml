@@ -11523,6 +11523,184 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /devices:
+    get:
+      operationId: listDevices
+      summary: List devices (only classes the caller may view)
+      tags:
+        - dev
+      x-permission: dev.device_management.view
+      x-module: dev
+      x-parity: Companion
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          description: Comma-separated keys, `-` prefix for descending. Allowed `name, deviceClass, serial, status, lastSeenAt, createdAt`.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Search'
+        - name: deviceClass
+          in: query
+          schema:
+            $ref: '#/components/schemas/DeviceClass'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DeviceStatus'
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DevicePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createDevice
+      summary: Register a device and issue its first API key
+      tags:
+        - dev
+      x-permission: dev.device_management.edit
+      x-module: dev
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceInput'
+      responses:
+        '201':
+          description: Created. The plain key is in this response only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceWithKey'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /devices/{deviceId}:
+    parameters:
+      - name: deviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getDevice
+      summary: Get a device
+      tags:
+        - dev
+      x-permission: dev.device_management.view
+      x-module: dev
+      x-parity: Companion
+      responses:
+        '200':
+          description: The device.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateDevice
+      summary: Change a device's name, location, vendor, model or status
+      tags:
+        - dev
+      x-permission: dev.device_management.edit
+      x-module: dev
+      x-parity: Companion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DevicePatch'
+      responses:
+        '200':
+          description: Updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: deleteDevice
+      summary: Remove a device (soft delete; its key stops working and its serial can be reused)
+      tags:
+        - dev
+      x-permission: dev.device_management.delete
+      x-module: dev
+      x-parity: Companion
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /devices/{deviceId}/rotate-key:
+    parameters:
+      - name: deviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: rotateDeviceKey
+      summary: Issue a new API key; the old key stops working at once
+      tags:
+        - dev
+      x-permission: dev.device_management.edit
+      x-module: dev
+      x-parity: Companion
+      responses:
+        '200':
+          description: The device and its new plain key, shown once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceWithKey'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /enquiries:
     get:
       operationId: listEnquiries
@@ -27960,6 +28138,155 @@ components:
         familyInformed:
           type: boolean
           description: True once the family has been told.
+    DeviceClass:
+      type: string
+      enum:
+        - gps_tracker
+        - attendance_terminal
+        - card_reader
+        - locker_controller
+        - pos_terminal
+        - tap_reader
+    DeviceStatus:
+      type: string
+      enum:
+        - enabled
+        - disabled
+    DeviceHealth:
+      type: string
+      enum:
+        - online
+        - stale
+        - never_seen
+      description: 'never_seen: no heartbeat yet. online: last seen within the heartbeat window (5 minutes, a default the founder must confirm). stale: older than that.'
+    Device:
+      type: object
+      required:
+        - id
+        - deviceClass
+        - vendor
+        - model
+        - serial
+        - name
+        - location
+        - status
+        - health
+        - lastSeenAt
+        - keyPrefix
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        deviceClass:
+          $ref: '#/components/schemas/DeviceClass'
+        vendor:
+          type: string
+          maxLength: 100
+        model:
+          type: string
+          maxLength: 100
+        serial:
+          type: string
+          maxLength: 100
+          description: Unique among the institute's devices (case-insensitive).
+        name:
+          type: string
+          maxLength: 150
+        location:
+          type: string
+          nullable: true
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/DeviceStatus'
+        health:
+          $ref: '#/components/schemas/DeviceHealth'
+        lastSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        keyPrefix:
+          type: string
+          nullable: true
+          description: First characters of the active API key, to tell keys apart. Never the whole key.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DevicePage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    DeviceInput:
+      type: object
+      required:
+        - deviceClass
+        - vendor
+        - model
+        - serial
+        - name
+      properties:
+        deviceClass:
+          $ref: '#/components/schemas/DeviceClass'
+        vendor:
+          type: string
+          maxLength: 100
+        model:
+          type: string
+          maxLength: 100
+        serial:
+          type: string
+          maxLength: 100
+        name:
+          type: string
+          maxLength: 150
+        location:
+          type: string
+          nullable: true
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/DeviceStatus'
+    DeviceWithKey:
+      type: object
+      required:
+        - device
+        - apiKey
+      properties:
+        device:
+          $ref: '#/components/schemas/Device'
+        apiKey:
+          type: string
+          description: The plain API key. Shown once; it cannot be read again. Store it on the device now.
+    DevicePatch:
+      type: object
+      description: Only the fields sent change. The class and serial cannot be changed after registration.
+      properties:
+        vendor:
+          type: string
+          maxLength: 100
+        model:
+          type: string
+          maxLength: 100
+        name:
+          type: string
+          maxLength: 150
+        location:
+          type: string
+          nullable: true
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/DeviceStatus'
     Enquiry:
       type: object
       required:

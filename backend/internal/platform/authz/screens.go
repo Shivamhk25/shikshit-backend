@@ -121,6 +121,8 @@ var Screens = []Screen{
 	{ID: "transport_route_stop_mappings", Label: "Route stops", Icon: "list-ordered", Order: 69, Permission: "trn.transport_route_stop_mappings.view", Module: "trn", TenantWide: true},
 	{ID: "transport_route_vehicle_mappings", Label: "Route vehicles", Icon: "bus-front", Order: 69, Permission: "trn.transport_route_vehicle_mappings.view", Module: "trn", TenantWide: true},
 	// Approvals: anyone may open it; the inbox shows only what the user may decide, and their own requests.
+	// Device registry (DEV-03). Not personal data. The per-class permissions decide which devices the screen lists.
+	{ID: "devices", Label: "Devices", Icon: "cpu", Order: 72, Permission: "dev.device_management.view", Module: "dev"},
 	{ID: "approvals", Label: "Approvals", Icon: "clipboard-check", Order: 70, Module: "wfl"},
 	{ID: "profile", Label: "Profile", Icon: "user", Order: 90, MobileTab: true},
 }

@@ -106,6 +106,7 @@ type Handler struct {
 	studentTransfers       StudentTransferService
 	studentPauses          StudentPauseService
 	alumni                 AlumniService
+	devices                DeviceService
 	feeCategories          FeeCategoryService
 	certificateTemplates   CertificateTemplateService
 	printTemplates         PrintTemplateService

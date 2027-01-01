@@ -15674,6 +15674,266 @@ export const DeleteStudentConductRecordResponse = zod.void()
 
 
 /**
+ * @summary List devices (only classes the caller may view)
+ */
+export const listDevicesQueryPageDefault = 1;
+export const listDevicesQueryPageMin = 1;
+
+export const listDevicesQueryPageSizeDefault = 50;
+export const listDevicesQueryPageSizeMin = 1;
+export const listDevicesQueryPageSizeMax = 200;
+
+
+
+export const ListDevicesQueryParams = zod.object({
+  "page": zod.number().int().min(listDevicesQueryPageMin).default(listDevicesQueryPageDefault),
+  "pageSize": zod.number().int().min(listDevicesQueryPageSizeMin).max(listDevicesQueryPageSizeMax).default(listDevicesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `name, deviceClass, serial, status, lastSeenAt, createdAt`.'),
+  "q": zod.string().optional(),
+  "deviceClass": zod.enum(['gps_tracker', 'attendance_terminal', 'card_reader', 'locker_controller', 'pos_terminal', 'tap_reader']).optional(),
+  "status": zod.enum(['enabled', 'disabled']).optional()
+})
+
+export const listDevicesResponseItemsItemVendorMax = 100;
+
+export const listDevicesResponseItemsItemModelMax = 100;
+
+export const listDevicesResponseItemsItemSerialMax = 100;
+
+export const listDevicesResponseItemsItemNameMax = 150;
+
+export const listDevicesResponseItemsItemLocationMax = 200;
+
+export const listDevicesResponsePageNumberMin = 1;
+
+export const listDevicesResponsePageSizeMin = 1;
+export const listDevicesResponsePageSizeMax = 200;
+
+export const listDevicesResponsePageTotalMin = 0;
+
+
+
+export const ListDevicesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "deviceClass": zod.enum(['gps_tracker', 'attendance_terminal', 'card_reader', 'locker_controller', 'pos_terminal', 'tap_reader']),
+  "vendor": zod.string().max(listDevicesResponseItemsItemVendorMax),
+  "model": zod.string().max(listDevicesResponseItemsItemModelMax),
+  "serial": zod.string().max(listDevicesResponseItemsItemSerialMax).describe('Unique among the institute\'s devices (case-insensitive).'),
+  "name": zod.string().max(listDevicesResponseItemsItemNameMax),
+  "location": zod.string().max(listDevicesResponseItemsItemLocationMax).nullable(),
+  "status": zod.enum(['enabled', 'disabled']),
+  "health": zod.enum(['online', 'stale', 'never_seen']).describe('never_seen: no heartbeat yet. online: last seen within the heartbeat window (5 minutes, a default the founder must confirm). stale: older than that.'),
+  "lastSeenAt": zod.string().datetime({"offset":true}).nullable(),
+  "keyPrefix": zod.string().nullable().describe('First characters of the active API key, to tell keys apart. Never the whole key.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listDevicesResponsePageNumberMin),
+  "size": zod.number().int().min(listDevicesResponsePageSizeMin).max(listDevicesResponsePageSizeMax),
+  "total": zod.number().int().min(listDevicesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Register a device and issue its first API key
+ */
+export const createDeviceBodyVendorMax = 100;
+
+export const createDeviceBodyModelMax = 100;
+
+export const createDeviceBodySerialMax = 100;
+
+export const createDeviceBodyNameMax = 150;
+
+export const createDeviceBodyLocationMax = 200;
+
+
+
+export const CreateDeviceBody = zod.object({
+  "deviceClass": zod.enum(['gps_tracker', 'attendance_terminal', 'card_reader', 'locker_controller', 'pos_terminal', 'tap_reader']),
+  "vendor": zod.string().max(createDeviceBodyVendorMax),
+  "model": zod.string().max(createDeviceBodyModelMax),
+  "serial": zod.string().max(createDeviceBodySerialMax),
+  "name": zod.string().max(createDeviceBodyNameMax),
+  "location": zod.string().max(createDeviceBodyLocationMax).nullish(),
+  "status": zod.enum(['enabled', 'disabled']).optional()
+})
+
+export const createDeviceResponseDeviceVendorMax = 100;
+
+export const createDeviceResponseDeviceModelMax = 100;
+
+export const createDeviceResponseDeviceSerialMax = 100;
+
+export const createDeviceResponseDeviceNameMax = 150;
+
+export const createDeviceResponseDeviceLocationMax = 200;
+
+
+
+export const CreateDeviceResponse = zod.object({
+  "device": zod.object({
+  "id": zod.string().uuid(),
+  "deviceClass": zod.enum(['gps_tracker', 'attendance_terminal', 'card_reader', 'locker_controller', 'pos_terminal', 'tap_reader']),
+  "vendor": zod.string().max(createDeviceResponseDeviceVendorMax),
+  "model": zod.string().max(createDeviceResponseDeviceModelMax),
+  "serial": zod.string().max(createDeviceResponseDeviceSerialMax).describe('Unique among the institute\'s devices (case-insensitive).'),
+  "name": zod.string().max(createDeviceResponseDeviceNameMax),
+  "location": zod.string().max(createDeviceResponseDeviceLocationMax).nullable(),
+  "status": zod.enum(['enabled', 'disabled']),
+  "health": zod.enum(['online', 'stale', 'never_seen']).describe('never_seen: no heartbeat yet. online: last seen within the heartbeat window (5 minutes, a default the founder must confirm). stale: older than that.'),
+  "lastSeenAt": zod.string().datetime({"offset":true}).nullable(),
+  "keyPrefix": zod.string().nullable().describe('First characters of the active API key, to tell keys apart. Never the whole key.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+}),
+  "apiKey": zod.string().describe('The plain API key. Shown once; it cannot be read again. Store it on the device now.')
+})
+
+
+/**
+ * @summary Get a device
+ */
+export const GetDeviceParams = zod.object({
+  "deviceId": zod.string().uuid()
+})
+
+export const getDeviceResponseVendorMax = 100;
+
+export const getDeviceResponseModelMax = 100;
+
+export const getDeviceResponseSerialMax = 100;
+
+export const getDeviceResponseNameMax = 150;
+
+export const getDeviceResponseLocationMax = 200;
+
+
+
+export const GetDeviceResponse = zod.object({
+  "id": zod.string().uuid(),
+  "deviceClass": zod.enum(['gps_tracker', 'attendance_terminal', 'card_reader', 'locker_controller', 'pos_terminal', 'tap_reader']),
+  "vendor": zod.string().max(getDeviceResponseVendorMax),
+  "model": zod.string().max(getDeviceResponseModelMax),
+  "serial": zod.string().max(getDeviceResponseSerialMax).describe('Unique among the institute\'s devices (case-insensitive).'),
+  "name": zod.string().max(getDeviceResponseNameMax),
+  "location": zod.string().max(getDeviceResponseLocationMax).nullable(),
+  "status": zod.enum(['enabled', 'disabled']),
+  "health": zod.enum(['online', 'stale', 'never_seen']).describe('never_seen: no heartbeat yet. online: last seen within the heartbeat window (5 minutes, a default the founder must confirm). stale: older than that.'),
+  "lastSeenAt": zod.string().datetime({"offset":true}).nullable(),
+  "keyPrefix": zod.string().nullable().describe('First characters of the active API key, to tell keys apart. Never the whole key.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Change a device's name, location, vendor, model or status
+ */
+export const UpdateDeviceParams = zod.object({
+  "deviceId": zod.string().uuid()
+})
+
+export const updateDeviceBodyVendorMax = 100;
+
+export const updateDeviceBodyModelMax = 100;
+
+export const updateDeviceBodyNameMax = 150;
+
+export const updateDeviceBodyLocationMax = 200;
+
+
+
+export const UpdateDeviceBody = zod.object({
+  "vendor": zod.string().max(updateDeviceBodyVendorMax).optional(),
+  "model": zod.string().max(updateDeviceBodyModelMax).optional(),
+  "name": zod.string().max(updateDeviceBodyNameMax).optional(),
+  "location": zod.string().max(updateDeviceBodyLocationMax).nullish(),
+  "status": zod.enum(['enabled', 'disabled']).optional()
+}).describe('Only the fields sent change. The class and serial cannot be changed after registration.')
+
+export const updateDeviceResponseVendorMax = 100;
+
+export const updateDeviceResponseModelMax = 100;
+
+export const updateDeviceResponseSerialMax = 100;
+
+export const updateDeviceResponseNameMax = 150;
+
+export const updateDeviceResponseLocationMax = 200;
+
+
+
+export const UpdateDeviceResponse = zod.object({
+  "id": zod.string().uuid(),
+  "deviceClass": zod.enum(['gps_tracker', 'attendance_terminal', 'card_reader', 'locker_controller', 'pos_terminal', 'tap_reader']),
+  "vendor": zod.string().max(updateDeviceResponseVendorMax),
+  "model": zod.string().max(updateDeviceResponseModelMax),
+  "serial": zod.string().max(updateDeviceResponseSerialMax).describe('Unique among the institute\'s devices (case-insensitive).'),
+  "name": zod.string().max(updateDeviceResponseNameMax),
+  "location": zod.string().max(updateDeviceResponseLocationMax).nullable(),
+  "status": zod.enum(['enabled', 'disabled']),
+  "health": zod.enum(['online', 'stale', 'never_seen']).describe('never_seen: no heartbeat yet. online: last seen within the heartbeat window (5 minutes, a default the founder must confirm). stale: older than that.'),
+  "lastSeenAt": zod.string().datetime({"offset":true}).nullable(),
+  "keyPrefix": zod.string().nullable().describe('First characters of the active API key, to tell keys apart. Never the whole key.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Remove a device (soft delete; its key stops working and its serial can be reused)
+ */
+export const DeleteDeviceParams = zod.object({
+  "deviceId": zod.string().uuid()
+})
+
+export const DeleteDeviceResponse = zod.void()
+
+
+/**
+ * @summary Issue a new API key; the old key stops working at once
+ */
+export const RotateDeviceKeyParams = zod.object({
+  "deviceId": zod.string().uuid()
+})
+
+export const rotateDeviceKeyResponseDeviceVendorMax = 100;
+
+export const rotateDeviceKeyResponseDeviceModelMax = 100;
+
+export const rotateDeviceKeyResponseDeviceSerialMax = 100;
+
+export const rotateDeviceKeyResponseDeviceNameMax = 150;
+
+export const rotateDeviceKeyResponseDeviceLocationMax = 200;
+
+
+
+export const RotateDeviceKeyResponse = zod.object({
+  "device": zod.object({
+  "id": zod.string().uuid(),
+  "deviceClass": zod.enum(['gps_tracker', 'attendance_terminal', 'card_reader', 'locker_controller', 'pos_terminal', 'tap_reader']),
+  "vendor": zod.string().max(rotateDeviceKeyResponseDeviceVendorMax),
+  "model": zod.string().max(rotateDeviceKeyResponseDeviceModelMax),
+  "serial": zod.string().max(rotateDeviceKeyResponseDeviceSerialMax).describe('Unique among the institute\'s devices (case-insensitive).'),
+  "name": zod.string().max(rotateDeviceKeyResponseDeviceNameMax),
+  "location": zod.string().max(rotateDeviceKeyResponseDeviceLocationMax).nullable(),
+  "status": zod.enum(['enabled', 'disabled']),
+  "health": zod.enum(['online', 'stale', 'never_seen']).describe('never_seen: no heartbeat yet. online: last seen within the heartbeat window (5 minutes, a default the founder must confirm). stale: older than that.'),
+  "lastSeenAt": zod.string().datetime({"offset":true}).nullable(),
+  "keyPrefix": zod.string().nullable().describe('First characters of the active API key, to tell keys apart. Never the whole key.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+}),
+  "apiKey": zod.string().describe('The plain API key. Shown once; it cannot be read again. Store it on the device now.')
+})
+
+
+/**
  * @summary List enquiries
  */
 export const listEnquiriesQueryPageDefault = 1;
