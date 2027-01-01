@@ -42,6 +42,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/capture"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/att/studentabsences"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/com/albums"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/com/gallery"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/certificatetemplates"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/printtemplates"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/crt/reportcardtemplates"
@@ -249,7 +250,7 @@ func New(cfg Config, db DB) (*echo.Echo, error) {
 		if err != nil {
 			return nil, err
 		}
-		fileOpts = append(fileOpts, apiv1.WithFiles(files.Service{DB: db, Store: store}))
+		fileOpts = append(fileOpts, apiv1.WithFiles(files.Service{DB: db, Store: store}), apiv1.WithGallery(gallery.Service{DB: db, Store: store}))
 	}
 
 	e := echo.New()

@@ -1,0 +1,250 @@
+# COM-01 Gallery. Written by hand. The gallery is where staff, parents and students look at the photos of published
+# albums (COM-02). What a caller sees is decided by the album's audience and by who the caller is: school-wide roles see
+# every album, a teacher the albums for staff, everyone, their own classes and their own drafts, a parent or a student
+# the published albums for everyone or for the class of their child (or their own class). Anything else answers 404.
+# Photos are never served from the API: a link lasts 5 minutes, and every link and every album opened is audited.
+# Staff add and remove photos under /albums/{albumId}/photos (com.albums.edit): ask for a signed link, PUT the bytes,
+# confirm (the same flow as student documents).
+paths:
+  /gallery:
+    get:
+      operationId: listGallery
+      summary: The album grid
+      description: Published albums the caller may see, latest event first.
+      tags: [com]
+      x-permission: com.gallery.view
+      x-module: com
+      x-parity: Both
+      parameters:
+        - $ref: '../components/common.yaml#/components/parameters/Page'
+        - $ref: '../components/common.yaml#/components/parameters/PageSize'
+        - $ref: '../components/common.yaml#/components/parameters/Search'
+        - name: category
+          in: query
+          description: Exact category, case-insensitive.
+          schema: { type: string, maxLength: 60 }
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GalleryAlbumPage' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /gallery/{albumId}:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+    get:
+      operationId: getGalleryAlbum
+      summary: One album with its photos
+      description: Opening an album is audited. An album the caller may not see answers 404.
+      tags: [com]
+      x-permission: com.gallery.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The album.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GalleryAlbumDetail' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /gallery/{albumId}/photos/{photoId}/link:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+      - $ref: '#/components/parameters/PhotoIdPath'
+    get:
+      operationId: getGalleryPhotoLink
+      summary: A 5-minute link to one photo
+      description: Every link is audited. The link pins the content type; the photo is never public.
+      tags: [com]
+      x-permission: com.gallery.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlbumPhotoLink' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /albums/{albumId}/photos/upload:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+    post:
+      operationId: beginAlbumPhotoUpload
+      summary: Get a signed link to upload a photo to an album
+      description: |
+        JPEG, PNG or WebP, at most 10 MB. PUT the bytes to `uploadUrl` with exactly `headers` within 10 minutes, then
+        confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an album they created.
+      tags: [com]
+      x-permission: com.albums.edit
+      x-module: com
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contentType, sizeBytes]
+              properties:
+                contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+                sizeBytes: { type: integer, format: int64, minimum: 1, maximum: 10485760 }
+      responses:
+        '201':
+          description: The link.
+          content:
+            application/json:
+              schema: { $ref: './stu-documents.yaml#/components/schemas/StudentDocumentUpload' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+  /albums/{albumId}/photos:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+    post:
+      operationId: addAlbumPhoto
+      summary: Confirm an uploaded file and add it to the album
+      description: |
+        The server reads the uploaded object back: its real type (by its first bytes) and size must be allowed, or it is
+        removed and the answer is 400 `bad_upload`. Only the account that started the upload may confirm it. At most
+        200 photos an album (409 `album_full`).
+      tags: [com]
+      x-permission: com.albums.edit
+      x-module: com
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileId]
+              properties:
+                fileId: { type: string, format: uuid }
+                caption: { type: string, nullable: true, maxLength: 200 }
+      responses:
+        '201':
+          description: The photo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlbumPhoto' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /albums/{albumId}/photos/{photoId}:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+      - $ref: '#/components/parameters/PhotoIdPath'
+    delete:
+      operationId: deleteAlbumPhoto
+      summary: Remove a photo from an album
+      description: The row is kept as history and the file is removed from storage.
+      tags: [com]
+      x-permission: com.albums.edit
+      x-module: com
+      x-parity: Both
+      responses:
+        '204':
+          description: Removed.
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+components:
+  parameters:
+    AlbumIdPath:
+      name: albumId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PhotoIdPath:
+      name: photoId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    GalleryAlbum:
+      type: object
+      required: [id, code, title, category, eventName, eventDate, endsOn, venue, description, classNames, photoCount, coverPhotoId, state]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        title: { type: string }
+        category: { type: string, nullable: true }
+        eventName: { type: string, nullable: true }
+        eventDate: { type: string, format: date }
+        endsOn: { type: string, format: date, nullable: true }
+        venue: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        classNames: { type: array, items: { type: string } }
+        photoCount: { type: integer }
+        coverPhotoId: { type: string, format: uuid, nullable: true, description: The first photo added; its link is fetched like any other. }
+        state: { type: string, enum: [draft, published], description: A draft is seen only by those who manage albums and by its creator. }
+    GalleryAlbumPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GalleryAlbum' }
+        page:
+          $ref: '../components/common.yaml#/components/schemas/PageInfo'
+    GalleryAlbumDetail:
+      allOf:
+        - $ref: '#/components/schemas/GalleryAlbum'
+        - type: object
+          required: [photos]
+          properties:
+            photos:
+              type: array
+              items: { $ref: '#/components/schemas/AlbumPhoto' }
+    AlbumPhoto:
+      type: object
+      required: [id, albumId, caption, contentType, sizeBytes, addedAt, addedByName]
+      properties:
+        id: { type: string, format: uuid }
+        albumId: { type: string, format: uuid }
+        caption: { type: string, nullable: true }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        sizeBytes: { type: integer, format: int64 }
+        addedAt: { type: string, format: date-time }
+        addedByName: { type: string, nullable: true }
+    AlbumPhotoLink:
+      type: object
+      required: [url, contentType, expiresAt]
+      properties:
+        url: { type: string }
+        contentType: { type: string }
+        expiresAt: { type: string, format: date-time }

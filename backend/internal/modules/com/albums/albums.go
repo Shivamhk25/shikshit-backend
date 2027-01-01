@@ -54,6 +54,7 @@ type Album struct {
 	Tags          []string   `json:"tags"`
 	ClassIds      []string   `json:"classIds"`
 	ClassNames    []string   `json:"classNames"`
+	PhotoCount    int        `json:"photoCount"`
 	State         string     `json:"state"`
 	LiveOn        *time.Time `json:"liveOn"`
 	CreatedByName *string    `json:"createdByName"`
@@ -83,14 +84,17 @@ const DefaultSort = "-eventDate"
 const classesOrdered = `FROM album_classes ac JOIN classes c ON c.tenant_id = ac.tenant_id AND c.id = ac.class_id
 	WHERE ac.tenant_id = albums.tenant_id AND ac.album_id = albums.id ORDER BY c.name, c.id`
 
+// PhotoCountExpr counts the album's live photos (COM-01).
+const PhotoCountExpr = `(SELECT count(*) FROM album_photos p WHERE p.tenant_id = albums.tenant_id AND p.album_id = albums.id AND p.deleted_at IS NULL)::int`
+
 const columns = `id::text, code, title, category, description, event_name, event_date::text, ends_on::text, venue, audience, tags,
-	ARRAY(SELECT ac.class_id::text ` + classesOrdered + `), ARRAY(SELECT c.name ` + classesOrdered + `), state, live_on,
+	ARRAY(SELECT ac.class_id::text ` + classesOrdered + `), ARRAY(SELECT c.name ` + classesOrdered + `), ` + PhotoCountExpr + `, state, live_on,
 	(SELECT u.display_name FROM users u WHERE u.tenant_id = albums.tenant_id AND u.id = albums.created_by), created_at, updated_at`
 
 func scan(r resource.Scanner) (Album, error) {
 	var a Album
 	err := r.Scan(&a.ID, &a.Code, &a.Title, &a.Category, &a.Description, &a.EventName, &a.EventDate, &a.EndsOn, &a.Venue, &a.Audience,
-		&a.Tags, &a.ClassIds, &a.ClassNames, &a.State, &a.LiveOn, &a.CreatedByName, &a.CreatedAt, &a.UpdatedAt)
+		&a.Tags, &a.ClassIds, &a.ClassNames, &a.PhotoCount, &a.State, &a.LiveOn, &a.CreatedByName, &a.CreatedAt, &a.UpdatedAt)
 	if a.Tags == nil {
 		a.Tags = []string{}
 	}
@@ -165,8 +169,8 @@ func Normalise(in Input) (Input, error) {
 
 type actorKey struct{}
 
-// withActor lets the checks know who writes; the resource engine passes the actor to audit only.
-func withActor(ctx context.Context, a audit.Actor) context.Context {
+// WithActor lets the checks know who writes; the resource engine passes the actor to audit only.
+func WithActor(ctx context.Context, a audit.Actor) context.Context {
 	return context.WithValue(ctx, actorKey{}, a.UserID)
 }
 
@@ -175,8 +179,8 @@ func actorID(ctx context.Context) string { s, _ := ctx.Value(actorKey{}).(string
 // limited returns the caller's class-section limit (a teacher), if one applies.
 func limited(ctx context.Context) ([]string, bool) { return scope.ClassSections(ctx) }
 
-// ownerOnly refuses, as not found, an album the limited caller did not create. It must run inside the write transaction.
-func ownerOnly(ctx context.Context, tx pgx.Tx, id string) error {
+// OwnerOnly (also used by the gallery for photos) refuses, as not found, an album the limited caller did not create. It must run inside the write transaction.
+func OwnerOnly(ctx context.Context, tx pgx.Tx, id string) error {
 	if _, ok := limited(ctx); !ok {
 		return nil
 	}
@@ -191,7 +195,7 @@ func ownerOnly(ctx context.Context, tx pgx.Tx, id string) error {
 
 func check(ctx context.Context, tx pgx.Tx, id string, in Input) error {
 	if id != "" {
-		if err := ownerOnly(ctx, tx, id); err != nil {
+		if err := OwnerOnly(ctx, tx, id); err != nil {
 			return err
 		}
 	}
@@ -247,22 +251,25 @@ func afterWrite(ctx context.Context, tx pgx.Tx, a audit.Actor, id string, in Inp
 	return audit.Record(ctx, tx, a, audit.Entry{Action: "albums.classes", ResourceType: "album", ResourceID: id, After: map[string]any{"classIds": in.ClassIds}})
 }
 
-// visible narrows a limited caller to what they may see: their own albums, and published albums for staff, everyone or
-// one of their own classes.
+// TeacherCond is what a caller limited to class sections may see: their own albums, and published albums for staff,
+// everyone or one of their own classes. Assigned to no section, they see nothing (the rule every class-section limit
+// follows); a parent's account also arrives here, which keeps staff-only albums from them.
+func TeacherCond(userID string, sections []string) resource.Cond {
+	if len(sections) == 0 {
+		return resource.Cond{SQL: "false"}
+	}
+	return resource.Cond{SQL: `(created_by = NULLIF(?, '')::uuid OR (state = 'published' AND (audience <> 'classes' OR EXISTS (
+		SELECT 1 FROM album_classes ac JOIN class_section_mappings m ON m.tenant_id = ac.tenant_id AND m.class_id = ac.class_id
+		WHERE ac.tenant_id = albums.tenant_id AND ac.album_id = albums.id AND m.id::text = ANY(?)))))`,
+		Args: []any{userID, sections}}
+}
+
 func visible(ctx context.Context) (resource.Cond, bool) {
 	sections, ok := limited(ctx)
 	if !ok {
 		return resource.Cond{}, false
 	}
-	if len(sections) == 0 {
-		// assigned to nothing: nothing is visible (the rule every class-section limit follows). A parent's account also
-		// arrives here, which keeps staff-only albums from them.
-		return resource.Cond{SQL: "false"}, true
-	}
-	return resource.Cond{SQL: `(created_by = NULLIF(?, '')::uuid OR (state = 'published' AND (audience <> 'classes' OR EXISTS (
-		SELECT 1 FROM album_classes ac JOIN class_section_mappings m ON m.tenant_id = ac.tenant_id AND m.class_id = ac.class_id
-		WHERE ac.tenant_id = albums.tenant_id AND ac.album_id = albums.id AND m.id::text = ANY(?)))))`,
-		Args: []any{actorID(ctx), sections}}, true
+	return TeacherCond(actorID(ctx), sections), true
 }
 
 var spec = resource.Spec[Album, Input]{
@@ -277,7 +284,7 @@ var spec = resource.Spec[Album, Input]{
 	Normalise:    Normalise,
 	Check:        check,
 	AfterWrite:   afterWrite,
-	BeforeDelete: ownerOnly,
+	BeforeDelete: OwnerOnly,
 	Restrict:     visible,
 	Constraints: map[string]crud.FieldError{
 		"albums_dates_ck": {Field: "endsOn", Code: "before_start", Message: "The event cannot end before it starts."},
@@ -308,17 +315,17 @@ func filterConds(f Filter) []resource.Cond {
 // ListAudited returns one page. The read is audited with the paging and filters, never the search text.
 func (s Service) ListAudited(ctx context.Context, a audit.Actor, q crud.ListQuery, f Filter) (crud.Page[Album], error) {
 	meta := map[string]any{"page": q.Page, "size": q.Size, "searched": q.Search != "", "state": f.State, "audience": f.Audience, "classId": f.ClassID}
-	return s.store().ListAudited(withActor(ctx, a), a, meta, q, filterConds(f)...)
+	return s.store().ListAudited(WithActor(ctx, a), a, meta, q, filterConds(f)...)
 }
 
 // View returns one album; the read is audited. One outside the caller's view is not found.
 func (s Service) View(ctx context.Context, a audit.Actor, id string) (Album, error) {
-	return s.store().View(withActor(ctx, a), a, id)
+	return s.store().View(WithActor(ctx, a), a, id)
 }
 
 // Create adds an album. The album is read back after the write so the response lists its classes.
 func (s Service) Create(ctx context.Context, a audit.Actor, in Input) (Album, error) {
-	out, err := s.store().Create(withActor(ctx, a), a, in)
+	out, err := s.store().Create(WithActor(ctx, a), a, in)
 	if err != nil {
 		return out, err
 	}
@@ -327,7 +334,7 @@ func (s Service) Create(ctx context.Context, a audit.Actor, in Input) (Album, er
 
 // Update replaces an album's fields.
 func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input) (Album, error) {
-	out, err := s.store().Update(withActor(ctx, a), a, id, in)
+	out, err := s.store().Update(WithActor(ctx, a), a, id, in)
 	if err != nil {
 		return out, err
 	}
@@ -336,5 +343,5 @@ func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input)
 
 // Delete soft-deletes an album.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
-	return s.store().Delete(withActor(ctx, a), a, id)
+	return s.store().Delete(WithActor(ctx, a), a, id)
 }

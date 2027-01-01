@@ -639,6 +639,18 @@ paths:
     $ref: './modules/com-albums.yaml#/paths/~1albums'
   /albums/{albumId}:
     $ref: './modules/com-albums.yaml#/paths/~1albums~1{albumId}'
+  /albums/{albumId}/photos/upload:
+    $ref: './modules/com-gallery.yaml#/paths/~1albums~1{albumId}~1photos~1upload'
+  /albums/{albumId}/photos:
+    $ref: './modules/com-gallery.yaml#/paths/~1albums~1{albumId}~1photos'
+  /albums/{albumId}/photos/{photoId}:
+    $ref: './modules/com-gallery.yaml#/paths/~1albums~1{albumId}~1photos~1{photoId}'
+  /gallery:
+    $ref: './modules/com-gallery.yaml#/paths/~1gallery'
+  /gallery/{albumId}:
+    $ref: './modules/com-gallery.yaml#/paths/~1gallery~1{albumId}'
+  /gallery/{albumId}/photos/{photoId}/link:
+    $ref: './modules/com-gallery.yaml#/paths/~1gallery~1{albumId}~1photos~1{photoId}~1link'
 components:
   securitySchemes:
     bearerAuth:
