@@ -385,6 +385,12 @@ paths:
     $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records'
   /student-conduct-records/{recordId}:
     $ref: './modules/stu-conduct.yaml#/paths/~1student-conduct-records~1{recordId}'
+  /devices:
+    $ref: './modules/dev-devices.yaml#/paths/~1devices'
+  /devices/{deviceId}:
+    $ref: './modules/dev-devices.yaml#/paths/~1devices~1{deviceId}'
+  /devices/{deviceId}/rotate-key:
+    $ref: './modules/dev-devices.yaml#/paths/~1devices~1{deviceId}~1rotate-key'
   /enquiries:
     $ref: './modules/adm-enquiries.yaml#/paths/~1enquiries'
   /enquiries/{enquiryId}:

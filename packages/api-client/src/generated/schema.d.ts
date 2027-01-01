@@ -3719,6 +3719,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List devices (only classes the caller may view) */
+        get: operations["listDevices"];
+        put?: never;
+        /** Register a device and issue its first API key */
+        post: operations["createDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{deviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a device */
+        get: operations["getDevice"];
+        put?: never;
+        post?: never;
+        /** Remove a device (soft delete; its key stops working and its serial can be reused) */
+        delete: operations["deleteDevice"];
+        options?: never;
+        head?: never;
+        /** Change a device's name, location, vendor, model or status */
+        patch: operations["updateDevice"];
+        trace?: never;
+    };
+    "/devices/{deviceId}/rotate-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a new API key; the old key stops working at once */
+        post: operations["rotateDeviceKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enquiries": {
         parameters: {
             query?: never;
@@ -11399,6 +11457,62 @@ export interface components {
             actionTaken?: string | null;
             /** @description True once the family has been told. */
             familyInformed?: boolean;
+        };
+        /** @enum {string} */
+        DeviceClass: "gps_tracker" | "attendance_terminal" | "card_reader" | "locker_controller" | "pos_terminal" | "tap_reader";
+        /** @enum {string} */
+        DeviceStatus: "enabled" | "disabled";
+        /**
+         * @description never_seen: no heartbeat yet. online: last seen within the heartbeat window (5 minutes, a default the founder must confirm). stale: older than that.
+         * @enum {string}
+         */
+        DeviceHealth: "online" | "stale" | "never_seen";
+        Device: {
+            /** Format: uuid */
+            id: string;
+            deviceClass: components["schemas"]["DeviceClass"];
+            vendor: string;
+            model: string;
+            /** @description Unique among the institute's devices (case-insensitive). */
+            serial: string;
+            name: string;
+            location: string | null;
+            status: components["schemas"]["DeviceStatus"];
+            health: components["schemas"]["DeviceHealth"];
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            /** @description First characters of the active API key, to tell keys apart. Never the whole key. */
+            keyPrefix: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DevicePage: {
+            items: components["schemas"]["Device"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        DeviceInput: {
+            deviceClass: components["schemas"]["DeviceClass"];
+            vendor: string;
+            model: string;
+            serial: string;
+            name: string;
+            location?: string | null;
+            status?: components["schemas"]["DeviceStatus"];
+        };
+        DeviceWithKey: {
+            device: components["schemas"]["Device"];
+            /** @description The plain API key. Shown once; it cannot be read again. Store it on the device now. */
+            apiKey: string;
+        };
+        /** @description Only the fields sent change. The class and serial cannot be changed after registration. */
+        DevicePatch: {
+            vendor?: string;
+            model?: string;
+            name?: string;
+            location?: string | null;
+            status?: components["schemas"]["DeviceStatus"];
         };
         Enquiry: {
             /** Format: uuid */
@@ -23651,6 +23765,171 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDevices: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `name, deviceClass, serial, status, lastSeenAt, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                deviceClass?: components["schemas"]["DeviceClass"];
+                status?: components["schemas"]["DeviceStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceInput"];
+            };
+        };
+        responses: {
+            /** @description Created. The plain key is in this response only. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceWithKey"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The device. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevicePatch"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    rotateDeviceKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The device and its new plain key, shown once. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceWithKey"];
+                };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
