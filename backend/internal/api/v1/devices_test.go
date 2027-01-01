@@ -321,3 +321,103 @@ func TestDeviceHealthBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestDeviceDeleteNeedsTheManagePermissionOfTheClass(t *testing.T) {
+	s := newDeviceStack(t)
+	admin := s.signIn(t, alphaHost, "admin", password)
+	gps := s.newDevice(t, alphaHost, admin, "gps_tracker", "DG-1")
+	locker := s.newDevice(t, alphaHost, admin, "locker_controller", "DL-1")
+	// may delete in the console and may only view gps
+	viewer := s.trUser(t, "delviewer", map[string]string{"dev.device_management.view": "tenant", "dev.device_management.delete": "tenant", "dev.devices_gps_tracker.view": "tenant"})
+
+	want(t, s.do(http.MethodDelete, alphaHost, "/devices/"+gps.Device.ID, viewer, ""), http.StatusForbidden, "permission_denied")
+	want(t, s.do(http.MethodDelete, alphaHost, "/devices/"+locker.Device.ID, viewer, ""), http.StatusNotFound, "not_found")
+	want(t, s.do(http.MethodPost, alphaHost, "/devices/"+gps.Device.ID+"/rotate-key", viewer, ""), http.StatusForbidden, "permission_denied")
+	for _, d := range []deviceKeyOut{gps, locker} {
+		if !s.deviceKeyActive(t, "alpha", d.APIKey) {
+			t.Errorf("device %s lost its key through a refused call", d.Device.Serial)
+		}
+		var n int
+		if err := s.adm.QueryRow(bg, `SELECT count(*) FROM devices WHERE id = $1::uuid AND deleted_at IS NULL`, d.Device.ID).Scan(&n); err != nil || n != 1 {
+			t.Errorf("device %s deleted by a refused call (%v)", d.Device.Serial, err)
+		}
+	}
+}
+
+func TestDevicePatchCannotChangeClassOrSerial(t *testing.T) {
+	s := newDeviceStack(t)
+	admin := s.signIn(t, alphaHost, "admin", password)
+	made := s.newDevice(t, alphaHost, admin, "card_reader", "IMM-1")
+	s.newDevice(t, alphaHost, admin, "card_reader", "IMM-2")
+
+	rec := s.do(http.MethodPatch, alphaHost, "/devices/"+made.Device.ID, admin, `{"deviceClass":"gps_tracker","serial":"IMM-2","name":"renamed"}`)
+	if rec.Code != http.StatusOK && rec.Code != http.StatusBadRequest {
+		t.Fatalf("patch status = %d %s", rec.Code, rec.Body)
+	}
+	var class, serial string
+	if err := s.adm.QueryRow(bg, `SELECT device_class::text, serial FROM devices WHERE id = $1::uuid`, made.Device.ID).Scan(&class, &serial); err != nil {
+		t.Fatal(err)
+	}
+	if class != "card_reader" || serial != "IMM-1" {
+		t.Errorf("class/serial changed to %s/%s", class, serial)
+	}
+}
+
+func TestDeviceListBoundsSortAndIdentifiers(t *testing.T) {
+	s := newDeviceStack(t)
+	admin := s.signIn(t, alphaHost, "admin", password)
+	a := s.newDevice(t, alphaHost, admin, "pos_terminal", "B-1")
+	s.newDevice(t, alphaHost, admin, "pos_terminal", "A-1")
+
+	for _, q := range []string{"page=0x", "page=-1", "pageSize=0x", "pageSize=-1", "pageSize=201", "pageSize=100000", "page=abc",
+		"sort=password", "sort=name%3BDROP%20TABLE%20devices", "sort=name%20DESC,serial", "sort=-", "sort=serial'--"} {
+		if rec := s.do(http.MethodGet, alphaHost, "/devices?"+q, admin, ""); rec.Code != http.StatusBadRequest {
+			t.Errorf("?%s: status = %d %s", q, rec.Code, rec.Body)
+		}
+	}
+	got := decode[devicePageOut](t, s.do(http.MethodGet, alphaHost, "/devices?sort=-serial&pageSize=100", admin, ""))
+	if len(got.Items) != 2 || got.Items[0].Serial != "B-1" {
+		t.Errorf("descending by serial = %+v", got.Items)
+	}
+	if got := decode[devicePageOut](t, s.do(http.MethodGet, alphaHost, "/devices?page=5", admin, "")); len(got.Items) != 0 {
+		t.Errorf("a page past the end = %+v", got)
+	}
+	if got := decode[devicePageOut](t, s.do(http.MethodGet, alphaHost, "/devices?q=%25%27%3B--", admin, "")); got.Page.Total != 0 {
+		t.Errorf("a search with SQL characters matched %d", got.Page.Total)
+	}
+	var n int
+	if err := s.adm.QueryRow(bg, `SELECT count(*) FROM devices`).Scan(&n); err != nil || n != 2 {
+		t.Errorf("devices table = %d (%v)", n, err)
+	}
+	// a malformed or unknown id never reaches the database
+	for _, method := range []string{http.MethodGet, http.MethodPatch, http.MethodDelete} {
+		if rec := s.do(method, alphaHost, "/devices/not-a-uuid", admin, `{"name":"x"}`); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s malformed id: status = %d %s", method, rec.Code, rec.Body)
+		}
+	}
+	if rec := s.do(http.MethodPost, alphaHost, "/devices/not-a-uuid/rotate-key", admin, ""); rec.Code != http.StatusBadRequest {
+		t.Errorf("rotate malformed id: status = %d", rec.Code)
+	}
+	want(t, s.do(http.MethodGet, alphaHost, "/devices/00000000-0000-0000-0000-000000000000", admin, ""), http.StatusNotFound, "not_found")
+	_ = a
+}
+
+func TestDeviceKeyRotatedWhileDisabledStaysInactiveUntilEnabled(t *testing.T) {
+	s := newDeviceStack(t)
+	admin := s.signIn(t, alphaHost, "admin", password)
+	made := s.newDevice(t, alphaHost, admin, "attendance_terminal", "DIS-1")
+	want(t, s.do(http.MethodPatch, alphaHost, "/devices/"+made.Device.ID, admin, `{"status":"disabled"}`), http.StatusOK, "")
+	rec := s.do(http.MethodPost, alphaHost, "/devices/"+made.Device.ID+"/rotate-key", admin, "")
+	want(t, rec, http.StatusOK, "")
+	fresh := decode[deviceKeyOut](t, rec)
+	if fresh.Device.Status != "disabled" {
+		t.Errorf("rotation changed the status to %s", fresh.Device.Status)
+	}
+	if s.deviceKeyActive(t, "alpha", made.APIKey) || s.deviceKeyActive(t, "alpha", fresh.APIKey) {
+		t.Error("a key works while the device is disabled")
+	}
+	want(t, s.do(http.MethodPatch, alphaHost, "/devices/"+made.Device.ID, admin, `{"status":"enabled"}`), http.StatusOK, "")
+	if s.deviceKeyActive(t, "alpha", made.APIKey) || !s.deviceKeyActive(t, "alpha", fresh.APIKey) {
+		t.Error("after enabling, only the newest key must work")
+	}
+}
