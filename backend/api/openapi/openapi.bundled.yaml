@@ -17548,6 +17548,278 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /albums/{albumId}/photos/upload:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+    post:
+      operationId: beginAlbumPhotoUpload
+      summary: Get a signed link to upload a photo to an album
+      description: |
+        JPEG or PNG, at most 10 MB (WebP is not accepted: it cannot be re-encoded clean). PUT the bytes to `uploadUrl` with
+        exactly `headers` within 10 minutes, then confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an
+        album they created. 403 `gallery_disabled` while the school has photos switched off.
+      tags:
+        - com
+      x-permission: com.albums.edit
+      x-module: com
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - contentType
+                - sizeBytes
+              properties:
+                contentType:
+                  type: string
+                  enum:
+                    - image/jpeg
+                    - image/png
+                sizeBytes:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  maximum: 10485760
+      responses:
+        '201':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDocumentUpload'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /albums/{albumId}/photos:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+    post:
+      operationId: addAlbumPhoto
+      summary: Confirm an uploaded file and add it to the album
+      description: |
+        The server reads the uploaded object back and must be able to decode it as a JPEG or PNG, or it is removed and the
+        answer is 400 `bad_upload`. It then stores a clean copy (pixels only, no EXIF or location data) and a thumbnail
+        under new keys and removes the uploaded original: the upload link cannot be used to swap the photo afterwards, and
+        `sizeBytes` is the size of the clean copy. Only the account that started the upload may confirm it. At most 200
+        photos an album (409 `album_full`). 403 `gallery_disabled` while the school has photos switched off.
+      tags:
+        - com
+      x-permission: com.albums.edit
+      x-module: com
+      x-parity: Both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fileId
+              properties:
+                fileId:
+                  type: string
+                  format: uuid
+                caption:
+                  type: string
+                  nullable: true
+                  maxLength: 200
+      responses:
+        '201':
+          description: The photo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlbumPhoto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /albums/{albumId}/photos/{photoId}:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+      - $ref: '#/components/parameters/PhotoIdPath'
+    delete:
+      operationId: deleteAlbumPhoto
+      summary: Remove a photo from an album
+      description: The row is kept as history and the file and its thumbnail are removed from storage. Works while photos are switched off.
+      tags:
+        - com
+      x-permission: com.albums.edit
+      x-module: com
+      x-parity: Both
+      responses:
+        '204':
+          description: Removed.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /gallery-settings:
+    get:
+      operationId: getGallerySettings
+      summary: Whether the school has photos switched on
+      description: Photos are off until the school turns them on. Independent of the Communication module.
+      tags:
+        - com
+      x-permission: iam.institute_settings.view
+      x-module: iam
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The switch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GallerySettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: setGallerySettings
+      summary: Turn photos on or off for the school
+      description: Admin and Principal (`iam.institute_settings.manage`). Turning it off hides the gallery and stops new photos at once; existing photos are kept.
+      tags:
+        - com
+      x-permission: iam.institute_settings.manage
+      x-module: iam
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GallerySettings'
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GallerySettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /gallery:
+    get:
+      operationId: listGallery
+      summary: The album grid
+      description: Published albums the caller may see, latest event first. 403 `gallery_disabled` while the school has photos switched off.
+      tags:
+        - com
+      x-permission: com.gallery.view
+      x-module: com
+      x-parity: Both
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - name: category
+          in: query
+          description: Exact category, case-insensitive.
+          schema:
+            type: string
+            maxLength: 60
+      responses:
+        '200':
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GalleryAlbumPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /gallery/{albumId}:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+    get:
+      operationId: getGalleryAlbum
+      summary: One album with its photos
+      description: Opening an album is audited, with its photo count. An album the caller may not see answers 404. 403 `gallery_disabled` while the school has photos switched off.
+      tags:
+        - com
+      x-permission: com.gallery.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The album.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GalleryAlbumDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /gallery/{albumId}/photos/{photoId}/link:
+    parameters:
+      - $ref: '#/components/parameters/AlbumIdPath'
+      - $ref: '#/components/parameters/PhotoIdPath'
+    get:
+      operationId: getGalleryPhotoLink
+      summary: A 5-minute link to one photo or its thumbnail
+      description: |
+        The link pins the content type, may not be cached (`Cache-Control: private, no-store`) and is shown inline; the
+        photo is never public. The first link a person takes from an album in a 5-minute window is audited. `variant=thumbnail`
+        gives a JPEG of at most 480 pixels on its long edge. 403 `gallery_disabled` while the school has photos switched off.
+      tags:
+        - com
+      x-permission: com.gallery.view
+      x-module: com
+      x-parity: Both
+      parameters:
+        - name: variant
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - full
+              - thumbnail
+            default: full
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlbumPhotoLink'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     bearerAuth:
@@ -33254,6 +33526,7 @@ components:
         - tags
         - classIds
         - classNames
+        - photoCount
         - state
         - liveOn
         - createdByName
@@ -33319,6 +33592,9 @@ components:
           items:
             type: string
           description: Names of classIds, in the same order.
+        photoCount:
+          type: integer
+          description: Photos in the album (COM-01).
         state:
           type: string
           enum:
@@ -33414,6 +33690,145 @@ components:
             - published
           default: draft
           description: A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.
+    AlbumPhoto:
+      type: object
+      required:
+        - id
+        - albumId
+        - caption
+        - contentType
+        - sizeBytes
+        - addedAt
+        - addedByName
+      properties:
+        id:
+          type: string
+          format: uuid
+        albumId:
+          type: string
+          format: uuid
+        caption:
+          type: string
+          nullable: true
+        contentType:
+          type: string
+          enum:
+            - image/jpeg
+            - image/png
+        sizeBytes:
+          type: integer
+          format: int64
+        addedAt:
+          type: string
+          format: date-time
+        addedByName:
+          type: string
+          nullable: true
+    GallerySettings:
+      type: object
+      required:
+        - photosEnabled
+      properties:
+        photosEnabled:
+          type: boolean
+          description: False by default. While false the gallery and photo upload answer 403 gallery_disabled.
+    GalleryAlbum:
+      type: object
+      required:
+        - id
+        - code
+        - title
+        - category
+        - eventName
+        - eventDate
+        - endsOn
+        - venue
+        - description
+        - classNames
+        - photoCount
+        - coverPhotoId
+        - state
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+          nullable: true
+        eventName:
+          type: string
+          nullable: true
+        eventDate:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+          nullable: true
+        venue:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        classNames:
+          type: array
+          items:
+            type: string
+        photoCount:
+          type: integer
+        coverPhotoId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The first photo added; its link is fetched like any other.
+        state:
+          type: string
+          enum:
+            - draft
+            - published
+          description: A draft is seen only by those who manage albums and by its creator.
+    GalleryAlbumPage:
+      type: object
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GalleryAlbum'
+        page:
+          $ref: '#/components/schemas/PageInfo'
+    GalleryAlbumDetail:
+      allOf:
+        - $ref: '#/components/schemas/GalleryAlbum'
+        - type: object
+          required:
+            - photos
+          properties:
+            photos:
+              type: array
+              items:
+                $ref: '#/components/schemas/AlbumPhoto'
+    AlbumPhotoLink:
+      type: object
+      required:
+        - url
+        - contentType
+        - expiresAt
+      properties:
+        url:
+          type: string
+        contentType:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
   headers:
     AccessVersion:
       description: |
@@ -33601,6 +34016,20 @@ components:
         format: uuid
     StudentIdPath:
       name: studentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AlbumIdPath:
+      name: albumId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PhotoIdPath:
+      name: photoId
       in: path
       required: true
       schema:

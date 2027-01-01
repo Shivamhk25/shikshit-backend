@@ -22297,6 +22297,7 @@ export const ListAlbumsResponse = zod.object({
   "tags": zod.array(zod.string()).max(listAlbumsResponseItemsItemTagsMax).describe('Short labels, each up to 40 characters.'),
   "classIds": zod.array(zod.string().uuid()).max(listAlbumsResponseItemsItemClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
   "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "photoCount": zod.number().int().describe('Photos in the album (COM-01).'),
   "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
   "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
   "createdByName": zod.string().nullable(),
@@ -22375,6 +22376,7 @@ export const CreateAlbumResponse = zod.object({
   "tags": zod.array(zod.string()).max(createAlbumResponseTagsMax).describe('Short labels, each up to 40 characters.'),
   "classIds": zod.array(zod.string().uuid()).max(createAlbumResponseClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
   "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "photoCount": zod.number().int().describe('Photos in the album (COM-01).'),
   "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
   "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
   "createdByName": zod.string().nullable(),
@@ -22420,6 +22422,7 @@ export const GetAlbumResponse = zod.object({
   "tags": zod.array(zod.string()).max(getAlbumResponseTagsMax).describe('Short labels, each up to 40 characters.'),
   "classIds": zod.array(zod.string().uuid()).max(getAlbumResponseClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
   "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "photoCount": zod.number().int().describe('Photos in the album (COM-01).'),
   "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
   "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
   "createdByName": zod.string().nullable(),
@@ -22496,6 +22499,7 @@ export const UpdateAlbumResponse = zod.object({
   "tags": zod.array(zod.string()).max(updateAlbumResponseTagsMax).describe('Short labels, each up to 40 characters.'),
   "classIds": zod.array(zod.string().uuid()).max(updateAlbumResponseClassIdsMax).describe('The classes the album is about. Required when the audience is classes, and empty otherwise.'),
   "classNames": zod.array(zod.string()).describe('Names of classIds, in the same order.'),
+  "photoCount": zod.number().int().describe('Photos in the album (COM-01).'),
   "state": zod.enum(['draft', 'published']).describe('A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.'),
   "liveOn": zod.string().datetime({"offset":true}).nullable().describe('When it was first published; empty for a draft.'),
   "createdByName": zod.string().nullable(),
@@ -22512,3 +22516,211 @@ export const DeleteAlbumParams = zod.object({
 })
 
 export const DeleteAlbumResponse = zod.void()
+
+
+/**
+ * JPEG or PNG, at most 10 MB (WebP is not accepted: it cannot be re-encoded clean). PUT the bytes to `uploadUrl` with
+ * exactly `headers` within 10 minutes, then confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an
+ * album they created. 403 `gallery_disabled` while the school has photos switched off.
+ * @summary Get a signed link to upload a photo to an album
+ */
+export const BeginAlbumPhotoUploadParams = zod.object({
+  "albumId": zod.string().uuid()
+})
+
+export const beginAlbumPhotoUploadBodySizeBytesMin = 1;
+export const beginAlbumPhotoUploadBodySizeBytesMax = 10485760;
+
+
+
+export const BeginAlbumPhotoUploadBody = zod.object({
+  "contentType": zod.enum(['image/jpeg', 'image/png']),
+  "sizeBytes": zod.number().int().min(beginAlbumPhotoUploadBodySizeBytesMin).max(beginAlbumPhotoUploadBodySizeBytesMax)
+})
+
+export const BeginAlbumPhotoUploadResponse = zod.object({
+  "fileId": zod.string().uuid(),
+  "uploadUrl": zod.string().describe('PUT the bytes here.'),
+  "headers": zod.record(zod.string(), zod.string()).describe('Send exactly these headers with the PUT.'),
+  "expiresAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * The server reads the uploaded object back and must be able to decode it as a JPEG or PNG, or it is removed and the
+ * answer is 400 `bad_upload`. It then stores a clean copy (pixels only, no EXIF or location data) and a thumbnail
+ * under new keys and removes the uploaded original: the upload link cannot be used to swap the photo afterwards, and
+ * `sizeBytes` is the size of the clean copy. Only the account that started the upload may confirm it. At most 200
+ * photos an album (409 `album_full`). 403 `gallery_disabled` while the school has photos switched off.
+ * @summary Confirm an uploaded file and add it to the album
+ */
+export const AddAlbumPhotoParams = zod.object({
+  "albumId": zod.string().uuid()
+})
+
+export const addAlbumPhotoBodyCaptionMax = 200;
+
+
+
+export const AddAlbumPhotoBody = zod.object({
+  "fileId": zod.string().uuid(),
+  "caption": zod.string().max(addAlbumPhotoBodyCaptionMax).nullish()
+})
+
+export const AddAlbumPhotoResponse = zod.object({
+  "id": zod.string().uuid(),
+  "albumId": zod.string().uuid(),
+  "caption": zod.string().nullable(),
+  "contentType": zod.enum(['image/jpeg', 'image/png']),
+  "sizeBytes": zod.number().int(),
+  "addedAt": zod.string().datetime({"offset":true}),
+  "addedByName": zod.string().nullable()
+})
+
+
+/**
+ * The row is kept as history and the file and its thumbnail are removed from storage. Works while photos are switched off.
+ * @summary Remove a photo from an album
+ */
+export const DeleteAlbumPhotoParams = zod.object({
+  "albumId": zod.string().uuid(),
+  "photoId": zod.string().uuid()
+})
+
+export const DeleteAlbumPhotoResponse = zod.void()
+
+
+/**
+ * Photos are off until the school turns them on. Independent of the Communication module.
+ * @summary Whether the school has photos switched on
+ */
+export const GetGallerySettingsResponse = zod.object({
+  "photosEnabled": zod.boolean().describe('False by default. While false the gallery and photo upload answer 403 gallery_disabled.')
+})
+
+
+/**
+ * Admin and Principal (`iam.institute_settings.manage`). Turning it off hides the gallery and stops new photos at once; existing photos are kept.
+ * @summary Turn photos on or off for the school
+ */
+export const SetGallerySettingsBody = zod.object({
+  "photosEnabled": zod.boolean().describe('False by default. While false the gallery and photo upload answer 403 gallery_disabled.')
+})
+
+export const SetGallerySettingsResponse = zod.object({
+  "photosEnabled": zod.boolean().describe('False by default. While false the gallery and photo upload answer 403 gallery_disabled.')
+})
+
+
+/**
+ * Published albums the caller may see, latest event first. 403 `gallery_disabled` while the school has photos switched off.
+ * @summary The album grid
+ */
+export const listGalleryQueryPageDefault = 1;
+export const listGalleryQueryPageMin = 1;
+
+export const listGalleryQueryPageSizeDefault = 50;
+export const listGalleryQueryPageSizeMin = 1;
+export const listGalleryQueryPageSizeMax = 200;
+
+export const listGalleryQueryCategoryMax = 60;
+
+
+
+export const ListGalleryQueryParams = zod.object({
+  "page": zod.number().int().min(listGalleryQueryPageMin).default(listGalleryQueryPageDefault),
+  "pageSize": zod.number().int().min(listGalleryQueryPageSizeMin).max(listGalleryQueryPageSizeMax).default(listGalleryQueryPageSizeDefault),
+  "q": zod.string().optional(),
+  "category": zod.string().max(listGalleryQueryCategoryMax).optional().describe('Exact category, case-insensitive.')
+})
+
+export const listGalleryResponsePageNumberMin = 1;
+
+export const listGalleryResponsePageSizeMin = 1;
+export const listGalleryResponsePageSizeMax = 200;
+
+export const listGalleryResponsePageTotalMin = 0;
+
+
+
+export const ListGalleryResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string(),
+  "category": zod.string().nullable(),
+  "eventName": zod.string().nullable(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullable(),
+  "venue": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "classNames": zod.array(zod.string()),
+  "photoCount": zod.number().int(),
+  "coverPhotoId": zod.string().uuid().nullable().describe('The first photo added; its link is fetched like any other.'),
+  "state": zod.enum(['draft', 'published']).describe('A draft is seen only by those who manage albums and by its creator.')
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listGalleryResponsePageNumberMin),
+  "size": zod.number().int().min(listGalleryResponsePageSizeMin).max(listGalleryResponsePageSizeMax),
+  "total": zod.number().int().min(listGalleryResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * Opening an album is audited, with its photo count. An album the caller may not see answers 404. 403 `gallery_disabled` while the school has photos switched off.
+ * @summary One album with its photos
+ */
+export const GetGalleryAlbumParams = zod.object({
+  "albumId": zod.string().uuid()
+})
+
+export const GetGalleryAlbumResponse = zod.object({
+  "id": zod.string().uuid(),
+  "code": zod.string(),
+  "title": zod.string(),
+  "category": zod.string().nullable(),
+  "eventName": zod.string().nullable(),
+  "eventDate": zod.string().date(),
+  "endsOn": zod.string().date().nullable(),
+  "venue": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "classNames": zod.array(zod.string()),
+  "photoCount": zod.number().int(),
+  "coverPhotoId": zod.string().uuid().nullable().describe('The first photo added; its link is fetched like any other.'),
+  "state": zod.enum(['draft', 'published']).describe('A draft is seen only by those who manage albums and by its creator.')
+}).and(zod.object({
+  "photos": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "albumId": zod.string().uuid(),
+  "caption": zod.string().nullable(),
+  "contentType": zod.enum(['image/jpeg', 'image/png']),
+  "sizeBytes": zod.number().int(),
+  "addedAt": zod.string().datetime({"offset":true}),
+  "addedByName": zod.string().nullable()
+}))
+}))
+
+
+/**
+ * The link pins the content type, may not be cached (`Cache-Control: private, no-store`) and is shown inline; the
+ * photo is never public. The first link a person takes from an album in a 5-minute window is audited. `variant=thumbnail`
+ * gives a JPEG of at most 480 pixels on its long edge. 403 `gallery_disabled` while the school has photos switched off.
+ * @summary A 5-minute link to one photo or its thumbnail
+ */
+export const GetGalleryPhotoLinkParams = zod.object({
+  "albumId": zod.string().uuid(),
+  "photoId": zod.string().uuid()
+})
+
+export const getGalleryPhotoLinkQueryVariantDefault = `full`;
+
+export const GetGalleryPhotoLinkQueryParams = zod.object({
+  "variant": zod.enum(['full', 'thumbnail']).default(getGalleryPhotoLinkQueryVariantDefault)
+})
+
+export const GetGalleryPhotoLinkResponse = zod.object({
+  "url": zod.string(),
+  "contentType": zod.string(),
+  "expiresAt": zod.string().datetime({"offset":true})
+})

@@ -257,11 +257,22 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"UpdateDailyDiaryEntry": {"aca.daily_diary.edit", "aca"},
 	"DeleteDailyDiaryEntry": {"aca.daily_diary.delete", "aca"},
 	// albums (COM-02): a teacher's class-section grant narrows reads and writes (scopedResources); families use the gallery
-	"ListAlbums":               {"com.albums.view", "com"},
-	"GetAlbum":                 {"com.albums.view", "com"},
-	"CreateAlbum":              {"com.albums.create", "com"},
-	"UpdateAlbum":              {"com.albums.edit", "com"},
-	"DeleteAlbum":              {"com.albums.delete", "com"},
+	"ListAlbums":  {"com.albums.view", "com"},
+	"GetAlbum":    {"com.albums.view", "com"},
+	"CreateAlbum": {"com.albums.create", "com"},
+	"UpdateAlbum": {"com.albums.edit", "com"},
+	"DeleteAlbum": {"com.albums.delete", "com"},
+	// album photos (COM-01): staff add and remove photos as they edit the album (a teacher only their own albums, checked
+	// by the gallery service); the gallery is read by everyone with com.gallery.view. It is not in scopedResources: the
+	// gallery service decides what a teacher, parent or student sees from who they are (galleryViewer)
+	"BeginAlbumPhotoUpload":    {"com.albums.edit", "com"},
+	"AddAlbumPhoto":            {"com.albums.edit", "com"},
+	"DeleteAlbumPhoto":         {"com.albums.edit", "com"},
+	"GetGallerySettings":       {"iam.institute_settings.view", "iam"},
+	"SetGallerySettings":       {"iam.institute_settings.manage", "iam"},
+	"ListGallery":              {"com.gallery.view", "com"},
+	"GetGalleryAlbum":          {"com.gallery.view", "com"},
+	"GetGalleryPhotoLink":      {"com.gallery.view", "com"},
 	"ListStudents":             {"stu.students.view", "stu"},
 	"GetStudent":               {"stu.students.view", "stu"},
 	"CreateStudent":            {"stu.students.create", "stu"},

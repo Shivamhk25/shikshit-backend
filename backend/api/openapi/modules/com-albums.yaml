@@ -151,7 +151,7 @@ components:
   schemas:
     Album:
       type: object
-      required: [id, code, title, category, description, eventName, eventDate, endsOn, venue, audience, tags, classIds, classNames, state, liveOn, createdByName, createdAt, updatedAt]
+      required: [id, code, title, category, description, eventName, eventDate, endsOn, venue, audience, tags, classIds, classNames, photoCount, state, liveOn, createdByName, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         code: { type: string, description: "Given automatically, per institute (ALB-000045); never changes and is not reused." }
@@ -166,6 +166,7 @@ components:
         tags: { type: array, items: { type: string }, maxItems: 10, description: "Short labels, each up to 40 characters." }
         classIds: { type: array, items: { type: string, format: uuid }, maxItems: 40, description: "The classes the album is about. Required when the audience is classes, and empty otherwise." }
         classNames: { type: array, items: { type: string }, description: "Names of classIds, in the same order." }
+        photoCount: { type: integer, description: "Photos in the album (COM-01)." }
         state: { type: string, enum: [draft, published], description: "A draft is seen only by staff who may manage albums; publishing makes it visible to its audience." }
         liveOn: { type: string, format: date-time, nullable: true, description: "When it was first published; empty for a draft." }
         createdByName: { type: string, nullable: true }

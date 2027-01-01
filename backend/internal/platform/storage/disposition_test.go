@@ -24,3 +24,21 @@ func TestADocumentLinkPinsTheContentTypeAndTheDisposition(t *testing.T) {
 		t.Fatalf("link = %s", link)
 	}
 }
+
+func TestAPrivateLinkSignsNoStoreAndInline(t *testing.T) {
+	s, err := New(Config{Endpoint: "storage.test:9000", Bucket: "shikshit", AccessKey: "AKIAEXAMPLE", SecretKey: "secret-example-key", Region: "ap-south-1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var _ PrivateStore = s
+	var _ ObjectReader = s
+	link, err := s.PresignGetPrivate(context.Background(), "t/abc/album_photo/a1/f1", "image/jpeg", 5*time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, _ := url.Parse(link)
+	q := u.Query()
+	if q.Get("response-cache-control") != "private, no-store" || q.Get("response-content-disposition") != "inline" || q.Get("response-content-type") != "image/jpeg" || q.Get("X-Amz-Expires") != "300" {
+		t.Fatalf("link = %s", link)
+	}
+}

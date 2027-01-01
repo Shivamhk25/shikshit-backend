@@ -678,6 +678,7 @@ RESOURCES += [
             dict(n="tags", k="string[]", items=10, desc="Short labels, each up to 40 characters."),
             dict(n="classIds", k="uuid[]", items=40, desc="The classes the album is about. Required when the audience is classes, and empty otherwise."),
             dict(n="classNames", k="string[]", ro=True, desc="Names of classIds, in the same order."),
+            dict(n="photoCount", k="int", ro=True, desc="Photos in the album (COM-01)."),
             dict(n="state", k="enum", enum=["draft", "published"], default="draft", desc="A draft is seen only by staff who may manage albums; publishing makes it visible to its audience."),
             dict(n="liveOn", k="datetime?", ro=True, desc="When it was first published; empty for a draft."),
             dict(n="createdByName", k="string?", ro=True),

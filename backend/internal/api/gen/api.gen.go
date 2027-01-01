@@ -98,6 +98,12 @@ const (
 	AlbumInputStatePublished AlbumInputState = "published"
 )
 
+// Defines values for AlbumPhotoContentType.
+const (
+	AlbumPhotoContentTypeImagejpeg AlbumPhotoContentType = "image/jpeg"
+	AlbumPhotoContentTypeImagepng  AlbumPhotoContentType = "image/png"
+)
+
 // Defines values for AlumniReason.
 const (
 	AlumniReasonGraduated   AlumniReason = "graduated"
@@ -835,6 +841,18 @@ const (
 const (
 	FeeTypeInputStatusActive   FeeTypeInputStatus = "active"
 	FeeTypeInputStatusInactive FeeTypeInputStatus = "inactive"
+)
+
+// Defines values for GalleryAlbumState.
+const (
+	GalleryAlbumStateDraft     GalleryAlbumState = "draft"
+	GalleryAlbumStatePublished GalleryAlbumState = "published"
+)
+
+// Defines values for GalleryAlbumDetailState.
+const (
+	GalleryAlbumDetailStateDraft     GalleryAlbumDetailState = "draft"
+	GalleryAlbumDetailStatePublished GalleryAlbumDetailState = "published"
 )
 
 // Defines values for GatewayPaymentStatus.
@@ -2195,6 +2213,12 @@ const (
 	ListAlbumsParamsAudienceStaff     ListAlbumsParamsAudience = "staff"
 )
 
+// Defines values for BeginAlbumPhotoUploadJSONBodyContentType.
+const (
+	BeginAlbumPhotoUploadJSONBodyContentTypeImagejpeg BeginAlbumPhotoUploadJSONBodyContentType = "image/jpeg"
+	BeginAlbumPhotoUploadJSONBodyContentTypeImagepng  BeginAlbumPhotoUploadJSONBodyContentType = "image/png"
+)
+
 // Defines values for ListAssignmentSubmissionsParamsStage.
 const (
 	ListAssignmentSubmissionsParamsStageReturned  ListAssignmentSubmissionsParamsStage = "returned"
@@ -2470,6 +2494,12 @@ const (
 const (
 	ListFeeTypesParamsStatusActive   ListFeeTypesParamsStatus = "active"
 	ListFeeTypesParamsStatusInactive ListFeeTypesParamsStatus = "inactive"
+)
+
+// Defines values for GetGalleryPhotoLinkParamsVariant.
+const (
+	Full      GetGalleryPhotoLinkParamsVariant = "full"
+	Thumbnail GetGalleryPhotoLinkParamsVariant = "thumbnail"
 )
 
 // Defines values for ListGradeScalesParamsStatus.
@@ -3254,6 +3284,9 @@ type Album struct {
 	// LiveOn When it was first published; empty for a draft.
 	LiveOn *time.Time `json:"liveOn"`
 
+	// PhotoCount Photos in the album (COM-01).
+	PhotoCount int `json:"photoCount"`
+
 	// State A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.
 	State AlbumState `json:"state"`
 
@@ -3308,6 +3341,27 @@ type AlbumPage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// AlbumPhoto defines model for AlbumPhoto.
+type AlbumPhoto struct {
+	AddedAt     time.Time             `json:"addedAt"`
+	AddedByName *string               `json:"addedByName"`
+	AlbumId     openapi_types.UUID    `json:"albumId"`
+	Caption     *string               `json:"caption"`
+	ContentType AlbumPhotoContentType `json:"contentType"`
+	Id          openapi_types.UUID    `json:"id"`
+	SizeBytes   int64                 `json:"sizeBytes"`
+}
+
+// AlbumPhotoContentType defines model for AlbumPhoto.ContentType.
+type AlbumPhotoContentType string
+
+// AlbumPhotoLink defines model for AlbumPhotoLink.
+type AlbumPhotoLink struct {
+	ContentType string    `json:"contentType"`
+	ExpiresAt   time.Time `json:"expiresAt"`
+	Url         string    `json:"url"`
 }
 
 // AlumniPage defines model for AlumniPage.
@@ -6058,6 +6112,69 @@ type FeeTypePage struct {
 
 	// Page Pagination metadata returned by every list endpoint.
 	Page PageInfo `json:"page"`
+}
+
+// GalleryAlbum defines model for GalleryAlbum.
+type GalleryAlbum struct {
+	Category   *string  `json:"category"`
+	ClassNames []string `json:"classNames"`
+	Code       string   `json:"code"`
+
+	// CoverPhotoId The first photo added; its link is fetched like any other.
+	CoverPhotoId *openapi_types.UUID `json:"coverPhotoId"`
+	Description  *string             `json:"description"`
+	EndsOn       *openapi_types.Date `json:"endsOn"`
+	EventDate    openapi_types.Date  `json:"eventDate"`
+	EventName    *string             `json:"eventName"`
+	Id           openapi_types.UUID  `json:"id"`
+	PhotoCount   int                 `json:"photoCount"`
+
+	// State A draft is seen only by those who manage albums and by its creator.
+	State GalleryAlbumState `json:"state"`
+	Title string            `json:"title"`
+	Venue *string           `json:"venue"`
+}
+
+// GalleryAlbumState A draft is seen only by those who manage albums and by its creator.
+type GalleryAlbumState string
+
+// GalleryAlbumDetail defines model for GalleryAlbumDetail.
+type GalleryAlbumDetail struct {
+	Category   *string  `json:"category"`
+	ClassNames []string `json:"classNames"`
+	Code       string   `json:"code"`
+
+	// CoverPhotoId The first photo added; its link is fetched like any other.
+	CoverPhotoId *openapi_types.UUID `json:"coverPhotoId"`
+	Description  *string             `json:"description"`
+	EndsOn       *openapi_types.Date `json:"endsOn"`
+	EventDate    openapi_types.Date  `json:"eventDate"`
+	EventName    *string             `json:"eventName"`
+	Id           openapi_types.UUID  `json:"id"`
+	PhotoCount   int                 `json:"photoCount"`
+	Photos       []AlbumPhoto        `json:"photos"`
+
+	// State A draft is seen only by those who manage albums and by its creator.
+	State GalleryAlbumDetailState `json:"state"`
+	Title string                  `json:"title"`
+	Venue *string                 `json:"venue"`
+}
+
+// GalleryAlbumDetailState A draft is seen only by those who manage albums and by its creator.
+type GalleryAlbumDetailState string
+
+// GalleryAlbumPage defines model for GalleryAlbumPage.
+type GalleryAlbumPage struct {
+	Items []GalleryAlbum `json:"items"`
+
+	// Page Pagination metadata returned by every list endpoint.
+	Page PageInfo `json:"page"`
+}
+
+// GallerySettings defines model for GallerySettings.
+type GallerySettings struct {
+	// PhotosEnabled False by default. While false the gallery and photo upload answer 403 gallery_disabled.
+	PhotosEnabled bool `json:"photosEnabled"`
 }
 
 // GatewayPayment defines model for GatewayPayment.
@@ -10536,6 +10653,9 @@ type UserWithResetLinkStaffType string
 // UserWithResetLinkStatus defines model for UserWithResetLink.Status.
 type UserWithResetLinkStatus string
 
+// AlbumIdPath defines model for AlbumIdPath.
+type AlbumIdPath = openapi_types.UUID
+
 // ApprovalId defines model for ApprovalId.
 type ApprovalId = openapi_types.UUID
 
@@ -10568,6 +10688,9 @@ type PageSize = int
 
 // PauseIdPath defines model for PauseIdPath.
 type PauseIdPath = openapi_types.UUID
+
+// PhotoIdPath defines model for PhotoIdPath.
+type PhotoIdPath = openapi_types.UUID
 
 // RolloverStep defines model for RolloverStep.
 type RolloverStep = RolloverStepId
@@ -10700,6 +10823,21 @@ type ListAlbumsParamsState string
 
 // ListAlbumsParamsAudience defines parameters for ListAlbums.
 type ListAlbumsParamsAudience string
+
+// AddAlbumPhotoJSONBody defines parameters for AddAlbumPhoto.
+type AddAlbumPhotoJSONBody struct {
+	Caption *string            `json:"caption"`
+	FileId  openapi_types.UUID `json:"fileId"`
+}
+
+// BeginAlbumPhotoUploadJSONBody defines parameters for BeginAlbumPhotoUpload.
+type BeginAlbumPhotoUploadJSONBody struct {
+	ContentType BeginAlbumPhotoUploadJSONBodyContentType `json:"contentType"`
+	SizeBytes   int64                                    `json:"sizeBytes"`
+}
+
+// BeginAlbumPhotoUploadJSONBodyContentType defines parameters for BeginAlbumPhotoUpload.
+type BeginAlbumPhotoUploadJSONBodyContentType string
 
 // ListAlumniParams defines parameters for ListAlumni.
 type ListAlumniParams struct {
@@ -11347,6 +11485,24 @@ type ListFeeTypesParamsApplicability string
 
 // ListFeeTypesParamsStatus defines parameters for ListFeeTypes.
 type ListFeeTypesParamsStatus string
+
+// ListGalleryParams defines parameters for ListGallery.
+type ListGalleryParams struct {
+	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	Q        *Search   `form:"q,omitempty" json:"q,omitempty"`
+
+	// Category Exact category, case-insensitive.
+	Category *string `form:"category,omitempty" json:"category,omitempty"`
+}
+
+// GetGalleryPhotoLinkParams defines parameters for GetGalleryPhotoLink.
+type GetGalleryPhotoLinkParams struct {
+	Variant *GetGalleryPhotoLinkParamsVariant `form:"variant,omitempty" json:"variant,omitempty"`
+}
+
+// GetGalleryPhotoLinkParamsVariant defines parameters for GetGalleryPhotoLink.
+type GetGalleryPhotoLinkParamsVariant string
 
 // ListGradeScaleBandsParams defines parameters for ListGradeScaleBands.
 type ListGradeScaleBandsParams struct {
@@ -12367,6 +12523,12 @@ type CreateAlbumJSONRequestBody = AlbumInput
 // UpdateAlbumJSONRequestBody defines body for UpdateAlbum for application/json ContentType.
 type UpdateAlbumJSONRequestBody = AlbumInput
 
+// AddAlbumPhotoJSONRequestBody defines body for AddAlbumPhoto for application/json ContentType.
+type AddAlbumPhotoJSONRequestBody AddAlbumPhotoJSONBody
+
+// BeginAlbumPhotoUploadJSONRequestBody defines body for BeginAlbumPhotoUpload for application/json ContentType.
+type BeginAlbumPhotoUploadJSONRequestBody BeginAlbumPhotoUploadJSONBody
+
 // CreateApprovalDelegationJSONRequestBody defines body for CreateApprovalDelegation for application/json ContentType.
 type CreateApprovalDelegationJSONRequestBody = ApprovalDelegationInput
 
@@ -12573,6 +12735,9 @@ type CreateFeeTypeJSONRequestBody = FeeTypeInput
 
 // UpdateFeeTypeJSONRequestBody defines body for UpdateFeeType for application/json ContentType.
 type UpdateFeeTypeJSONRequestBody = FeeTypeInput
+
+// SetGallerySettingsJSONRequestBody defines body for SetGallerySettings for application/json ContentType.
+type SetGallerySettingsJSONRequestBody = GallerySettings
 
 // CreateGradeScaleBandJSONRequestBody defines body for CreateGradeScaleBand for application/json ContentType.
 type CreateGradeScaleBandJSONRequestBody = GradeScaleBandInput
@@ -13145,6 +13310,15 @@ type ServerInterface interface {
 	// Replace a album's fields
 	// (PUT /albums/{albumId})
 	UpdateAlbum(ctx echo.Context, albumId openapi_types.UUID) error
+	// Confirm an uploaded file and add it to the album
+	// (POST /albums/{albumId}/photos)
+	AddAlbumPhoto(ctx echo.Context, albumId AlbumIdPath) error
+	// Get a signed link to upload a photo to an album
+	// (POST /albums/{albumId}/photos/upload)
+	BeginAlbumPhotoUpload(ctx echo.Context, albumId AlbumIdPath) error
+	// Remove a photo from an album
+	// (DELETE /albums/{albumId}/photos/{photoId})
+	DeleteAlbumPhoto(ctx echo.Context, albumId AlbumIdPath, photoId PhotoIdPath) error
 	// List former students
 	// (GET /alumni)
 	ListAlumni(ctx echo.Context, params ListAlumniParams) error
@@ -13658,6 +13832,21 @@ type ServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx echo.Context, feeTypeId openapi_types.UUID) error
+	// The album grid
+	// (GET /gallery)
+	ListGallery(ctx echo.Context, params ListGalleryParams) error
+	// Whether the school has photos switched on
+	// (GET /gallery-settings)
+	GetGallerySettings(ctx echo.Context) error
+	// Turn photos on or off for the school
+	// (PUT /gallery-settings)
+	SetGallerySettings(ctx echo.Context) error
+	// One album with its photos
+	// (GET /gallery/{albumId})
+	GetGalleryAlbum(ctx echo.Context, albumId AlbumIdPath) error
+	// A 5-minute link to one photo or its thumbnail
+	// (GET /gallery/{albumId}/photos/{photoId}/link)
+	GetGalleryPhotoLink(ctx echo.Context, albumId AlbumIdPath, photoId PhotoIdPath, params GetGalleryPhotoLinkParams) error
 	// List grade scale bands
 	// (GET /grade-scale-bands)
 	ListGradeScaleBands(ctx echo.Context, params ListGradeScaleBandsParams) error
@@ -15239,6 +15428,68 @@ func (w *ServerInterfaceWrapper) UpdateAlbum(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateAlbum(ctx, albumId)
+	return err
+}
+
+// AddAlbumPhoto converts echo context to params.
+func (w *ServerInterfaceWrapper) AddAlbumPhoto(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "albumId" -------------
+	var albumId AlbumIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "albumId", ctx.Param("albumId"), &albumId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter albumId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.AddAlbumPhoto(ctx, albumId)
+	return err
+}
+
+// BeginAlbumPhotoUpload converts echo context to params.
+func (w *ServerInterfaceWrapper) BeginAlbumPhotoUpload(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "albumId" -------------
+	var albumId AlbumIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "albumId", ctx.Param("albumId"), &albumId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter albumId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.BeginAlbumPhotoUpload(ctx, albumId)
+	return err
+}
+
+// DeleteAlbumPhoto converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteAlbumPhoto(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "albumId" -------------
+	var albumId AlbumIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "albumId", ctx.Param("albumId"), &albumId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter albumId: %s", err))
+	}
+
+	// ------------- Path parameter "photoId" -------------
+	var photoId PhotoIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "photoId", ctx.Param("photoId"), &photoId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter photoId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteAlbumPhoto(ctx, albumId, photoId)
 	return err
 }
 
@@ -19677,6 +19928,122 @@ func (w *ServerInterfaceWrapper) UpdateFeeType(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateFeeType(ctx, feeTypeId)
+	return err
+}
+
+// ListGallery converts echo context to params.
+func (w *ServerInterfaceWrapper) ListGallery(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGalleryParams
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "page", ctx.QueryParams(), &params.Page)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter page: %s", err))
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "pageSize", ctx.QueryParams(), &params.PageSize)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter pageSize: %s", err))
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "q", ctx.QueryParams(), &params.Q)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter q: %s", err))
+	}
+
+	// ------------- Optional query parameter "category" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "category", ctx.QueryParams(), &params.Category)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter category: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListGallery(ctx, params)
+	return err
+}
+
+// GetGallerySettings converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGallerySettings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGallerySettings(ctx)
+	return err
+}
+
+// SetGallerySettings converts echo context to params.
+func (w *ServerInterfaceWrapper) SetGallerySettings(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SetGallerySettings(ctx)
+	return err
+}
+
+// GetGalleryAlbum converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGalleryAlbum(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "albumId" -------------
+	var albumId AlbumIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "albumId", ctx.Param("albumId"), &albumId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter albumId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGalleryAlbum(ctx, albumId)
+	return err
+}
+
+// GetGalleryPhotoLink converts echo context to params.
+func (w *ServerInterfaceWrapper) GetGalleryPhotoLink(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "albumId" -------------
+	var albumId AlbumIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "albumId", ctx.Param("albumId"), &albumId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter albumId: %s", err))
+	}
+
+	// ------------- Path parameter "photoId" -------------
+	var photoId PhotoIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "photoId", ctx.Param("photoId"), &photoId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter photoId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetGalleryPhotoLinkParams
+	// ------------- Optional query parameter "variant" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "variant", ctx.QueryParams(), &params.Variant)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter variant: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetGalleryPhotoLink(ctx, albumId, photoId, params)
 	return err
 }
 
@@ -27229,6 +27596,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/albums/:albumId", wrapper.DeleteAlbum)
 	router.GET(baseURL+"/albums/:albumId", wrapper.GetAlbum)
 	router.PUT(baseURL+"/albums/:albumId", wrapper.UpdateAlbum)
+	router.POST(baseURL+"/albums/:albumId/photos", wrapper.AddAlbumPhoto)
+	router.POST(baseURL+"/albums/:albumId/photos/upload", wrapper.BeginAlbumPhotoUpload)
+	router.DELETE(baseURL+"/albums/:albumId/photos/:photoId", wrapper.DeleteAlbumPhoto)
 	router.GET(baseURL+"/alumni", wrapper.ListAlumni)
 	router.GET(baseURL+"/alumni/:studentId", wrapper.GetAlumnus)
 	router.GET(baseURL+"/approvals", wrapper.ListApprovalInbox)
@@ -27400,6 +27770,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/fee-types/:feeTypeId", wrapper.DeleteFeeType)
 	router.GET(baseURL+"/fee-types/:feeTypeId", wrapper.GetFeeType)
 	router.PUT(baseURL+"/fee-types/:feeTypeId", wrapper.UpdateFeeType)
+	router.GET(baseURL+"/gallery", wrapper.ListGallery)
+	router.GET(baseURL+"/gallery-settings", wrapper.GetGallerySettings)
+	router.PUT(baseURL+"/gallery-settings", wrapper.SetGallerySettings)
+	router.GET(baseURL+"/gallery/:albumId", wrapper.GetGalleryAlbum)
+	router.GET(baseURL+"/gallery/:albumId/photos/:photoId/link", wrapper.GetGalleryPhotoLink)
 	router.GET(baseURL+"/grade-scale-bands", wrapper.ListGradeScaleBands)
 	router.POST(baseURL+"/grade-scale-bands", wrapper.CreateGradeScaleBand)
 	router.DELETE(baseURL+"/grade-scale-bands/:bandId", wrapper.DeleteGradeScaleBand)
@@ -28993,6 +29368,191 @@ type UpdateAlbum404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateAlbum404ApplicationProblemPlusJSONResponse) VisitUpdateAlbumResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddAlbumPhotoRequestObject struct {
+	AlbumId AlbumIdPath `json:"albumId"`
+	Body    *AddAlbumPhotoJSONRequestBody
+}
+
+type AddAlbumPhotoResponseObject interface {
+	VisitAddAlbumPhotoResponse(w http.ResponseWriter) error
+}
+
+type AddAlbumPhoto201JSONResponse AlbumPhoto
+
+func (response AddAlbumPhoto201JSONResponse) VisitAddAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddAlbumPhoto400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response AddAlbumPhoto400ApplicationProblemPlusJSONResponse) VisitAddAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddAlbumPhoto401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response AddAlbumPhoto401ApplicationProblemPlusJSONResponse) VisitAddAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddAlbumPhoto403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response AddAlbumPhoto403ApplicationProblemPlusJSONResponse) VisitAddAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddAlbumPhoto404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response AddAlbumPhoto404ApplicationProblemPlusJSONResponse) VisitAddAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type AddAlbumPhoto409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response AddAlbumPhoto409ApplicationProblemPlusJSONResponse) VisitAddAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginAlbumPhotoUploadRequestObject struct {
+	AlbumId AlbumIdPath `json:"albumId"`
+	Body    *BeginAlbumPhotoUploadJSONRequestBody
+}
+
+type BeginAlbumPhotoUploadResponseObject interface {
+	VisitBeginAlbumPhotoUploadResponse(w http.ResponseWriter) error
+}
+
+type BeginAlbumPhotoUpload201JSONResponse StudentDocumentUpload
+
+func (response BeginAlbumPhotoUpload201JSONResponse) VisitBeginAlbumPhotoUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginAlbumPhotoUpload400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response BeginAlbumPhotoUpload400ApplicationProblemPlusJSONResponse) VisitBeginAlbumPhotoUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginAlbumPhotoUpload401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response BeginAlbumPhotoUpload401ApplicationProblemPlusJSONResponse) VisitBeginAlbumPhotoUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginAlbumPhotoUpload403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response BeginAlbumPhotoUpload403ApplicationProblemPlusJSONResponse) VisitBeginAlbumPhotoUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type BeginAlbumPhotoUpload404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response BeginAlbumPhotoUpload404ApplicationProblemPlusJSONResponse) VisitBeginAlbumPhotoUploadResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAlbumPhotoRequestObject struct {
+	AlbumId AlbumIdPath `json:"albumId"`
+	PhotoId PhotoIdPath `json:"photoId"`
+}
+
+type DeleteAlbumPhotoResponseObject interface {
+	VisitDeleteAlbumPhotoResponse(w http.ResponseWriter) error
+}
+
+type DeleteAlbumPhoto204Response struct {
+}
+
+func (response DeleteAlbumPhoto204Response) VisitDeleteAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteAlbumPhoto401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAlbumPhoto401ApplicationProblemPlusJSONResponse) VisitDeleteAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAlbumPhoto403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAlbumPhoto403ApplicationProblemPlusJSONResponse) VisitDeleteAlbumPhotoResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteAlbumPhoto404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteAlbumPhoto404ApplicationProblemPlusJSONResponse) VisitDeleteAlbumPhotoResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -38658,6 +39218,268 @@ type UpdateFeeType404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateFeeType404ApplicationProblemPlusJSONResponse) VisitUpdateFeeTypeResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGalleryRequestObject struct {
+	Params ListGalleryParams
+}
+
+type ListGalleryResponseObject interface {
+	VisitListGalleryResponse(w http.ResponseWriter) error
+}
+
+type ListGallery200JSONResponse GalleryAlbumPage
+
+func (response ListGallery200JSONResponse) VisitListGalleryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGallery400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListGallery400ApplicationProblemPlusJSONResponse) VisitListGalleryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGallery401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListGallery401ApplicationProblemPlusJSONResponse) VisitListGalleryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGallery403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListGallery403ApplicationProblemPlusJSONResponse) VisitListGalleryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListGallery404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListGallery404ApplicationProblemPlusJSONResponse) VisitListGalleryResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGallerySettingsRequestObject struct {
+}
+
+type GetGallerySettingsResponseObject interface {
+	VisitGetGallerySettingsResponse(w http.ResponseWriter) error
+}
+
+type GetGallerySettings200JSONResponse GallerySettings
+
+func (response GetGallerySettings200JSONResponse) VisitGetGallerySettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGallerySettings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGallerySettings401ApplicationProblemPlusJSONResponse) VisitGetGallerySettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGallerySettings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGallerySettings403ApplicationProblemPlusJSONResponse) VisitGetGallerySettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetGallerySettingsRequestObject struct {
+	Body *SetGallerySettingsJSONRequestBody
+}
+
+type SetGallerySettingsResponseObject interface {
+	VisitSetGallerySettingsResponse(w http.ResponseWriter) error
+}
+
+type SetGallerySettings200JSONResponse GallerySettings
+
+func (response SetGallerySettings200JSONResponse) VisitSetGallerySettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetGallerySettings400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SetGallerySettings400ApplicationProblemPlusJSONResponse) VisitSetGallerySettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetGallerySettings401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SetGallerySettings401ApplicationProblemPlusJSONResponse) VisitSetGallerySettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetGallerySettings403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SetGallerySettings403ApplicationProblemPlusJSONResponse) VisitSetGallerySettingsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryAlbumRequestObject struct {
+	AlbumId AlbumIdPath `json:"albumId"`
+}
+
+type GetGalleryAlbumResponseObject interface {
+	VisitGetGalleryAlbumResponse(w http.ResponseWriter) error
+}
+
+type GetGalleryAlbum200JSONResponse GalleryAlbumDetail
+
+func (response GetGalleryAlbum200JSONResponse) VisitGetGalleryAlbumResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryAlbum401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGalleryAlbum401ApplicationProblemPlusJSONResponse) VisitGetGalleryAlbumResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryAlbum403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGalleryAlbum403ApplicationProblemPlusJSONResponse) VisitGetGalleryAlbumResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryAlbum404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGalleryAlbum404ApplicationProblemPlusJSONResponse) VisitGetGalleryAlbumResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryPhotoLinkRequestObject struct {
+	AlbumId AlbumIdPath `json:"albumId"`
+	PhotoId PhotoIdPath `json:"photoId"`
+	Params  GetGalleryPhotoLinkParams
+}
+
+type GetGalleryPhotoLinkResponseObject interface {
+	VisitGetGalleryPhotoLinkResponse(w http.ResponseWriter) error
+}
+
+type GetGalleryPhotoLink200JSONResponse AlbumPhotoLink
+
+func (response GetGalleryPhotoLink200JSONResponse) VisitGetGalleryPhotoLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryPhotoLink400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response GetGalleryPhotoLink400ApplicationProblemPlusJSONResponse) VisitGetGalleryPhotoLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryPhotoLink401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetGalleryPhotoLink401ApplicationProblemPlusJSONResponse) VisitGetGalleryPhotoLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryPhotoLink403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetGalleryPhotoLink403ApplicationProblemPlusJSONResponse) VisitGetGalleryPhotoLinkResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetGalleryPhotoLink404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetGalleryPhotoLink404ApplicationProblemPlusJSONResponse) VisitGetGalleryPhotoLinkResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -57211,6 +58033,15 @@ type StrictServerInterface interface {
 	// Replace a album's fields
 	// (PUT /albums/{albumId})
 	UpdateAlbum(ctx context.Context, request UpdateAlbumRequestObject) (UpdateAlbumResponseObject, error)
+	// Confirm an uploaded file and add it to the album
+	// (POST /albums/{albumId}/photos)
+	AddAlbumPhoto(ctx context.Context, request AddAlbumPhotoRequestObject) (AddAlbumPhotoResponseObject, error)
+	// Get a signed link to upload a photo to an album
+	// (POST /albums/{albumId}/photos/upload)
+	BeginAlbumPhotoUpload(ctx context.Context, request BeginAlbumPhotoUploadRequestObject) (BeginAlbumPhotoUploadResponseObject, error)
+	// Remove a photo from an album
+	// (DELETE /albums/{albumId}/photos/{photoId})
+	DeleteAlbumPhoto(ctx context.Context, request DeleteAlbumPhotoRequestObject) (DeleteAlbumPhotoResponseObject, error)
 	// List former students
 	// (GET /alumni)
 	ListAlumni(ctx context.Context, request ListAlumniRequestObject) (ListAlumniResponseObject, error)
@@ -57724,6 +58555,21 @@ type StrictServerInterface interface {
 	// Replace a fee type's fields
 	// (PUT /fee-types/{feeTypeId})
 	UpdateFeeType(ctx context.Context, request UpdateFeeTypeRequestObject) (UpdateFeeTypeResponseObject, error)
+	// The album grid
+	// (GET /gallery)
+	ListGallery(ctx context.Context, request ListGalleryRequestObject) (ListGalleryResponseObject, error)
+	// Whether the school has photos switched on
+	// (GET /gallery-settings)
+	GetGallerySettings(ctx context.Context, request GetGallerySettingsRequestObject) (GetGallerySettingsResponseObject, error)
+	// Turn photos on or off for the school
+	// (PUT /gallery-settings)
+	SetGallerySettings(ctx context.Context, request SetGallerySettingsRequestObject) (SetGallerySettingsResponseObject, error)
+	// One album with its photos
+	// (GET /gallery/{albumId})
+	GetGalleryAlbum(ctx context.Context, request GetGalleryAlbumRequestObject) (GetGalleryAlbumResponseObject, error)
+	// A 5-minute link to one photo or its thumbnail
+	// (GET /gallery/{albumId}/photos/{photoId}/link)
+	GetGalleryPhotoLink(ctx context.Context, request GetGalleryPhotoLinkRequestObject) (GetGalleryPhotoLinkResponseObject, error)
 	// List grade scale bands
 	// (GET /grade-scale-bands)
 	ListGradeScaleBands(ctx context.Context, request ListGradeScaleBandsRequestObject) (ListGradeScaleBandsResponseObject, error)
@@ -59313,6 +60159,94 @@ func (sh *strictHandler) UpdateAlbum(ctx echo.Context, albumId openapi_types.UUI
 		return err
 	} else if validResponse, ok := response.(UpdateAlbumResponseObject); ok {
 		return validResponse.VisitUpdateAlbumResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// AddAlbumPhoto operation middleware
+func (sh *strictHandler) AddAlbumPhoto(ctx echo.Context, albumId AlbumIdPath) error {
+	var request AddAlbumPhotoRequestObject
+
+	request.AlbumId = albumId
+
+	var body AddAlbumPhotoJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.AddAlbumPhoto(ctx.Request().Context(), request.(AddAlbumPhotoRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddAlbumPhoto")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(AddAlbumPhotoResponseObject); ok {
+		return validResponse.VisitAddAlbumPhotoResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// BeginAlbumPhotoUpload operation middleware
+func (sh *strictHandler) BeginAlbumPhotoUpload(ctx echo.Context, albumId AlbumIdPath) error {
+	var request BeginAlbumPhotoUploadRequestObject
+
+	request.AlbumId = albumId
+
+	var body BeginAlbumPhotoUploadJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.BeginAlbumPhotoUpload(ctx.Request().Context(), request.(BeginAlbumPhotoUploadRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BeginAlbumPhotoUpload")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(BeginAlbumPhotoUploadResponseObject); ok {
+		return validResponse.VisitBeginAlbumPhotoUploadResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteAlbumPhoto operation middleware
+func (sh *strictHandler) DeleteAlbumPhoto(ctx echo.Context, albumId AlbumIdPath, photoId PhotoIdPath) error {
+	var request DeleteAlbumPhotoRequestObject
+
+	request.AlbumId = albumId
+	request.PhotoId = photoId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteAlbumPhoto(ctx.Request().Context(), request.(DeleteAlbumPhotoRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteAlbumPhoto")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteAlbumPhotoResponseObject); ok {
+		return validResponse.VisitDeleteAlbumPhotoResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
@@ -63924,6 +64858,135 @@ func (sh *strictHandler) UpdateFeeType(ctx echo.Context, feeTypeId openapi_types
 		return err
 	} else if validResponse, ok := response.(UpdateFeeTypeResponseObject); ok {
 		return validResponse.VisitUpdateFeeTypeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListGallery operation middleware
+func (sh *strictHandler) ListGallery(ctx echo.Context, params ListGalleryParams) error {
+	var request ListGalleryRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListGallery(ctx.Request().Context(), request.(ListGalleryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListGallery")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListGalleryResponseObject); ok {
+		return validResponse.VisitListGalleryResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGallerySettings operation middleware
+func (sh *strictHandler) GetGallerySettings(ctx echo.Context) error {
+	var request GetGallerySettingsRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGallerySettings(ctx.Request().Context(), request.(GetGallerySettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGallerySettings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGallerySettingsResponseObject); ok {
+		return validResponse.VisitGetGallerySettingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SetGallerySettings operation middleware
+func (sh *strictHandler) SetGallerySettings(ctx echo.Context) error {
+	var request SetGallerySettingsRequestObject
+
+	var body SetGallerySettingsJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SetGallerySettings(ctx.Request().Context(), request.(SetGallerySettingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetGallerySettings")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SetGallerySettingsResponseObject); ok {
+		return validResponse.VisitSetGallerySettingsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGalleryAlbum operation middleware
+func (sh *strictHandler) GetGalleryAlbum(ctx echo.Context, albumId AlbumIdPath) error {
+	var request GetGalleryAlbumRequestObject
+
+	request.AlbumId = albumId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGalleryAlbum(ctx.Request().Context(), request.(GetGalleryAlbumRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGalleryAlbum")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGalleryAlbumResponseObject); ok {
+		return validResponse.VisitGetGalleryAlbumResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetGalleryPhotoLink operation middleware
+func (sh *strictHandler) GetGalleryPhotoLink(ctx echo.Context, albumId AlbumIdPath, photoId PhotoIdPath, params GetGalleryPhotoLinkParams) error {
+	var request GetGalleryPhotoLinkRequestObject
+
+	request.AlbumId = albumId
+	request.PhotoId = photoId
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetGalleryPhotoLink(ctx.Request().Context(), request.(GetGalleryPhotoLinkRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetGalleryPhotoLink")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetGalleryPhotoLinkResponseObject); ok {
+		return validResponse.VisitGetGalleryPhotoLinkResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

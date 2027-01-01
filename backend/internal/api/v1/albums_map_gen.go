@@ -25,6 +25,7 @@ func toGenAlbum(d albums.Album) gen.Album {
 		Tags:          strList(d.Tags),
 		ClassIds:      uuidsOf(d.ClassIds),
 		ClassNames:    strList(d.ClassNames),
+		PhotoCount:    d.PhotoCount,
 		State:         gen.AlbumState(d.State),
 		LiveOn:        d.LiveOn,
 		CreatedByName: d.CreatedByName,

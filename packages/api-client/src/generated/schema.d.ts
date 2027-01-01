@@ -6738,6 +6738,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/albums/{albumId}/photos/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a signed link to upload a photo to an album
+         * @description JPEG or PNG, at most 10 MB (WebP is not accepted: it cannot be re-encoded clean). PUT the bytes to `uploadUrl` with
+         *     exactly `headers` within 10 minutes, then confirm with POST /albums/{albumId}/photos. A teacher may add photos only to an
+         *     album they created. 403 `gallery_disabled` while the school has photos switched off.
+         */
+        post: operations["beginAlbumPhotoUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/albums/{albumId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an uploaded file and add it to the album
+         * @description The server reads the uploaded object back and must be able to decode it as a JPEG or PNG, or it is removed and the
+         *     answer is 400 `bad_upload`. It then stores a clean copy (pixels only, no EXIF or location data) and a thumbnail
+         *     under new keys and removes the uploaded original: the upload link cannot be used to swap the photo afterwards, and
+         *     `sizeBytes` is the size of the clean copy. Only the account that started the upload may confirm it. At most 200
+         *     photos an album (409 `album_full`). 403 `gallery_disabled` while the school has photos switched off.
+         */
+        post: operations["addAlbumPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/albums/{albumId}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+                photoId: components["parameters"]["PhotoIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a photo from an album
+         * @description The row is kept as history and the file and its thumbnail are removed from storage. Works while photos are switched off.
+         */
+        delete: operations["deleteAlbumPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gallery-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the school has photos switched on
+         * @description Photos are off until the school turns them on. Independent of the Communication module.
+         */
+        get: operations["getGallerySettings"];
+        /**
+         * Turn photos on or off for the school
+         * @description Admin and Principal (`iam.institute_settings.manage`). Turning it off hides the gallery and stops new photos at once; existing photos are kept.
+         */
+        put: operations["setGallerySettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gallery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The album grid
+         * @description Published albums the caller may see, latest event first. 403 `gallery_disabled` while the school has photos switched off.
+         */
+        get: operations["listGallery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gallery/{albumId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One album with its photos
+         * @description Opening an album is audited, with its photo count. An album the caller may not see answers 404. 403 `gallery_disabled` while the school has photos switched off.
+         */
+        get: operations["getGalleryAlbum"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gallery/{albumId}/photos/{photoId}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+                photoId: components["parameters"]["PhotoIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A 5-minute link to one photo or its thumbnail
+         * @description The link pins the content type, may not be cached (`Cache-Control: private, no-store`) and is shown inline; the
+         *     photo is never public. The first link a person takes from an album in a 5-minute window is audited. `variant=thumbnail`
+         *     gives a JPEG of at most 480 pixels on its long edge. 403 `gallery_disabled` while the school has photos switched off.
+         */
+        get: operations["getGalleryPhotoLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13676,6 +13840,8 @@ export interface components {
             classIds: string[];
             /** @description Names of classIds, in the same order. */
             classNames: string[];
+            /** @description Photos in the album (COM-01). */
+            photoCount: number;
             /**
              * @description A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.
              * @enum {string}
@@ -13727,6 +13893,63 @@ export interface components {
              * @enum {string}
              */
             state: "draft" | "published";
+        };
+        AlbumPhoto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            albumId: string;
+            caption: string | null;
+            /** @enum {string} */
+            contentType: "image/jpeg" | "image/png";
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            addedAt: string;
+            addedByName: string | null;
+        };
+        GallerySettings: {
+            /** @description False by default. While false the gallery and photo upload answer 403 gallery_disabled. */
+            photosEnabled: boolean;
+        };
+        GalleryAlbum: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            category: string | null;
+            eventName: string | null;
+            /** Format: date */
+            eventDate: string;
+            /** Format: date */
+            endsOn: string | null;
+            venue: string | null;
+            description: string | null;
+            classNames: string[];
+            photoCount: number;
+            /**
+             * Format: uuid
+             * @description The first photo added; its link is fetched like any other.
+             */
+            coverPhotoId: string | null;
+            /**
+             * @description A draft is seen only by those who manage albums and by its creator.
+             * @enum {string}
+             */
+            state: "draft" | "published";
+        };
+        GalleryAlbumPage: {
+            items: components["schemas"]["GalleryAlbum"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        GalleryAlbumDetail: components["schemas"]["GalleryAlbum"] & {
+            photos: components["schemas"]["AlbumPhoto"][];
+        };
+        AlbumPhotoLink: {
+            url: string;
+            contentType: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
     };
     responses: {
@@ -13815,6 +14038,8 @@ export interface components {
         StaffUserIdPath: string;
         ApprovalId: string;
         StudentIdPath: string;
+        AlbumIdPath: string;
+        PhotoIdPath: string;
     };
     requestBodies: never;
     headers: {
@@ -28574,6 +28799,233 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    beginAlbumPhotoUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png";
+                    /** Format: int64 */
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The link. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDocumentUpload"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addAlbumPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    fileId: string;
+                    caption?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description The photo. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlbumPhoto"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteAlbumPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+                photoId: components["parameters"]["PhotoIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGallerySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The switch. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GallerySettings"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    setGallerySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GallerySettings"];
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GallerySettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listGallery: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                q?: components["parameters"]["Search"];
+                /** @description Exact category, case-insensitive. */
+                category?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalleryAlbumPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGalleryAlbum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The album. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalleryAlbumDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getGalleryPhotoLink: {
+        parameters: {
+            query?: {
+                variant?: "full" | "thumbnail";
+            };
+            header?: never;
+            path: {
+                albumId: components["parameters"]["AlbumIdPath"];
+                photoId: components["parameters"]["PhotoIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlbumPhotoLink"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
