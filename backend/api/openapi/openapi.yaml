@@ -613,6 +613,10 @@ paths:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1users'
   /platform/users/{userId}/{action}:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1users~1{userId}~1{action}'
+  /platform/role-templates:
+    $ref: './modules/sad-role-templates.yaml#/paths/~1platform~1role-templates'
+  /platform/role-templates/{code}:
+    $ref: './modules/sad-role-templates.yaml#/paths/~1platform~1role-templates~1{code}'
   /platform/auth/invite/accept:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1auth~1invite~1accept'
   /student-identity:
