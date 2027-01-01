@@ -1304,6 +1304,19 @@ const (
 	RoleGrantScopeTenant         RoleGrantScope = "tenant"
 )
 
+// Defines values for RoleTemplateGrantScope.
+const (
+	RoleTemplateGrantScopeAssignedHostel RoleTemplateGrantScope = "assigned_hostel"
+	RoleTemplateGrantScopeAssignedRoute  RoleTemplateGrantScope = "assigned_route"
+	RoleTemplateGrantScopeCampus         RoleTemplateGrantScope = "campus"
+	RoleTemplateGrantScopeClassSection   RoleTemplateGrantScope = "class_section"
+	RoleTemplateGrantScopeDepartment     RoleTemplateGrantScope = "department"
+	RoleTemplateGrantScopeOwnChildren    RoleTemplateGrantScope = "own_children"
+	RoleTemplateGrantScopeOwned          RoleTemplateGrantScope = "owned"
+	RoleTemplateGrantScopeSelf           RoleTemplateGrantScope = "self"
+	RoleTemplateGrantScopeTenant         RoleTemplateGrantScope = "tenant"
+)
+
 // Defines values for RolloverItemStatus.
 const (
 	RolloverItemStatusConflict RolloverItemStatus = "conflict"
@@ -2614,7 +2627,7 @@ const (
 
 // Defines values for ListScopeAssignmentsParamsScopeType.
 const (
-	ClassSection ListScopeAssignmentsParamsScopeType = "class_section"
+	ListScopeAssignmentsParamsScopeTypeClassSection ListScopeAssignmentsParamsScopeType = "class_section"
 )
 
 // Defines values for ListSectionsParamsStatus.
@@ -7866,6 +7879,49 @@ type RoleInput struct {
 	Name        string      `json:"name"`
 }
 
+// RoleTemplate defines model for RoleTemplate.
+type RoleTemplate struct {
+	Code        string              `json:"code"`
+	Description *string             `json:"description"`
+	Grants      []RoleTemplateGrant `json:"grants"`
+
+	// InstituteRoles Live institute roles copied from this template.
+	InstituteRoles int    `json:"instituteRoles"`
+	IsActive       bool   `json:"isActive"`
+	IsAdmin        bool   `json:"isAdmin"`
+	Name           string `json:"name"`
+	SortOrder      int    `json:"sortOrder"`
+}
+
+// RoleTemplateCreate defines model for RoleTemplateCreate.
+type RoleTemplateCreate struct {
+	Code        string              `json:"code"`
+	Description *string             `json:"description"`
+	Grants      []RoleTemplateGrant `json:"grants"`
+	IsActive    *bool               `json:"isActive,omitempty"`
+	Name        string              `json:"name"`
+	SortOrder   *int                `json:"sortOrder,omitempty"`
+}
+
+// RoleTemplateGrant defines model for RoleTemplateGrant.
+type RoleTemplateGrant struct {
+	// Permission A permission code or pattern such as `fee.*.view`; must match the permission catalog.
+	Permission string                 `json:"permission"`
+	Scope      RoleTemplateGrantScope `json:"scope"`
+}
+
+// RoleTemplateGrantScope defines model for RoleTemplateGrant.Scope.
+type RoleTemplateGrantScope string
+
+// RoleTemplateInput defines model for RoleTemplateInput.
+type RoleTemplateInput struct {
+	Description *string             `json:"description"`
+	Grants      []RoleTemplateGrant `json:"grants"`
+	IsActive    *bool               `json:"isActive,omitempty"`
+	Name        string              `json:"name"`
+	SortOrder   *int                `json:"sortOrder,omitempty"`
+}
+
 // RolloverChecklist defines model for RolloverChecklist.
 type RolloverChecklist struct {
 	From RolloverYear `json:"from"`
@@ -12551,6 +12607,12 @@ type SetInstituteStatusJSONRequestBody SetInstituteStatusJSONBody
 // StartSupportVisitJSONRequestBody defines body for StartSupportVisit for application/json ContentType.
 type StartSupportVisitJSONRequestBody StartSupportVisitJSONBody
 
+// CreateRoleTemplateJSONRequestBody defines body for CreateRoleTemplate for application/json ContentType.
+type CreateRoleTemplateJSONRequestBody = RoleTemplateCreate
+
+// ReplaceRoleTemplateJSONRequestBody defines body for ReplaceRoleTemplate for application/json ContentType.
+type ReplaceRoleTemplateJSONRequestBody = RoleTemplateInput
+
 // CreatePlatformUserJSONRequestBody defines body for CreatePlatformUser for application/json ContentType.
 type CreatePlatformUserJSONRequestBody CreatePlatformUserJSONBody
 
@@ -13854,6 +13916,21 @@ type ServerInterface interface {
 	// Plans and the modules each includes
 	// (GET /platform/plans)
 	ListPlatformPlans(ctx echo.Context) error
+	// Role templates with their grants
+	// (GET /platform/role-templates)
+	ListRoleTemplates(ctx echo.Context) error
+	// Add a role template
+	// (POST /platform/role-templates)
+	CreateRoleTemplate(ctx echo.Context) error
+	// Delete a role template nobody has copied
+	// (DELETE /platform/role-templates/{code})
+	DeleteRoleTemplate(ctx echo.Context, code string) error
+	// One role template
+	// (GET /platform/role-templates/{code})
+	GetRoleTemplate(ctx echo.Context, code string) error
+	// Change a role template and its grants
+	// (PUT /platform/role-templates/{code})
+	ReplaceRoleTemplate(ctx echo.Context, code string) error
 	// The Shikshit team's platform accounts
 	// (GET /platform/users)
 	ListPlatformUsers(ctx echo.Context) error
@@ -21843,6 +21920,82 @@ func (w *ServerInterfaceWrapper) ListPlatformPlans(ctx echo.Context) error {
 	return err
 }
 
+// ListRoleTemplates converts echo context to params.
+func (w *ServerInterfaceWrapper) ListRoleTemplates(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListRoleTemplates(ctx)
+	return err
+}
+
+// CreateRoleTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateRoleTemplate(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateRoleTemplate(ctx)
+	return err
+}
+
+// DeleteRoleTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteRoleTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "code" -------------
+	var code string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", ctx.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter code: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteRoleTemplate(ctx, code)
+	return err
+}
+
+// GetRoleTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) GetRoleTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "code" -------------
+	var code string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", ctx.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter code: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetRoleTemplate(ctx, code)
+	return err
+}
+
+// ReplaceRoleTemplate converts echo context to params.
+func (w *ServerInterfaceWrapper) ReplaceRoleTemplate(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "code" -------------
+	var code string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", ctx.Param("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter code: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ReplaceRoleTemplate(ctx, code)
+	return err
+}
+
 // ListPlatformUsers converts echo context to params.
 func (w *ServerInterfaceWrapper) ListPlatformUsers(ctx echo.Context) error {
 	var err error
@@ -27201,6 +27354,11 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/platform/institutes/:instituteId/visits", wrapper.StartSupportVisit)
 	router.GET(baseURL+"/platform/me", wrapper.GetPlatformMe)
 	router.GET(baseURL+"/platform/plans", wrapper.ListPlatformPlans)
+	router.GET(baseURL+"/platform/role-templates", wrapper.ListRoleTemplates)
+	router.POST(baseURL+"/platform/role-templates", wrapper.CreateRoleTemplate)
+	router.DELETE(baseURL+"/platform/role-templates/:code", wrapper.DeleteRoleTemplate)
+	router.GET(baseURL+"/platform/role-templates/:code", wrapper.GetRoleTemplate)
+	router.PUT(baseURL+"/platform/role-templates/:code", wrapper.ReplaceRoleTemplate)
 	router.GET(baseURL+"/platform/users", wrapper.ListPlatformUsers)
 	router.POST(baseURL+"/platform/users", wrapper.CreatePlatformUser)
 	router.POST(baseURL+"/platform/users/:userId/:action", wrapper.ChangePlatformUser)
@@ -44501,6 +44659,224 @@ func (response ListPlatformPlans401ApplicationProblemPlusJSONResponse) VisitList
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListRoleTemplatesRequestObject struct {
+}
+
+type ListRoleTemplatesResponseObject interface {
+	VisitListRoleTemplatesResponse(w http.ResponseWriter) error
+}
+
+type ListRoleTemplates200JSONResponse struct {
+	Items []RoleTemplate `json:"items"`
+}
+
+func (response ListRoleTemplates200JSONResponse) VisitListRoleTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRoleTemplates401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListRoleTemplates401ApplicationProblemPlusJSONResponse) VisitListRoleTemplatesResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateRoleTemplateRequestObject struct {
+	Body *CreateRoleTemplateJSONRequestBody
+}
+
+type CreateRoleTemplateResponseObject interface {
+	VisitCreateRoleTemplateResponse(w http.ResponseWriter) error
+}
+
+type CreateRoleTemplate201JSONResponse RoleTemplate
+
+func (response CreateRoleTemplate201JSONResponse) VisitCreateRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateRoleTemplate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response CreateRoleTemplate400ApplicationProblemPlusJSONResponse) VisitCreateRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type CreateRoleTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response CreateRoleTemplate401ApplicationProblemPlusJSONResponse) VisitCreateRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteRoleTemplateRequestObject struct {
+	Code string `json:"code"`
+}
+
+type DeleteRoleTemplateResponseObject interface {
+	VisitDeleteRoleTemplateResponse(w http.ResponseWriter) error
+}
+
+type DeleteRoleTemplate204Response struct {
+}
+
+func (response DeleteRoleTemplate204Response) VisitDeleteRoleTemplateResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteRoleTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteRoleTemplate401ApplicationProblemPlusJSONResponse) VisitDeleteRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteRoleTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteRoleTemplate404ApplicationProblemPlusJSONResponse) VisitDeleteRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type DeleteRoleTemplate409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response DeleteRoleTemplate409ApplicationProblemPlusJSONResponse) VisitDeleteRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRoleTemplateRequestObject struct {
+	Code string `json:"code"`
+}
+
+type GetRoleTemplateResponseObject interface {
+	VisitGetRoleTemplateResponse(w http.ResponseWriter) error
+}
+
+type GetRoleTemplate200JSONResponse RoleTemplate
+
+func (response GetRoleTemplate200JSONResponse) VisitGetRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRoleTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoleTemplate401ApplicationProblemPlusJSONResponse) VisitGetRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRoleTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetRoleTemplate404ApplicationProblemPlusJSONResponse) VisitGetRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleTemplateRequestObject struct {
+	Code string `json:"code"`
+	Body *ReplaceRoleTemplateJSONRequestBody
+}
+
+type ReplaceRoleTemplateResponseObject interface {
+	VisitReplaceRoleTemplateResponse(w http.ResponseWriter) error
+}
+
+type ReplaceRoleTemplate200JSONResponse RoleTemplate
+
+func (response ReplaceRoleTemplate200JSONResponse) VisitReplaceRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleTemplate400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleTemplate400ApplicationProblemPlusJSONResponse) VisitReplaceRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleTemplate401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleTemplate401ApplicationProblemPlusJSONResponse) VisitReplaceRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleTemplate404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleTemplate404ApplicationProblemPlusJSONResponse) VisitReplaceRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleTemplate409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleTemplate409ApplicationProblemPlusJSONResponse) VisitReplaceRoleTemplateResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListPlatformUsersRequestObject struct {
 }
 
@@ -57469,6 +57845,21 @@ type StrictServerInterface interface {
 	// Plans and the modules each includes
 	// (GET /platform/plans)
 	ListPlatformPlans(ctx context.Context, request ListPlatformPlansRequestObject) (ListPlatformPlansResponseObject, error)
+	// Role templates with their grants
+	// (GET /platform/role-templates)
+	ListRoleTemplates(ctx context.Context, request ListRoleTemplatesRequestObject) (ListRoleTemplatesResponseObject, error)
+	// Add a role template
+	// (POST /platform/role-templates)
+	CreateRoleTemplate(ctx context.Context, request CreateRoleTemplateRequestObject) (CreateRoleTemplateResponseObject, error)
+	// Delete a role template nobody has copied
+	// (DELETE /platform/role-templates/{code})
+	DeleteRoleTemplate(ctx context.Context, request DeleteRoleTemplateRequestObject) (DeleteRoleTemplateResponseObject, error)
+	// One role template
+	// (GET /platform/role-templates/{code})
+	GetRoleTemplate(ctx context.Context, request GetRoleTemplateRequestObject) (GetRoleTemplateResponseObject, error)
+	// Change a role template and its grants
+	// (PUT /platform/role-templates/{code})
+	ReplaceRoleTemplate(ctx context.Context, request ReplaceRoleTemplateRequestObject) (ReplaceRoleTemplateResponseObject, error)
 	// The Shikshit team's platform accounts
 	// (GET /platform/users)
 	ListPlatformUsers(ctx context.Context, request ListPlatformUsersRequestObject) (ListPlatformUsersResponseObject, error)
@@ -66366,6 +66757,139 @@ func (sh *strictHandler) ListPlatformPlans(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(ListPlatformPlansResponseObject); ok {
 		return validResponse.VisitListPlatformPlansResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListRoleTemplates operation middleware
+func (sh *strictHandler) ListRoleTemplates(ctx echo.Context) error {
+	var request ListRoleTemplatesRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRoleTemplates(ctx.Request().Context(), request.(ListRoleTemplatesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRoleTemplates")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListRoleTemplatesResponseObject); ok {
+		return validResponse.VisitListRoleTemplatesResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateRoleTemplate operation middleware
+func (sh *strictHandler) CreateRoleTemplate(ctx echo.Context) error {
+	var request CreateRoleTemplateRequestObject
+
+	var body CreateRoleTemplateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateRoleTemplate(ctx.Request().Context(), request.(CreateRoleTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateRoleTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateRoleTemplateResponseObject); ok {
+		return validResponse.VisitCreateRoleTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteRoleTemplate operation middleware
+func (sh *strictHandler) DeleteRoleTemplate(ctx echo.Context, code string) error {
+	var request DeleteRoleTemplateRequestObject
+
+	request.Code = code
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteRoleTemplate(ctx.Request().Context(), request.(DeleteRoleTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteRoleTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteRoleTemplateResponseObject); ok {
+		return validResponse.VisitDeleteRoleTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetRoleTemplate operation middleware
+func (sh *strictHandler) GetRoleTemplate(ctx echo.Context, code string) error {
+	var request GetRoleTemplateRequestObject
+
+	request.Code = code
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRoleTemplate(ctx.Request().Context(), request.(GetRoleTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRoleTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetRoleTemplateResponseObject); ok {
+		return validResponse.VisitGetRoleTemplateResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ReplaceRoleTemplate operation middleware
+func (sh *strictHandler) ReplaceRoleTemplate(ctx echo.Context, code string) error {
+	var request ReplaceRoleTemplateRequestObject
+
+	request.Code = code
+
+	var body ReplaceRoleTemplateJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ReplaceRoleTemplate(ctx.Request().Context(), request.(ReplaceRoleTemplateRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReplaceRoleTemplate")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ReplaceRoleTemplateResponseObject); ok {
+		return validResponse.VisitReplaceRoleTemplateResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

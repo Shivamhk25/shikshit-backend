@@ -1,0 +1,158 @@
+# SAD-10 role template library. Written by hand. Platform (Super Admin) only, permission `sad.role_templates`:
+# every platform user holds it (platform access is one tier, decision 0017), so there is no per-user grant to edit.
+# Templates are copied into an institute when it is created; changes never reach institutes that already exist.
+paths:
+  /platform/role-templates:
+    get:
+      operationId: listRoleTemplates
+      summary: Role templates with their grants
+      tags: [platform]
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      responses:
+        '200':
+          description: Every template, inactive ones included, in display order.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/RoleTemplate' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+    post:
+      operationId: createRoleTemplate
+      summary: Add a role template
+      tags: [platform]
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RoleTemplateCreate' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoleTemplate' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+  /platform/role-templates/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema: { type: string, maxLength: 40 }
+    get:
+      operationId: getRoleTemplate
+      summary: One role template
+      tags: [platform]
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      responses:
+        '200':
+          description: The template.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoleTemplate' }
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+    put:
+      operationId: replaceRoleTemplate
+      summary: Change a role template and its grants
+      description: |
+        Replaces the details and the whole grant list. The code never changes. The Admin template keeps its grants and
+        stays active (409 `admin_template`). Institutes that already exist keep the roles they copied.
+      tags: [platform]
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RoleTemplateInput' }
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoleTemplate' }
+        '400':
+          $ref: '../components/common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+    delete:
+      operationId: deleteRoleTemplate
+      summary: Delete a role template nobody has copied
+      description: 409 `admin_template` for the Admin template, 409 `in_use` when any institute role was copied from it (deactivate it instead).
+      tags: [platform]
+      x-platform: true
+      x-module: sad
+      x-parity: Web-only
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+components:
+  schemas:
+    RoleTemplateGrant:
+      type: object
+      required: [permission, scope]
+      properties:
+        permission: { type: string, maxLength: 120, description: 'A permission code or pattern such as `fee.*.view`; must match the permission catalog.' }
+        scope: { type: string, enum: [tenant, campus, department, class_section, assigned_route, assigned_hostel, own_children, self, owned] }
+    RoleTemplateInput:
+      type: object
+      required: [name, grants]
+      properties:
+        name: { type: string, maxLength: 100 }
+        description: { type: string, nullable: true, maxLength: 500 }
+        isActive: { type: boolean, default: true }
+        sortOrder: { type: integer, minimum: 0, maximum: 10000, default: 100 }
+        grants:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/RoleTemplateGrant' }
+    RoleTemplateCreate:
+      allOf:
+        - $ref: '#/components/schemas/RoleTemplateInput'
+        - type: object
+          required: [code]
+          properties:
+            code: { type: string, maxLength: 40, pattern: '^[a-z][a-z0-9_]*$' }
+    RoleTemplate:
+      type: object
+      required: [code, name, description, isAdmin, isActive, sortOrder, grants, instituteRoles]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        isAdmin: { type: boolean }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
+        instituteRoles: { type: integer, description: Live institute roles copied from this template. }
+        grants:
+          type: array
+          items: { $ref: '#/components/schemas/RoleTemplateGrant' }

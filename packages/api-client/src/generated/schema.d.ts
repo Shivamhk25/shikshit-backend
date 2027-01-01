@@ -6436,6 +6436,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/role-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Role templates with their grants */
+        get: operations["listRoleTemplates"];
+        put?: never;
+        /** Add a role template */
+        post: operations["createRoleTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/role-templates/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        /** One role template */
+        get: operations["getRoleTemplate"];
+        /**
+         * Change a role template and its grants
+         * @description Replaces the details and the whole grant list. The code never changes. The Admin template keeps its grants and
+         *     stays active (409 `admin_template`). Institutes that already exist keep the roles they copied.
+         */
+        put: operations["replaceRoleTemplate"];
+        post?: never;
+        /**
+         * Delete a role template nobody has copied
+         * @description 409 `admin_template` for the Admin template, 409 `in_use` when any institute role was copied from it (deactivate it instead).
+         */
+        delete: operations["deleteRoleTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/auth/invite/accept": {
         parameters: {
             query?: never;
@@ -13501,6 +13547,35 @@ export interface components {
             link?: string;
             /** @description Present with a link. True when the link was also queued for email to the user. */
             emailQueued?: boolean;
+        };
+        RoleTemplateGrant: {
+            /** @description A permission code or pattern such as `fee.*.view`; must match the permission catalog. */
+            permission: string;
+            /** @enum {string} */
+            scope: "tenant" | "campus" | "department" | "class_section" | "assigned_route" | "assigned_hostel" | "own_children" | "self" | "owned";
+        };
+        RoleTemplate: {
+            code: string;
+            name: string;
+            description: string | null;
+            isAdmin: boolean;
+            isActive: boolean;
+            sortOrder: number;
+            /** @description Live institute roles copied from this template. */
+            instituteRoles: number;
+            grants: components["schemas"]["RoleTemplateGrant"][];
+        };
+        RoleTemplateInput: {
+            name: string;
+            description?: string | null;
+            /** @default true */
+            isActive: boolean;
+            /** @default 100 */
+            sortOrder: number;
+            grants: components["schemas"]["RoleTemplateGrant"][];
+        };
+        RoleTemplateCreate: components["schemas"]["RoleTemplateInput"] & {
+            code: string;
         };
         StudentIdentityMatch: {
             /** Format: uuid */
@@ -27904,6 +27979,132 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlatformAccountWithLink"];
                 };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listRoleTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every template, inactive ones included, in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["RoleTemplate"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createRoleTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleTemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getRoleTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleTemplate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    replaceRoleTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleTemplateInput"];
+            };
+        };
+        responses: {
+            /** @description Saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleTemplate"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteRoleTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
