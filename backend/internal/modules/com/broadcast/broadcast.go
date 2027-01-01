@@ -36,6 +36,12 @@ type Kind struct {
 	Action, ResourceType  string // audit names: "circulars" gives circulars.create
 	NotifyKind            string // kind of the in-app notification, "com.circular"
 	Job                   string // job kind of a scheduled delivery
+	Path                  string // where the app shows one, for the notification link: "/circulars"
+	// A circular needs a title; an instant message's headline is optional (the notification and the email then use
+	// FallbackTitle). BodyMax caps the text: 5000 when zero (circulars), 1000 for instant messages.
+	TitleOptional bool
+	FallbackTitle string
+	BodyMax       int
 }
 
 // Channel codes. The list is closed; GET .../channels says which ones the school can use.
@@ -102,12 +108,20 @@ var SortKeys = crud.Sorts{"title": "lower(title)", "importance": "importance", "
 const DefaultSort = "-createdAt"
 
 // Normalise trims and validates one notice on its own; rules that need other records are in check.
-func Normalise(in Input) (Input, error) {
+func (k Kind) Normalise(in Input) (Input, error) {
 	var errs crud.FieldErrors
 	in.Title, in.Body = strings.TrimSpace(in.Title), strings.TrimSpace(in.Body)
 	in.Summary = crud.TrimPtr(in.Summary)
-	errs.Required("title", "a title", in.Title, 120)
-	errs.Required("body", "the notice", in.Body, 5000)
+	if k.TitleOptional {
+		errs.Optional("title", "the headline", &in.Title, 120)
+	} else {
+		errs.Required("title", "a title", in.Title, 120)
+	}
+	bodyMax := k.BodyMax
+	if bodyMax == 0 {
+		bodyMax = 5000
+	}
+	errs.Required("body", "the text", in.Body, bodyMax)
 	errs.Optional("summary", "the summary", in.Summary, 200)
 	if in.Importance == "" {
 		in.Importance = "normal"
@@ -270,7 +284,7 @@ func (s Service) spec() resource.Spec[Item, Input] {
 		},
 		SearchColumns: []string{"title", "summary", "body"},
 		Sorts:         SortKeys, DefaultSort: DefaultSort,
-		Normalise: Normalise, Check: s.check,
+		Normalise: k.Normalise, Check: s.check,
 		BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
 			status, err := s.visible(ctx, tx, id)
 			if err != nil {

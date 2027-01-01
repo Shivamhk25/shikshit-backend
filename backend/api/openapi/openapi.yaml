@@ -201,6 +201,14 @@ paths:
     $ref: './modules/com-circulars.yaml#/paths/~1circulars~1{circularId}'
   /circulars/{circularId}/publish:
     $ref: './modules/com-circulars-actions.yaml#/paths/~1circulars~1{circularId}~1publish'
+  /instant-messages:
+    $ref: './modules/com-instantmessages.yaml#/paths/~1instant-messages'
+  /instant-messages/channels:
+    $ref: './modules/com-instantmessages-actions.yaml#/paths/~1instant-messages~1channels'
+  /instant-messages/{messageId}:
+    $ref: './modules/com-instantmessages.yaml#/paths/~1instant-messages~1{messageId}'
+  /instant-messages/{messageId}/publish:
+    $ref: './modules/com-instantmessages-actions.yaml#/paths/~1instant-messages~1{messageId}~1publish'
   /daily-diary-entries:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
   /daily-diary-entries/{entryId}:

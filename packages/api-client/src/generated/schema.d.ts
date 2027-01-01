@@ -1833,6 +1833,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/instant-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List instant messages */
+        get: operations["listInstantMessages"];
+        put?: never;
+        /** Add a instant message */
+        post: operations["createInstantMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instant-messages/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How an instant message can go
+         * @description Every channel with whether this school can use it now. `email` is unavailable until the school has a mail server set up; a message that uses it is refused with 400 on `channels`.
+         */
+        get: operations["listInstantMessageChannels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instant-messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a instant message */
+        get: operations["getInstantMessage"];
+        /** Replace a instant message's fields */
+        put: operations["updateInstantMessage"];
+        post?: never;
+        /** Delete a instant message (soft delete; its code can be reused) */
+        delete: operations["deleteInstantMessage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instant-messages/{messageId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a draft instant message
+         * @description Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`). Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+         */
+        post: operations["publishInstantMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/daily-diary-entries": {
         parameters: {
             query?: never;
@@ -8944,6 +9025,81 @@ export interface components {
         };
         CircularChannelList: {
             items: components["schemas"]["CircularChannel"][];
+        };
+        InstantMessage: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description The headline; optional. The notification and email say 'New message' when it is empty.
+             * @default
+             */
+            title: string;
+            /** @description The message. */
+            body: string;
+            /**
+             * Format: date-time
+             * @description Send it later: when it goes out once published. Empty or in the past means straight away.
+             */
+            sendAt: string | null;
+            /** @description How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one. */
+            channels: string[];
+            /**
+             * @description Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+             * @enum {string}
+             */
+            audienceKind: "everyone" | "roles" | "class_sections";
+            /** @description Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone. */
+            audienceIds: string[];
+            /**
+             * @description draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.
+             * @enum {string}
+             */
+            status: "draft" | "scheduled" | "sent";
+            /** Format: date-time */
+            sentAt: string | null;
+            /** @description How many people it was delivered to; 0 until sent. */
+            reachedCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        InstantMessagePage: {
+            items: components["schemas"]["InstantMessage"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        InstantMessageInput: {
+            /**
+             * @description The headline; optional. The notification and email say 'New message' when it is empty.
+             * @default
+             */
+            title: string;
+            /** @description The message. */
+            body: string;
+            /**
+             * Format: date-time
+             * @description Send it later: when it goes out once published. Empty or in the past means straight away.
+             */
+            sendAt?: string | null;
+            /** @description How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one. */
+            channels?: string[];
+            /**
+             * @description Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.
+             * @enum {string}
+             */
+            audienceKind: "everyone" | "roles" | "class_sections";
+            /** @description Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone. */
+            audienceIds?: string[];
+        };
+        InstantMessageChannel: {
+            /** @enum {string} */
+            code: "in_app" | "email";
+            label: string;
+            available: boolean;
+        };
+        InstantMessageChannelList: {
+            items: components["schemas"]["InstantMessageChannel"][];
         };
         DailyDiaryEntry: {
             /** Format: uuid */
@@ -18617,6 +18773,194 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Circular"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listInstantMessages: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `title, sendAt, status, sentAt, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                status?: "draft" | "scheduled" | "sent";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstantMessagePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createInstantMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstantMessageInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstantMessage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listInstantMessageChannels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The channels, in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstantMessageChannelList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getInstantMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The instant message. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstantMessage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateInstantMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstantMessageInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstantMessage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteInstantMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    publishInstantMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message, now `sent` or `scheduled`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstantMessage"];
                 };
             };
             401: components["responses"]["Unauthorized"];

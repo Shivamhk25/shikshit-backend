@@ -66,7 +66,8 @@ type Handler struct {
 	textbooks            TextbookService
 	textbookChapters     TextbookChapterService
 	dailyDiary           DailyDiaryEntryService
-	circulars            CircularService // COM-06; may also offer CircularActions
+	circulars            CircularService       // COM-06; may also offer CircularActions
+	instantMessages      InstantMessageService // COM-04; may also offer InstantMessageActions
 	myDiary              MyDiaryService
 	dutyTypes            DutyTypeService
 	dutyRosters          DutyRosterService

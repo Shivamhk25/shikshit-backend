@@ -1589,6 +1589,26 @@ RESOURCES += [
     ),
 ]
 
+RESOURCES += [
+    dict(
+        stem="instantmessages", nouns="instant messages", module="com", name="InstantMessage", plural="InstantMessages", path="/instant-messages", idParam="messageId",
+        perm="com.instant_messages", pkg="instantmessages", domain="Item", field="instantMessages", noun="instant message", in_use=False, conflicts=True, parity="Both",
+        sort="title, sendAt, status, sentAt, createdAt",
+        filters=[dict(n="status", k="enum", enum=BROADCAST_STATUSES)],
+        fields=[
+            dict(n="title", k="raw", yaml="type: string, maxLength: 120, default: ''", to="d.Title", from_="str(b.Title)", desc="The headline; optional. The notification and email say 'New message' when it is empty."),
+            dict(n="body", k="string", req=True, max=1000, desc="The message."),
+            dict(n="sendAt", k="datetime?", desc="Send it later: when it goes out once published. Empty or in the past means straight away."),
+            dict(n="channels", k="string[]", items=2, desc="How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one."),
+            dict(n="audienceKind", k="enum", enum=BROADCAST_AUDIENCES, req=True, desc="Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections."),
+            dict(n="audienceIds", k="uuid[]", items=200, desc="Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone."),
+            dict(n="status", k="enum", enum=BROADCAST_STATUSES, ro=True, desc="draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted."),
+            dict(n="sentAt", k="datetime?", ro=True),
+            dict(n="reachedCount", k="int", ro=True, desc="How many people it was delivered to; 0 until sent."),
+        ],
+    ),
+]
+
 
 def main():
     go_files = []

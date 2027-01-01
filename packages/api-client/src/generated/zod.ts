@@ -7413,6 +7413,263 @@ export const PublishCircularResponse = zod.object({
 
 
 /**
+ * @summary List instant messages
+ */
+export const listInstantMessagesQueryPageDefault = 1;
+export const listInstantMessagesQueryPageMin = 1;
+
+export const listInstantMessagesQueryPageSizeDefault = 50;
+export const listInstantMessagesQueryPageSizeMin = 1;
+export const listInstantMessagesQueryPageSizeMax = 200;
+
+
+
+export const ListInstantMessagesQueryParams = zod.object({
+  "page": zod.number().int().min(listInstantMessagesQueryPageMin).default(listInstantMessagesQueryPageDefault),
+  "pageSize": zod.number().int().min(listInstantMessagesQueryPageSizeMin).max(listInstantMessagesQueryPageSizeMax).default(listInstantMessagesQueryPageSizeDefault),
+  "sort": zod.string().optional().describe('Comma-separated keys, `-` prefix for descending. Allowed `title, sendAt, status, sentAt, createdAt`.'),
+  "q": zod.string().optional(),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).optional()
+})
+
+export const listInstantMessagesResponseItemsItemTitleDefault = ``;
+export const listInstantMessagesResponseItemsItemTitleMax = 120;
+
+export const listInstantMessagesResponseItemsItemBodyMax = 1000;
+
+export const listInstantMessagesResponseItemsItemChannelsMax = 2;
+
+export const listInstantMessagesResponseItemsItemAudienceIdsMax = 200;
+
+export const listInstantMessagesResponsePageNumberMin = 1;
+
+export const listInstantMessagesResponsePageSizeMin = 1;
+export const listInstantMessagesResponsePageSizeMax = 200;
+
+export const listInstantMessagesResponsePageTotalMin = 0;
+
+
+
+export const ListInstantMessagesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(listInstantMessagesResponseItemsItemTitleMax).default(listInstantMessagesResponseItemsItemTitleDefault).describe('The headline; optional. The notification and email say \'New message\' when it is empty.'),
+  "body": zod.string().max(listInstantMessagesResponseItemsItemBodyMax).describe('The message.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('Send it later: when it goes out once published. Empty or in the past means straight away.'),
+  "channels": zod.array(zod.string()).max(listInstantMessagesResponseItemsItemChannelsMax).describe('How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(listInstantMessagesResponseItemsItemAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})),
+  "page": zod.object({
+  "number": zod.number().int().min(listInstantMessagesResponsePageNumberMin),
+  "size": zod.number().int().min(listInstantMessagesResponsePageSizeMin).max(listInstantMessagesResponsePageSizeMax),
+  "total": zod.number().int().min(listInstantMessagesResponsePageTotalMin)
+}).describe('Pagination metadata returned by every list endpoint.')
+})
+
+
+/**
+ * @summary Add a instant message
+ */
+export const createInstantMessageBodyTitleDefault = ``;
+export const createInstantMessageBodyTitleMax = 120;
+
+export const createInstantMessageBodyBodyMax = 1000;
+
+export const createInstantMessageBodyChannelsMax = 2;
+
+export const createInstantMessageBodyAudienceIdsMax = 200;
+
+
+
+export const CreateInstantMessageBody = zod.object({
+  "title": zod.string().max(createInstantMessageBodyTitleMax).default(createInstantMessageBodyTitleDefault).describe('The headline; optional. The notification and email say \'New message\' when it is empty.'),
+  "body": zod.string().max(createInstantMessageBodyBodyMax).describe('The message.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullish().describe('Send it later: when it goes out once published. Empty or in the past means straight away.'),
+  "channels": zod.array(zod.string()).max(createInstantMessageBodyChannelsMax).optional().describe('How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(createInstantMessageBodyAudienceIdsMax).optional().describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const createInstantMessageResponseTitleDefault = ``;
+export const createInstantMessageResponseTitleMax = 120;
+
+export const createInstantMessageResponseBodyMax = 1000;
+
+export const createInstantMessageResponseChannelsMax = 2;
+
+export const createInstantMessageResponseAudienceIdsMax = 200;
+
+
+
+export const CreateInstantMessageResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(createInstantMessageResponseTitleMax).default(createInstantMessageResponseTitleDefault).describe('The headline; optional. The notification and email say \'New message\' when it is empty.'),
+  "body": zod.string().max(createInstantMessageResponseBodyMax).describe('The message.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('Send it later: when it goes out once published. Empty or in the past means straight away.'),
+  "channels": zod.array(zod.string()).max(createInstantMessageResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(createInstantMessageResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * Every channel with whether this school can use it now. `email` is unavailable until the school has a mail server set up; a message that uses it is refused with 400 on `channels`.
+ * @summary How an instant message can go
+ */
+export const ListInstantMessageChannelsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "code": zod.enum(['in_app', 'email']),
+  "label": zod.string(),
+  "available": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Get a instant message
+ */
+export const GetInstantMessageParams = zod.object({
+  "messageId": zod.string().uuid()
+})
+
+export const getInstantMessageResponseTitleDefault = ``;
+export const getInstantMessageResponseTitleMax = 120;
+
+export const getInstantMessageResponseBodyMax = 1000;
+
+export const getInstantMessageResponseChannelsMax = 2;
+
+export const getInstantMessageResponseAudienceIdsMax = 200;
+
+
+
+export const GetInstantMessageResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(getInstantMessageResponseTitleMax).default(getInstantMessageResponseTitleDefault).describe('The headline; optional. The notification and email say \'New message\' when it is empty.'),
+  "body": zod.string().max(getInstantMessageResponseBodyMax).describe('The message.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('Send it later: when it goes out once published. Empty or in the past means straight away.'),
+  "channels": zod.array(zod.string()).max(getInstantMessageResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(getInstantMessageResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Replace a instant message's fields
+ */
+export const UpdateInstantMessageParams = zod.object({
+  "messageId": zod.string().uuid()
+})
+
+export const updateInstantMessageBodyTitleDefault = ``;
+export const updateInstantMessageBodyTitleMax = 120;
+
+export const updateInstantMessageBodyBodyMax = 1000;
+
+export const updateInstantMessageBodyChannelsMax = 2;
+
+export const updateInstantMessageBodyAudienceIdsMax = 200;
+
+
+
+export const UpdateInstantMessageBody = zod.object({
+  "title": zod.string().max(updateInstantMessageBodyTitleMax).default(updateInstantMessageBodyTitleDefault).describe('The headline; optional. The notification and email say \'New message\' when it is empty.'),
+  "body": zod.string().max(updateInstantMessageBodyBodyMax).describe('The message.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullish().describe('Send it later: when it goes out once published. Empty or in the past means straight away.'),
+  "channels": zod.array(zod.string()).max(updateInstantMessageBodyChannelsMax).optional().describe('How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(updateInstantMessageBodyAudienceIdsMax).optional().describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.')
+}).describe('Every field is replaced on update. Blank optional text is stored as null.')
+
+export const updateInstantMessageResponseTitleDefault = ``;
+export const updateInstantMessageResponseTitleMax = 120;
+
+export const updateInstantMessageResponseBodyMax = 1000;
+
+export const updateInstantMessageResponseChannelsMax = 2;
+
+export const updateInstantMessageResponseAudienceIdsMax = 200;
+
+
+
+export const UpdateInstantMessageResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(updateInstantMessageResponseTitleMax).default(updateInstantMessageResponseTitleDefault).describe('The headline; optional. The notification and email say \'New message\' when it is empty.'),
+  "body": zod.string().max(updateInstantMessageResponseBodyMax).describe('The message.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('Send it later: when it goes out once published. Empty or in the past means straight away.'),
+  "channels": zod.array(zod.string()).max(updateInstantMessageResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(updateInstantMessageResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * @summary Delete a instant message (soft delete; its code can be reused)
+ */
+export const DeleteInstantMessageParams = zod.object({
+  "messageId": zod.string().uuid()
+})
+
+export const DeleteInstantMessageResponse = zod.void()
+
+
+/**
+ * Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`). Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+ * @summary Send a draft instant message
+ */
+export const PublishInstantMessageParams = zod.object({
+  "messageId": zod.string().uuid()
+})
+
+export const publishInstantMessageResponseTitleDefault = ``;
+export const publishInstantMessageResponseTitleMax = 120;
+
+export const publishInstantMessageResponseBodyMax = 1000;
+
+export const publishInstantMessageResponseChannelsMax = 2;
+
+export const publishInstantMessageResponseAudienceIdsMax = 200;
+
+
+
+export const PublishInstantMessageResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(publishInstantMessageResponseTitleMax).default(publishInstantMessageResponseTitleDefault).describe('The headline; optional. The notification and email say \'New message\' when it is empty.'),
+  "body": zod.string().max(publishInstantMessageResponseBodyMax).describe('The message.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('Send it later: when it goes out once published. Empty or in the past means straight away.'),
+  "channels": zod.array(zod.string()).max(publishInstantMessageResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /instant-messages/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(publishInstantMessageResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent message cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
  * @summary List daily diary entries
  */
 export const listDailyDiaryEntriesQueryPageDefault = 1;
