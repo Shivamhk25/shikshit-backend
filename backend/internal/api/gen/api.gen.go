@@ -1130,9 +1130,9 @@ const (
 
 // Defines values for PreferencesThemeMode.
 const (
-	Dark   PreferencesThemeMode = "dark"
-	Light  PreferencesThemeMode = "light"
-	System PreferencesThemeMode = "system"
+	PreferencesThemeModeDark   PreferencesThemeMode = "dark"
+	PreferencesThemeModeLight  PreferencesThemeMode = "light"
+	PreferencesThemeModeSystem PreferencesThemeMode = "system"
 )
 
 // Defines values for PrintTemplateDocumentKind.
@@ -2535,6 +2535,14 @@ const (
 	ListPaymentsParamsMethodCash   ListPaymentsParamsMethod = "cash"
 	ListPaymentsParamsMethodCheque ListPaymentsParamsMethod = "cheque"
 	ListPaymentsParamsMethodUpi    ListPaymentsParamsMethod = "upi"
+)
+
+// Defines values for ListPlatformAuditEventsParamsActorType.
+const (
+	ListPlatformAuditEventsParamsActorTypeDevice       ListPlatformAuditEventsParamsActorType = "device"
+	ListPlatformAuditEventsParamsActorTypePlatformUser ListPlatformAuditEventsParamsActorType = "platform_user"
+	ListPlatformAuditEventsParamsActorTypeSystem       ListPlatformAuditEventsParamsActorType = "system"
+	ListPlatformAuditEventsParamsActorTypeUser         ListPlatformAuditEventsParamsActorType = "user"
 )
 
 // Defines values for PlatformRefreshParamsXClient.
@@ -7207,6 +7215,35 @@ type PlatformAccountWithLink struct {
 // PlatformAccountWithLinkStatus defines model for PlatformAccountWithLink.Status.
 type PlatformAccountWithLinkStatus string
 
+// PlatformAuditEvent defines model for PlatformAuditEvent.
+type PlatformAuditEvent struct {
+	Action    string              `json:"action"`
+	ActorId   *openapi_types.UUID `json:"actorId"`
+	ActorType string              `json:"actorType"`
+	Id        int64               `json:"id"`
+
+	// InstituteId Null for platform-wide actions.
+	InstituteId  *openapi_types.UUID `json:"instituteId"`
+	OccurredAt   time.Time           `json:"occurredAt"`
+	RequestId    *string             `json:"requestId"`
+	ResourceId   *string             `json:"resourceId"`
+	ResourceType string              `json:"resourceType"`
+	Source       string              `json:"source"`
+}
+
+// PlatformDataAccess defines model for PlatformDataAccess.
+type PlatformDataAccess struct {
+	Fields       []string           `json:"fields"`
+	Id           int64              `json:"id"`
+	InstituteId  openapi_types.UUID `json:"instituteId"`
+	OccurredAt   time.Time          `json:"occurredAt"`
+	Purpose      *string            `json:"purpose"`
+	RequestId    *string            `json:"requestId"`
+	ResourceId   *string            `json:"resourceId"`
+	ResourceType string             `json:"resourceType"`
+	UserId       openapi_types.UUID `json:"userId"`
+}
+
 // PlatformUser defines model for PlatformUser.
 type PlatformUser struct {
 	Email string             `json:"email"`
@@ -10415,6 +10452,24 @@ type UserWithResetLinkStatus string
 // ApprovalId defines model for ApprovalId.
 type ApprovalId = openapi_types.UUID
 
+// AuditCursor defines model for AuditCursor.
+type AuditCursor = string
+
+// AuditFrom defines model for AuditFrom.
+type AuditFrom = time.Time
+
+// AuditInstitute defines model for AuditInstitute.
+type AuditInstitute = openapi_types.UUID
+
+// AuditLimit defines model for AuditLimit.
+type AuditLimit = int
+
+// AuditResourceType defines model for AuditResourceType.
+type AuditResourceType = string
+
+// AuditTo defines model for AuditTo.
+type AuditTo = time.Time
+
 // BatchId defines model for BatchId.
 type BatchId = openapi_types.UUID
 
@@ -11507,6 +11562,45 @@ type ListPaymentsParams struct {
 
 // ListPaymentsParamsMethod defines parameters for ListPayments.
 type ListPaymentsParamsMethod string
+
+// ListPlatformDataAccessParams defines parameters for ListPlatformDataAccess.
+type ListPlatformDataAccessParams struct {
+	From AuditFrom `form:"from" json:"from"`
+
+	// To Exclusive; at most 31 days after `from`.
+	To           AuditTo            `form:"to" json:"to"`
+	InstituteId  *AuditInstitute    `form:"instituteId,omitempty" json:"instituteId,omitempty"`
+	ResourceType *AuditResourceType `form:"resourceType,omitempty" json:"resourceType,omitempty"`
+	Limit        *AuditLimit        `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor The `nextCursor` of the previous page.
+	Cursor *AuditCursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// UserId The institute user who read.
+	UserId *openapi_types.UUID `form:"userId,omitempty" json:"userId,omitempty"`
+}
+
+// ListPlatformAuditEventsParams defines parameters for ListPlatformAuditEvents.
+type ListPlatformAuditEventsParams struct {
+	From AuditFrom `form:"from" json:"from"`
+
+	// To Exclusive; at most 31 days after `from`.
+	To           AuditTo            `form:"to" json:"to"`
+	InstituteId  *AuditInstitute    `form:"instituteId,omitempty" json:"instituteId,omitempty"`
+	ResourceType *AuditResourceType `form:"resourceType,omitempty" json:"resourceType,omitempty"`
+	Limit        *AuditLimit        `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor The `nextCursor` of the previous page.
+	Cursor    *AuditCursor                            `form:"cursor,omitempty" json:"cursor,omitempty"`
+	ActorType *ListPlatformAuditEventsParamsActorType `form:"actorType,omitempty" json:"actorType,omitempty"`
+	ActorId   *openapi_types.UUID                     `form:"actorId,omitempty" json:"actorId,omitempty"`
+
+	// Action Exact action, for example platform_users.disable.
+	Action *string `form:"action,omitempty" json:"action,omitempty"`
+}
+
+// ListPlatformAuditEventsParamsActorType defines parameters for ListPlatformAuditEvents.
+type ListPlatformAuditEventsParamsActorType string
 
 // PlatformAcceptInviteJSONBody defines parameters for PlatformAcceptInvite.
 type PlatformAcceptInviteJSONBody struct {
@@ -13806,6 +13900,12 @@ type ServerInterface interface {
 	// Permissions of the institute's enabled modules
 	// (GET /permissions/catalog)
 	ListPermissionCatalog(ctx echo.Context) error
+	// Sensitive reads across institutes
+	// (GET /platform/audit/data-access)
+	ListPlatformDataAccess(ctx echo.Context, params ListPlatformDataAccessParams) error
+	// Audit trail across institutes
+	// (GET /platform/audit/events)
+	ListPlatformAuditEvents(ctx echo.Context, params ListPlatformAuditEventsParams) error
 	// Set a platform password from a one-time link
 	// (POST /platform/auth/invite/accept)
 	PlatformAcceptInvite(ctx echo.Context) error
@@ -21589,6 +21689,144 @@ func (w *ServerInterfaceWrapper) ListPermissionCatalog(ctx echo.Context) error {
 	return err
 }
 
+// ListPlatformDataAccess converts echo context to params.
+func (w *ServerInterfaceWrapper) ListPlatformDataAccess(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPlatformDataAccessParams
+	// ------------- Required query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Required query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// ------------- Optional query parameter "instituteId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "instituteId", ctx.QueryParams(), &params.InstituteId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter instituteId: %s", err))
+	}
+
+	// ------------- Optional query parameter "resourceType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "resourceType", ctx.QueryParams(), &params.ResourceType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter resourceType: %s", err))
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "limit", ctx.QueryParams(), &params.Limit)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter limit: %s", err))
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "cursor", ctx.QueryParams(), &params.Cursor)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter cursor: %s", err))
+	}
+
+	// ------------- Optional query parameter "userId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "userId", ctx.QueryParams(), &params.UserId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter userId: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListPlatformDataAccess(ctx, params)
+	return err
+}
+
+// ListPlatformAuditEvents converts echo context to params.
+func (w *ServerInterfaceWrapper) ListPlatformAuditEvents(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPlatformAuditEventsParams
+	// ------------- Required query parameter "from" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "from", ctx.QueryParams(), &params.From)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter from: %s", err))
+	}
+
+	// ------------- Required query parameter "to" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "to", ctx.QueryParams(), &params.To)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter to: %s", err))
+	}
+
+	// ------------- Optional query parameter "instituteId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "instituteId", ctx.QueryParams(), &params.InstituteId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter instituteId: %s", err))
+	}
+
+	// ------------- Optional query parameter "resourceType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "resourceType", ctx.QueryParams(), &params.ResourceType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter resourceType: %s", err))
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "limit", ctx.QueryParams(), &params.Limit)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter limit: %s", err))
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "cursor", ctx.QueryParams(), &params.Cursor)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter cursor: %s", err))
+	}
+
+	// ------------- Optional query parameter "actorType" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "actorType", ctx.QueryParams(), &params.ActorType)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter actorType: %s", err))
+	}
+
+	// ------------- Optional query parameter "actorId" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "actorId", ctx.QueryParams(), &params.ActorId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter actorId: %s", err))
+	}
+
+	// ------------- Optional query parameter "action" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "action", ctx.QueryParams(), &params.Action)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter action: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListPlatformAuditEvents(ctx, params)
+	return err
+}
+
 // PlatformAcceptInvite converts echo context to params.
 func (w *ServerInterfaceWrapper) PlatformAcceptInvite(ctx echo.Context) error {
 	var err error
@@ -27185,6 +27423,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/payments/:paymentId/receipt.pdf", wrapper.GetPaymentReceiptPdf)
 	router.GET(baseURL+"/payments/:paymentId/refund-options", wrapper.GetPaymentRefundOptions)
 	router.GET(baseURL+"/permissions/catalog", wrapper.ListPermissionCatalog)
+	router.GET(baseURL+"/platform/audit/data-access", wrapper.ListPlatformDataAccess)
+	router.GET(baseURL+"/platform/audit/events", wrapper.ListPlatformAuditEvents)
 	router.POST(baseURL+"/platform/auth/invite/accept", wrapper.PlatformAcceptInvite)
 	router.POST(baseURL+"/platform/auth/login", wrapper.PlatformLogin)
 	router.POST(baseURL+"/platform/auth/logout", wrapper.PlatformLogout)
@@ -43860,6 +44100,90 @@ func (response ListPermissionCatalog404ApplicationProblemPlusJSONResponse) Visit
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListPlatformDataAccessRequestObject struct {
+	Params ListPlatformDataAccessParams
+}
+
+type ListPlatformDataAccessResponseObject interface {
+	VisitListPlatformDataAccessResponse(w http.ResponseWriter) error
+}
+
+type ListPlatformDataAccess200JSONResponse struct {
+	Items      []PlatformDataAccess `json:"items"`
+	NextCursor *string              `json:"nextCursor"`
+}
+
+func (response ListPlatformDataAccess200JSONResponse) VisitListPlatformDataAccessResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPlatformDataAccess400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListPlatformDataAccess400ApplicationProblemPlusJSONResponse) VisitListPlatformDataAccessResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPlatformDataAccess401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListPlatformDataAccess401ApplicationProblemPlusJSONResponse) VisitListPlatformDataAccessResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPlatformAuditEventsRequestObject struct {
+	Params ListPlatformAuditEventsParams
+}
+
+type ListPlatformAuditEventsResponseObject interface {
+	VisitListPlatformAuditEventsResponse(w http.ResponseWriter) error
+}
+
+type ListPlatformAuditEvents200JSONResponse struct {
+	Items      []PlatformAuditEvent `json:"items"`
+	NextCursor *string              `json:"nextCursor"`
+}
+
+func (response ListPlatformAuditEvents200JSONResponse) VisitListPlatformAuditEventsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPlatformAuditEvents400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ListPlatformAuditEvents400ApplicationProblemPlusJSONResponse) VisitListPlatformAuditEventsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListPlatformAuditEvents401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListPlatformAuditEvents401ApplicationProblemPlusJSONResponse) VisitListPlatformAuditEventsResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type PlatformAcceptInviteRequestObject struct {
 	Body *PlatformAcceptInviteJSONRequestBody
 }
@@ -57421,6 +57745,12 @@ type StrictServerInterface interface {
 	// Permissions of the institute's enabled modules
 	// (GET /permissions/catalog)
 	ListPermissionCatalog(ctx context.Context, request ListPermissionCatalogRequestObject) (ListPermissionCatalogResponseObject, error)
+	// Sensitive reads across institutes
+	// (GET /platform/audit/data-access)
+	ListPlatformDataAccess(ctx context.Context, request ListPlatformDataAccessRequestObject) (ListPlatformDataAccessResponseObject, error)
+	// Audit trail across institutes
+	// (GET /platform/audit/events)
+	ListPlatformAuditEvents(ctx context.Context, request ListPlatformAuditEventsRequestObject) (ListPlatformAuditEventsResponseObject, error)
 	// Set a platform password from a one-time link
 	// (POST /platform/auth/invite/accept)
 	PlatformAcceptInvite(ctx context.Context, request PlatformAcceptInviteRequestObject) (PlatformAcceptInviteResponseObject, error)
@@ -65924,6 +66254,56 @@ func (sh *strictHandler) ListPermissionCatalog(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(ListPermissionCatalogResponseObject); ok {
 		return validResponse.VisitListPermissionCatalogResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListPlatformDataAccess operation middleware
+func (sh *strictHandler) ListPlatformDataAccess(ctx echo.Context, params ListPlatformDataAccessParams) error {
+	var request ListPlatformDataAccessRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListPlatformDataAccess(ctx.Request().Context(), request.(ListPlatformDataAccessRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPlatformDataAccess")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListPlatformDataAccessResponseObject); ok {
+		return validResponse.VisitListPlatformDataAccessResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListPlatformAuditEvents operation middleware
+func (sh *strictHandler) ListPlatformAuditEvents(ctx echo.Context, params ListPlatformAuditEventsParams) error {
+	var request ListPlatformAuditEventsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListPlatformAuditEvents(ctx.Request().Context(), request.(ListPlatformAuditEventsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListPlatformAuditEvents")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListPlatformAuditEventsResponseObject); ok {
+		return validResponse.VisitListPlatformAuditEventsResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

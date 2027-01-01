@@ -615,6 +615,10 @@ paths:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1users~1{userId}~1{action}'
   /platform/auth/invite/accept:
     $ref: './modules/sad-platform-users.yaml#/paths/~1platform~1auth~1invite~1accept'
+  /platform/audit/events:
+    $ref: './modules/sad-audit.yaml#/paths/~1platform~1audit~1events'
+  /platform/audit/data-access:
+    $ref: './modules/sad-audit.yaml#/paths/~1platform~1audit~1data-access'
   /student-identity:
     $ref: './modules/stu-identity.yaml#/paths/~1student-identity'
   /student-identity/{studentId}:

@@ -6453,6 +6453,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/audit/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Audit trail across institutes
+         * @description Newest first, keyset-paged. `from` and `to` are required and at most 31 days apart (400 `range_too_wide`).
+         *     Rows carry who, what and when; the before/after snapshots, IP address and user agent are never returned.
+         */
+        get: operations["listPlatformAuditEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/audit/data-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sensitive reads across institutes
+         * @description Rows of the sensitive-read log (who read which kind of record, which fields, for what purpose), newest first,
+         *     keyset-paged, same range rules as the audit trail. Each call is itself written to the audit trail.
+         */
+        get: operations["listPlatformDataAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/student-identity": {
         parameters: {
             query?: never;
@@ -13502,6 +13544,40 @@ export interface components {
             /** @description Present with a link. True when the link was also queued for email to the user. */
             emailQueued?: boolean;
         };
+        PlatformAuditEvent: {
+            /** Format: int64 */
+            id: number;
+            /**
+             * Format: uuid
+             * @description Null for platform-wide actions.
+             */
+            instituteId: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            actorType: string;
+            /** Format: uuid */
+            actorId: string | null;
+            source: string;
+            action: string;
+            resourceType: string;
+            resourceId: string | null;
+            requestId: string | null;
+        };
+        PlatformDataAccess: {
+            /** Format: int64 */
+            id: number;
+            /** Format: uuid */
+            instituteId: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: uuid */
+            userId: string;
+            resourceType: string;
+            resourceId: string | null;
+            fields: string[];
+            purpose: string | null;
+            requestId: string | null;
+        };
         StudentIdentityMatch: {
             /** Format: uuid */
             id: string;
@@ -13694,6 +13770,14 @@ export interface components {
         DocumentIdPath: string;
         StaffUserIdPath: string;
         ApprovalId: string;
+        AuditFrom: string;
+        /** @description Exclusive; at most 31 days after `from`. */
+        AuditTo: string;
+        AuditInstitute: string;
+        AuditResourceType: string;
+        AuditLimit: number;
+        /** @description The `nextCursor` of the previous page. */
+        AuditCursor: string;
         StudentIdPath: string;
     };
     requestBodies: never;
@@ -27934,6 +28018,80 @@ export interface operations {
                 content?: never;
             };
             400: components["responses"]["BadRequest"];
+        };
+    };
+    listPlatformAuditEvents: {
+        parameters: {
+            query: {
+                from: components["parameters"]["AuditFrom"];
+                /** @description Exclusive; at most 31 days after `from`. */
+                to: components["parameters"]["AuditTo"];
+                instituteId?: components["parameters"]["AuditInstitute"];
+                resourceType?: components["parameters"]["AuditResourceType"];
+                limit?: components["parameters"]["AuditLimit"];
+                /** @description The `nextCursor` of the previous page. */
+                cursor?: components["parameters"]["AuditCursor"];
+                actorType?: "user" | "platform_user" | "system" | "device";
+                actorId?: string;
+                /** @description Exact action, for example platform_users.disable. */
+                action?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of events. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["PlatformAuditEvent"][];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    listPlatformDataAccess: {
+        parameters: {
+            query: {
+                from: components["parameters"]["AuditFrom"];
+                /** @description Exclusive; at most 31 days after `from`. */
+                to: components["parameters"]["AuditTo"];
+                instituteId?: components["parameters"]["AuditInstitute"];
+                resourceType?: components["parameters"]["AuditResourceType"];
+                limit?: components["parameters"]["AuditLimit"];
+                /** @description The `nextCursor` of the previous page. */
+                cursor?: components["parameters"]["AuditCursor"];
+                /** @description The institute user who read. */
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of reads. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["PlatformDataAccess"][];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     searchStudentIdentity: {
