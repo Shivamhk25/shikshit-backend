@@ -26,7 +26,7 @@ type sendJob struct {
 func (s Service) Publish(ctx context.Context, a audit.Actor, id string) (Item, error) {
 	var out Item
 	err := tenancy.WithTenantTx(ctx, s.DB, func(ctx context.Context, tx pgx.Tx) error {
-		status, err := s.visible(ctx, tx, id)
+		status, err := s.visible(ctx, tx, id, a.UserID)
 		if err != nil {
 			return err
 		}
@@ -62,7 +62,7 @@ func (s Service) Publish(ctx context.Context, a audit.Actor, id string) (Item, e
 
 // find reads one notice inside tx, with no caller limit (the caller has already been checked).
 func (s Service) find(ctx context.Context, tx pgx.Tx, id string) (Item, error) {
-	return s.store().GetIn(ctx, tx, id)
+	return s.store("").GetIn(ctx, tx, id)
 }
 
 func hasChannel(list []string, c string) bool {
@@ -74,13 +74,13 @@ func hasChannel(list []string, c string) bool {
 	return false
 }
 
-type person struct{ id, email, name string }
+type person struct{ id, email, name, personType string }
 
 // recipients are the active accounts the notice is for. Everyone: all active accounts. Roles: holders of the chosen
 // roles right now. Class sections: the students enrolled in them and the guardian accounts linked to those students
 // (a link the school marked "no access" is left out).
 func (s Service) recipients(ctx context.Context, tx pgx.Tx, n Item) ([]person, error) {
-	const cols = `u.id::text, COALESCE(u.email::text, ''), u.display_name`
+	const cols = `u.id::text, COALESCE(u.email::text, ''), u.display_name, COALESCE(u.person_type, '')`
 	const live = `u.status = 'active' AND u.deleted_at IS NULL`
 	var sql string
 	args := []any{n.AudienceIds}
@@ -111,7 +111,7 @@ func (s Service) recipients(ctx context.Context, tx pgx.Tx, n Item) ([]person, e
 	var out []person
 	for rows.Next() {
 		var p person
-		if err := rows.Scan(&p.id, &p.email, &p.name); err != nil {
+		if err := rows.Scan(&p.id, &p.email, &p.name, &p.personType); err != nil {
 			return nil, err
 		}
 		out = append(out, p)
@@ -152,9 +152,26 @@ func (s Service) deliver(ctx context.Context, tx pgx.Tx, a audit.Actor, n Item) 
 		}
 	}
 	if hasChannel(n.Channels, ChannelInApp) {
-		err := notify.Notify(ctx, tx, ids, notify.Notification{Kind: s.Kind.NotifyKind, Title: s.title(n), Body: excerpt(n), Link: s.Kind.Path + "/" + n.ID})
-		if err != nil {
-			return err
+		// Parents and students cannot read a notice through the staff route (their grants are own_children and self), so
+		// they are sent to the recipient-scoped one; everyone else to the staff route.
+		var family, staff []string
+		for _, p := range who {
+			if p.personType == "guardian" || p.personType == "student" {
+				family = append(family, p.id)
+			} else {
+				staff = append(staff, p.id)
+			}
+		}
+		for _, g := range []struct {
+			ids  []string
+			link string
+		}{{staff, s.Kind.Path + "/" + n.ID}, {family, "/me" + s.Kind.Path + "/" + n.ID}} {
+			if len(g.ids) == 0 {
+				continue
+			}
+			if err := notify.Notify(ctx, tx, g.ids, notify.Notification{Kind: s.Kind.NotifyKind, Title: s.title(n), Body: excerpt(n), Link: g.link}); err != nil {
+				return err
+			}
 		}
 	}
 	if hasChannel(n.Channels, ChannelEmail) {

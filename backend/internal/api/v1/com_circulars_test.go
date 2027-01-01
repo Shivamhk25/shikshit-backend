@@ -298,10 +298,26 @@ func TestTeachersSendOnlyToTheirOwnClassSections(t *testing.T) {
 	w.post(t, w.tina, circularBody("class_sections", []string{w.x.mapB}, ""), http.StatusBadRequest)
 	w.post(t, w.tina, circularBody("class_sections", []string{w.x.mapA, w.x.mapB}, ""), http.StatusBadRequest)
 	w.post(t, w.tina, circularBody("everyone", nil, ""), http.StatusBadRequest)
-	if r := s.call("PUT", "/circulars/"+mine.ID, w.tina, circularBody("class_sections", []string{w.x.mapB}, "")); r.Code != http.StatusBadRequest {
+	own := w.post(t, w.tina, circularBody("class_sections", []string{w.x.mapA}, ""), http.StatusCreated)
+	if r := s.call("PUT", "/circulars/"+own.ID, w.tina, circularBody("class_sections", []string{w.x.mapB}, "")); r.Code != http.StatusBadRequest {
 		t.Errorf("teacher moves a circular to another section = %d, want 400", r.Code)
 	}
-	own := w.post(t, w.tina, circularBody("class_sections", []string{w.x.mapA}, ""), http.StatusCreated)
+	// N5: a colleague's (here the Admin's) draft for the teacher's own section is readable but not changeable or deletable
+	if r := s.call("GET", "/circulars/"+mine.ID, w.tina, ""); r.Code != http.StatusOK {
+		t.Errorf("teacher reads the Admin's circular for their section = %d", r.Code)
+	}
+	if r := s.call("PUT", "/circulars/"+mine.ID, w.tina, circularBody("class_sections", []string{w.x.mapA}, `,"importance":"urgent"`)); r.Code != http.StatusNotFound {
+		t.Errorf("teacher edits a circular they did not create = %d, want 404", r.Code)
+	}
+	if r := s.call("DELETE", "/circulars/"+mine.ID, w.tina, ""); r.Code != http.StatusNotFound {
+		t.Errorf("teacher deletes a circular they did not create = %d, want 404", r.Code)
+	}
+	if got := decode[circularItem](t, s.call("GET", "/circulars/"+mine.ID, w.boss, "")); got.Importance != "normal" {
+		t.Errorf("the refused edit changed the circular: %+v", got)
+	}
+	if r := s.call("PUT", "/circulars/"+mine.ID, w.boss, circularBody("class_sections", []string{w.x.mapA}, `,"importance":"urgent"`)); r.Code != http.StatusOK {
+		t.Errorf("the creator's edit = %d %s", r.Code, r.Body)
+	}
 	if r := s.call("PUT", "/circulars/"+own.ID, w.tina, circularBody("class_sections", []string{w.x.mapA}, `,"importance":"important"`)); r.Code != http.StatusOK {
 		t.Errorf("teacher edits their own draft = %d %s", r.Code, r.Body)
 	}
@@ -335,5 +351,71 @@ func TestCircularTablesAreIsolatedByInstitute(t *testing.T) {
 	var n int
 	if err := w.s.pool.QueryRow(bg, `SELECT count(*) FROM circulars`).Scan(&n); err != nil || n != 0 {
 		t.Errorf("circulars visible with no institute = %d (%v), want 0", n, err)
+	}
+}
+
+// TestCircularAuditKeepsNoNoticeText: the audit trail records that a notice was written, changed or deleted, with its
+// size and audience kind, and never its title, body or audience ids.
+func TestCircularAuditKeepsNoNoticeText(t *testing.T) {
+	w := newCircularWorld(t)
+	s := w.s
+	c := w.post(t, w.boss, circularBody("class_sections", []string{w.x.mapA}, ""), http.StatusCreated)
+	if r := s.call("PUT", "/circulars/"+c.ID, w.boss, circularBody("class_sections", []string{w.x.mapA}, `,"importance":"urgent"`)); r.Code != http.StatusOK {
+		t.Fatalf("update = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("DELETE", "/circulars/"+c.ID, w.boss, ""); r.Code != http.StatusNoContent {
+		t.Fatalf("delete = %d %s", r.Code, r.Body)
+	}
+	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE resource_type = 'circular' AND resource_id = $1 AND action LIKE 'circulars.%'`, c.ID); n != 3 {
+		t.Fatalf("audit rows for the circular = %d, want 3 (create, update, delete)", n)
+	}
+	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE resource_id = $1 AND (coalesce(before::text, '') || coalesce(after::text, '')) ~* 'Sports day|house colours|audienceIds|title"|body"'`, c.ID); n != 0 {
+		t.Errorf("%d audit rows hold the notice text or audience ids", n)
+	}
+	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE action = 'circulars.create' AND resource_id = $1 AND after->>'audienceKind' = 'class_sections' AND (after->>'audienceCount')::int = 1 AND (after->>'bodyLen')::int > 0`, c.ID); n != 1 {
+		t.Errorf("the create row lacks the metadata summary")
+	}
+}
+
+// TestCircularAudienceFromAnotherInstituteIsRejected: a role or class-section id that belongs to another institute is
+// refused as not found in both audience kinds, and nothing is written.
+func TestCircularAudienceFromAnotherInstituteIsRejected(t *testing.T) {
+	w := newCircularWorld(t)
+	s := w.s
+	var other, role, year, class, sec, mapping string
+	for _, q := range []struct {
+		dst *string
+		sql string
+	}{
+		{&other, `INSERT INTO tenants (code, name) VALUES ('rival', 'Rival School') RETURNING id::text`},
+		{&role, `INSERT INTO roles (tenant_id, code, name) VALUES ($1, 'herald', 'Herald') RETURNING id::text`},
+		{&year, `INSERT INTO academic_years (tenant_id, code, name, start_date, end_date) VALUES ($1, 'Y1', 'Y', current_date - 30, current_date + 300) RETURNING id::text`},
+		{&class, `INSERT INTO classes (tenant_id, code, name) VALUES ($1, 'V', 'Class 5') RETURNING id::text`},
+		{&sec, `INSERT INTO sections (tenant_id, code, name) VALUES ($1, 'A', 'A') RETURNING id::text`},
+	} {
+		var err error
+		if q.dst == &other {
+			err = s.adm.QueryRow(bg, q.sql).Scan(q.dst)
+		} else {
+			err = s.adm.QueryRow(bg, q.sql, other).Scan(q.dst)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO class_section_mappings (tenant_id, year_id, class_id, section_id) VALUES ($1, $2, $3, $4) RETURNING id::text`, other, year, class, sec).Scan(&mapping); err != nil {
+		t.Fatal(err)
+	}
+	before := w.count(t, `SELECT count(*) FROM circulars`)
+	w.post(t, w.boss, circularBody("roles", []string{role}, ""), http.StatusBadRequest)
+	w.post(t, w.boss, circularBody("class_sections", []string{mapping}, ""), http.StatusBadRequest)
+	w.post(t, w.boss, circularBody("class_sections", []string{w.x.mapA, mapping}, ""), http.StatusBadRequest)
+	// the same on update
+	ok := w.post(t, w.boss, circularBody("class_sections", []string{w.x.mapA}, ""), http.StatusCreated)
+	if r := s.call("PUT", "/circulars/"+ok.ID, w.boss, circularBody("class_sections", []string{mapping}, "")); r.Code != http.StatusBadRequest {
+		t.Errorf("update to another institute's class section = %d, want 400", r.Code)
+	}
+	if n := w.count(t, `SELECT count(*) FROM circulars`); n != before+1 {
+		t.Errorf("circulars = %d, want %d (only the valid one)", n, before+1)
 	}
 }

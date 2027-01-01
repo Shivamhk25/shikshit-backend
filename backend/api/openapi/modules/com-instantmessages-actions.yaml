@@ -54,8 +54,51 @@ paths:
           $ref: '../components/common.yaml#/components/responses/NotFound'
         '409':
           $ref: '../components/common.yaml#/components/responses/Conflict'
+  /me/instant-messages/{messageId}:
+    parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getMyInstantMessage
+      summary: Read an instant message that was sent to the signed-in person
+      description: |
+        The full text of a sent instant message, for a parent, a student or any other person it was delivered to. Access
+        is the delivery record, not a class section: the message must be `sent`, not deleted, and the caller must be one
+        of the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+        malformed id and a message of another school answer 404, never 403. The first read sets `readAt`. An empty
+        headline comes back as "New message". Needs `slf.today_view.view` (403 otherwise) and the Communication module
+        (404 while it is off). The read is audited without the text. Unlike the school's `GET /instant-messages/{messageId}`
+        this never shows the audience, the channels or how many people were reached.
+      tags: [slf]
+      x-permission: slf.today_view.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyInstantMessage'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
 components:
   schemas:
+    MyInstantMessage:
+      type: object
+      required: [id, title, body, sentAt, readAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        body: { type: string }
+        sentAt: { type: string, format: date-time }
+        readAt: { type: string, format: date-time, nullable: true }
     InstantMessageChannel:
       type: object
       required: [code, label, available]

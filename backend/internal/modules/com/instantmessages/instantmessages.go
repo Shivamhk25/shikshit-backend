@@ -22,6 +22,7 @@ type (
 	Input   = broadcast.Input
 	Filter  = broadcast.Filter
 	Channel = broadcast.Channel
+	Mine    = broadcast.Mine
 )
 
 // ErrNotFound is returned when the message does not exist in this institute or is outside the caller's class sections.
@@ -86,3 +87,8 @@ func (s Service) Channels() []Channel { return s.svc().Channels() }
 
 // Handlers returns the job handler for scheduled instant messages.
 func (s Service) Handlers() map[string]jobs.Handler { return s.svc().Handlers() }
+
+// GetMine returns a message that was delivered to the caller and marks it read (GET /me/instant-messages/{id}).
+func (s Service) GetMine(ctx context.Context, a audit.Actor, id string) (Mine, error) {
+	return s.svc().GetMine(ctx, a, id)
+}

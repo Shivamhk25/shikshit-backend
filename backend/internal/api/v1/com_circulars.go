@@ -16,6 +16,7 @@ import (
 type CircularActions interface {
 	Publish(ctx context.Context, actor audit.Actor, id string) (circulars.Item, error)
 	Channels() []circulars.Channel
+	GetMine(ctx context.Context, actor audit.Actor, id string) (circulars.Mine, error)
 }
 
 // ListCircularChannels implements GET /circulars/channels.
@@ -51,4 +52,21 @@ func (h *Handler) PublishCircular(ctx context.Context, req gen.PublishCircularRe
 		return nil, err
 	}
 	return gen.PublishCircular200JSONResponse(toGenCircular(it)), nil
+}
+
+// GetMyCircular implements GET /me/circulars/{circularId}.
+func (h *Handler) GetMyCircular(ctx context.Context, req gen.GetMyCircularRequestObject) (gen.GetMyCircularResponseObject, error) {
+	c, ok := h.circulars.(CircularActions)
+	if !ok {
+		return nil, errNotConfigured
+	}
+	m, err := c.GetMine(ctx, actorFrom(ctx), req.CircularId)
+	switch {
+	case errors.Is(err, resource.ErrNotFound):
+		return gen.GetMyCircular404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: gen.NotFoundApplicationProblemPlusJSONResponse(
+			problemBody(http.StatusNotFound, "not_found", ""))}, nil
+	case err != nil:
+		return nil, err
+	}
+	return gen.GetMyCircular200JSONResponse{Id: mustUUID(m.ID), Title: m.Title, Body: m.Body, Summary: m.Summary, Importance: gen.MyCircularImportance(m.Importance), SentAt: m.SentAt, ReadAt: m.ReadAt}, nil
 }

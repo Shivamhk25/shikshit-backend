@@ -1129,6 +1129,13 @@ const (
 	MyChildProfileStatusTransferred MyChildProfileStatus = "transferred"
 )
 
+// Defines values for MyCircularImportance.
+const (
+	MyCircularImportanceImportant MyCircularImportance = "important"
+	MyCircularImportanceNormal    MyCircularImportance = "normal"
+	MyCircularImportanceUrgent    MyCircularImportance = "urgent"
+)
+
 // Defines values for MySubmissionStatus.
 const (
 	MySubmissionStatusReturned  MySubmissionStatus = "returned"
@@ -2333,9 +2340,9 @@ const (
 
 // Defines values for ListCircularsParamsImportance.
 const (
-	Important ListCircularsParamsImportance = "important"
-	Normal    ListCircularsParamsImportance = "normal"
-	Urgent    ListCircularsParamsImportance = "urgent"
+	ListCircularsParamsImportanceImportant ListCircularsParamsImportance = "important"
+	ListCircularsParamsImportanceNormal    ListCircularsParamsImportance = "normal"
+	ListCircularsParamsImportanceUrgent    ListCircularsParamsImportance = "urgent"
 )
 
 // Defines values for ListSchoolClassesParamsStatus.
@@ -7153,6 +7160,20 @@ type MyChildProfileRelation string
 // MyChildProfileStatus defines model for MyChildProfile.Status.
 type MyChildProfileStatus string
 
+// MyCircular defines model for MyCircular.
+type MyCircular struct {
+	Body       string               `json:"body"`
+	Id         openapi_types.UUID   `json:"id"`
+	Importance MyCircularImportance `json:"importance"`
+	ReadAt     *time.Time           `json:"readAt"`
+	SentAt     time.Time            `json:"sentAt"`
+	Summary    *string              `json:"summary"`
+	Title      string               `json:"title"`
+}
+
+// MyCircularImportance defines model for MyCircular.Importance.
+type MyCircularImportance string
+
 // MyDiaryDay defines model for MyDiaryDay.
 type MyDiaryDay struct {
 	Date    openapi_types.Date `json:"date"`
@@ -7197,6 +7218,15 @@ type MyFeeDue struct {
 type MyFeeDues struct {
 	Currency string     `json:"currency"`
 	Items    []MyFeeDue `json:"items"`
+}
+
+// MyInstantMessage defines model for MyInstantMessage.
+type MyInstantMessage struct {
+	Body   string             `json:"body"`
+	Id     openapi_types.UUID `json:"id"`
+	ReadAt *time.Time         `json:"readAt"`
+	SentAt time.Time          `json:"sentAt"`
+	Title  string             `json:"title"`
 }
 
 // MySubmission defines model for MySubmission.
@@ -13956,6 +13986,9 @@ type ServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx echo.Context, studentId string) error
+	// Read a circular that was sent to the signed-in person
+	// (GET /me/circulars/{circularId})
+	GetMyCircular(ctx echo.Context, circularId string) error
 	// One week of a child's class diary, for the signed-in parent or student
 	// (GET /me/diary)
 	GetMyDiary(ctx echo.Context, params GetMyDiaryParams) error
@@ -13995,6 +14028,9 @@ type ServerInterface interface {
 	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
 	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
 	GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_types.UUID) error
+	// Read an instant message that was sent to the signed-in person
+	// (GET /me/instant-messages/{messageId})
+	GetMyInstantMessage(ctx echo.Context, messageId string) error
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx echo.Context, params ListMyLeaveRequestsParams) error
@@ -20829,6 +20865,24 @@ func (w *ServerInterfaceWrapper) GetMyChildProfile(ctx echo.Context) error {
 	return err
 }
 
+// GetMyCircular converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyCircular(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "circularId" -------------
+	var circularId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "circularId", ctx.Param("circularId"), &circularId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter circularId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyCircular(ctx, circularId)
+	return err
+}
+
 // GetMyDiary converts echo context to params.
 func (w *ServerInterfaceWrapper) GetMyDiary(ctx echo.Context) error {
 	var err error
@@ -21044,6 +21098,24 @@ func (w *ServerInterfaceWrapper) GetMyFeeReceiptPdf(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetMyFeeReceiptPdf(ctx, receiptId)
+	return err
+}
+
+// GetMyInstantMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) GetMyInstantMessage(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "messageId" -------------
+	var messageId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "messageId", ctx.Param("messageId"), &messageId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter messageId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetMyInstantMessage(ctx, messageId)
 	return err
 }
 
@@ -27778,6 +27850,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/me/children", wrapper.ListMyChildren)
 	router.GET(baseURL+"/me/children/:studentId/photo", wrapper.GetMyChildPhoto)
 	router.GET(baseURL+"/me/children/:studentId/profile", wrapper.GetMyChildProfile)
+	router.GET(baseURL+"/me/circulars/:circularId", wrapper.GetMyCircular)
 	router.GET(baseURL+"/me/diary", wrapper.GetMyDiary)
 	router.GET(baseURL+"/me/documents", wrapper.ListMyStaffDocuments)
 	router.POST(baseURL+"/me/documents", wrapper.AddMyStaffDocument)
@@ -27791,6 +27864,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/me/fee-payments", wrapper.StartFeePayment)
 	router.GET(baseURL+"/me/fee-receipts/:receiptId/link", wrapper.GetMyFeeReceiptLink)
 	router.GET(baseURL+"/me/fee-receipts/:receiptId/receipt.pdf", wrapper.GetMyFeeReceiptPdf)
+	router.GET(baseURL+"/me/instant-messages/:messageId", wrapper.GetMyInstantMessage)
 	router.GET(baseURL+"/me/leave-requests", wrapper.ListMyLeaveRequests)
 	router.POST(baseURL+"/me/leave-requests", wrapper.CreateMyLeaveRequest)
 	router.POST(baseURL+"/me/leave-requests/:id/withdraw", wrapper.WithdrawMyLeaveRequest)
@@ -41549,6 +41623,56 @@ func (response GetMyChildProfile404ApplicationProblemPlusJSONResponse) VisitGetM
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetMyCircularRequestObject struct {
+	CircularId string `json:"circularId"`
+}
+
+type GetMyCircularResponseObject interface {
+	VisitGetMyCircularResponse(w http.ResponseWriter) error
+}
+
+type GetMyCircular200JSONResponse MyCircular
+
+func (response GetMyCircular200JSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyCircular401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyCircular401ApplicationProblemPlusJSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyCircular403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyCircular403ApplicationProblemPlusJSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyCircular404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyCircular404ApplicationProblemPlusJSONResponse) VisitGetMyCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetMyDiaryRequestObject struct {
 	Params GetMyDiaryParams
 }
@@ -42266,6 +42390,56 @@ type GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse Problem
 func (response GetMyFeeReceiptPdf422ApplicationProblemPlusJSONResponse) VisitGetMyFeeReceiptPdfResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(422)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessageRequestObject struct {
+	MessageId string `json:"messageId"`
+}
+
+type GetMyInstantMessageResponseObject interface {
+	VisitGetMyInstantMessageResponse(w http.ResponseWriter) error
+}
+
+type GetMyInstantMessage200JSONResponse MyInstantMessage
+
+func (response GetMyInstantMessage200JSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessage401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyInstantMessage401ApplicationProblemPlusJSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessage403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyInstantMessage403ApplicationProblemPlusJSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetMyInstantMessage404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetMyInstantMessage404ApplicationProblemPlusJSONResponse) VisitGetMyInstantMessageResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
 
 	return json.NewEncoder(w).Encode(response)
 }
@@ -58748,6 +58922,9 @@ type StrictServerInterface interface {
 	// The profile of one of the signed-in parent's children, or of the signed-in student
 	// (GET /me/children/{studentId}/profile)
 	GetMyChildProfile(ctx context.Context, request GetMyChildProfileRequestObject) (GetMyChildProfileResponseObject, error)
+	// Read a circular that was sent to the signed-in person
+	// (GET /me/circulars/{circularId})
+	GetMyCircular(ctx context.Context, request GetMyCircularRequestObject) (GetMyCircularResponseObject, error)
 	// One week of a child's class diary, for the signed-in parent or student
 	// (GET /me/diary)
 	GetMyDiary(ctx context.Context, request GetMyDiaryRequestObject) (GetMyDiaryResponseObject, error)
@@ -58787,6 +58964,9 @@ type StrictServerInterface interface {
 	// The receipt of a fee paid for one of the signed-in parent's children, as a PDF
 	// (GET /me/fee-receipts/{receiptId}/receipt.pdf)
 	GetMyFeeReceiptPdf(ctx context.Context, request GetMyFeeReceiptPdfRequestObject) (GetMyFeeReceiptPdfResponseObject, error)
+	// Read an instant message that was sent to the signed-in person
+	// (GET /me/instant-messages/{messageId})
+	GetMyInstantMessage(ctx context.Context, request GetMyInstantMessageRequestObject) (GetMyInstantMessageResponseObject, error)
 	// The leave requests of the signed-in parent's children, or of the signed-in student
 	// (GET /me/leave-requests)
 	ListMyLeaveRequests(ctx context.Context, request ListMyLeaveRequestsRequestObject) (ListMyLeaveRequestsResponseObject, error)
@@ -66032,6 +66212,31 @@ func (sh *strictHandler) GetMyChildProfile(ctx echo.Context, studentId string) e
 	return nil
 }
 
+// GetMyCircular operation middleware
+func (sh *strictHandler) GetMyCircular(ctx echo.Context, circularId string) error {
+	var request GetMyCircularRequestObject
+
+	request.CircularId = circularId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyCircular(ctx.Request().Context(), request.(GetMyCircularRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyCircular")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyCircularResponseObject); ok {
+		return validResponse.VisitGetMyCircularResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // GetMyDiary operation middleware
 func (sh *strictHandler) GetMyDiary(ctx echo.Context, params GetMyDiaryParams) error {
 	var request GetMyDiaryRequestObject
@@ -66363,6 +66568,31 @@ func (sh *strictHandler) GetMyFeeReceiptPdf(ctx echo.Context, receiptId openapi_
 		return err
 	} else if validResponse, ok := response.(GetMyFeeReceiptPdfResponseObject); ok {
 		return validResponse.VisitGetMyFeeReceiptPdfResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetMyInstantMessage operation middleware
+func (sh *strictHandler) GetMyInstantMessage(ctx echo.Context, messageId string) error {
+	var request GetMyInstantMessageRequestObject
+
+	request.MessageId = messageId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetMyInstantMessage(ctx.Request().Context(), request.(GetMyInstantMessageRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetMyInstantMessage")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetMyInstantMessageResponseObject); ok {
+		return validResponse.VisitGetMyInstantMessageResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

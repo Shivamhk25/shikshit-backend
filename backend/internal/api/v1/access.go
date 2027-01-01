@@ -258,7 +258,10 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"CreateCircular":       {"com.circulars.create", "com"},
 	"UpdateCircular":       {"com.circulars.edit", "com"},
 	"PublishCircular":      {"com.circulars.edit", "com"},
-	"DeleteCircular":       {"com.circulars.delete", "com"},
+	// a parent, student or other recipient reads a notice delivered to them; the service checks the delivery record
+	"GetMyCircular":       {"slf.today_view.view", "com"},
+	"GetMyInstantMessage": {"slf.today_view.view", "com"},
+	"DeleteCircular":      {"com.circulars.delete", "com"},
 	// COM-04 instant messages: the same rules as circulars (package broadcast)
 	"ListInstantMessages":        {"com.instant_messages.view", "com"},
 	"GetInstantMessage":          {"com.instant_messages.view", "com"},
@@ -533,8 +536,12 @@ var scopedResources = map[string]*scopePolicy{
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},
-	// a parent or student holds com.*.view for their children or themselves, a scope this service cannot apply: they see no
-	// circulars here (a parent gets an empty list, a student 403) and write nothing. They read what was sent to them in the notification inbox.
+	// a parent or student holds com.*.view for their children or themselves (own_children, self), a scope this service
+	// cannot apply as a class section. They are not given a wider grant: a student (scope self) is refused with 403 by
+	// narrowToScope; a parent carries no class-section scope and so is narrowed to no class section at all, which reads
+	// as an empty list and 404 on one notice, not as "may see the notices for their children". Neither can write. What
+	// was sent to them is read through the recipient-scoped GET /me/circulars/{id} and /me/instant-messages/{id}, which
+	// check the delivery record.
 	"com.circulars":        {classSections: true, classSectionWrites: true},
 	"com.instant_messages": {classSections: true, classSectionWrites: true}, // same rules as circulars (COM-04)
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only

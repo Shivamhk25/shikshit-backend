@@ -1914,6 +1914,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/circulars/{circularId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read a circular that was sent to the signed-in person
+         * @description The full text of a sent circular, for a parent, a student or any other person it was delivered to. Access is the
+         *     delivery record, not a class section: the circular must be `sent`, not deleted, and the caller must be one of
+         *     the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+         *     malformed id and a circular of another school answer 404, never 403. The first read sets `readAt`. Needs
+         *     `slf.today_view.view` (403 otherwise) and the Communication module (404 while it is off). The read is audited
+         *     without the text. Unlike the school's `GET /circulars/{circularId}` this never shows the audience, the channels
+         *     or how many people were reached.
+         */
+        get: operations["getMyCircular"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/instant-messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read an instant message that was sent to the signed-in person
+         * @description The full text of a sent instant message, for a parent, a student or any other person it was delivered to. Access
+         *     is the delivery record, not a class section: the message must be `sent`, not deleted, and the caller must be one
+         *     of the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+         *     malformed id and a message of another school answer 404, never 403. The first read sets `readAt`. An empty
+         *     headline comes back as "New message". Needs `slf.today_view.view` (403 otherwise) and the Communication module
+         *     (404 while it is off). The read is audited without the text. Unlike the school's `GET /instant-messages/{messageId}`
+         *     this never shows the audience, the channels or how many people were reached.
+         */
+        get: operations["getMyInstantMessage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/daily-diary-entries": {
         parameters: {
             query?: never;
@@ -9100,6 +9156,29 @@ export interface components {
         };
         InstantMessageChannelList: {
             items: components["schemas"]["InstantMessageChannel"][];
+        };
+        MyCircular: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: string;
+            summary: string | null;
+            /** @enum {string} */
+            importance: "normal" | "important" | "urgent";
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            readAt: string | null;
+        };
+        MyInstantMessage: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            readAt: string | null;
         };
         DailyDiaryEntry: {
             /** Format: uuid */
@@ -18967,6 +19046,56 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getMyCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The circular. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCircular"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getMyInstantMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The message. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyInstantMessage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listDailyDiaryEntries: {

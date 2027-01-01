@@ -16,6 +16,7 @@ import (
 type InstantMessageActions interface {
 	Publish(ctx context.Context, actor audit.Actor, id string) (instantmessages.Item, error)
 	Channels() []instantmessages.Channel
+	GetMine(ctx context.Context, actor audit.Actor, id string) (instantmessages.Mine, error)
 }
 
 // ListInstantMessageChannels implements GET /instant-messages/channels.
@@ -51,4 +52,21 @@ func (h *Handler) PublishInstantMessage(ctx context.Context, req gen.PublishInst
 		return nil, err
 	}
 	return gen.PublishInstantMessage200JSONResponse(toGenInstantMessage(it)), nil
+}
+
+// GetMyInstantMessage implements GET /me/instant-messages/{messageId}.
+func (h *Handler) GetMyInstantMessage(ctx context.Context, req gen.GetMyInstantMessageRequestObject) (gen.GetMyInstantMessageResponseObject, error) {
+	c, ok := h.instantMessages.(InstantMessageActions)
+	if !ok {
+		return nil, errNotConfigured
+	}
+	m, err := c.GetMine(ctx, actorFrom(ctx), req.MessageId)
+	switch {
+	case errors.Is(err, resource.ErrNotFound):
+		return gen.GetMyInstantMessage404ApplicationProblemPlusJSONResponse{NotFoundApplicationProblemPlusJSONResponse: gen.NotFoundApplicationProblemPlusJSONResponse(
+			problemBody(http.StatusNotFound, "not_found", ""))}, nil
+	case err != nil:
+		return nil, err
+	}
+	return gen.GetMyInstantMessage200JSONResponse{Id: mustUUID(m.ID), Title: m.Title, Body: m.Body, SentAt: m.SentAt, ReadAt: m.ReadAt}, nil
 }

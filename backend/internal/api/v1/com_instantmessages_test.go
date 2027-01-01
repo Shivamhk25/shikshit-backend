@@ -111,19 +111,26 @@ func TestInstantMessagesFollowPermissionsAndScope(t *testing.T) {
 	create(w.tina, messageBody("everyone", nil, ""), http.StatusBadRequest)
 
 	// sending: no headline, so the inbox says "New message"; section A reaches Asha and her mother
-	r := s.call("POST", "/instant-messages/"+m.ID+"/publish", w.tina, "")
+	// a teacher changes only what they created: the Admin's draft for the same section answers 404
+	for _, c := range [][3]string{{"PUT", "/instant-messages/" + m.ID, messageBody("class_sections", []string{w.x.mapA}, "")}, {"POST", "/instant-messages/" + m.ID + "/publish", ""}, {"DELETE", "/instant-messages/" + m.ID, ""}} {
+		if r := s.call(c[0], c[1], w.tina, c[2]); r.Code != http.StatusNotFound {
+			t.Errorf("teacher %s %s on a colleague's message = %d, want 404", c[0], c[1], r.Code)
+		}
+	}
+	mine := create(w.tina, messageBody("class_sections", []string{w.x.mapA}, ""), http.StatusCreated)
+	r := s.call("POST", "/instant-messages/"+mine.ID+"/publish", w.tina, "")
 	if got := decode[circularItem](t, r); r.Code != http.StatusOK || got.Status != "sent" || got.ReachedCount != 2 {
 		t.Fatalf("publish = %d %s", r.Code, r.Body)
 	}
 	var title, link string
 	if err := s.adm.QueryRow(bg, `SELECT n.title, n.link FROM notifications n JOIN users u ON u.id = n.user_id WHERE u.username = 'ashamum' AND n.kind = 'com.instant_message'`).Scan(&title, &link); err != nil ||
-		title != "New message" || link != "/instant-messages/"+m.ID {
+		title != "New message" || link != "/me/instant-messages/"+mine.ID {
 		t.Errorf("notification = %q %q (%v)", title, link, err)
 	}
-	if r := s.call("DELETE", "/instant-messages/"+m.ID, w.boss, ""); r.Code != http.StatusConflict {
+	if r := s.call("DELETE", "/instant-messages/"+mine.ID, w.boss, ""); r.Code != http.StatusConflict {
 		t.Errorf("delete sent = %d, want 409", r.Code)
 	}
-	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE action = 'instant_messages.send' AND resource_id = $1`, m.ID); n != 1 {
+	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE action = 'instant_messages.send' AND resource_id = $1`, mine.ID); n != 1 {
 		t.Errorf("send audit rows = %d", n)
 	}
 
@@ -168,5 +175,87 @@ func TestScheduledInstantMessagesGoOutOnce(t *testing.T) {
 	}
 	if got := decode[circularItem](t, s.call("GET", "/instant-messages/"+m.ID, w.boss, "")); got.Status != "sent" || inbox() != 1 {
 		t.Errorf("after the job: %+v, inbox %d", got, inbox())
+	}
+}
+
+// TestRecipientsReadTheFullInstantMessageSentToThem: a parent and a student read a message delivered to them through
+// GET /me/instant-messages/{id} (an empty headline comes back as "New message"); drafts and scheduled messages, another
+// section's parent, a guardian link marked "no access" and another institute's message answer 404; the staff route stays
+// closed to them; the audit trail holds no text, for the message or its writes.
+func TestRecipientsReadTheFullInstantMessageSentToThem(t *testing.T) {
+	w := newCircularWorld(t)
+	s := w.s
+	m := decode[circularItem](t, s.call("POST", "/instant-messages", w.boss, messageBody("class_sections", []string{w.x.mapA}, "")))
+	if r := s.call("GET", "/me/instant-messages/"+m.ID, w.mum, ""); r.Code != http.StatusNotFound {
+		t.Errorf("draft read = %d, want 404", r.Code)
+	}
+	if r := s.call("POST", "/instant-messages/"+m.ID+"/publish", w.boss, ""); r.Code != http.StatusOK {
+		t.Fatalf("publish = %d %s", r.Code, r.Body)
+	}
+	if r := s.call("GET", "/instant-messages/"+m.ID, w.mum, ""); r.Code != http.StatusNotFound {
+		t.Errorf("parent on the staff route = %d, want 404", r.Code)
+	}
+	if r := s.call("GET", "/instant-messages/"+m.ID, w.ashaSelf, ""); r.Code != http.StatusForbidden {
+		t.Errorf("student on the staff route = %d, want 403", r.Code)
+	}
+	for name, tok := range map[string]string{"parent": w.mum, "student": w.ashaSelf} {
+		r := s.call("GET", "/me/instant-messages/"+m.ID, tok, "")
+		got := decode[myCircular](t, r)
+		if r.Code != http.StatusOK || got.ID != m.ID || got.Title != "New message" || got.Body != "School closes at noon today." || got.SentAt == "" || got.ReadAt == nil {
+			t.Fatalf("%s read = %d %s", name, r.Code, r.Body)
+		}
+		for _, leak := range []string{"audienceIds", "audienceKind", "reachedCount", "channels"} {
+			if strings.Contains(r.Body.String(), leak) {
+				t.Errorf("%s read shows %s", name, leak)
+			}
+		}
+	}
+	for name, tok := range map[string]string{"section B parent": w.dad, "no-access guardian": s.signIn(t, "ashadad").AccessToken} {
+		if r := s.call("GET", "/me/instant-messages/"+m.ID, tok, ""); r.Code != http.StatusNotFound {
+			t.Errorf("%s read = %d, want 404", name, r.Code)
+		}
+	}
+	// a circular id is not a message id
+	c := w.post(t, w.boss, circularBody("class_sections", []string{w.x.mapA}, ""), http.StatusCreated)
+	s.call("POST", "/circulars/"+c.ID+"/publish", w.boss, "")
+	if r := s.call("GET", "/me/instant-messages/"+c.ID, w.mum, ""); r.Code != http.StatusNotFound {
+		t.Errorf("circular id on the message route = %d, want 404", r.Code)
+	}
+	// scheduled
+	sc := decode[circularItem](t, s.call("POST", "/instant-messages", w.boss, messageBody("class_sections", []string{w.x.mapA}, `,"sendAt":"`+time.Now().Add(48*time.Hour).UTC().Format(time.RFC3339)+`"`)))
+	s.call("POST", "/instant-messages/"+sc.ID+"/publish", w.boss, "")
+	if r := s.call("GET", "/me/instant-messages/"+sc.ID, w.mum, ""); r.Code != http.StatusNotFound {
+		t.Errorf("scheduled read = %d, want 404", r.Code)
+	}
+	// another institute
+	var other, user, id string
+	if err := s.adm.QueryRow(bg, `INSERT INTO tenants (code, name) VALUES ('rival', 'Rival School') RETURNING id::text`).Scan(&other); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO users (tenant_id, username, display_name, status) VALUES ($1, 'rivalmum', 'Rival', 'active') RETURNING id::text`, other).Scan(&user); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.adm.QueryRow(bg, `INSERT INTO instant_messages (tenant_id, body, channels, audience_kind, status, sent_at) VALUES ($1, 'Rival text', ARRAY['in_app'], 'everyone', 'sent', now()) RETURNING id::text`, other).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.adm.Exec(bg, `INSERT INTO instant_message_recipients (tenant_id, owner_id, user_id) VALUES ($1, $2, $3)`, other, id, user); err != nil {
+		t.Fatal(err)
+	}
+	if r := s.call("GET", "/me/instant-messages/"+id, w.mum, ""); r.Code != http.StatusNotFound {
+		t.Errorf("other institute's message = %d, want 404", r.Code)
+	}
+	// links and audit
+	var link string
+	if err := s.adm.QueryRow(bg, `SELECT n.link FROM notifications n JOIN users u ON u.id = n.user_id WHERE u.username = 'ashamum' AND n.kind = 'com.instant_message'`).Scan(&link); err != nil || link != "/me/instant-messages/"+m.ID {
+		t.Errorf("parent link = %q (%v)", link, err)
+	}
+	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE action = 'instant_messages.read' AND resource_id = $1`, m.ID); n != 2 {
+		t.Errorf("read audit rows = %d, want 2 (parent and student)", n)
+	}
+	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE resource_id = $1 AND (coalesce(before::text, '') || coalesce(after::text, '')) ~* 'closes at noon|audienceIds'`, m.ID); n != 0 {
+		t.Errorf("%d audit rows hold the message text or audience ids", n)
+	}
+	if n := w.count(t, `SELECT count(*) FROM audit_log WHERE resource_id = $1 AND action = 'instant_messages.create' AND (after->>'bodyLen')::int > 0`, m.ID); n != 1 {
+		t.Errorf("the create row lacks the metadata summary")
 	}
 }
