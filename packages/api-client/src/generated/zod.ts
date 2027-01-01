@@ -7375,6 +7375,44 @@ export const DeleteCircularResponse = zod.void()
 
 
 /**
+ * Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`). Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+ * @summary Send a draft circular
+ */
+export const PublishCircularParams = zod.object({
+  "circularId": zod.string().uuid()
+})
+
+export const publishCircularResponseTitleMax = 120;
+
+export const publishCircularResponseBodyMax = 5000;
+
+export const publishCircularResponseSummaryMax = 200;
+
+export const publishCircularResponseChannelsMax = 2;
+
+export const publishCircularResponseAudienceIdsMax = 200;
+
+
+
+export const PublishCircularResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(publishCircularResponseTitleMax),
+  "body": zod.string().max(publishCircularResponseBodyMax).describe('The notice.'),
+  "summary": zod.string().max(publishCircularResponseSummaryMax).nullable().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(publishCircularResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(publishCircularResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
  * @summary List daily diary entries
  */
 export const listDailyDiaryEntriesQueryPageDefault = 1;

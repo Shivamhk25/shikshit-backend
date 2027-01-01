@@ -187,6 +187,9 @@ func Worker(cfg Config, db tenancy.Beginner) (*jobs.Worker, error) {
 	if err != nil {
 		return nil, err
 	}
+	for kind, h := range (circulars.Service{DB: db, Mail: mail}).Handlers() { // scheduled circulars (COM-06)
+		handlers[kind] = h
+	}
 	if mail != nil {
 		for kind, h := range mail.Handlers(messaging.SMTPSender{Config: *cfg.Mail}) {
 			handlers[kind] = h

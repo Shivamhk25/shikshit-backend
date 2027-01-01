@@ -13359,6 +13359,9 @@ type ServerInterface interface {
 	// Replace a circular's fields
 	// (PUT /circulars/{circularId})
 	UpdateCircular(ctx echo.Context, circularId openapi_types.UUID) error
+	// Send a draft circular
+	// (POST /circulars/{circularId}/publish)
+	PublishCircular(ctx echo.Context, circularId openapi_types.UUID) error
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx echo.Context, params ListClassSectionMappingsParams) error
@@ -16880,6 +16883,24 @@ func (w *ServerInterfaceWrapper) UpdateCircular(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.UpdateCircular(ctx, circularId)
+	return err
+}
+
+// PublishCircular converts echo context to params.
+func (w *ServerInterfaceWrapper) PublishCircular(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "circularId" -------------
+	var circularId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "circularId", ctx.Param("circularId"), &circularId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter circularId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.PublishCircular(ctx, circularId)
 	return err
 }
 
@@ -27303,6 +27324,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/circulars/:circularId", wrapper.DeleteCircular)
 	router.GET(baseURL+"/circulars/:circularId", wrapper.GetCircular)
 	router.PUT(baseURL+"/circulars/:circularId", wrapper.UpdateCircular)
+	router.POST(baseURL+"/circulars/:circularId/publish", wrapper.PublishCircular)
 	router.GET(baseURL+"/class-section-mappings", wrapper.ListClassSectionMappings)
 	router.POST(baseURL+"/class-section-mappings", wrapper.CreateClassSectionMapping)
 	router.DELETE(baseURL+"/class-section-mappings/:mappingId", wrapper.DeleteClassSectionMapping)
@@ -32391,6 +32413,67 @@ type UpdateCircular409ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response UpdateCircular409ApplicationProblemPlusJSONResponse) VisitUpdateCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishCircularRequestObject struct {
+	CircularId openapi_types.UUID `json:"circularId"`
+}
+
+type PublishCircularResponseObject interface {
+	VisitPublishCircularResponse(w http.ResponseWriter) error
+}
+
+type PublishCircular200JSONResponse Circular
+
+func (response PublishCircular200JSONResponse) VisitPublishCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishCircular401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response PublishCircular401ApplicationProblemPlusJSONResponse) VisitPublishCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishCircular403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response PublishCircular403ApplicationProblemPlusJSONResponse) VisitPublishCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishCircular404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response PublishCircular404ApplicationProblemPlusJSONResponse) VisitPublishCircularResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type PublishCircular409ApplicationProblemPlusJSONResponse struct {
+	ConflictApplicationProblemPlusJSONResponse
+}
+
+func (response PublishCircular409ApplicationProblemPlusJSONResponse) VisitPublishCircularResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(409)
 
@@ -57483,6 +57566,9 @@ type StrictServerInterface interface {
 	// Replace a circular's fields
 	// (PUT /circulars/{circularId})
 	UpdateCircular(ctx context.Context, request UpdateCircularRequestObject) (UpdateCircularResponseObject, error)
+	// Send a draft circular
+	// (POST /circulars/{circularId}/publish)
+	PublishCircular(ctx context.Context, request PublishCircularRequestObject) (PublishCircularResponseObject, error)
 	// List class-section mappings
 	// (GET /class-section-mappings)
 	ListClassSectionMappings(ctx context.Context, request ListClassSectionMappingsRequestObject) (ListClassSectionMappingsResponseObject, error)
@@ -61106,6 +61192,31 @@ func (sh *strictHandler) UpdateCircular(ctx echo.Context, circularId openapi_typ
 		return err
 	} else if validResponse, ok := response.(UpdateCircularResponseObject); ok {
 		return validResponse.VisitUpdateCircularResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// PublishCircular operation middleware
+func (sh *strictHandler) PublishCircular(ctx echo.Context, circularId openapi_types.UUID) error {
+	var request PublishCircularRequestObject
+
+	request.CircularId = circularId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.PublishCircular(ctx.Request().Context(), request.(PublishCircularRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PublishCircular")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(PublishCircularResponseObject); ok {
+		return validResponse.VisitPublishCircularResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

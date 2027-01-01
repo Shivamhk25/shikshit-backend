@@ -2,8 +2,8 @@
 // instant messages (COM-04). Each kind has its own tables (a Kind names them) and its own permissions; the rules are
 // the same, so they live here once.
 //
-// A notice is written as a draft and then published (publishing and delivery come in a follow-up change). Publishing
-// delivers it at once, or at its send time through a background job. Delivery reuses what the platform already has: the notification inbox (package notify, channel
+// A notice is written as a draft and then published. Publishing delivers it at once, or at its send time through a
+// background job. Delivery reuses what the platform already has: the notification inbox (package notify, channel
 // in_app) and the email queue (package messaging, channel email). Rules (CTO defaults, decision 0041):
 //   - only a draft can be changed; a scheduled or sent notice answers 409 not_draft; a sent notice cannot be deleted;
 //   - a caller limited to class sections (a teacher) sees, writes and publishes only notices whose audience is class

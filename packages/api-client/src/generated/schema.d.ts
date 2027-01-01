@@ -1811,6 +1811,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/circulars/{circularId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a draft circular
+         * @description Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`). Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+         */
+        post: operations["publishCircular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/daily-diary-entries": {
         parameters: {
             query?: never;
@@ -18570,6 +18592,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    publishCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The circular, now `sent` or `scheduled`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Circular"];
+                };
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];

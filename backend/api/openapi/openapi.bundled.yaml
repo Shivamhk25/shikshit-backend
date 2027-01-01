@@ -5313,6 +5313,39 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /circulars/{circularId}/publish:
+    parameters:
+      - name: circularId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: publishCircular
+      summary: Send a draft circular
+      description: |
+        Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`). Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+      tags:
+        - com
+      x-permission: com.circulars.edit
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The circular, now `sent` or `scheduled`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circular'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /daily-diary-entries:
     get:
       operationId: listDailyDiaryEntries

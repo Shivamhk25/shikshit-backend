@@ -257,6 +257,7 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"ListCircularChannels":     {"com.circulars.view", "com"},
 	"CreateCircular":           {"com.circulars.create", "com"},
 	"UpdateCircular":           {"com.circulars.edit", "com"},
+	"PublishCircular":          {"com.circulars.edit", "com"},
 	"DeleteCircular":           {"com.circulars.delete", "com"},
 	"ListDailyDiaryEntries":    {"aca.daily_diary.view", "aca"},
 	"GetDailyDiaryEntry":       {"aca.daily_diary.view", "aca"},
