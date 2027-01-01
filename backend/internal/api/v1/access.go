@@ -525,8 +525,10 @@ var scopedResources = map[string]*scopePolicy{
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},
-	// a parent or student holds com.*.view for their children or themselves, a scope this service cannot apply: they see no
-	// circulars here (a parent gets an empty list, a student 403) and write nothing. They read what was sent to them in the notification inbox.
+	// a parent or student holds com.*.view for their children or themselves (own_children, self), a scope this service
+	// cannot apply: narrowToScope refuses them with 403 on every com.circulars operation, reads included. They are not
+	// given a wider grant. What was sent to them is read through the recipient-scoped /me operations of the delivery
+	// change, which check the person was delivered to instead of a class section.
 	"com.circulars": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only

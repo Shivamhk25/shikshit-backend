@@ -5,6 +5,7 @@
 // A notice is written as a draft and then published. Publishing delivers it at once, or at its send time through a
 // background job. Delivery reuses what the platform already has: the notification inbox (package notify, channel
 // in_app) and the email queue (package messaging, channel email). Rules (CTO defaults, decision 0041):
+//   - a limited caller changes, publishes and deletes only the notices they created (others answer 404);
 //   - only a draft can be changed; a scheduled or sent notice answers 409 not_draft; a sent notice cannot be deleted;
 //   - a caller limited to class sections (a teacher) sees, writes and publishes only notices whose audience is class
 //     sections among their own; any other notice answers as if it did not exist (404);
@@ -18,6 +19,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 
@@ -193,11 +195,14 @@ func scan(r resource.Scanner) (Item, error) {
 	return i, err
 }
 
-// visible reports (inside tx) whether the notice exists and the caller may see it, and its status.
-func (s Service) visible(ctx context.Context, tx pgx.Tx, id string) (string, error) {
+// visible reports (inside tx) whether the notice exists and the caller may change it, and its status. A caller limited
+// to class sections may change only the notices they created themselves (a colleague's notice for the same class
+// section answers as if it did not exist); actorID is that caller's user id.
+func (s Service) visible(ctx context.Context, tx pgx.Tx, id, actorID string) (string, error) {
 	sql, args := `SELECT status FROM `+s.Kind.Table+` WHERE id::text = $1 AND deleted_at IS NULL`, []any{id}
 	if c, ok := s.withinLimit(ctx); ok {
-		sql, args = sql+" AND "+strings.Replace(c.SQL, "?", "$2", 1), append(args, c.Args...)
+		sql, args = sql+" AND "+strings.Replace(c.SQL, "?", "$2", 1)+" AND created_by::text = $3", append(args, c.Args...)
+		args = append(args, actorID)
 	}
 	var status string
 	err := tx.QueryRow(ctx, sql+` FOR UPDATE`, args...).Scan(&status)
@@ -208,9 +213,15 @@ func (s Service) visible(ctx context.Context, tx pgx.Tx, id string) (string, err
 }
 
 // check runs inside the write transaction after Normalise.
-func (s Service) check(ctx context.Context, tx pgx.Tx, id string, in Input) error {
+func (s Service) check(actorID string) func(context.Context, pgx.Tx, string, Input) error {
+	return func(ctx context.Context, tx pgx.Tx, id string, in Input) error {
+		return s.checkAs(ctx, tx, id, in, actorID)
+	}
+}
+
+func (s Service) checkAs(ctx context.Context, tx pgx.Tx, id string, in Input, actorID string) error {
 	if id != "" {
-		status, err := s.visible(ctx, tx, id)
+		status, err := s.visible(ctx, tx, id, actorID)
 		if err != nil {
 			return err
 		}
@@ -259,7 +270,7 @@ func (s Service) check(ctx context.Context, tx pgx.Tx, id string, in Input) erro
 	return fe.OrNil()
 }
 
-func (s Service) spec() resource.Spec[Item, Input] {
+func (s Service) spec(actorID string) resource.Spec[Item, Input] {
 	k := s.Kind
 	return resource.Spec[Item, Input]{
 		Table: k.Table, Action: k.Action, ResourceType: k.ResourceType,
@@ -270,9 +281,15 @@ func (s Service) spec() resource.Spec[Item, Input] {
 		},
 		SearchColumns: []string{"title", "summary", "body"},
 		Sorts:         SortKeys, DefaultSort: DefaultSort,
-		Normalise: Normalise, Check: s.check,
+		Normalise: Normalise, Check: s.check(actorID),
+		// The audit trail keeps the facts about a notice, never its title, body or audience ids (free text the school
+		// wrote, and names of people it is addressed to).
+		AuditView: func(i Item) any {
+			return map[string]any{"id": i.ID, "audienceKind": i.AudienceKind, "audienceCount": len(i.AudienceIds), "channels": i.Channels,
+				"importance": i.Importance, "status": i.Status, "titleLen": utf8.RuneCountInString(i.Title), "bodyLen": utf8.RuneCountInString(i.Body)}
+		},
 		BeforeDelete: func(ctx context.Context, tx pgx.Tx, id string) error {
-			status, err := s.visible(ctx, tx, id)
+			status, err := s.visible(ctx, tx, id, actorID)
 			if err != nil {
 				return err
 			}
@@ -284,8 +301,8 @@ func (s Service) spec() resource.Spec[Item, Input] {
 	}
 }
 
-func (s Service) store() resource.Store[Item, Input] {
-	return resource.Store[Item, Input]{DB: s.DB, Spec: s.spec()}
+func (s Service) store(actorID string) resource.Store[Item, Input] {
+	return resource.Store[Item, Input]{DB: s.DB, Spec: s.spec(actorID)}
 }
 
 // List returns one page, narrowed to a limited caller's class sections.
@@ -300,7 +317,7 @@ func (s Service) List(ctx context.Context, q crud.ListQuery, f Filter) (crud.Pag
 	if c, ok := s.withinLimit(ctx); ok {
 		conds = append(conds, c)
 	}
-	return s.store().List(ctx, q, conds...)
+	return s.store("").List(ctx, q, conds...)
 }
 
 // Get returns one notice; one outside a limited caller's class sections is not found.
@@ -311,7 +328,7 @@ func (s Service) Get(ctx context.Context, id string) (Item, error) {
 		if c, ok := s.withinLimit(ctx); ok {
 			where, args = where+" AND "+strings.Replace(c.SQL, "?", "$2", 1), append(args, c.Args...)
 		}
-		i, found, err := s.store().FindIn(ctx, tx, where, args...)
+		i, found, err := s.store("").FindIn(ctx, tx, where, args...)
 		if err == nil && !found {
 			err = ErrNotFound
 		}
@@ -323,17 +340,17 @@ func (s Service) Get(ctx context.Context, id string) (Item, error) {
 
 // Create adds a draft.
 func (s Service) Create(ctx context.Context, a audit.Actor, in Input) (Item, error) {
-	return s.store().Create(ctx, a, in)
+	return s.store(a.UserID).Create(ctx, a, in)
 }
 
 // Update replaces a draft's fields.
 func (s Service) Update(ctx context.Context, a audit.Actor, id string, in Input) (Item, error) {
-	return s.store().Update(ctx, a, id, in)
+	return s.store(a.UserID).Update(ctx, a, id, in)
 }
 
 // Delete soft-deletes a draft or a scheduled notice.
 func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
-	return s.store().Delete(ctx, a, id)
+	return s.store(a.UserID).Delete(ctx, a, id)
 }
 
 // Channel is one way a notice can go, and whether this school can use it now.
