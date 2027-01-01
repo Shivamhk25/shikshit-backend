@@ -102,12 +102,12 @@ func (s *Service) mfaStep(ctx context.Context, tx pgx.Tx, tenantID, userID strin
 	switch {
 	case enabled:
 		kind = "verify"
-	case s.requireMFAForAdmins:
-		admin, err := isAdmin(ctx, tx, userID)
+	default:
+		req, err := s.required(ctx, tx, userID)
 		if err != nil {
 			return nil, err
 		}
-		if admin {
+		if req {
 			kind = "setup"
 		}
 	}
@@ -186,11 +186,15 @@ func (s *Service) wrongCode(ctx context.Context, tx pgx.Tx, challengeID, userID 
 		}
 	}
 	failed++
-	if failed >= s.policy.MaxFailedLogins {
-		_, err := tx.Exec(ctx, `UPDATE users SET failed_login_count = 0, locked_until = $2 WHERE id = $1::uuid`, userID, now.Add(s.policy.LockDuration))
+	eff, err := s.effective(ctx, tx)
+	if err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, `UPDATE users SET failed_login_count = $2 WHERE id = $1::uuid`, userID, failed)
+	if failed >= eff.maxFailedLogins {
+		_, err := tx.Exec(ctx, `UPDATE users SET failed_login_count = 0, locked_until = $2 WHERE id = $1::uuid`, userID, now.Add(eff.lockDuration))
+		return err
+	}
+	_, err = tx.Exec(ctx, `UPDATE users SET failed_login_count = $2 WHERE id = $1::uuid`, userID, failed)
 	return err
 }
 
@@ -438,11 +442,19 @@ func (s *Service) secondStep(ctx context.Context, token string, c Client, check 
 
 // ---- signed-in users managing their own two-step sign-in
 
+// required reports whether the user must use two-step sign-in: an admin under the platform rule, or a holder of a role
+// the institute listed in its sign-in policy (IAM-10).
 func (s *Service) required(ctx context.Context, tx pgx.Tx, userID string) (bool, error) {
-	if !s.requireMFAForAdmins {
-		return false, nil
+	if s.requireMFAForAdmins {
+		if admin, err := isAdmin(ctx, tx, userID); err != nil || admin {
+			return admin, err
+		}
 	}
-	return isAdmin(ctx, tx, userID)
+	eff, err := s.effective(ctx, tx)
+	if err != nil {
+		return false, err
+	}
+	return holdsAnyRole(ctx, tx, userID, eff.mfaRoles)
 }
 
 // MFAStatusFor reports a signed-in user's two-step sign-in state.

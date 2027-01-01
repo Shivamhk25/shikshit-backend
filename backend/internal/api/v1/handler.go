@@ -91,6 +91,7 @@ type Handler struct {
 	roles                  RoleService
 	parentLinks            ParentLinkService
 	appearance             AppearanceService
+	signInPolicy           SignInPolicyService
 	notifications          NotificationService
 	approvals              ApprovalService
 	colleagues             ColleagueService

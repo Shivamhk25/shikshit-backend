@@ -8265,6 +8265,24 @@ type SectionPage struct {
 	Page PageInfo `json:"page"`
 }
 
+// SignInPolicy defines model for SignInPolicy.
+type SignInPolicy struct {
+	GoogleDomains []string `json:"googleDomains"`
+	GoogleLogin   bool     `json:"googleLogin"`
+
+	// IdleTimeoutMinutes A session unused for this long must sign in again. Null means no limit.
+	IdleTimeoutMinutes *int `json:"idleTimeoutMinutes"`
+	LockMinutes        int  `json:"lockMinutes"`
+	MaxFailedLogins    int  `json:"maxFailedLogins"`
+
+	// MfaRequiredRoles Role codes whose holders must use two-step sign-in.
+	MfaRequiredRoles []string `json:"mfaRequiredRoles"`
+	PasswordLogin    bool     `json:"passwordLogin"`
+
+	// SessionDays Lifetime of each refresh token in days.
+	SessionDays int `json:"sessionDays"`
+}
+
 // StaffDocument defines model for StaffDocument.
 type StaffDocument struct {
 	ContentType StaffDocumentContentType `json:"contentType"`
@@ -12449,6 +12467,9 @@ type UpdateHolidayJSONRequestBody = HolidayInput
 // SetInstituteAppearanceJSONRequestBody defines body for SetInstituteAppearance for application/json ContentType.
 type SetInstituteAppearanceJSONRequestBody = Appearance
 
+// SetSignInPolicyJSONRequestBody defines body for SetSignInPolicy for application/json ContentType.
+type SetSignInPolicyJSONRequestBody = SignInPolicy
+
 // CreateLateFeeRuleJSONRequestBody defines body for CreateLateFeeRule for application/json ContentType.
 type CreateLateFeeRuleJSONRequestBody = LateFeeRuleInput
 
@@ -13560,6 +13581,12 @@ type ServerInterface interface {
 	// Change the institute's accent colour and design preset
 	// (PUT /institute/appearance)
 	SetInstituteAppearance(ctx echo.Context) error
+	// The institute's sign-in methods and session policy
+	// (GET /institute/sign-in-policy)
+	GetSignInPolicy(ctx echo.Context) error
+	// Change the institute's sign-in methods and session policy
+	// (PUT /institute/sign-in-policy)
+	SetSignInPolicy(ctx echo.Context) error
 	// List late fee rules
 	// (GET /late-fee-rules)
 	ListLateFeeRules(ctx echo.Context, params ListLateFeeRulesParams) error
@@ -19859,6 +19886,28 @@ func (w *ServerInterfaceWrapper) SetInstituteAppearance(ctx echo.Context) error 
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.SetInstituteAppearance(ctx)
+	return err
+}
+
+// GetSignInPolicy converts echo context to params.
+func (w *ServerInterfaceWrapper) GetSignInPolicy(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetSignInPolicy(ctx)
+	return err
+}
+
+// SetSignInPolicy converts echo context to params.
+func (w *ServerInterfaceWrapper) SetSignInPolicy(ctx echo.Context) error {
+	var err error
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SetSignInPolicy(ctx)
 	return err
 }
 
@@ -27103,6 +27152,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.PUT(baseURL+"/holidays/:holidayId", wrapper.UpdateHoliday)
 	router.GET(baseURL+"/institute/appearance", wrapper.GetInstituteAppearance)
 	router.PUT(baseURL+"/institute/appearance", wrapper.SetInstituteAppearance)
+	router.GET(baseURL+"/institute/sign-in-policy", wrapper.GetSignInPolicy)
+	router.PUT(baseURL+"/institute/sign-in-policy", wrapper.SetSignInPolicy)
 	router.GET(baseURL+"/late-fee-rules", wrapper.ListLateFeeRules)
 	router.POST(baseURL+"/late-fee-rules", wrapper.CreateLateFeeRule)
 	router.DELETE(baseURL+"/late-fee-rules/:ruleId", wrapper.DeleteLateFeeRule)
@@ -39335,6 +39386,116 @@ type SetInstituteAppearance404ApplicationProblemPlusJSONResponse struct {
 }
 
 func (response SetInstituteAppearance404ApplicationProblemPlusJSONResponse) VisitSetInstituteAppearanceResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetSignInPolicyRequestObject struct {
+}
+
+type GetSignInPolicyResponseObject interface {
+	VisitGetSignInPolicyResponse(w http.ResponseWriter) error
+}
+
+type GetSignInPolicy200JSONResponse SignInPolicy
+
+func (response GetSignInPolicy200JSONResponse) VisitGetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetSignInPolicy401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response GetSignInPolicy401ApplicationProblemPlusJSONResponse) VisitGetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetSignInPolicy403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response GetSignInPolicy403ApplicationProblemPlusJSONResponse) VisitGetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetSignInPolicy404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response GetSignInPolicy404ApplicationProblemPlusJSONResponse) VisitGetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetSignInPolicyRequestObject struct {
+	Body *SetSignInPolicyJSONRequestBody
+}
+
+type SetSignInPolicyResponseObject interface {
+	VisitSetSignInPolicyResponse(w http.ResponseWriter) error
+}
+
+type SetSignInPolicy200JSONResponse SignInPolicy
+
+func (response SetSignInPolicy200JSONResponse) VisitSetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetSignInPolicy400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response SetSignInPolicy400ApplicationProblemPlusJSONResponse) VisitSetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetSignInPolicy401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response SetSignInPolicy401ApplicationProblemPlusJSONResponse) VisitSetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetSignInPolicy403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response SetSignInPolicy403ApplicationProblemPlusJSONResponse) VisitSetSignInPolicyResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type SetSignInPolicy404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response SetSignInPolicy404ApplicationProblemPlusJSONResponse) VisitSetSignInPolicyResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
 
@@ -57175,6 +57336,12 @@ type StrictServerInterface interface {
 	// Change the institute's accent colour and design preset
 	// (PUT /institute/appearance)
 	SetInstituteAppearance(ctx context.Context, request SetInstituteAppearanceRequestObject) (SetInstituteAppearanceResponseObject, error)
+	// The institute's sign-in methods and session policy
+	// (GET /institute/sign-in-policy)
+	GetSignInPolicy(ctx context.Context, request GetSignInPolicyRequestObject) (GetSignInPolicyResponseObject, error)
+	// Change the institute's sign-in methods and session policy
+	// (PUT /institute/sign-in-policy)
+	SetSignInPolicy(ctx context.Context, request SetSignInPolicyRequestObject) (SetSignInPolicyResponseObject, error)
 	// List late fee rules
 	// (GET /late-fee-rules)
 	ListLateFeeRules(ctx context.Context, request ListLateFeeRulesRequestObject) (ListLateFeeRulesResponseObject, error)
@@ -63786,6 +63953,58 @@ func (sh *strictHandler) SetInstituteAppearance(ctx echo.Context) error {
 		return err
 	} else if validResponse, ok := response.(SetInstituteAppearanceResponseObject); ok {
 		return validResponse.VisitSetInstituteAppearanceResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetSignInPolicy operation middleware
+func (sh *strictHandler) GetSignInPolicy(ctx echo.Context) error {
+	var request GetSignInPolicyRequestObject
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetSignInPolicy(ctx.Request().Context(), request.(GetSignInPolicyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSignInPolicy")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetSignInPolicyResponseObject); ok {
+		return validResponse.VisitGetSignInPolicyResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// SetSignInPolicy operation middleware
+func (sh *strictHandler) SetSignInPolicy(ctx echo.Context) error {
+	var request SetSignInPolicyRequestObject
+
+	var body SetSignInPolicyJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.SetSignInPolicy(ctx.Request().Context(), request.(SetSignInPolicyRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetSignInPolicy")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(SetSignInPolicyResponseObject); ok {
+		return validResponse.VisitSetSignInPolicyResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}
