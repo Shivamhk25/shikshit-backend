@@ -22,8 +22,85 @@ paths:
           $ref: '../components/common.yaml#/components/responses/Forbidden'
         '404':
           $ref: '../components/common.yaml#/components/responses/NotFound'
+  /circulars/{circularId}/publish:
+    parameters:
+      - name: circularId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: publishCircular
+      summary: Send a draft circular
+      description: >
+        Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app
+        notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`).
+        Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+      tags: [com]
+      x-permission: com.circulars.edit
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The circular, now `sent` or `scheduled`.
+          content:
+            application/json:
+              schema:
+                $ref: './com-circulars.yaml#/components/schemas/Circular'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: '../components/common.yaml#/components/responses/Conflict'
+  /me/circulars/{circularId}:
+    parameters:
+      - name: circularId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getMyCircular
+      summary: Read a circular that was sent to the signed-in person
+      description: |
+        The full text of a sent circular, for a parent, a student or any other person it was delivered to. Access is the
+        delivery record, not a class section: the circular must be `sent`, not deleted, and the caller must be one of
+        the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+        malformed id and a circular of another school answer 404, never 403. The first read sets `readAt`. Needs
+        `slf.today_view.view` (403 otherwise) and the Communication module (404 while it is off). The read is audited
+        without the text. Unlike the school's `GET /circulars/{circularId}` this never shows the audience, the channels
+        or how many people were reached.
+      tags: [slf]
+      x-permission: slf.today_view.view
+      x-module: com
+      x-parity: Both
+      responses:
+        '200':
+          description: The circular.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyCircular'
+        '401':
+          $ref: '../components/common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: '../components/common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: '../components/common.yaml#/components/responses/NotFound'
 components:
   schemas:
+    MyCircular:
+      type: object
+      required: [id, title, body, summary, importance, sentAt, readAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        body: { type: string }
+        summary: { type: string, nullable: true }
+        importance: { type: string, enum: [normal, important, urgent] }
+        sentAt: { type: string, format: date-time }
+        readAt: { type: string, format: date-time, nullable: true }
     CircularChannel:
       type: object
       required: [code, label, available]

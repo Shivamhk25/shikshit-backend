@@ -1811,6 +1811,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/circulars/{circularId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a draft circular
+         * @description Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`). Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+         */
+        post: operations["publishCircular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/circulars/{circularId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read a circular that was sent to the signed-in person
+         * @description The full text of a sent circular, for a parent, a student or any other person it was delivered to. Access is the
+         *     delivery record, not a class section: the circular must be `sent`, not deleted, and the caller must be one of
+         *     the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+         *     malformed id and a circular of another school answer 404, never 403. The first read sets `readAt`. Needs
+         *     `slf.today_view.view` (403 otherwise) and the Communication module (404 while it is off). The read is audited
+         *     without the text. Unlike the school's `GET /circulars/{circularId}` this never shows the audience, the channels
+         *     or how many people were reached.
+         */
+        get: operations["getMyCircular"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/daily-diary-entries": {
         parameters: {
             query?: never;
@@ -8922,6 +8972,19 @@ export interface components {
         };
         CircularChannelList: {
             items: components["schemas"]["CircularChannel"][];
+        };
+        MyCircular: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: string;
+            summary: string | null;
+            /** @enum {string} */
+            importance: "normal" | "important" | "urgent";
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            readAt: string | null;
         };
         DailyDiaryEntry: {
             /** Format: uuid */
@@ -18575,6 +18638,57 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    publishCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The circular, now `sent` or `scheduled`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Circular"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getMyCircular: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circularId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The circular. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCircular"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listDailyDiaryEntries: {

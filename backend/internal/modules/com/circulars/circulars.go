@@ -9,6 +9,7 @@ import (
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/modules/com/broadcast"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/audit"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/crud"
+	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/jobs"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/messaging"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/resource"
 	"github.com/Shivamhk25/shikshit-backend/backend/internal/platform/tenancy"
@@ -20,6 +21,7 @@ type (
 	Input   = broadcast.Input
 	Filter  = broadcast.Filter
 	Channel = broadcast.Channel
+	Mine    = broadcast.Mine
 )
 
 // ErrNotFound is returned when the circular does not exist in this institute or is outside the caller's class sections.
@@ -31,9 +33,12 @@ var (
 	DefaultSort = broadcast.DefaultSort
 )
 
+// JobSend is the job kind of a scheduled circular.
+const JobSend = "com.circular.send"
+
 var kind = broadcast.Kind{
 	Table: "circulars", RecipientTable: "circular_recipients",
-	Action: "circulars", ResourceType: "circular", NotifyKind: "com.circular", Job: "com.circular.send",
+	Action: "circulars", ResourceType: "circular", NotifyKind: "com.circular", Job: JobSend,
 }
 
 // Service is the circulars service. Mail is nil when no mail server is configured (the email channel is then refused).
@@ -70,5 +75,18 @@ func (s Service) Delete(ctx context.Context, a audit.Actor, id string) error {
 	return s.svc().Delete(ctx, a, id)
 }
 
+// Publish delivers a draft now or schedules it for its send time.
+func (s Service) Publish(ctx context.Context, a audit.Actor, id string) (Item, error) {
+	return s.svc().Publish(ctx, a, id)
+}
+
 // Channels lists the channels a circular can use and whether each is available.
 func (s Service) Channels() []Channel { return s.svc().Channels() }
+
+// Handlers returns the job handler for scheduled circulars.
+func (s Service) Handlers() map[string]jobs.Handler { return s.svc().Handlers() }
+
+// GetMine returns a circular that was delivered to the caller and marks it read (GET /me/circulars/{id}).
+func (s Service) GetMine(ctx context.Context, a audit.Actor, id string) (Mine, error) {
+	return s.svc().GetMine(ctx, a, id)
+}

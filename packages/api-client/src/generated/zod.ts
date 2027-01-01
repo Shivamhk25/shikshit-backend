@@ -7375,6 +7375,69 @@ export const DeleteCircularResponse = zod.void()
 
 
 /**
+ * Delivers a draft now, or schedules it when its `sendAt` is still ahead. Delivery fixes who is reached, adds an in-app notification for each person (channel `in_app`) and queues an email for each one with an address (channel `email`). Conflicts (409): `not_draft` (already scheduled or sent), `channel_unavailable` (email chosen but not set up).
+ * @summary Send a draft circular
+ */
+export const PublishCircularParams = zod.object({
+  "circularId": zod.string().uuid()
+})
+
+export const publishCircularResponseTitleMax = 120;
+
+export const publishCircularResponseBodyMax = 5000;
+
+export const publishCircularResponseSummaryMax = 200;
+
+export const publishCircularResponseChannelsMax = 2;
+
+export const publishCircularResponseAudienceIdsMax = 200;
+
+
+
+export const PublishCircularResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string().max(publishCircularResponseTitleMax),
+  "body": zod.string().max(publishCircularResponseBodyMax).describe('The notice.'),
+  "summary": zod.string().max(publishCircularResponseSummaryMax).nullable().describe('One line shown in lists and notifications; when empty the start of the notice is used.'),
+  "importance": zod.enum(['normal', 'important', 'urgent']).describe('How loud: normal, important or urgent.'),
+  "sendAt": zod.string().datetime({"offset":true}).nullable().describe('When it goes out once published. Empty or in the past means straight away; a later time schedules it.'),
+  "channels": zod.array(zod.string()).max(publishCircularResponseChannelsMax).describe('How it goes: one or both of in_app and email (GET /circulars/channels says which the school can use). At least one.'),
+  "audienceKind": zod.enum(['everyone', 'roles', 'class_sections']).describe('Who it is for: everyone with an active account, the holders of some roles, or the families and students of some class sections.'),
+  "audienceIds": zod.array(zod.string().uuid()).max(publishCircularResponseAudienceIdsMax).describe('Role ids (audienceKind roles) or class-section mapping ids (class_sections); at least one for those two kinds, none for everyone.'),
+  "status": zod.enum(['draft', 'scheduled', 'sent']).describe('draft until published; scheduled while waiting for sendAt; sent once delivered. Only a draft can be changed; a sent circular cannot be deleted.'),
+  "sentAt": zod.string().datetime({"offset":true}).nullable(),
+  "reachedCount": zod.number().int().describe('How many people it was delivered to; 0 until sent.'),
+  "createdAt": zod.string().datetime({"offset":true}),
+  "updatedAt": zod.string().datetime({"offset":true})
+})
+
+
+/**
+ * The full text of a sent circular, for a parent, a student or any other person it was delivered to. Access is the
+ * delivery record, not a class section: the circular must be `sent`, not deleted, and the caller must be one of
+ * the people it was delivered to (a guardian link marked "no access" was not delivered to). Anything else, a
+ * malformed id and a circular of another school answer 404, never 403. The first read sets `readAt`. Needs
+ * `slf.today_view.view` (403 otherwise) and the Communication module (404 while it is off). The read is audited
+ * without the text. Unlike the school's `GET /circulars/{circularId}` this never shows the audience, the channels
+ * or how many people were reached.
+ * @summary Read a circular that was sent to the signed-in person
+ */
+export const GetMyCircularParams = zod.object({
+  "circularId": zod.string()
+})
+
+export const GetMyCircularResponse = zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "summary": zod.string().nullable(),
+  "importance": zod.enum(['normal', 'important', 'urgent']),
+  "sentAt": zod.string().datetime({"offset":true}),
+  "readAt": zod.string().datetime({"offset":true}).nullable()
+})
+
+
+/**
  * @summary List daily diary entries
  */
 export const listDailyDiaryEntriesQueryPageDefault = 1;

@@ -199,6 +199,10 @@ paths:
     $ref: './modules/com-circulars-actions.yaml#/paths/~1circulars~1channels'
   /circulars/{circularId}:
     $ref: './modules/com-circulars.yaml#/paths/~1circulars~1{circularId}'
+  /circulars/{circularId}/publish:
+    $ref: './modules/com-circulars-actions.yaml#/paths/~1circulars~1{circularId}~1publish'
+  /me/circulars/{circularId}:
+    $ref: './modules/com-circulars-actions.yaml#/paths/~1me~1circulars~1{circularId}'
   /daily-diary-entries:
     $ref: './modules/aca-dailydiary.yaml#/paths/~1daily-diary-entries'
   /daily-diary-entries/{entryId}:

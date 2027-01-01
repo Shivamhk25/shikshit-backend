@@ -2,8 +2,8 @@
 // instant messages (COM-04). Each kind has its own tables (a Kind names them) and its own permissions; the rules are
 // the same, so they live here once.
 //
-// A notice is written as a draft and then published (publishing and delivery come in a follow-up change). Publishing
-// delivers it at once, or at its send time through a background job. Delivery reuses what the platform already has: the notification inbox (package notify, channel
+// A notice is written as a draft and then published. Publishing delivers it at once, or at its send time through a
+// background job. Delivery reuses what the platform already has: the notification inbox (package notify, channel
 // in_app) and the email queue (package messaging, channel email). Rules (CTO defaults, decision 0041):
 //   - a limited caller changes, publishes and deletes only the notices they created (others answer 404);
 //   - only a draft can be changed; a scheduled or sent notice answers 409 not_draft; a sent notice cannot be deleted;
@@ -38,6 +38,15 @@ type Kind struct {
 	Action, ResourceType  string // audit names: "circulars" gives circulars.create
 	NotifyKind            string // kind of the in-app notification, "com.circular"
 	Job                   string // job kind of a scheduled delivery
+	Path                  string // URL segment of the notice, "instant-messages"; the table name when empty
+}
+
+// path is the URL segment used in notification links.
+func (k Kind) path() string {
+	if k.Path != "" {
+		return k.Path
+	}
+	return k.Table
 }
 
 // Channel codes. The list is closed; GET .../channels says which ones the school can use.
