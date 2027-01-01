@@ -71,6 +71,9 @@ type Handler struct {
 	dutyRosters          DutyRosterService
 	dutyAssignments      DutyAssignmentService
 
+	// communication (COM)
+	albums AlbumService
+
 	// transport route mappings (TRN-19, TRN-16)
 	transportRouteStopMappings    TransportRouteStopMappingService
 	transportRouteVehicleMappings TransportRouteVehicleMappingService

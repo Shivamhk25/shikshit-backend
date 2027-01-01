@@ -6699,6 +6699,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/albums": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List albums */
+        get: operations["listAlbums"];
+        put?: never;
+        /** Add a album */
+        post: operations["createAlbum"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/albums/{albumId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: string;
+            };
+            cookie?: never;
+        };
+        /** Get a album */
+        get: operations["getAlbum"];
+        /** Replace a album's fields */
+        put: operations["updateAlbum"];
+        post?: never;
+        /** Delete a album (soft delete; its code can be reused) */
+        delete: operations["deleteAlbum"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13607,6 +13646,87 @@ export interface components {
             verifiedAt: string | null;
             /** @description Name of who verified it; null until verified. */
             verifiedBy: string | null;
+        };
+        Album: {
+            /** Format: uuid */
+            id: string;
+            /** @description Given automatically, per institute (ALB-000045); never changes and is not reused. */
+            code: string;
+            title: string;
+            /** @description Free text, for example Sports day. */
+            category: string | null;
+            description: string | null;
+            eventName: string | null;
+            /** Format: date */
+            eventDate: string;
+            /**
+             * Format: date
+             * @description Last day of a multi-day event; not before the event date.
+             */
+            endsOn: string | null;
+            venue: string | null;
+            /**
+             * @description Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.
+             * @enum {string}
+             */
+            audience: "staff" | "classes" | "institute";
+            /** @description Short labels, each up to 40 characters. */
+            tags: string[];
+            /** @description The classes the album is about. Required when the audience is classes, and empty otherwise. */
+            classIds: string[];
+            /** @description Names of classIds, in the same order. */
+            classNames: string[];
+            /**
+             * @description A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.
+             * @enum {string}
+             */
+            state: "draft" | "published";
+            /**
+             * Format: date-time
+             * @description When it was first published; empty for a draft.
+             */
+            liveOn: string | null;
+            createdByName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AlbumPage: {
+            items: components["schemas"]["Album"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Every field is replaced on update. Blank optional text is stored as null. */
+        AlbumInput: {
+            title: string;
+            /** @description Free text, for example Sports day. */
+            category?: string | null;
+            description?: string | null;
+            eventName?: string | null;
+            /** Format: date */
+            eventDate: string;
+            /**
+             * Format: date
+             * @description Last day of a multi-day event; not before the event date.
+             */
+            endsOn?: string | null;
+            venue?: string | null;
+            /**
+             * @description Who may see the album once published: staff only, the staff and the families of the classes it is about, or everyone in the school.
+             * @default staff
+             * @enum {string}
+             */
+            audience: "staff" | "classes" | "institute";
+            /** @description Short labels, each up to 40 characters. */
+            tags?: string[];
+            /** @description The classes the album is about. Required when the audience is classes, and empty otherwise. */
+            classIds?: string[];
+            /**
+             * @description A draft is seen only by staff who may manage albums; publishing makes it visible to its audience.
+             * @default draft
+             * @enum {string}
+             */
+            state: "draft" | "published";
         };
     };
     responses: {
@@ -28306,6 +28426,148 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAlbums: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+                /** @description Comma-separated keys, `-` prefix for descending. Allowed `code, title, eventDate, createdAt`. */
+                sort?: string;
+                q?: components["parameters"]["Search"];
+                state?: "draft" | "published";
+                audience?: "staff" | "classes" | "institute";
+                category?: string;
+                classId?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlbumPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createAlbum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlbumInput"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Album"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getAlbum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The album. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Album"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAlbum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlbumInput"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Album"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteAlbum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albumId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
             204: {
                 headers: {
                     [name: string]: unknown;

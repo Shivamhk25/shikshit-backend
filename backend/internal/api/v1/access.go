@@ -251,11 +251,17 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"UpdateDutyAssignment":      {"aca.duty_assignments.edit", "aca"},
 	"DeleteDutyAssignment":      {"aca.duty_assignments.delete", "aca"},
 	// the daily diary (ACA-07): a teacher's class-section grant narrows reads and writes to their sections (scopedResources)
-	"ListDailyDiaryEntries":    {"aca.daily_diary.view", "aca"},
-	"GetDailyDiaryEntry":       {"aca.daily_diary.view", "aca"},
-	"CreateDailyDiaryEntry":    {"aca.daily_diary.create", "aca"},
-	"UpdateDailyDiaryEntry":    {"aca.daily_diary.edit", "aca"},
-	"DeleteDailyDiaryEntry":    {"aca.daily_diary.delete", "aca"},
+	"ListDailyDiaryEntries": {"aca.daily_diary.view", "aca"},
+	"GetDailyDiaryEntry":    {"aca.daily_diary.view", "aca"},
+	"CreateDailyDiaryEntry": {"aca.daily_diary.create", "aca"},
+	"UpdateDailyDiaryEntry": {"aca.daily_diary.edit", "aca"},
+	"DeleteDailyDiaryEntry": {"aca.daily_diary.delete", "aca"},
+	// albums (COM-02): a teacher's class-section grant narrows reads and writes (scopedResources); families use the gallery
+	"ListAlbums":               {"com.albums.view", "com"},
+	"GetAlbum":                 {"com.albums.view", "com"},
+	"CreateAlbum":              {"com.albums.create", "com"},
+	"UpdateAlbum":              {"com.albums.edit", "com"},
+	"DeleteAlbum":              {"com.albums.delete", "com"},
 	"ListStudents":             {"stu.students.view", "stu"},
 	"GetStudent":               {"stu.students.view", "stu"},
 	"CreateStudent":            {"stu.students.create", "stu"},
@@ -517,6 +523,9 @@ var scopedResources = map[string]*scopePolicy{
 	// the daily diary (ACA-07): a teacher reads and writes the diary of the class sections assigned to them; every write
 	// checks the entry's and the new class section against the same sections (dailydiary) and answers as if it did not exist
 	"aca.daily_diary": {classSections: true, classSectionWrites: true},
+	// album metadata is not personal data, but it decides who sees a child's event photos: a teacher's class-section grant
+	// reads and writes through the albums service; a parent's or student's scope is refused here (they use the gallery)
+	"com.albums": {classSections: true, classSectionWrites: true},
 	// the admissions queue is the same registrations, and admitting creates students: tenant-wide grants only
 	// a family's fees, concessions and receipts: school-wide grants only
 	// duty assignments name a staff member: a teacher (class-section grant) reads only their own, never anyone else's
