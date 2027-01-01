@@ -5936,6 +5936,26 @@ type FeeTypePage struct {
 	Page PageInfo `json:"page"`
 }
 
+// FieldMaskChange defines model for FieldMaskChange.
+type FieldMaskChange struct {
+	Field    string `json:"field"`
+	Resource string `json:"resource"`
+	Visible  bool   `json:"visible"`
+}
+
+// FieldMaskSetting defines model for FieldMaskSetting.
+type FieldMaskSetting struct {
+	// DefaultVisible What a role without an override gets. Restrictive fields are false.
+	DefaultVisible bool   `json:"defaultVisible"`
+	Field          string `json:"field"`
+	Label          string `json:"label"`
+
+	// Overridden True when the role has its own setting.
+	Overridden bool   `json:"overridden"`
+	Resource   string `json:"resource"`
+	Visible    bool   `json:"visible"`
+}
+
 // GatewayPayment defines model for GatewayPayment.
 type GatewayPayment struct {
 	Amount        int                 `json:"amount"`
@@ -11672,6 +11692,11 @@ type CloneRoleJSONBody struct {
 	Name string `json:"name"`
 }
 
+// ReplaceRoleFieldMasksJSONBody defines parameters for ReplaceRoleFieldMasks.
+type ReplaceRoleFieldMasksJSONBody struct {
+	Items []FieldMaskChange `json:"items"`
+}
+
 // ListRoomsParams defines parameters for ListRooms.
 type ListRoomsParams struct {
 	Page     *Page     `form:"page,omitempty" json:"page,omitempty"`
@@ -12592,6 +12617,9 @@ type UpdateRoleJSONRequestBody = RoleInput
 
 // CloneRoleJSONRequestBody defines body for CloneRole for application/json ContentType.
 type CloneRoleJSONRequestBody CloneRoleJSONBody
+
+// ReplaceRoleFieldMasksJSONRequestBody defines body for ReplaceRoleFieldMasks for application/json ContentType.
+type ReplaceRoleFieldMasksJSONRequestBody ReplaceRoleFieldMasksJSONBody
 
 // CreateRoomJSONRequestBody defines body for CreateRoom for application/json ContentType.
 type CreateRoomJSONRequestBody = RoomInput
@@ -13959,6 +13987,12 @@ type ServerInterface interface {
 	// Copy a role under a new name
 	// (POST /roles/{roleId}/clone)
 	CloneRole(ctx echo.Context, roleId openapi_types.UUID) error
+	// Sensitive fields and whether the role sees them
+	// (GET /roles/{roleId}/field-masks)
+	ListRoleFieldMasks(ctx echo.Context, roleId openapi_types.UUID) error
+	// Set which sensitive fields the role sees
+	// (PUT /roles/{roleId}/field-masks)
+	ReplaceRoleFieldMasks(ctx echo.Context, roleId openapi_types.UUID) error
 	// List rooms
 	// (GET /rooms)
 	ListRooms(ctx echo.Context, params ListRoomsParams) error
@@ -22653,6 +22687,42 @@ func (w *ServerInterfaceWrapper) CloneRole(ctx echo.Context) error {
 	return err
 }
 
+// ListRoleFieldMasks converts echo context to params.
+func (w *ServerInterfaceWrapper) ListRoleFieldMasks(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "roleId" -------------
+	var roleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "roleId", ctx.Param("roleId"), &roleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter roleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListRoleFieldMasks(ctx, roleId)
+	return err
+}
+
+// ReplaceRoleFieldMasks converts echo context to params.
+func (w *ServerInterfaceWrapper) ReplaceRoleFieldMasks(ctx echo.Context) error {
+	var err error
+	// ------------- Path parameter "roleId" -------------
+	var roleId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "roleId", ctx.Param("roleId"), &roleId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter roleId: %s", err))
+	}
+
+	ctx.Set(BearerAuthScopes, []string{})
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ReplaceRoleFieldMasks(ctx, roleId)
+	return err
+}
+
 // ListRooms converts echo context to params.
 func (w *ServerInterfaceWrapper) ListRooms(ctx echo.Context) error {
 	var err error
@@ -27236,6 +27306,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/roles/:roleId", wrapper.GetRole)
 	router.PATCH(baseURL+"/roles/:roleId", wrapper.UpdateRole)
 	router.POST(baseURL+"/roles/:roleId/clone", wrapper.CloneRole)
+	router.GET(baseURL+"/roles/:roleId/field-masks", wrapper.ListRoleFieldMasks)
+	router.PUT(baseURL+"/roles/:roleId/field-masks", wrapper.ReplaceRoleFieldMasks)
 	router.GET(baseURL+"/rooms", wrapper.ListRooms)
 	router.POST(baseURL+"/rooms", wrapper.CreateRoom)
 	router.DELETE(baseURL+"/rooms/:roomId", wrapper.DeleteRoom)
@@ -46487,6 +46559,122 @@ func (response CloneRole404ApplicationProblemPlusJSONResponse) VisitCloneRoleRes
 	return json.NewEncoder(w).Encode(response)
 }
 
+type ListRoleFieldMasksRequestObject struct {
+	RoleId openapi_types.UUID `json:"roleId"`
+}
+
+type ListRoleFieldMasksResponseObject interface {
+	VisitListRoleFieldMasksResponse(w http.ResponseWriter) error
+}
+
+type ListRoleFieldMasks200JSONResponse struct {
+	Items []FieldMaskSetting `json:"items"`
+}
+
+func (response ListRoleFieldMasks200JSONResponse) VisitListRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRoleFieldMasks401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ListRoleFieldMasks401ApplicationProblemPlusJSONResponse) VisitListRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRoleFieldMasks403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ListRoleFieldMasks403ApplicationProblemPlusJSONResponse) VisitListRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ListRoleFieldMasks404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ListRoleFieldMasks404ApplicationProblemPlusJSONResponse) VisitListRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleFieldMasksRequestObject struct {
+	RoleId openapi_types.UUID `json:"roleId"`
+	Body   *ReplaceRoleFieldMasksJSONRequestBody
+}
+
+type ReplaceRoleFieldMasksResponseObject interface {
+	VisitReplaceRoleFieldMasksResponse(w http.ResponseWriter) error
+}
+
+type ReplaceRoleFieldMasks200JSONResponse struct {
+	Items []FieldMaskSetting `json:"items"`
+}
+
+func (response ReplaceRoleFieldMasks200JSONResponse) VisitReplaceRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleFieldMasks400ApplicationProblemPlusJSONResponse struct {
+	BadRequestApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleFieldMasks400ApplicationProblemPlusJSONResponse) VisitReplaceRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleFieldMasks401ApplicationProblemPlusJSONResponse struct {
+	UnauthorizedApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleFieldMasks401ApplicationProblemPlusJSONResponse) VisitReplaceRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleFieldMasks403ApplicationProblemPlusJSONResponse struct {
+	ForbiddenApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleFieldMasks403ApplicationProblemPlusJSONResponse) VisitReplaceRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(403)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type ReplaceRoleFieldMasks404ApplicationProblemPlusJSONResponse struct {
+	NotFoundApplicationProblemPlusJSONResponse
+}
+
+func (response ReplaceRoleFieldMasks404ApplicationProblemPlusJSONResponse) VisitReplaceRoleFieldMasksResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type ListRoomsRequestObject struct {
 	Params ListRoomsParams
 }
@@ -57574,6 +57762,12 @@ type StrictServerInterface interface {
 	// Copy a role under a new name
 	// (POST /roles/{roleId}/clone)
 	CloneRole(ctx context.Context, request CloneRoleRequestObject) (CloneRoleResponseObject, error)
+	// Sensitive fields and whether the role sees them
+	// (GET /roles/{roleId}/field-masks)
+	ListRoleFieldMasks(ctx context.Context, request ListRoleFieldMasksRequestObject) (ListRoleFieldMasksResponseObject, error)
+	// Set which sensitive fields the role sees
+	// (PUT /roles/{roleId}/field-masks)
+	ReplaceRoleFieldMasks(ctx context.Context, request ReplaceRoleFieldMasksRequestObject) (ReplaceRoleFieldMasksResponseObject, error)
 	// List rooms
 	// (GET /rooms)
 	ListRooms(ctx context.Context, request ListRoomsRequestObject) (ListRoomsResponseObject, error)
@@ -67310,6 +67504,62 @@ func (sh *strictHandler) CloneRole(ctx echo.Context, roleId openapi_types.UUID) 
 		return err
 	} else if validResponse, ok := response.(CloneRoleResponseObject); ok {
 		return validResponse.VisitCloneRoleResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ListRoleFieldMasks operation middleware
+func (sh *strictHandler) ListRoleFieldMasks(ctx echo.Context, roleId openapi_types.UUID) error {
+	var request ListRoleFieldMasksRequestObject
+
+	request.RoleId = roleId
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListRoleFieldMasks(ctx.Request().Context(), request.(ListRoleFieldMasksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListRoleFieldMasks")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListRoleFieldMasksResponseObject); ok {
+		return validResponse.VisitListRoleFieldMasksResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// ReplaceRoleFieldMasks operation middleware
+func (sh *strictHandler) ReplaceRoleFieldMasks(ctx echo.Context, roleId openapi_types.UUID) error {
+	var request ReplaceRoleFieldMasksRequestObject
+
+	request.RoleId = roleId
+
+	var body ReplaceRoleFieldMasksJSONRequestBody
+	if err := ctx.Bind(&body); err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ReplaceRoleFieldMasks(ctx.Request().Context(), request.(ReplaceRoleFieldMasksRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ReplaceRoleFieldMasks")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ReplaceRoleFieldMasksResponseObject); ok {
+		return validResponse.VisitReplaceRoleFieldMasksResponse(ctx.Response())
 	} else if response != nil {
 		return fmt.Errorf("unexpected response type: %T", response)
 	}

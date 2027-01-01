@@ -505,6 +505,8 @@ paths:
     $ref: './modules/iam-roles.yaml#/paths/~1roles~1{roleId}'
   /roles/{roleId}/clone:
     $ref: './modules/iam-roles.yaml#/paths/~1roles~1{roleId}~1clone'
+  /roles/{roleId}/field-masks:
+    $ref: './modules/iam-fieldmasks.yaml#/paths/~1roles~1{roleId}~1field-masks'
   /users/{userId}/roles:
     $ref: './modules/iam-roles.yaml#/paths/~1users~1{userId}~1roles'
   /parent-links:

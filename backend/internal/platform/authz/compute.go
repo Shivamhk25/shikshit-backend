@@ -29,12 +29,14 @@ type Inputs struct {
 	Grants         []Grant
 	Overrides      []Override
 	Assignments    []Assignment
+	RoleMasks      []RoleMasks // one entry per active role
 }
 
 // Effective is the computed access: concrete permission codes and the scopes they apply to, per resource.
 type Effective struct {
 	Permissions []string
 	Scopes      map[string][]string // "module.resource" -> scope strings
+	FieldMasks  map[string][]string // resource -> fields hidden from the user (IAM-07)
 }
 
 // Compute expands grants against the catalog, removes denied and module-disabled permissions and derives scopes.
@@ -48,7 +50,7 @@ func Compute(in Inputs) Effective {
 		assigned[a.Type] = append(assigned[a.Type], a.Ref)
 	}
 
-	out := Effective{Permissions: []string{}, Scopes: map[string][]string{}}
+	out := Effective{Permissions: []string{}, Scopes: map[string][]string{}, FieldMasks: ResolveFieldMasks(in.RoleMasks)}
 	resourceScopes := map[string]map[string]bool{}
 
 	for _, code := range in.Catalog {

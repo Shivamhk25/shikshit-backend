@@ -389,6 +389,8 @@ var operationAccess = map[string]struct{ Permission, Module string }{
 	"UnlockUser":                         {"iam.users.edit", "iam"},
 	"ListPermissionCatalog":              {"iam.roles.view", "iam"},
 	"ListRoles":                          {"iam.roles.view", "iam"},
+	"ListRoleFieldMasks":                 {"iam.field_masks.view", "iam"},
+	"ReplaceRoleFieldMasks":              {"iam.field_masks.manage", "iam"},
 	"GetRole":                            {"iam.roles.view", "iam"},
 	"CreateRole":                         {"iam.roles.create", "iam"},
 	"CloneRole":                          {"iam.roles.create", "iam"},
@@ -765,7 +767,10 @@ func toAccessPayload(a authz.Access) gen.AccessPayload {
 	out.Tenant = &t
 	out.Permissions = nonNil(a.Effective.Permissions)
 	out.Scopes = a.Effective.Scopes
-	out.FieldMasks = map[string][]string{} // field masks arrive with IAM-07
+	out.FieldMasks = a.Effective.FieldMasks
+	if out.FieldMasks == nil {
+		out.FieldMasks = map[string][]string{}
+	}
 	out.Workspace.Home = a.Home
 	out.Workspace.Navigation = make([]gen.NavItem, 0, len(a.Screens))
 	for _, s := range a.Screens {
